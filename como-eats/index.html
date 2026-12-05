@@ -45,21 +45,21 @@
   <header class="bg-white border-b border-[#e4e2dc]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded bg-brand-600 text-white flex items-center justify-center shrink-0">
+        <div class="w-9 h-9 rounded bg-zinc-900 text-white flex items-center justify-center shrink-0" aria-hidden="true">
           <i data-lucide="utensils" class="w-4 h-4"></i>
         </div>
         <div>
           <h1 class="text-base font-bold tracking-tight text-zinc-900 leading-tight">CoMo Eats <span class="font-normal text-zinc-400 text-xs">Columbia, MO</span></h1>
-          <p class="text-[11px] text-zinc-500 tracking-wide">Live availability, delivery apps &amp; new openings</p>
+          <p class="text-[11px] text-zinc-500 tracking-wide">Open hours, delivery options &amp; new openings</p>
         </div>
       </div>
 
       <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
         <div class="inline-flex items-center gap-2 text-xs font-medium px-3 h-8 rounded braun-surface text-zinc-700 tabular-nums">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-          <span id="syncStatusText">Syncing...</span>
+          <span id="syncStatusText">Loading...</span>
         </div>
-        <button id="syncBtn" type="button" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-8 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">
+        <button id="syncBtn" type="button" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
         </button>
       </div>
@@ -77,7 +77,7 @@
         </button>
         <button id="tabWhatsNew" type="button" class="h-8 px-4 rounded text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition flex items-center justify-center gap-1.5 tabular-nums">
           <span>New &amp; Closed</span>
-          <span id="countNewBadge" class="px-1.5 py-0.5 text-[10px] rounded bg-brand-600 text-white font-bold leading-none">0</span>
+          <span id="countNewBadge" class="px-1.5 py-0.5 text-[11px] rounded bg-zinc-900 text-white font-bold leading-none">0</span>
         </button>
       </div>
 
@@ -88,16 +88,22 @@
     <section id="directorySection" class="space-y-3">
       <!-- Symmetrical Filter Bar -->
       <div class="bg-white rounded border border-stone-200 p-3.5 space-y-2.5">
-        <div class="relative">
+        <div class="flex gap-2">
+        <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
           <input id="searchInput" type="text" placeholder="Search name, cuisine, or delivery app..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded border border-stone-200 bg-stone-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" />
         </div>
+        <button id="filtersToggle" type="button" aria-expanded="false" aria-controls="filterPanel" class="sm:hidden inline-flex items-center gap-1.5 px-3 h-10 rounded border border-stone-200 bg-stone-50 text-xs font-semibold text-stone-800 shrink-0">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span id="filtersToggleLabel">Filters</span>
+        </button>
+        </div>
 
+        <div id="filterPanel" class="hidden sm:block space-y-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <select id="cuisineSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <select id="cuisineSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
             <option value="all">All Cuisines</option>
           </select>
-          <select id="appSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <select id="appSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
             <option value="all">All Apps</option>
             <option value="DoorDash">DoorDash</option>
             <option value="Uber Eats">Uber Eats</option>
@@ -108,17 +114,17 @@
             <option value="Drive-Thru">Drive-Thru</option>
             <option value="Dine-In Only">No Delivery</option>
           </select>
-          <select id="neighborhoodSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <select id="neighborhoodSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
             <option value="all">All Areas</option>
           </select>
           <div class="grid grid-cols-2 sm:contents gap-2">
-            <select id="priceSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <select id="priceSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
               <option value="all">Any $</option>
               <option value="$">$</option>
               <option value="$$">$$</option>
               <option value="$$$">$$$</option>
             </select>
-            <select id="sortSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <select id="sortSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
               <option value="openFirst">Open First</option>
               <option value="newest">Newest</option>
               <option value="name">A–Z</option>
@@ -129,22 +135,23 @@
         </div>
 
         <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-          <button type="button" data-toggle="openNow" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition inline-flex items-center justify-center gap-1.5">
+          <button type="button" data-toggle="openNow" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition inline-flex items-center justify-center gap-1.5">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span><span>Open Now</span>
           </button>
-          <button type="button" data-toggle="delivery" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Delivery</button>
-          <button type="button" data-toggle="pickup" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Pickup</button>
-          <button type="button" data-toggle="driveThru" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Drive-Thru</button>
-          <button type="button" data-toggle="newOnly" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">New Spots</button>
-          <button type="button" data-toggle="favorites" class="filter-pill px-2 py-1.5 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Favorites ★</button>
+          <button type="button" data-toggle="delivery" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Delivery</button>
+          <button type="button" data-toggle="pickup" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Pickup</button>
+          <button type="button" data-toggle="driveThru" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Drive-Thru</button>
+          <button type="button" data-toggle="newOnly" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">New Spots</button>
+          <button type="button" data-toggle="favorites" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Favorites ★</button>
+        </div>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 text-xs text-stone-500 px-1">
         <span id="resultsSummary">Showing 0 spots</span>
         <div class="flex items-center gap-2.5">
-          <span id="citywideNote" class="text-[11px] text-stone-400"></span>
-          <button id="clearFiltersBtn" type="button" class="text-xs font-semibold text-brand-700 hover:text-brand-800 hidden">Reset</button>
+          <span id="citywideNote" class="text-[11px] text-stone-500 text-right"></span>
+          <button id="clearFiltersBtn" type="button" class="text-xs font-semibold text-zinc-900 underline underline-offset-2 hidden">Reset</button>
         </div>
       </div>
 
@@ -205,17 +212,17 @@
       <div class="braun-card rounded p-4 space-y-3">
         <div class="flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">Tracked Columbia Sources (10)</h2>
-            <p class="text-[11px] text-zinc-500 mt-0.5">Checked automatically on open to surface openings and filter out closures.</p>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">Sources</h2>
+            <p class="text-[11px] text-zinc-500 mt-0.5">OpenStreetMap and three local news sites are checked automatically once a day. The rest are reviewed by hand.</p>
           </div>
-          <button id="trackerSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 h-8 rounded bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition shrink-0">
+          <button id="trackerSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition shrink-0">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync</span>
           </button>
         </div>
 
-        <div id="liveFeedBanner" class="hidden rounded bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 space-y-1.5">
-          <div class="font-bold flex items-center gap-1.5"><i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-600"></i> Latest Local Headlines</div>
-          <ul id="liveFeedList" class="space-y-1 list-disc list-inside"></ul>
+        <div id="liveFeedBanner" class="hidden rounded braun-surface p-3 text-xs text-zinc-800 space-y-1.5">
+          <div class="font-bold text-zinc-900">Latest local headlines</div>
+          <ul id="liveFeedList" class="space-y-1.5"></ul>
         </div>
 
         <div id="sourcesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs"></div>
@@ -225,15 +232,16 @@
   </main>
 
   <!-- Detail Modal -->
-  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 p-4">
-    <div class="bg-white rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-stone-200 p-5 space-y-4">
+  <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/50 p-0 sm:p-4">
+    <div class="bg-white rounded-t-lg sm:rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-stone-200 p-5 space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
           <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
           <h2 id="modalTitle" class="text-xl font-extrabold text-stone-900"></h2>
-          <p id="modalSubtitle" class="text-xs text-stone-500 mt-0.5"></p>
+          <p id="modalSubtitle" class="text-xs text-stone-600 mt-0.5"></p>
+          <p id="modalRatingNote" class="text-[11px] text-stone-500 mt-0.5"></p>
         </div>
-        <button id="closeDetailModal" type="button" class="p-1.5 rounded text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+        <button id="closeDetailModal" type="button" aria-label="Close" class="w-10 h-10 -mr-2 -mt-2 inline-flex items-center justify-center rounded text-stone-500 hover:text-stone-800 hover:bg-stone-100 shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -249,6 +257,7 @@
         <div>
           <span class="font-bold text-stone-500 uppercase block mb-1">Delivery &amp; Pickup</span>
           <div id="modalApps" class="flex flex-wrap gap-1.5"></div>
+          <p id="modalAppsNote" class="hidden text-[11px] text-stone-500 mt-1.5">Estimated from map data. Check the app before ordering.</p>
         </div>
       </div>
 
@@ -278,20 +287,24 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded bg-stone-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
+    // auto: fetched by the server once a day. Manual: reviewed by hand when the curated list is updated.
     const SOURCES = [
-      { name: 'OpenStreetMap Overpass', role: 'Citywide live map of all 400–600+ CoMo food spots', url: 'https://www.openstreetmap.org/', feed: 'Live API' },
-      { name: 'Visit Columbia', role: 'Official citywide directory (319+ spots)', url: 'https://www.visitcolumbiamo.com/section/all-restaurants/', feed: 'WordPress API' },
-      { name: 'Savor Columbia', role: 'Locally owned restaurants & bars', url: 'https://www.savorcolumbia.com/restaurants-bars', feed: 'Directory' },
-      { name: 'Inside Columbia', role: 'New Restaurant Round-Up & closings', url: 'https://insidecolumbia.net/insider/sips-spirits/new-restaurant-round-up/', feed: 'WordPress API' },
-      { name: 'COMO Magazine', role: 'Monthly "Foodie News" openings & reversals', url: 'https://comomag.com/category/community/the-dish/', feed: 'WordPress API' },
-      { name: 'Discover The District', role: 'Downtown Columbia CID food & drink', url: 'https://directory.discoverthedistrict.com/category/food-drink/', feed: 'Directory' },
-      { name: 'CoMo Health Inspections', role: 'Boone County licensed permits & inspections', url: 'https://www.como.gov/health/environmental-health/inspections/', feed: 'Public DB' },
-      { name: '93.9 The Eagle', role: 'Local breaking closure & opening alerts', url: 'https://939theeagle.com/', feed: 'News' },
-      { name: 'The Maneater', role: 'Campus & downtown restaurant coverage', url: 'https://themaneater.com/', feed: 'News' },
-      { name: 'Google Maps', role: 'Live operating hours & permanently closed check', url: 'https://www.google.com/maps/search/restaurants+in+Columbia+MO', feed: 'Hours Check' }
+      { name: 'OpenStreetMap', role: 'Citywide map of CoMo food spots', url: 'https://www.openstreetmap.org/', auto: true },
+      { name: 'Inside Columbia', role: 'New Restaurant Round-Up & closings', url: 'https://insidecolumbia.net/insider/sips-spirits/new-restaurant-round-up/', auto: true },
+      { name: 'COMO Magazine', role: 'Monthly "Foodie News" openings & reversals', url: 'https://comomag.com/category/community/the-dish/', auto: true },
+      { name: 'Visit Columbia', role: 'Official citywide directory', url: 'https://www.visitcolumbiamo.com/section/all-restaurants/', auto: true },
+      { name: 'Savor Columbia', role: 'Locally owned restaurants & bars', url: 'https://www.savorcolumbia.com/restaurants-bars', auto: false },
+      { name: 'Discover The District', role: 'Downtown Columbia CID food & drink', url: 'https://directory.discoverthedistrict.com/category/food-drink/', auto: false },
+      { name: 'CoMo Health Inspections', role: 'Boone County licensed permits & inspections', url: 'https://www.como.gov/health/environmental-health/inspections/', auto: false },
+      { name: '93.9 The Eagle', role: 'Local breaking closure & opening alerts', url: 'https://939theeagle.com/', auto: false },
+      { name: 'The Maneater', role: 'Campus & downtown restaurant coverage', url: 'https://themaneater.com/', auto: false },
+      { name: 'Google Maps', role: 'Hours, ratings & permanently closed check', url: 'https://www.google.com/maps/search/restaurants+in+Columbia+MO', auto: false }
     ];
 
-    // Verified delivery/pickup app patterns for Columbia chains & local spots
+    // When the hand-entered ratings, hours and delivery apps were last checked. Update when you refresh the list.
+    const CURATED_AS_OF = 'Nov 2026';
+
+    // Typical delivery/pickup options for chains. Used to estimate options for map-only listings (shown as "likely").
     const CHAIN_APP_MAP = [
       { match: /mcdonald/i, apps: ['DoorDash', 'Uber Eats', 'Grubhub', 'Drive-Thru', 'Takeout'], price: '$' },
       { match: /taco bell/i, apps: ['DoorDash', 'Uber Eats', 'Grubhub', 'Drive-Thru', 'Takeout'], price: '$' },
@@ -587,7 +600,7 @@
       app: 'all',
       neighborhood: 'all',
       price: 'all',
-      sort: 'rating',
+      sort: 'openFirst',
       openNow: false,
       delivery: false,
       pickup: false,
@@ -641,6 +654,69 @@
       return 'Columbia, MO';
     }
 
+    const OSM_DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+    const WEEK_KEYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+    function expandOsmDays(spec) {
+      const days = [];
+      for (const token of spec.split(',')) {
+        if (token === 'PH' || token === 'SH') continue;
+        const [a, b] = token.split('-');
+        const i = OSM_DAYS.indexOf(a);
+        if (i < 0) return null;
+        if (b === undefined) { days.push(i); continue; }
+        const j = OSM_DAYS.indexOf(b);
+        if (j < 0) return null;
+        for (let k = i; ; k = (k + 1) % 7) { days.push(k); if (k === j) break; }
+      }
+      return days;
+    }
+
+    function to12h(hh, mm) {
+      const h = hh % 24;
+      return `${h % 12 || 12}:${String(mm).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+
+    // Converts common OpenStreetMap opening_hours ("Mo-Fr 11:00-21:00; Sa 10:00-22:00; Su off")
+    // into this app's { Mon: '11:00 AM–9:00 PM', ... } format. Returns {} when the pattern isn't understood,
+    // so the listing honestly shows "Hours unlisted" instead of guessing.
+    function parseOsmHours(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return {};
+      if (s === '24/7') return Object.fromEntries(WEEK_KEYS.map(k => [k, 'Open 24 hours']));
+      const out = {};
+      for (const rule of s.split(/\s*(?:;|\|\|)\s*/)) {
+        if (!rule || /^(PH|SH)\b/.test(rule)) continue;
+        let days = [0, 1, 2, 3, 4, 5, 6];
+        let rest = rule;
+        const dm = rule.match(/^([A-Z][a-z](?:[-,][A-Z][a-z])*)(?:\s+(.*))?$/);
+        if (dm) {
+          days = expandOsmDays(dm[1]);
+          if (!days) return {};
+          rest = (dm[2] || '').trim();
+        }
+        if (!rest) return {};
+        let value;
+        if (/^(off|closed)$/i.test(rest)) {
+          value = 'Closed';
+        } else if (/^00:00\s*-\s*24:00$/.test(rest)) {
+          value = 'Open 24 hours';
+        } else {
+          const parts = [];
+          for (const range of rest.split(/\s*,\s*/)) {
+            const t = range.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/);
+            if (!t) return {};
+            parts.push(`${to12h(+t[1], +t[2])}–${to12h(+t[3], +t[4])}`);
+          }
+          value = parts.join(', ');
+        }
+        for (const d of days) out[WEEK_KEYS[d]] = value;
+      }
+      if (Object.keys(out).length === 0) return {};
+      for (const k of WEEK_KEYS) if (!out[k]) out[k] = 'Closed';
+      return out;
+    }
+
     function inferAppsFromOsm(name, tags) {
       for (const entry of CHAIN_APP_MAP) {
         if (entry.match.test(name)) return { apps: [...entry.apps], price: entry.price };
@@ -653,17 +729,53 @@
       return { apps: Array.from(new Set(apps)), price: tags.amenity === 'fast_food' ? '$' : '$$' };
     }
 
+    // Turns the server's OpenStreetMap places into directory records.
+    function placesToRestaurants(places) {
+      return (places || []).filter(p => p && p.tags && p.tags.name).map(p => {
+        const t = p.tags;
+        const street = t['addr:street'] || '';
+        const num = t['addr:housenumber'] || '';
+        const address = [num && street ? `${num} ${street}` : street, 'Columbia, MO', t['addr:postcode'] || ''].filter(Boolean).join(', ');
+        const inferred = inferAppsFromOsm(t.name, t);
+        const kind = (t.amenity || t.shop || 'food').replace(/_/g, ' ');
+        return {
+          id: p.id,
+          name: t.name.trim(),
+          cuisine: mapOsmCuisine(t),
+          neighborhood: inferNeighborhood(p.lat, p.lon, street),
+          address: address || 'Columbia, MO',
+          phone: t.phone || t['contact:phone'] || '',
+          rating: null,
+          reviews: 0,
+          price: inferred.price,
+          status: p.isNew ? 'new' : 'open',
+          statusNote: p.isNew && p.firstSeen ? `First appeared on OpenStreetMap ${formatDay(p.firstSeen)}` : '',
+          apps: inferred.apps,
+          appsLikely: true,
+          sources: ['OpenStreetMap'],
+          website: t.website || t['contact:website'] || '',
+          mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' Columbia MO')}`,
+          description: t.description || (t.cuisine ? `Serves ${t.cuisine.replace(/;/g, ', ').replace(/_/g, ' ')}.` : `Columbia ${kind} spot.`),
+          hours: parseOsmHours(t.opening_hours)
+        };
+      });
+    }
+
+    function formatDay(isoDate) {
+      const d = new Date(isoDate + 'T12:00:00');
+      return isNaN(d) ? isoDate : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+
+    function readJson(key, fallback) {
+      try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch (e) { return fallback; }
+    }
+
     function loadPersistedState() {
-      try {
-        const savedOsm = JSON.parse(localStorage.getItem('como_eats_osm_v3') || '[]');
-        const savedCustom = JSON.parse(localStorage.getItem('como_eats_custom_v2') || '[]');
-        const savedClosedIds = JSON.parse(localStorage.getItem('como_eats_closed_v2') || '[]');
-        const savedFavs = JSON.parse(localStorage.getItem('como_eats_favs_v1') || '[]');
-        favorites = new Set(savedFavs);
-        mergeAllDatasets(savedOsm, savedCustom, new Set(savedClosedIds));
-      } catch (e) {
-        restaurants = INITIAL_RESTAURANTS.map(r => ({ ...r }));
-      }
+      try { localStorage.removeItem('como_eats_osm_v3'); } catch (e) {}  // old per-browser map cache
+      favorites = new Set(readJson('como_eats_favs_v1', []));
+      const feed = readJson('como_eats_feed_v1', null);
+      mergeAllDatasets(placesToRestaurants(feed && feed.places), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
+      return feed;
     }
 
     function mergeAllDatasets(osmList = [], customList = [], userClosedSet = new Set()) {
@@ -737,28 +849,70 @@
       return h * 60 + min;
     }
 
-    function getOpenStatus(restaurant, now = new Date()) {
-      if (restaurant.status === 'closed') return { isOpen: false, label: 'Closed', tone: 'red', todayHours: 'Permanently Closed' };
-      if (restaurant.status === 'coming_soon') return { isOpen: false, label: 'Coming Soon', tone: 'purple', todayHours: 'Opening TBA' };
-      const dayKey = DAY_KEYS[now.getDay()];
-      const hoursStr = restaurant.hours && restaurant.hours[dayKey];
-      if (!hoursStr) return { isOpen: null, label: 'Hours Unlisted', tone: 'stone', todayHours: 'Check Google Maps' };
-      if (hoursStr.toLowerCase() === 'closed') return { isOpen: false, label: 'Closed Today', tone: 'red', todayHours: 'Closed' };
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const ranges = hoursStr.split(',').map(s => s.trim());
-      for (const range of ranges) {
+    // Opening ranges for one day in minutes from midnight; an end past 1440 runs into the next day.
+    // Returns null when hours aren't listed for that day, [] when closed.
+    function dayRanges(restaurant, dayIndex) {
+      const str = restaurant.hours && restaurant.hours[DAY_KEYS[dayIndex]];
+      if (!str) return null;
+      if (str.toLowerCase() === 'closed') return [];
+      if (str === 'Open 24 hours') return [{ start: 0, end: 24 * 60 }];
+      const ranges = [];
+      for (const range of str.split(',')) {
         const parts = range.split('–');
         if (parts.length !== 2) continue;
         const start = parseTimeToMinutes(parts[0]);
         let end = parseTimeToMinutes(parts[1]);
         if (start === null || end === null) continue;
         if (end <= start) end += 24 * 60;
-        const checkMins = nowMins < start && end > 24 * 60 ? nowMins + 24 * 60 : nowMins;
-        if (checkMins >= start && checkMins < end) {
-          return { isOpen: true, label: 'Open Now', tone: 'emerald', todayHours: hoursStr };
+        ranges.push({ start, end });
+      }
+      return ranges;
+    }
+
+    function shortTime(mins) {
+      const m = ((mins % 1440) + 1440) % 1440;
+      const h = Math.floor(m / 60), mm = m % 60;
+      if (m === 0) return 'midnight';
+      return `${h % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${h >= 12 ? 'PM' : 'AM'}`;
+    }
+
+    // isOpen: true / false / null (unknown). detail: "Closes 9 PM", "Opens Tue 11 AM", etc.
+    function getOpenStatus(restaurant, now = new Date()) {
+      if (restaurant.status === 'closed') return { isOpen: false, label: 'Closed', detail: 'Permanently', tone: 'red' };
+      if (restaurant.status === 'coming_soon') return { isOpen: false, label: 'Coming soon', detail: '', tone: 'purple' };
+      const today = now.getDay();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const todayR = dayRanges(restaurant, today);
+      if (todayR === null) return { isOpen: null, label: 'Hours unlisted', detail: '', tone: 'stone' };
+
+      // Still open from last night (e.g. Friday 11 AM–2 AM, checked at 1 AM Saturday)
+      const yesterdayR = dayRanges(restaurant, (today + 6) % 7) || [];
+      let closesAt = null;
+      for (const y of yesterdayR) {
+        if (y.end > 1440 && nowMins < y.end - 1440) closesAt = y.end - 1440;
+      }
+      for (const t of todayR) {
+        if (nowMins >= t.start && nowMins < t.end) closesAt = Math.max(closesAt ?? 0, t.end);
+      }
+      if (closesAt !== null) {
+        if (todayR.length === 1 && todayR[0].start === 0 && todayR[0].end === 1440) {
+          return { isOpen: true, label: 'Open', detail: 'Open 24 hours', tone: 'emerald' };
+        }
+        const soon = closesAt - nowMins <= 60;
+        return { isOpen: true, label: soon ? 'Closing soon' : 'Open', detail: `Closes ${shortTime(closesAt)}`, tone: soon ? 'amber' : 'emerald' };
+      }
+
+      const laterToday = todayR.filter(t => t.start > nowMins).sort((a, b) => a.start - b.start)[0];
+      if (laterToday) return { isOpen: false, label: 'Closed', detail: `Opens ${shortTime(laterToday.start)}`, tone: 'red' };
+      for (let i = 1; i <= 7; i++) {
+        const d = (today + i) % 7;
+        const next = (dayRanges(restaurant, d) || []).sort((a, b) => a.start - b.start)[0];
+        if (next) {
+          const when = i === 1 ? 'tomorrow' : DAY_KEYS[d];
+          return { isOpen: false, label: todayR.length ? 'Closed' : 'Closed today', detail: `Opens ${when} ${shortTime(next.start)}`, tone: 'red' };
         }
       }
-      return { isOpen: false, label: 'Closed Now', tone: 'red', todayHours: hoursStr };
+      return { isOpen: false, label: 'Closed', detail: '', tone: 'red' };
     }
 
     function hasDelivery(r) {
@@ -781,154 +935,80 @@
       'Dine-In Only': '<svg viewBox="0 0 16 16" class="w-3 h-3 shrink-0 text-zinc-400" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3v4a1.5 1.5 0 0 0 3 0V3M6.5 3v10M11 3v10M11 3c1.2.8 1.5 2.2 1.5 3.5H11"/></svg>'
     };
 
-    function renderAppBadges(apps) {
+    function renderAppBadges(apps, { max = Infinity, likely = false } = {}) {
       const list = (apps && apps.length) ? apps : ['Dine-In Only'];
-      return list.map(a => {
+      const shown = list.slice(0, max);
+      const extra = list.length - shown.length;
+      return shown.map(a => {
         const icon = APP_ICONS[a] || '';
-        return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[#e4e2dc] bg-[#f9f8f5] text-[10px] font-medium text-zinc-700 leading-none">${icon}<span>${escapeHtml(a)}</span></span>`;
-      }).join('');
+        return `<span class="inline-flex items-center gap-1 px-1.5 py-1 rounded border border-[#e4e2dc] bg-[#f9f8f5] text-[11px] font-medium text-zinc-700 leading-none">${icon}<span>${escapeHtml(a)}</span></span>`;
+      }).join('')
+        + (extra > 0 ? `<span class="text-[11px] font-medium text-zinc-500">+${extra}</span>` : '')
+        + (likely ? '<span class="text-[11px] text-zinc-500 italic">likely</span>' : '');
     }
+
+    const TONE_DOT = { emerald: 'bg-emerald-500', amber: 'bg-amber-500', purple: 'bg-purple-500', red: 'bg-rose-500', stone: 'bg-stone-400' };
+    const TONE_TEXT = { emerald: 'text-emerald-700', amber: 'text-amber-700', purple: 'text-purple-700', red: 'text-rose-700', stone: 'text-stone-600' };
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    async function fetchOverpassColumbia() {
-      const query = `[out:json][timeout:15];(node["amenity"="restaurant"](38.86,-92.44,39.03,-92.22);way["amenity"="restaurant"](38.86,-92.44,39.03,-92.22);node["amenity"="fast_food"](38.86,-92.44,39.03,-92.22);way["amenity"="fast_food"](38.86,-92.44,39.03,-92.22);node["amenity"="cafe"](38.86,-92.44,39.03,-92.22);way["amenity"="cafe"](38.86,-92.44,39.03,-92.22);node["amenity"="bar"](38.86,-92.44,39.03,-92.22);node["amenity"="ice_cream"](38.86,-92.44,39.03,-92.22);node["shop"="bakery"](38.86,-92.44,39.03,-92.22););out center tags;`;
-      const mirrors = [
-        'https://overpass-api.de/api/interpreter',
-        'https://overpass.kumi.systems/api/interpreter',
-        'https://overpass.private.coffee/api/interpreter'
-      ];
-      for (const url of mirrors) {
-        try {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 12000);
-          const res = await fetch(url + '?data=' + encodeURIComponent(query), {
-            method: 'GET',
-            signal: ctrl.signal
-          });
-          clearTimeout(timer);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (data && Array.isArray(data.elements)) {
-            return data.elements
-              .filter(el => el.tags && el.tags.name)
-              .map(el => {
-                const t = el.tags;
-                const lat = el.lat || (el.center && el.center.lat);
-                const lon = el.lon || (el.center && el.center.lon);
-                const street = t['addr:street'] || '';
-                const num = t['addr:housenumber'] || '';
-                const zip = t['addr:postcode'] || '';
-                const address = [num && street ? `${num} ${street}` : street, 'Columbia, MO', zip].filter(Boolean).join(', ');
-                const inferred = inferAppsFromOsm(t.name, t);
-                return {
-                  id: `osm-${el.type}-${el.id}`,
-                  name: t.name.trim(),
-                  cuisine: mapOsmCuisine(t),
-                  neighborhood: inferNeighborhood(lat, lon, street),
-                  address: address || 'Columbia, MO',
-                  phone: t.phone || t['contact:phone'] || '',
-                  rating: null,
-                  reviews: 0,
-                  price: inferred.price,
-                  status: 'open',
-                  apps: inferred.apps,
-                  sources: ['OpenStreetMap'],
-                  website: t.website || t['contact:website'] || '',
-                  mapUrl: lat && lon
-                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' Columbia MO')}`
-                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' Columbia MO')}`,
-                  description: t.description || (t.cuisine ? `Serves ${t.cuisine.replace(/;/g, ', ').replace(/_/g, ' ')}.` : `Columbia ${ (t.amenity || t.shop || 'food').replace(/_/g, ' ') } spot.`),
-                  hours: t.opening_hours ? { Mon: t.opening_hours, Tue: t.opening_hours, Wed: t.opening_hours, Thu: t.opening_hours, Fri: t.opening_hours, Sat: t.opening_hours, Sun: t.opening_hours } : {}
-                };
-              });
-          }
-        } catch (err) {}
-      }
-      return null;
-    }
-
-    async function syncSourcesOnOpen() {
+    // Loads the daily data from api.php (served by williamcunningham.me). Falls back to the last copy
+    // saved in this browser, then to the hand-curated list, if the server can't be reached.
+    async function syncSourcesOnOpen(force = false) {
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncStatusText');
       const note = document.getElementById('citywideNote');
-      dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
-      txt.textContent = 'Pulling all CoMo spots...';
+      dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
+      txt.textContent = 'Updating...';
 
-      // 1. Live WordPress news feeds + 2. Full-city Overpass map query in parallel
-      const wpEndpoints = [
-        { name: 'Inside Columbia', url: 'https://insidecolumbia.net/wp-json/wp/v2/posts?search=restaurant&per_page=4' },
-        { name: 'COMO Magazine', url: 'https://comomag.com/wp-json/wp/v2/posts?search=Foodie+News&per_page=3' },
-        { name: 'Visit Columbia', url: 'https://www.visitcolumbiamo.com/wp-json/wp/v2/posts?per_page=3' }
-      ];
+      let feed = null;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 45000);
+        const res = await fetch('api.php' + (force ? '?refresh=1' : ''), { signal: ctrl.signal, cache: 'no-store' });
+        clearTimeout(timer);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.places)) feed = data;
+        }
+      } catch (err) {}
 
-      const liveItems = [];
-      const [osmResults] = await Promise.all([
-        fetchOverpassColumbia(),
-        ...wpEndpoints.map(async ep => {
-          try {
-            const ctrl = new AbortController();
-            const timer = setTimeout(() => ctrl.abort(), 5000);
-            const res = await fetch(ep.url, { signal: ctrl.signal });
-            clearTimeout(timer);
-            if (res.ok) {
-              const posts = await res.json();
-              if (Array.isArray(posts)) {
-                for (const p of posts.slice(0, 3)) {
-                  const title = (p.title && p.title.rendered ? p.title.rendered : '')
-                    .replace(/&#8217;/g, "'").replace(/&#8211;/g, '–').replace(/&#038;/g, '&').replace(/<[^>]+>/g, '');
-                  if (title && p.link) {
-                    liveItems.push({ source: ep.name, title, link: p.link, date: (p.date || '').slice(0, 10) });
-                  }
-                }
-              }
-            }
-          } catch (err) {}
-        })
-      ]);
-
-      if (osmResults && osmResults.length > 0) {
-        try {
-          const prevIds = new Set(JSON.parse(localStorage.getItem('como_eats_osm_v3') || '[]').map(x => x.id));
-          if (prevIds.size > 0) {
-            for (const o of osmResults) {
-              if (!prevIds.has(o.id)) {
-                o.status = 'new';
-                o.statusNote = 'Newly spotted on OpenStreetMap';
-              }
-            }
-          }
-          localStorage.setItem('como_eats_osm_v3', JSON.stringify(osmResults));
-          const savedCustom = JSON.parse(localStorage.getItem('como_eats_custom_v2') || '[]');
-          const savedClosedIds = JSON.parse(localStorage.getItem('como_eats_closed_v2') || '[]');
-          mergeAllDatasets(osmResults, savedCustom, new Set(savedClosedIds));
-          populateDropdowns();
-          renderDirectory();
-          renderTracker();
-        } catch (e) {}
+      if (feed) {
+        try { localStorage.setItem('como_eats_feed_v1', JSON.stringify(feed)); } catch (e) {}
+      } else {
+        feed = readJson('como_eats_feed_v1', null);
       }
+
+      mergeAllDatasets(placesToRestaurants(feed && feed.places), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
+      populateDropdowns();
+      renderDirectory();
+      renderTracker();
+      renderHeadlines(feed ? feed.headlines : []);
 
       const activeTotal = restaurants.filter(r => r.status !== 'closed').length;
-      const nowTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      txt.textContent = `${activeTotal} spots • Synced ${nowTime}`;
-      note.textContent = osmResults
-        ? `Live map synced (${osmResults.length})`
-        : 'Cached directory';
+      const updated = feed && (feed.placesUpdated || feed.updated);
+      if (feed && feed.places.length) {
+        const when = new Date(updated);
+        const label = isNaN(when) ? '' : ` • Map data ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        txt.textContent = `${activeTotal} spots${label}`;
+        note.textContent = `Curated list checked ${CURATED_AS_OF}`;
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400 shrink-0';
+        txt.textContent = `${activeTotal} spots • Curated list only`;
+        note.textContent = `Map data unavailable • Curated ${CURATED_AS_OF}`;
+      }
+      if (force) showToast(feed ? 'Updated.' : 'Could not reach the server. Showing saved data.');
+    }
 
+    function renderHeadlines(items) {
       const banner = document.getElementById('liveFeedBanner');
       const list = document.getElementById('liveFeedList');
-      if (liveItems.length > 0) {
-        list.innerHTML = '';
-        for (const item of liveItems) {
-          const li = document.createElement('li');
-          li.innerHTML = `<span class="font-semibold">[${escapeHtml(item.source)}]</span> <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-emerald-700">${escapeHtml(item.title)}</a> <span class="text-emerald-700/80">(${escapeHtml(item.date)})</span>`;
-          list.appendChild(li);
-        }
-        banner.classList.remove('hidden');
-      }
+      if (!items || items.length === 0) { banner.classList.add('hidden'); return; }
+      list.innerHTML = items.map(item => `<li><span class="font-semibold">${escapeHtml(item.source)}:</span> <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-zinc-600">${escapeHtml(item.title)}</a>${item.date ? ` <span class="text-zinc-500">(${escapeHtml(formatDay(item.date))})</span>` : ''}</li>`).join('');
+      banner.classList.remove('hidden');
     }
 
     function populateDropdowns() {
@@ -1012,6 +1092,9 @@
 
       const hasAnyFilter = filters.search || filters.cuisine !== 'all' || filters.app !== 'all' || filters.neighborhood !== 'all' || filters.price !== 'all' || filters.openNow || filters.delivery || filters.pickup || filters.driveThru || filters.newOnly || filters.favorites;
       document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasAnyFilter);
+      const activeFilterCount = ['cuisine', 'app', 'neighborhood', 'price'].filter(k => filters[k] !== 'all').length
+        + ['openNow', 'delivery', 'pickup', 'driveThru', 'newOnly', 'favorites'].filter(k => filters[k]).length;
+      document.getElementById('filtersToggleLabel').textContent = activeFilterCount ? `Filters (${activeFilterCount})` : 'Filters';
 
       const cardsGrid = document.getElementById('cardsGrid');
       const emptyState = document.getElementById('emptyState');
@@ -1028,30 +1111,29 @@
       cardsGrid.innerHTML = visible.map(r => {
         const st = getOpenStatus(r, now);
         const isFav = favorites.has(r.id);
-        const dotColor = st.tone === 'emerald' ? 'bg-emerald-500' : st.tone === 'purple' ? 'bg-purple-500' : st.tone === 'red' ? 'bg-rose-400' : 'bg-stone-300';
-        const statusTextColor = st.tone === 'emerald' ? 'text-emerald-700' : st.tone === 'purple' ? 'text-purple-700' : st.tone === 'red' ? 'text-rose-600' : 'text-stone-500';
         return `
           <article class="bg-white rounded border border-stone-200 p-3.5 hover:border-stone-300 hover:shadow-sm transition flex flex-col justify-between gap-2.5">
             <div class="space-y-1">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <div class="flex items-center gap-1.5 truncate">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotColor}"></span>
-                  <span class="font-semibold ${statusTextColor}">${escapeHtml(st.label)}</span>
-                  ${r.status === 'new' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-100 text-brand-700">NEW</span>' : ''}
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0 ${TONE_DOT[st.tone]}"></span>
+                  <span class="font-semibold ${TONE_TEXT[st.tone]} shrink-0">${escapeHtml(st.label)}</span>
+                  ${st.detail ? `<span class="text-stone-600 truncate">· ${escapeHtml(st.detail)}</span>` : ''}
+                  ${r.status === 'new' ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-100 text-brand-800 shrink-0">NEW</span>' : ''}
                 </div>
-                <div class="flex items-center gap-2 shrink-0">
-                  <span class="text-[11px] font-medium text-stone-400">${escapeHtml(r.price || '$$')}</span>
-                  <button type="button" data-fav="${escapeHtml(r.id)}" class="text-sm leading-none ${isFav ? 'text-amber-500' : 'text-stone-300 hover:text-stone-400'}" title="Favorite">★</button>
+                <div class="flex items-center gap-1 shrink-0 -mr-1.5">
+                  <span class="text-xs font-medium text-stone-500">${escapeHtml(r.price || '$$')}</span>
+                  <button type="button" data-fav="${escapeHtml(r.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Remove from favorites' : 'Add to favorites'}" class="w-8 h-8 inline-flex items-center justify-center text-base leading-none ${isFav ? 'text-amber-500' : 'text-stone-300 hover:text-stone-500'}">★</button>
                 </div>
               </div>
 
-              <h3 class="text-sm font-bold text-stone-900 leading-snug cursor-pointer hover:text-brand-600 truncate" data-open="${escapeHtml(r.id)}">${escapeHtml(r.name)}</h3>
-              <p class="text-xs text-stone-500 truncate">${escapeHtml(r.cuisine)} · ${escapeHtml(r.neighborhood)}</p>
+              <h3 class="text-sm font-bold text-stone-900 leading-snug truncate"><button type="button" class="hover:text-brand-700 text-left truncate max-w-full" data-open="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button></h3>
+              <p class="text-xs text-stone-600 truncate">${escapeHtml(r.cuisine)} · ${escapeHtml(r.neighborhood)}</p>
             </div>
 
-            <div class="pt-2 border-t border-[#eceae4] flex items-center justify-between gap-2 text-[11px]">
-              <div class="flex flex-wrap items-center gap-1 min-w-0">${renderAppBadges(r.apps)}</div>
-              <button type="button" data-open="${escapeHtml(r.id)}" class="shrink-0 font-semibold text-zinc-700 hover:text-brand-600">Info →</button>
+            <div class="pt-2 border-t border-[#eceae4] flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1 min-w-0">${renderAppBadges(r.apps, { max: 3, likely: r.appsLikely })}</div>
+              <button type="button" data-open="${escapeHtml(r.id)}" class="shrink-0 h-8 px-1 text-xs font-semibold text-zinc-800 hover:text-brand-700">Info →</button>
             </div>
           </article>
         `;
@@ -1074,7 +1156,8 @@
       document.getElementById('sourcesGrid').innerHTML = SOURCES.map(s => `
         <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="flex flex-col justify-between gap-1 p-2.5 rounded braun-surface hover:border-zinc-400 transition">
           <div class="font-semibold text-zinc-900 truncate">${escapeHtml(s.name)}</div>
-          <div class="text-[10px] text-zinc-500 uppercase tracking-wider">${escapeHtml(s.feed)}</div>
+          <div class="text-[11px] text-zinc-500 leading-snug">${escapeHtml(s.role)}</div>
+          <div class="text-[11px] font-semibold ${s.auto ? 'text-zinc-900' : 'text-zinc-500'}">${s.auto ? 'Auto · daily' : 'Manual'}</div>
         </a>
       `).join('');
 
@@ -1100,37 +1183,57 @@
       modalRestaurantId = id;
       const st = getOpenStatus(r);
       document.getElementById('modalTitle').textContent = r.name;
-      document.getElementById('modalSubtitle').textContent = `${r.cuisine} • ${r.neighborhood} • ${r.price || '$$'}${r.rating ? ` • ★ ${r.rating.toFixed(1)} (${r.reviews} reviews)` : ''}`;
+      document.getElementById('modalSubtitle').textContent = `${r.cuisine} • ${r.neighborhood} • ${r.price || '$$'}${r.rating ? ` • ★ ${r.rating.toFixed(1)} (${r.reviews.toLocaleString()} reviews)` : ''}`;
+      document.getElementById('modalRatingNote').textContent = r.rating ? `Rating from Google Maps as of ${CURATED_AS_OF}` : '';
       document.getElementById('modalDesc').textContent = r.description;
       document.getElementById('modalAddress').textContent = r.address || 'Columbia, MO';
       document.getElementById('modalPhone').textContent = r.phone || 'No phone listed';
 
       const badges = [
-        `<span class="px-2 py-0.5 rounded text-xs font-bold ${st.isOpen ? 'bg-emerald-100 text-emerald-800' : st.tone === 'purple' ? 'bg-purple-100 text-purple-800' : 'bg-stone-100 text-stone-700'}">${escapeHtml(st.label)}</span>`,
+        `<span class="px-2 py-0.5 rounded text-xs font-bold ${st.tone === 'emerald' ? 'bg-emerald-100 text-emerald-800' : st.tone === 'amber' ? 'bg-amber-100 text-amber-800' : st.tone === 'purple' ? 'bg-purple-100 text-purple-800' : 'bg-stone-100 text-stone-700'}">${escapeHtml(st.label)}${st.detail ? ' · ' + escapeHtml(st.detail) : ''}</span>`,
         ...r.sources.map(s => `<span class="px-2 py-0.5 rounded text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200">${escapeHtml(s)}</span>`)
       ];
       document.getElementById('modalBadges').innerHTML = badges.join('');
-      document.getElementById('modalApps').innerHTML = (r.apps.length ? r.apps : ['Closed']).map(a => `<span class="px-2 py-0.5 rounded text-xs font-semibold bg-stone-100 text-stone-700 border border-stone-200">${escapeHtml(a)}</span>`).join('');
+      document.getElementById('modalApps').innerHTML = r.apps.length ? renderAppBadges(r.apps) : '<span class="text-xs text-stone-600">None</span>';
+      document.getElementById('modalAppsNote').classList.toggle('hidden', !r.appsLikely);
 
-      document.getElementById('modalHours').innerHTML = DAY_KEYS.map(d => {
-        const val = (r.hours && r.hours[d]) || 'Check Google Maps';
-        return `<div class="flex justify-between gap-2"><span class="font-semibold text-stone-600">${d}:</span><span class="truncate">${escapeHtml(val)}</span></div>`;
-      }).join('');
+      const todayKey = DAY_KEYS[new Date().getDay()];
+      const hasHours = r.hours && Object.keys(r.hours).length > 0;
+      document.getElementById('modalHours').innerHTML = hasHours
+        ? WEEK_KEYS.map(d => {
+            const val = r.hours[d] || 'Not listed';
+            const isToday = d === todayKey;
+            return `<div class="flex justify-between gap-2 ${isToday ? 'font-bold text-stone-900' : ''}"><span class="${isToday ? '' : 'font-semibold text-stone-600'}">${d}${isToday ? ' (today)' : ''}</span><span class="text-right">${escapeHtml(val)}</span></div>`;
+          }).join('')
+        : '<p class="text-stone-600">Hours not listed. Check Google Maps.</p>';
 
       document.getElementById('modalMapsLink').href = r.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ' Columbia MO')}`;
       const siteLink = document.getElementById('modalSiteLink');
       if (r.website) { siteLink.href = r.website; siteLink.classList.remove('hidden'); } else { siteLink.classList.add('hidden'); }
 
       updateModalActionBtns(r);
+      lastFocus = document.activeElement;
       const modal = document.getElementById('detailModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
       lucide.createIcons();
+      document.getElementById('closeDetailModal').focus();
+    }
+
+    let lastFocus = null;
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      if (modal.classList.contains('hidden')) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus();
     }
 
     function updateModalActionBtns(r) {
       document.getElementById('modalFavBtn').innerHTML = `<span>${favorites.has(r.id) ? '★ Favorited' : '☆ Favorite'}</span>`;
-      document.getElementById('modalFlagClosedBtn').textContent = r.status === 'closed' ? 'Restore to Active' : 'Mark Closed';
+      document.getElementById('modalFlagClosedBtn').textContent = r.status === 'closed' ? 'Restore (this device)' : 'Mark closed (this device)';
     }
 
     function showToast(msg) {
@@ -1169,6 +1272,7 @@
           btn.classList.toggle('border-stone-900', filters[key]);
           btn.classList.toggle('bg-white', !filters[key]);
           btn.classList.toggle('text-stone-700', !filters[key]);
+          btn.setAttribute('aria-pressed', String(filters[key]));
           onFilterChange();
         });
       });
@@ -1193,6 +1297,7 @@
         document.querySelectorAll('.filter-pill').forEach(btn => {
           btn.classList.remove('bg-stone-900', 'text-white', 'border-stone-900');
           btn.classList.add('bg-white', 'text-stone-700');
+          btn.setAttribute('aria-pressed', 'false');
         });
         onFilterChange();
       }
@@ -1240,9 +1345,17 @@
         if (openBtn) openDetailModal(openBtn.dataset.open);
       });
 
-      document.getElementById('closeDetailModal').addEventListener('click', () => {
-        document.getElementById('detailModal').classList.add('hidden');
-        document.getElementById('detailModal').classList.remove('flex');
+      document.getElementById('closeDetailModal').addEventListener('click', closeDetailModal);
+      document.getElementById('detailModal').addEventListener('click', e => {
+        if (e.target.id === 'detailModal') closeDetailModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeDetailModal();
+      });
+      document.getElementById('filtersToggle').addEventListener('click', () => {
+        const panel = document.getElementById('filterPanel');
+        const open = panel.classList.toggle('hidden') === false;
+        document.getElementById('filtersToggle').setAttribute('aria-expanded', String(open));
       });
       document.getElementById('modalFavBtn').addEventListener('click', () => {
         const r = restaurants.find(x => x.id === modalRestaurantId);
@@ -1261,13 +1374,12 @@
         populateDropdowns();
         renderDirectory();
         renderTracker();
-        document.getElementById('detailModal').classList.add('hidden');
-        document.getElementById('detailModal').classList.remove('flex');
-        showToast(r.status === 'closed' ? `Moved "${r.name}" to Closed.` : `Restored "${r.name}" to Directory.`);
+        closeDetailModal();
+        showToast(r.status === 'closed' ? `Moved "${r.name}" to Closed on this device.` : `Restored "${r.name}" to the directory.`);
       });
 
-      document.getElementById('syncBtn').addEventListener('click', syncSourcesOnOpen);
-      document.getElementById('trackerSyncBtn').addEventListener('click', syncSourcesOnOpen);
+      document.getElementById('syncBtn').addEventListener('click', () => syncSourcesOnOpen(true));
+      document.getElementById('trackerSyncBtn').addEventListener('click', () => syncSourcesOnOpen(true));
 
     });
   </script>
