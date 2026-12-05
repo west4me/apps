@@ -1,6 +1,7 @@
 # apps
 
-Web tools for the QA team. Each tool lives in its own folder under `tools/`.
+Web tools hosted at https://williamcunningham.me/apps/
 
-Deploys to cPanel via Git Version Control using `.cpanel.yml`
-(copies `index.html` and `tools/` into `~/public_html/apps/`).
+Each tool lives in its own top-level folder (e.g. `como-eats/`) and is served at
+`williamcunningham.me/apps/<folder>/`. A cPanel cron job pulls this repo every
+5 minutes and copies it into `~/public_html/williamcunningham/apps/`.
