@@ -27,3 +27,5 @@ On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a si
 It downloads the repo zip and writes the files into `public_html/williamcunningham/apps/`.
 The shared secret lives in `~/.apps-deploy-secret` on the server, outside the website.
 An hourly cron job does the same copy as a backup. Each run writes `~/deploy.log`.
+
+Webhook check: 2026-12-06 08:14
