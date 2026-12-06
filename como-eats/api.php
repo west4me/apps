@@ -359,7 +359,7 @@ function parse_vc_detail(string $html): array
  * Matches restaurant names to Visit Columbia listings and reads those listing pages,
  * a batch per refresh, re-reading each about once a month.
  */
-function update_vc_details(array $names, array $seen, string $today, ?callable $fetchSlugs = null, ?callable $fetchDetail = null): array
+function update_vc_details(array $names, array $seen, string $today, ?callable $fetchSlugs = null, ?callable $fetchDetail = null, array $listedSlugs = []): array
 {
     $fetchSlugs  = $fetchSlugs  ?? 'fetch_vc_slugs';
     $fetchDetail = $fetchDetail ?? 'fetch_vc_detail';
@@ -370,6 +370,8 @@ function update_vc_details(array $names, array $seen, string $today, ?callable $
         if ($slugs) { $seen['vcSlugs'] = $slugs; $seen['vcSlugsDate'] = $today; }
     }
     $known = array_flip($seen['vcSlugs'] ?? []);
+    // Slugs read straight off their restaurant directory page are real even if the sitemap lags behind.
+    foreach ($listedSlugs as $slug) $known[$slug] = true;
     $details = $seen['vcDetails'] ?? [];
 
     // $names maps a name to true when we have no website for it yet; those are read first.
@@ -404,6 +406,7 @@ function update_vc_details(array $names, array $seen, string $today, ?callable $
         if (($d['website'] ?? '') === '' && $desc === '') continue;
         $public[$slug] = ['name' => $d['name'] ?? '', 'website' => $d['website'] ?? '', 'description' => $desc, 'url' => $d['url'] ?? "https://www.visitcolumbiamo.com/directory/$slug/"];
     }
+    $seen['vcStats'] = ['sitemapSlugs' => count($seen['vcSlugs'] ?? []), 'pagesRead' => count($details), 'readThisRun' => $done, 'waiting' => max(0, count($queue) - $done)];
     return [$public, $seen];
 }
 
@@ -448,7 +451,7 @@ function rebuild(string $dir, ?array $previous): ?string
         if ($n !== '' && !isset($names[$n])) $names[$n] = !$realSite($p['tags']['website'] ?? $p['tags']['contact:website'] ?? '');
     }
     foreach ($vcListings as $l) $names[$l['slug']] = true;
-    [$vcDetails, $seen] = update_vc_details($names, $seen, $today);
+    [$vcDetails, $seen] = update_vc_details($names, $seen, $today, null, null, array_column($vcListings, 'slug'));
     write_atomic($seenFile, json_encode($seen, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $headlines = fetch_headlines();
     if (!$headlines && !empty($previous['headlines'])) $headlines = $previous['headlines'];
@@ -461,6 +464,7 @@ function rebuild(string $dir, ?array $previous): ?string
         'vcOk'         => $vcFresh !== null && count($vcFresh) > 0,
         'visitColumbia'=> $vcListings,
         'vcDetails'    => (object) $vcDetails,
+        'vcStats'      => $seen['vcStats'] ?? null,
         'headlines'    => $headlines,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     write_atomic("$dir/data.json", $payload);
