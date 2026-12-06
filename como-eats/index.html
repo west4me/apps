@@ -684,7 +684,9 @@
     // into this app's { Mon: '11:00 AM–9:00 PM', ... } format. Returns {} when the pattern isn't understood,
     // so the listing honestly shows "Hours unlisted" instead of guessing.
     function parseOsmHours(raw) {
-      const s = String(raw || '').trim();
+      let s = String(raw || '').trim()
+        .replace(/\b(mo|tu|we|th|fr|sa|su)\b/gi, d => d[0].toUpperCase() + d[1].toLowerCase())
+        .replace(/,\s*(?=(?:Mo|Tu|We|Th|Fr|Sa|Su)\b)/g, '; ');
       if (!s) return {};
       if (s === '24/7') return Object.fromEntries(WEEK_KEYS.map(k => [k, 'Open 24 hours']));
       const out = {};
@@ -741,6 +743,7 @@
         const address = [num && street ? `${num} ${street}` : street, 'Columbia, MO', t['addr:postcode'] || ''].filter(Boolean).join(', ');
         const inferred = inferAppsFromOsm(t.name, t);
         const kind = (t.amenity || t.shop || 'food').replace(/_/g, ' ');
+        const osmClosed = /^(closed|off)$/i.test(String(t.opening_hours || '').trim());
         return {
           id: p.id,
           name: t.name.trim(),
@@ -751,8 +754,8 @@
           rating: null,
           reviews: 0,
           price: inferred.price,
-          status: p.isNew ? 'new' : 'open',
-          statusNote: p.isNew && p.firstSeen ? `First appeared on OpenStreetMap ${formatDay(p.firstSeen)}` : '',
+          status: osmClosed ? 'closed' : (p.isNew ? 'new' : 'open'),
+          statusNote: osmClosed ? 'Marked closed on OpenStreetMap' : (p.isNew && p.firstSeen ? `First appeared on OpenStreetMap ${formatDay(p.firstSeen)}` : ''),
           apps: inferred.apps,
           appsLikely: true,
           sources: ['OpenStreetMap'],
@@ -813,6 +816,19 @@
       return feed;
     }
 
+    // Name used for matching: drops "(Downtown)"-style location notes and trailing "LLC".
+    function matchName(name) {
+      return normalizeKey(String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\b(llc|inc)\b\.?/gi, ' '));
+    }
+
+    // "booches" matches "booches billiard hall"; "flat branch pub" matches "flat branch pub brewing".
+    function namesMatch(a, b) {
+      if (!a || !b) return false;
+      if (a === b) return true;
+      const [short, long] = a.length <= b.length ? [a, b] : [b, a];
+      return short.length >= 5 && long.startsWith(short + ' ');
+    }
+
     function houseNumber(address) {
       const m = String(address || '').match(/^\s*(\d+)/);
       return m ? m[1] : null;
@@ -824,22 +840,17 @@
     function mergeAllDatasets(feedList = [], customList = [], userClosedSet = new Set()) {
       const records = INITIAL_RESTAURANTS.map(r => ({ ...r, sources: [...r.sources] }));
       const curatedIds = new Set(records.map(r => r.id));
-      const byName = new Map();
-      for (const r of records) {
-        const k = normalizeKey(r.name);
-        if (!byName.has(k)) byName.set(k, []);
-        byName.get(k).push(r);
-      }
+      const keyed = records.map(r => ({ key: matchName(r.name), rec: r }));
 
       for (const o of feedList) {
         if (!o || !o.name || isConfirmedClosed(o.name)) continue;
-        const norm = normalizeKey(o.name);
-        const candidates = byName.get(norm) || [];
-        const existing = candidates.find(c => {
-          if (curatedIds.has(c.id)) return true;
-          const a = houseNumber(c.address), b = houseNumber(o.address);
-          return !a || !b || a === b;
-        });
+        const key = matchName(o.name);
+        const b = houseNumber(o.address);
+        // Prefer a same-address match, then a match where either side has no street number.
+        const sameName = keyed.filter(k => namesMatch(k.key, key));
+        const existingEntry = sameName.find(k => b && houseNumber(k.rec.address) === b)
+          || sameName.find(k => !b || !houseNumber(k.rec.address));
+        const existing = existingEntry && existingEntry.rec;
         if (existing) {
           for (const src of o.sources) if (!existing.sources.includes(src)) existing.sources.push(src);
           if (!existing.phone && o.phone) existing.phone = o.phone;
@@ -847,16 +858,16 @@
           if (!houseNumber(existing.address) && houseNumber(o.address)) existing.address = o.address;
           if ((!existing.hours || !Object.keys(existing.hours).length) && o.hours && Object.keys(o.hours).length) existing.hours = o.hours;
           if (!existing.listingUrl && o.listingUrl) existing.listingUrl = o.listingUrl;
+          if (o.status === 'closed' && !curatedIds.has(existing.id)) { existing.status = 'closed'; existing.statusNote = o.statusNote; }
           if (!curatedIds.has(existing.id)) {
             if (/^Listed on Visit Columbia/.test(existing.description) && o.description && !/^Listed on Visit Columbia/.test(o.description)) existing.description = o.description;
-            if (o.status === 'new' && existing.status !== 'new') { existing.status = 'new'; existing.statusNote = o.statusNote; }
+            if (o.status === 'new' && existing.status === 'open') { existing.status = 'new'; existing.statusNote = o.statusNote; }
           }
           continue;
         }
         const rec = { ...o, sources: [...o.sources] };
         records.push(rec);
-        if (!byName.has(norm)) byName.set(norm, []);
-        byName.get(norm).push(rec);
+        keyed.push({ key, rec });
       }
 
       const customIds = new Set();
