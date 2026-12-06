@@ -372,15 +372,19 @@ function update_vc_details(array $names, array $seen, string $today, ?callable $
     $known = array_flip($seen['vcSlugs'] ?? []);
     $details = $seen['vcDetails'] ?? [];
 
+    // $names maps a name to true when we have no website for it yet; those are read first.
     $queue = [];
-    foreach ($names as $name) {
-        foreach (vc_slug_candidates($name) as $slug) {
+    foreach ($names as $name => $needsWebsite) {
+        foreach (vc_slug_candidates((string) $name) as $slug) {
             if (!isset($known[$slug])) continue;
-            if ($age($details[$slug]['fetched'] ?? null) >= VC_DETAIL_MAX_AGE) $queue[$slug] = $details[$slug]['fetched'] ?? '0000-00-00';
+            if ($age($details[$slug]['fetched'] ?? null) >= VC_DETAIL_MAX_AGE) {
+                $key = ($needsWebsite ? '0' : '1') . ($details[$slug]['fetched'] ?? '0000-00-00');
+                if (!isset($queue[$slug]) || $key < $queue[$slug]) $queue[$slug] = $key;
+            }
             break;
         }
     }
-    asort($queue);   // never-read first, then oldest
+    asort($queue);   // places without a website first, then never-read, then oldest
     $done = 0;
     foreach (array_keys($queue) as $slug) {
         if ($done >= VC_MAX_DETAIL_FETCHES) break;
@@ -433,12 +437,18 @@ function rebuild(string $dir, ?array $previous): ?string
     [$vcListings, $seen['vc']] = merge_vc_listings($vcFresh, $seen['vc'] ?? [], $today);
 
     // Every name we know, to look up on Visit Columbia: the curated list, the map, and their newest listings.
-    $names = [];
+    $names = [];   // name => true when we have no real website for it yet
+    $realSite = function ($url) { return $url && !preg_match('#(google\.|insidecolumbia|comomag|visitcolumbiamo|discoverthedistrict|939theeagle|themaneater)#i', $url); };
     $curated = @json_decode((string) @file_get_contents(__DIR__ . '/curated.json'), true);
-    foreach (is_array($curated) ? $curated : [] as $r) if (($r['status'] ?? '') !== 'closed' && !empty($r['name'])) $names[] = $r['name'];
-    foreach ($places as $p) if (!empty($p['tags']['name'])) $names[] = $p['tags']['name'];
-    foreach ($vcListings as $l) $names[] = $l['slug'];
-    [$vcDetails, $seen] = update_vc_details(array_values(array_unique($names)), $seen, $today);
+    foreach (is_array($curated) ? $curated : [] as $r) {
+        if (($r['status'] ?? '') !== 'closed' && !empty($r['name'])) $names[$r['name']] = !$realSite($r['website'] ?? '');
+    }
+    foreach ($places as $p) {
+        $n = $p['tags']['name'] ?? '';
+        if ($n !== '' && !isset($names[$n])) $names[$n] = !$realSite($p['tags']['website'] ?? $p['tags']['contact:website'] ?? '');
+    }
+    foreach ($vcListings as $l) $names[$l['slug']] = true;
+    [$vcDetails, $seen] = update_vc_details($names, $seen, $today);
     write_atomic($seenFile, json_encode($seen, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $headlines = fetch_headlines();
     if (!$headlines && !empty($previous['headlines'])) $headlines = $previous['headlines'];
