@@ -41,53 +41,21 @@
 </head>
 <body class="antialiased min-h-screen flex flex-col">
 
-  <!-- Non-sticky, Braun-inspired functional header -->
   <header class="bg-white border-b border-[#e4e2dc]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded bg-zinc-900 text-white flex items-center justify-center shrink-0" aria-hidden="true">
-          <i data-lucide="utensils" class="w-4 h-4"></i>
-        </div>
-        <div>
-          <h1 class="text-base font-bold tracking-tight text-zinc-900 leading-tight">CoMo Eats <span class="font-normal text-zinc-400 text-xs">Columbia, MO</span></h1>
-          <p class="text-[11px] text-zinc-500 tracking-wide">Open hours, delivery options &amp; new openings</p>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-        <div class="inline-flex items-center gap-2 text-xs font-medium px-3 h-8 rounded braun-surface text-zinc-700 tabular-nums">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-          <span id="syncStatusText">Loading...</span>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h1 class="text-base font-bold tracking-tight text-zinc-900 leading-tight">CoMo Eats <span class="font-normal text-zinc-500 text-xs">Columbia, MO</span></h1>
+          <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums flex items-center gap-1.5 min-w-0">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="liveClockLabel" class="shrink-0"></span><span aria-hidden="true">·</span>
+            <span id="syncStatusText" class="truncate">Loading...</span>
+          </p>
         </div>
         <button id="syncBtn" type="button" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
         </button>
       </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-3.5">
-
-    <!-- Symmetrical Segmented Navigation -->
-    <div class="flex items-center justify-between gap-3">
-      <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded braun-well p-1 gap-1">
-        <button id="tabAll" type="button" class="h-8 px-4 rounded text-xs font-semibold bg-white text-zinc-900 shadow-sm transition text-center tabular-nums">
-          Directory (<span id="countAll">0</span>)
-        </button>
-        <button id="tabWhatsNew" type="button" class="h-8 px-4 rounded text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition flex items-center justify-center gap-1.5 tabular-nums">
-          <span>New &amp; Closed</span>
-          <span id="countNewBadge" class="px-1.5 py-0.5 text-[11px] rounded bg-zinc-900 text-white font-bold leading-none">0</span>
-        </button>
-      </div>
-
-      <span id="liveClockLabel" class="hidden sm:inline text-xs font-medium text-zinc-500 tabular-nums shrink-0"></span>
-    </div>
-
-    <!-- Directory View -->
-    <section id="directorySection" class="space-y-3">
-      <!-- Symmetrical Filter Bar -->
-      <div class="bg-white rounded border border-stone-200 p-3.5 space-y-2.5">
         <div class="flex gap-2">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -97,7 +65,6 @@
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i><span id="filtersToggleLabel">Filters</span>
         </button>
         </div>
-
         <div id="filterPanel" class="hidden sm:block space-y-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <select id="cuisineSelect" class="w-full px-2.5 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
@@ -125,9 +92,8 @@
               <option value="$$$">$$$</option>
             </select>
             <select id="sortSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
-              <option value="openFirst">Open First</option>
-              <option value="newest">Newest</option>
               <option value="name">A–Z</option>
+              <option value="newest">Newest</option>
               <option value="rating">Top Rated</option>
               <option value="reviews">Popular</option>
             </select>
@@ -145,25 +111,30 @@
           <button type="button" data-toggle="favorites" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Favorites ★</button>
         </div>
         </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 flex-1 space-y-3.5">
+
+    <div class="w-full sm:w-auto grid grid-cols-2 sm:inline-flex rounded braun-well p-1 gap-1">
+      <button id="tabAll" type="button" class="h-8 px-4 rounded text-xs font-semibold bg-white text-zinc-900 shadow-sm transition text-center tabular-nums">
+        Directory (<span id="countAll">0</span>)
+      </button>
+      <button id="tabWhatsNew" type="button" class="h-8 px-4 rounded text-xs font-semibold text-zinc-600 hover:text-zinc-900 transition flex items-center justify-center gap-1.5 tabular-nums">
+        <span>New &amp; Closed</span>
+        <span id="countNewBadge" class="px-1.5 py-0.5 text-[11px] rounded bg-zinc-900 text-white font-bold leading-none">0</span>
+      </button>
+    </div>
+
+    <!-- Directory View: grouped by what's useful right now -->
+    <section id="directorySection" class="space-y-3">
+      <div id="filterSummary" class="hidden flex items-center justify-between gap-2 text-xs text-stone-600 px-1">
+        <span id="resultsSummary"></span>
+        <button id="clearFiltersBtn" type="button" class="text-xs font-semibold text-zinc-900 underline underline-offset-2">Reset</button>
       </div>
 
-      <div class="flex items-center justify-between gap-2 text-xs text-stone-500 px-1">
-        <span id="resultsSummary">Showing 0 spots</span>
-        <div class="flex items-center gap-2.5">
-          <span id="citywideNote" class="text-[11px] text-stone-500 text-right"></span>
-          <button id="clearFiltersBtn" type="button" class="text-xs font-semibold text-zinc-900 underline underline-offset-2 hidden">Reset</button>
-        </div>
-      </div>
-
-      <!-- Compact Cards Grid -->
-      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-
-      <!-- Load More Button -->
-      <div id="loadMoreWrap" class="hidden text-center pt-2">
-        <button id="loadMoreBtn" type="button" class="px-5 py-2.5 rounded bg-white border border-stone-300 text-xs font-semibold text-stone-800 hover:bg-stone-100 transition shadow-sm">
-          Load More Restaurants
-        </button>
-      </div>
+      <div id="groups" class="space-y-2"></div>
 
       <!-- Empty State -->
       <div id="emptyState" class="hidden bg-white rounded border border-stone-200 p-10 text-center space-y-2">
@@ -171,6 +142,7 @@
         <p class="text-xs text-stone-500">Try clearing a delivery app filter or turning off "Open Now."</p>
         <button id="emptyResetBtn" type="button" class="mt-2 px-4 py-2 rounded bg-stone-900 text-white text-xs font-semibold">Reset Filters</button>
       </div>
+      <p id="citywideNote" class="text-[11px] text-stone-500 px-1 pt-2"></p>
     </section>
 
     <!-- New & Closed Tab: Actionable openings first, infrastructure sources last -->
@@ -603,7 +575,7 @@
       app: 'all',
       neighborhood: 'all',
       price: 'all',
-      sort: 'openFirst',
+      sort: 'name',
       openNow: false,
       delivery: false,
       pickup: false,
@@ -994,7 +966,7 @@
       }
 
       const laterToday = todayR.filter(t => t.start > nowMins).sort((a, b) => a.start - b.start)[0];
-      if (laterToday) return { isOpen: false, label: 'Closed', detail: `Opens ${shortTime(laterToday.start)}`, tone: 'red' };
+      if (laterToday) return { isOpen: false, opensLaterToday: true, label: 'Closed', detail: `Opens ${shortTime(laterToday.start)}`, tone: 'red' };
       for (let i = 1; i <= 7; i++) {
         const d = (today + i) % 7;
         const next = (dayRanges(restaurant, d) || []).sort((a, b) => a.start - b.start)[0];
@@ -1083,7 +1055,7 @@
       const updated = feed && (feed.placesUpdated || feed.updated);
       if (feed && (feed.places.length || (feed.visitColumbia || []).length)) {
         const when = new Date(updated);
-        const label = isNaN(when) ? '' : ` • Map data ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
+        const label = isNaN(when) ? '' : ` · map data ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
         txt.textContent = `${activeTotal} spots${label}`;
         note.textContent = `Curated list checked ${CURATED_AS_OF}`;
@@ -1161,56 +1133,40 @@
       return list;
     }
 
-    function renderDirectory() {
-      const now = new Date();
-      document.getElementById('liveClockLabel').textContent = `${DAY_KEYS[now.getDay()]} • ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+    // Directory groups, in the order someone deciding where to eat needs them.
+    const GROUPS = [
+      { key: 'open',    label: 'Open now',          dot: 'bg-emerald-500', expanded: true },
+      { key: 'later',   label: 'Opens later today', dot: 'bg-amber-500',   expanded: false },
+      { key: 'closed',  label: 'Closed for today',  dot: 'bg-rose-500',    expanded: false },
+      { key: 'unknown', label: 'Hours not listed',  dot: 'bg-stone-400',   expanded: false },
+      { key: 'soon',    label: 'Coming soon',       dot: 'bg-purple-500',  expanded: false },
+    ];
+    let groupChoice = {};   // sections the person opened or closed; cleared when filters change
 
-      const activeTotal = restaurants.filter(r => r.status !== 'closed').length;
-      const filtered = getFilteredRestaurants();
-      const visible = filtered.slice(0, displayLimit);
+    function groupOf(r, now) {
+      if (r.status === 'coming_soon') return 'soon';
+      const st = getOpenStatus(r, now);
+      if (st.isOpen === true) return 'open';
+      if (st.isOpen === null) return 'unknown';
+      return st.opensLaterToday ? 'later' : 'closed';
+    }
 
-      document.getElementById('countAll').textContent = activeTotal;
-      const trackerTotal = restaurants.filter(r => r.status === 'new' || r.status === 'coming_soon' || r.status === 'closed').length;
-      document.getElementById('countNewBadge').textContent = trackerTotal;
-      document.getElementById('resultsSummary').textContent = `Showing ${visible.length} of ${filtered.length} spots`;
+    // The section heading already says open or closed, so a card only adds the time that matters.
+    function cardStatus(st) {
+      if (st.tone === 'amber') return `Closing soon · ${st.detail}`;
+      return st.detail || st.label;
+    }
 
-      const loadMoreWrap = document.getElementById('loadMoreWrap');
-      if (filtered.length > displayLimit) {
-        loadMoreWrap.classList.remove('hidden');
-        document.getElementById('loadMoreBtn').textContent = `Show More (${filtered.length - displayLimit} remaining)`;
-      } else {
-        loadMoreWrap.classList.add('hidden');
-      }
-
-      const hasAnyFilter = filters.search || filters.cuisine !== 'all' || filters.app !== 'all' || filters.neighborhood !== 'all' || filters.price !== 'all' || filters.openNow || filters.delivery || filters.pickup || filters.driveThru || filters.newOnly || filters.favorites;
-      document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasAnyFilter);
-      const activeFilterCount = ['cuisine', 'app', 'neighborhood', 'price'].filter(k => filters[k] !== 'all').length
-        + ['openNow', 'delivery', 'pickup', 'driveThru', 'newOnly', 'favorites'].filter(k => filters[k]).length;
-      document.getElementById('filtersToggleLabel').textContent = activeFilterCount ? `Filters (${activeFilterCount})` : 'Filters';
-
-      const cardsGrid = document.getElementById('cardsGrid');
-      const emptyState = document.getElementById('emptyState');
-
-      if (filtered.length === 0) {
-        cardsGrid.innerHTML = '';
-        cardsGrid.classList.add('hidden');
-        emptyState.classList.remove('hidden');
-        return;
-      }
-      emptyState.classList.add('hidden');
-      cardsGrid.classList.remove('hidden');
-
-      cardsGrid.innerHTML = visible.map(r => {
-        const st = getOpenStatus(r, now);
-        const isFav = favorites.has(r.id);
-        return `
+    function renderCard(r, now) {
+      const st = getOpenStatus(r, now);
+      const isFav = favorites.has(r.id);
+      return `
           <article class="bg-white rounded border border-stone-200 p-3.5 hover:border-stone-300 hover:shadow-sm transition flex flex-col justify-between gap-2.5">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="w-1.5 h-1.5 rounded-full shrink-0 ${TONE_DOT[st.tone]}"></span>
-                  <span class="font-semibold ${TONE_TEXT[st.tone]} shrink-0">${escapeHtml(st.label)}</span>
-                  ${st.detail ? `<span class="text-stone-600 truncate">· ${escapeHtml(st.detail)}</span>` : ''}
+                  <span class="font-semibold ${TONE_TEXT[st.tone]} truncate">${escapeHtml(cardStatus(st))}</span>
                   ${r.status === 'new' ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-100 text-brand-800 shrink-0">NEW</span>' : ''}
                 </div>
                 <div class="flex items-center gap-1 shrink-0 -mr-1.5">
@@ -1218,17 +1174,61 @@
                   <button type="button" data-fav="${escapeHtml(r.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Remove from favorites' : 'Add to favorites'}" class="w-8 h-8 inline-flex items-center justify-center text-base leading-none ${isFav ? 'text-amber-500' : 'text-stone-300 hover:text-stone-500'}">★</button>
                 </div>
               </div>
-
               <h3 class="text-sm font-bold text-stone-900 leading-snug truncate"><button type="button" class="hover:text-brand-700 text-left truncate max-w-full" data-open="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button></h3>
               <p class="text-xs text-stone-600 truncate">${escapeHtml(r.cuisine)} · ${escapeHtml(r.neighborhood)}</p>
             </div>
-
             <div class="pt-2 border-t border-[#eceae4] flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1 min-w-0">${renderAppBadges(r.apps, { max: 3, likely: r.appsLikely })}</div>
               <button type="button" data-open="${escapeHtml(r.id)}" class="shrink-0 h-8 px-1 text-xs font-semibold text-zinc-800 hover:text-brand-700">Info →</button>
             </div>
-          </article>
-        `;
+          </article>`;
+    }
+
+    function activeFilterCount() {
+      return ['cuisine', 'app', 'neighborhood', 'price'].filter(k => filters[k] !== 'all').length
+        + ['openNow', 'delivery', 'pickup', 'driveThru', 'newOnly', 'favorites'].filter(k => filters[k]).length;
+    }
+
+    function renderDirectory() {
+      const now = new Date();
+      document.getElementById('liveClockLabel').textContent = `${DAY_KEYS[now.getDay()]} ${now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+
+      const activeTotal = restaurants.filter(r => r.status !== 'closed').length;
+      const filtered = getFilteredRestaurants();
+      document.getElementById('countAll').textContent = activeTotal;
+      document.getElementById('countNewBadge').textContent = restaurants.filter(r => r.status === 'new' || r.status === 'coming_soon' || r.status === 'closed').length;
+
+      const nFilters = activeFilterCount();
+      const narrowing = nFilters > 0 || filters.search.trim() !== '';
+      document.getElementById('filtersToggleLabel').textContent = nFilters ? `Filters (${nFilters})` : 'Filters';
+      document.getElementById('filterSummary').classList.toggle('hidden', !narrowing);
+      document.getElementById('resultsSummary').textContent = `${filtered.length} ${filtered.length === 1 ? 'match' : 'matches'}`;
+
+      const groupsEl = document.getElementById('groups');
+      const emptyState = document.getElementById('emptyState');
+      if (filtered.length === 0) {
+        groupsEl.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      const byGroup = Object.fromEntries(GROUPS.map(g => [g.key, []]));
+      for (const r of filtered) byGroup[groupOf(r, now)].push(r);
+
+      groupsEl.innerHTML = GROUPS.map(g => {
+        const items = byGroup[g.key];
+        if (!items.length) return '';
+        // While searching or filtering, every section opens so matches aren't hidden.
+        const expanded = g.key in groupChoice ? groupChoice[g.key] : (narrowing || g.expanded);
+        return `
+          <section>
+            <button type="button" data-group="${g.key}" aria-expanded="${expanded}" class="w-full flex items-center justify-between gap-2 h-11 px-1 text-left">
+              <span class="flex items-center gap-2 text-sm font-semibold text-zinc-900"><span class="w-2 h-2 rounded-full ${g.dot}"></span>${g.label}</span>
+              <span class="flex items-center gap-1.5 text-xs text-zinc-600 tabular-nums">${items.length}<i data-lucide="chevron-down" class="w-4 h-4 transition-transform ${expanded ? '' : '-rotate-90'}"></i></span>
+            </button>
+            ${expanded ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pb-2">${items.map(r => renderCard(r, now)).join('')}</div>` : ''}
+          </section>`;
       }).join('');
       lucide.createIcons();
     }
@@ -1352,18 +1352,18 @@
       renderTracker();
       syncSourcesOnOpen();
 
-      const onFilterChange = () => { displayLimit = 60; renderDirectory(); };
-      document.getElementById('searchInput').addEventListener('input', e => { filters.search = e.target.value; onFilterChange(); });
+      const onFilterChange = () => { groupChoice = {}; renderDirectory(); };
+      document.getElementById('searchInput').addEventListener('input', e => {
+        filters.search = e.target.value;
+        if (document.getElementById('directorySection').classList.contains('hidden')) document.getElementById('tabAll').click();
+        onFilterChange();
+      });
       document.getElementById('cuisineSelect').addEventListener('change', e => { filters.cuisine = e.target.value; onFilterChange(); });
       document.getElementById('appSelect').addEventListener('change', e => { filters.app = e.target.value; onFilterChange(); });
       document.getElementById('neighborhoodSelect').addEventListener('change', e => { filters.neighborhood = e.target.value; onFilterChange(); });
       document.getElementById('priceSelect').addEventListener('change', e => { filters.price = e.target.value; onFilterChange(); });
       document.getElementById('sortSelect').addEventListener('change', e => { filters.sort = e.target.value; onFilterChange(); });
 
-      document.getElementById('loadMoreBtn').addEventListener('click', () => {
-        displayLimit += 60;
-        renderDirectory();
-      });
 
       document.querySelectorAll('.filter-pill').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1435,6 +1435,12 @@
       });
 
       document.body.addEventListener('click', e => {
+        const groupBtn = e.target.closest('[data-group]');
+        if (groupBtn) {
+          groupChoice[groupBtn.dataset.group] = groupBtn.getAttribute('aria-expanded') !== 'true';
+          renderDirectory();
+          return;
+        }
         const favBtn = e.target.closest('[data-fav]');
         if (favBtn) {
           const id = favBtn.dataset.fav;
