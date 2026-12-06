@@ -7,7 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="app.css?v=1" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="app.css?v=2" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f3ef; color: #18181b; }
@@ -21,6 +24,10 @@
   <header class="bg-white border-b border-[#e4e2dc]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
       <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded bg-zinc-900 text-white flex items-center justify-center shrink-0" aria-hidden="true">
+          <i data-lucide="utensils" class="w-4 h-4"></i>
+        </div>
         <div class="min-w-0">
           <h1 class="text-base font-bold tracking-tight text-zinc-900 leading-tight">CoMo Eats <span class="font-normal text-zinc-500 text-xs">Columbia, MO</span></h1>
           <p class="mt-0.5 text-[11px] text-zinc-500 tabular-nums flex items-center gap-1.5 min-w-0">
@@ -28,6 +35,7 @@
             <span id="liveClockLabel" class="shrink-0"></span><span aria-hidden="true">·</span>
             <span id="syncStatusText" class="truncate">Loading...</span>
           </p>
+        </div>
         </div>
         <button id="syncBtn" type="button" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
@@ -1002,7 +1010,7 @@
       const txt = document.getElementById('syncStatusText');
       const note = document.getElementById('citywideNote');
       dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
-      txt.textContent = 'Updating...';
+      txt.textContent = 'Updating…';
 
       let feed = null;
       try {
@@ -1032,13 +1040,13 @@
       const updated = feed && (feed.placesUpdated || feed.updated);
       if (feed && (feed.places.length || (feed.visitColumbia || []).length)) {
         const when = new Date(updated);
-        const label = isNaN(when) ? '' : ` · map data ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
+        const label = isNaN(when) ? '' : ` · Data from ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-        txt.textContent = `${activeTotal} spots${label}`;
+        txt.textContent = label.replace(/^ · /, '') || 'Data loaded';
         note.textContent = `Curated list checked ${CURATED_AS_OF}`;
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-stone-400 shrink-0';
-        txt.textContent = `${activeTotal} spots • Curated list only`;
+        txt.textContent = 'Curated list only';
         note.textContent = `Map data unavailable • Curated ${CURATED_AS_OF}`;
       }
       if (force) showToast(feed ? 'Updated.' : 'Could not reach the server. Showing saved data.');
