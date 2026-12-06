@@ -229,7 +229,7 @@
             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span>Google Maps</span>
           </a>
           <a id="modalSiteLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
-            <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Website</span>
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i><span id="modalSiteLabel">Website</span>
           </a>
           <a id="modalListingLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
             <i data-lucide="newspaper" class="w-3.5 h-3.5"></i><span id="modalListingLabel">Visit Columbia listing</span>
@@ -593,7 +593,9 @@
       [/(^|\.)abc17news\.com$/, 'ABC 17'],
     ];
     // Not a restaurant's site and not an article: map searches and delivery-app pages.
-    const NOT_A_WEBSITE = [/(^|\.)google\.[a-z.]+$/, /(^|\.)doordash\.com$/, /(^|\.)ubereats\.com$/, /(^|\.)grubhub\.com$/, /(^|\.)yelp\.com$/];
+    const NOT_A_WEBSITE = [/(^|\.)google\.[a-z.]+$/, /(^|\.)doordash\.com$/, /(^|\.)ubereats\.com$/, /(^|\.)grubhub\.com$/, /(^|\.)yelp\.com$/, /(^|\.)mrdelivery\.com$/];
+    // Tracking tags that some listings add to links; they don't change the page.
+    const TRACKING_PARAMS = /^(utm_[a-z]+|fbclid|gclid|y_source|SEO_id)$/i;
 
     function tidyLinks(r) {
       if (!r.website) return r;
@@ -602,7 +604,11 @@
       const article = ARTICLE_SITES.find(([re]) => re.test(host));
       if (article) return { ...r, website: '', articleUrl: r.articleUrl || r.website, articleSource: r.articleSource || article[1] };
       if (NOT_A_WEBSITE.some(re => re.test(host))) return { ...r, website: '' };
-      return r;
+      try {
+        const u = new URL(r.website);
+        [...u.searchParams.keys()].filter(k => TRACKING_PARAMS.test(k)).forEach(k => u.searchParams.delete(k));
+        return { ...r, website: u.toString() };
+      } catch (e) { return r; }
     }
 
     // Visit Columbia's listing slug for a name, built the way their site (WordPress) builds it.
@@ -1134,7 +1140,13 @@
 
       document.getElementById('modalMapsLink').href = r.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ' Columbia MO')}`;
       const siteLink = document.getElementById('modalSiteLink');
-      if (r.website) { siteLink.href = r.website; siteLink.classList.remove('hidden'); } else { siteLink.classList.add('hidden'); }
+      if (r.website) {
+        siteLink.href = r.website;
+        // Say where the link goes when it's a social page rather than the restaurant's own site.
+        const host = (() => { try { return new URL(r.website).hostname; } catch (e) { return ''; } })();
+        document.getElementById('modalSiteLabel').textContent = /(^|\.)facebook\.com$/.test(host) ? 'Facebook' : /(^|\.)instagram\.com$/.test(host) ? 'Instagram' : 'Website';
+        siteLink.classList.remove('hidden');
+      } else { siteLink.classList.add('hidden'); }
       // Second link: where the information came from (a Visit Columbia listing or a news article).
       const listingLink = document.getElementById('modalListingLink');
       const sourceHref = r.listingUrl || r.articleUrl;
