@@ -23,8 +23,11 @@ const OVERPASS_MIRRORS = [
 const NEWS_FEEDS = [
     ['Inside Columbia', 'https://insidecolumbia.net/wp-json/wp/v2/posts?search=restaurant&per_page=4&_fields=title,link,date'],
     ['COMO Magazine',   'https://comomag.com/wp-json/wp/v2/posts?search=Foodie+News&per_page=3&_fields=title,link,date'],
-    ['Visit Columbia',  'https://www.visitcolumbiamo.com/wp-json/wp/v2/posts?per_page=3&_fields=title,link,date'],
 ];
+// Visit Columbia's restaurant directory lists the newest additions first. (Their robots.txt
+// blocks /wp-json, so this reads the public directory page instead.)
+const VC_SECTION_URL = 'https://www.visitcolumbiamo.com/section/all-restaurants/';
+const VC_MAX_DETAIL_FETCHES = 15;
 const KEEP_TAGS = [
     'name', 'cuisine', 'amenity', 'shop', 'addr:housenumber', 'addr:street', 'addr:postcode',
     'phone', 'contact:phone', 'website', 'contact:website', 'opening_hours',
@@ -143,6 +146,118 @@ function stamp_first_seen(array $places, array $seen, string $today): array
     return [$places, $seen];
 }
 
+/** Listings on the first page of Visit Columbia's restaurant directory (newest first). Null on failure. */
+function fetch_visit_columbia(): ?array
+{
+    $html = http_get(VC_SECTION_URL, 20);
+    return $html === null ? null : parse_vc_section($html);
+}
+
+function parse_vc_section(string $html): array
+{
+    if (!class_exists('DOMDocument')) return [];
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="UTF-8">' . $html);
+    libxml_clear_errors();
+    $xp = new DOMXPath($doc);
+
+    $found = [];
+    foreach ($xp->query('//a[contains(@href, "/directory/")]') as $a) {
+        if (!preg_match('#visitcolumbiamo\.com/directory/([a-z0-9-]+)/?$#', $a->getAttribute('href'), $m)
+            && !preg_match('#^/directory/([a-z0-9-]+)/?$#', $a->getAttribute('href'), $m)) continue;
+        $slug = $m[1];
+        $text = trim(preg_replace('/\s+/', ' ', $a->textContent));
+        if (!isset($found[$slug])) {
+            if (count($found) >= 15) break;            // the page shows 15 listings; later links are extras
+            $found[$slug] = ['slug' => $slug, 'name' => '', 'address' => '', 'card' => $a];
+        }
+        if ($found[$slug]['name'] === '' && $text !== '' && !preg_match('/learn more|save|to my trip/i', $text)) {
+            $found[$slug]['name'] = $text;
+        }
+    }
+
+    $out = [];
+    foreach ($found as $slug => $item) {
+        // Walk up from the link to the listing card: the nearest ancestor that holds a Google Maps link.
+        $node = $item['card'];
+        for ($i = 0; $i < 6 && $node->parentNode; $i++) {
+            $node = $node->parentNode;
+            $maps = $xp->query('.//a[contains(@href, "google.com/maps") or contains(@href, "maps.google")]', $node);
+            $otherListing = false;
+            foreach ($xp->query('.//a[contains(@href, "/directory/")]', $node) as $other) {
+                if (strpos($other->getAttribute('href'), "/directory/$slug") === false) { $otherListing = true; break; }
+            }
+            if ($otherListing) break;                  // went too far: this container holds other listings
+            if ($maps->length) {
+                $item['address'] = trim(preg_replace('/\s+/', ' ', $maps->item(0)->textContent));
+                break;
+            }
+        }
+        if ($item['name'] === '') {
+            $item['name'] = ucwords(str_replace('-', ' ', $slug));
+        }
+        $out[] = [
+            'slug'    => $slug,
+            'name'    => html_entity_decode($item['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8'),
+            'address' => $item['address'],
+            'url'     => "https://www.visitcolumbiamo.com/directory/$slug/",
+        ];
+    }
+    return $out;
+}
+
+/** The listing's own description, from its page's meta description. */
+function fetch_vc_description(string $url): string
+{
+    $html = http_get($url, 15);
+    if ($html === null) return '';
+    foreach (['og:description', 'description'] as $key) {
+        if (preg_match('#<meta[^>]+(?:property|name)=["\']' . preg_quote($key, '#') . '["\'][^>]+content=["\']([^"\']*)["\']#i', $html, $m)
+            || preg_match('#<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' . preg_quote($key, '#') . '["\']#i', $html, $m)) {
+            $desc = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($desc !== '') return $desc;
+        }
+    }
+    return '';
+}
+
+/**
+ * Keeps every Visit Columbia listing ever seen (the page only shows the newest 15), with the
+ * day it first appeared. The first run is a baseline, so nothing is marked new on day one.
+ */
+function merge_vc_listings(?array $fresh, array $vcSeen, string $today, ?callable $describe = null): array
+{
+    $isBaseline = empty($vcSeen['items']);
+    $items = $vcSeen['items'] ?? [];
+    $fetches = 0;
+    foreach ($fresh ?? [] as $l) {
+        if (isset($items[$l['slug']])) {
+            if ($l['address'] !== '' && ($items[$l['slug']]['address'] ?? '') === '') $items[$l['slug']]['address'] = $l['address'];
+            continue;
+        }
+        $desc = '';
+        if (!$isBaseline && $describe && $fetches < VC_MAX_DETAIL_FETCHES) { $desc = $describe($l['url']); $fetches++; }
+        $items[$l['slug']] = $l + ['first' => $isBaseline ? 'baseline' : $today, 'description' => $desc];
+    }
+    $vcSeen['items'] = $items;
+
+    $listings = [];
+    foreach ($items as $it) {
+        $first = $it['first'];
+        $listings[] = [
+            'slug'        => $it['slug'],
+            'name'        => $it['name'],
+            'address'     => $it['address'],
+            'url'         => $it['url'],
+            'description' => $it['description'] ?? '',
+            'firstSeen'   => $first === 'baseline' ? null : $first,
+            'isNew'       => $first !== 'baseline' && (strtotime($today) - strtotime($first)) <= NEW_DAYS * 86400,
+        ];
+    }
+    return [$listings, $vcSeen];
+}
+
 function write_atomic(string $file, string $data): void
 {
     $tmp = $file . '.tmp' . getmypid();
@@ -155,16 +270,23 @@ function rebuild(string $dir, ?array $previous): ?string
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return null; // another request is already refreshing
 
     $today  = date('Y-m-d');
+    $seenFile = "$dir/seen.json";
+    $seen = is_file($seenFile) ? (json_decode(file_get_contents($seenFile), true) ?: []) : [];
+
     $places = fetch_places();
     $placesOk = $places !== null;
     if ($placesOk) {
-        $seenFile = "$dir/seen.json";
-        $seen = is_file($seenFile) ? (json_decode(file_get_contents($seenFile), true) ?: []) : [];
-        [$places, $seen] = stamp_first_seen($places, $seen, $today);
-        write_atomic($seenFile, json_encode($seen));
+        $osmSeen = ['baseline' => $seen['baseline'] ?? null, 'ids' => $seen['ids'] ?? []];
+        [$places, $osmSeen] = stamp_first_seen($places, $osmSeen, $today);
+        $seen['baseline'] = $osmSeen['baseline'];
+        $seen['ids'] = $osmSeen['ids'];
     } else {
         $places = $previous['places'] ?? [];   // keep the last good list rather than emptying the page
     }
+
+    $vcFresh = fetch_visit_columbia();
+    [$vcListings, $seen['vc']] = merge_vc_listings($vcFresh, $seen['vc'] ?? [], $today, 'fetch_vc_description');
+    write_atomic($seenFile, json_encode($seen, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $headlines = fetch_headlines();
     if (!$headlines && !empty($previous['headlines'])) $headlines = $previous['headlines'];
 
@@ -173,6 +295,8 @@ function rebuild(string $dir, ?array $previous): ?string
         'placesOk'     => $placesOk,
         'placesUpdated'=> $placesOk ? gmdate('c') : ($previous['placesUpdated'] ?? null),
         'places'       => $places,
+        'vcOk'         => $vcFresh !== null && count($vcFresh) > 0,
+        'visitColumbia'=> $vcListings,
         'headlines'    => $headlines,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     write_atomic("$dir/data.json", $payload);

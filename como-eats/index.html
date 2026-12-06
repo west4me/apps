@@ -213,7 +213,7 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">Sources</h2>
-            <p class="text-[11px] text-zinc-500 mt-0.5">OpenStreetMap and three local news sites are checked automatically once a day. The rest are reviewed by hand.</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">OpenStreetMap, Visit Columbia's restaurant directory and two local news sites are checked automatically once a day. The rest are reviewed by hand.</p>
           </div>
           <button id="trackerSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition shrink-0">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync</span>
@@ -271,6 +271,9 @@
           <a id="modalMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">
             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span>Google Maps</span>
           </a>
+          <a id="modalListingLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
+            <span>Visit Columbia listing</span>
+          </a>
           <a id="modalSiteLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
             <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Website</span>
           </a>
@@ -292,7 +295,7 @@
       { name: 'OpenStreetMap', role: 'Citywide map of CoMo food spots', url: 'https://www.openstreetmap.org/', auto: true },
       { name: 'Inside Columbia', role: 'New Restaurant Round-Up & closings', url: 'https://insidecolumbia.net/insider/sips-spirits/new-restaurant-round-up/', auto: true },
       { name: 'COMO Magazine', role: 'Monthly "Foodie News" openings & reversals', url: 'https://comomag.com/category/community/the-dish/', auto: true },
-      { name: 'Visit Columbia', role: 'Official citywide directory', url: 'https://www.visitcolumbiamo.com/section/all-restaurants/', auto: true },
+      { name: 'Visit Columbia', role: 'Official restaurant directory (newest listings)', url: 'https://www.visitcolumbiamo.com/section/all-restaurants/', auto: true },
       { name: 'Savor Columbia', role: 'Locally owned restaurants & bars', url: 'https://www.savorcolumbia.com/restaurants-bars', auto: false },
       { name: 'Discover The District', role: 'Downtown Columbia CID food & drink', url: 'https://directory.discoverthedistrict.com/category/food-drink/', auto: false },
       { name: 'CoMo Health Inspections', role: 'Boone County licensed permits & inspections', url: 'https://www.como.gov/health/environmental-health/inspections/', auto: false },
@@ -761,6 +764,38 @@
       });
     }
 
+    // Turns Visit Columbia directory listings into directory records.
+    function vcToRestaurants(listings) {
+      return (listings || []).filter(l => l && l.name).map(l => {
+        const address = l.address ? (/columbia/i.test(l.address) ? l.address : `${l.address}, Columbia, MO`) : 'Columbia, MO';
+        return {
+          id: 'vc-' + l.slug,
+          name: l.name,
+          cuisine: 'Not categorized',
+          neighborhood: inferNeighborhood(null, null, l.address || ''),
+          address,
+          phone: '',
+          rating: null,
+          reviews: 0,
+          price: '',
+          status: l.isNew ? 'new' : 'open',
+          statusNote: l.isNew && l.firstSeen ? `Added to Visit Columbia's directory ${formatDay(l.firstSeen)}` : '',
+          apps: [],
+          sources: ['Visit Columbia'],
+          website: '',
+          listingUrl: l.url,
+          mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(l.name + ' ' + (l.address || 'Columbia MO'))}`,
+          description: l.description || 'Listed on Visit Columbia\'s restaurant directory.',
+          hours: {}
+        };
+      });
+    }
+
+    function feedRecords(feed) {
+      if (!feed) return [];
+      return [...vcToRestaurants(feed.visitColumbia), ...placesToRestaurants(feed.places)];
+    }
+
     function formatDay(isoDate) {
       const d = new Date(isoDate + 'T12:00:00');
       return isNaN(d) ? isoDate : d.toLocaleDateString([], { month: 'short', day: 'numeric' });
@@ -774,44 +809,62 @@
       try { localStorage.removeItem('como_eats_osm_v3'); } catch (e) {}  // old per-browser map cache
       favorites = new Set(readJson('como_eats_favs_v1', []));
       const feed = readJson('como_eats_feed_v1', null);
-      mergeAllDatasets(placesToRestaurants(feed && feed.places), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
+      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
       return feed;
     }
 
-    function mergeAllDatasets(osmList = [], customList = [], userClosedSet = new Set()) {
-      const byNorm = new Map();
-      for (const r of INITIAL_RESTAURANTS) {
-        byNorm.set(normalizeKey(r.name) + '|' + normalizeKey(r.address).slice(0, 12), { ...r });
-      }
-      // Also index by name alone for fuzzy deduplication of OSM records
-      const nameOnlySet = new Set(INITIAL_RESTAURANTS.map(r => normalizeKey(r.name)));
+    function houseNumber(address) {
+      const m = String(address || '').match(/^\s*(\d+)/);
+      return m ? m[1] : null;
+    }
 
-      for (const o of osmList) {
+    // Combines the curated list with the server feeds (OpenStreetMap + Visit Columbia).
+    // A feed listing with the same name as a curated spot enriches it instead of duplicating it.
+    // Same-name feed listings at different street numbers stay separate (chains with several locations).
+    function mergeAllDatasets(feedList = [], customList = [], userClosedSet = new Set()) {
+      const records = INITIAL_RESTAURANTS.map(r => ({ ...r, sources: [...r.sources] }));
+      const curatedIds = new Set(records.map(r => r.id));
+      const byName = new Map();
+      for (const r of records) {
+        const k = normalizeKey(r.name);
+        if (!byName.has(k)) byName.set(k, []);
+        byName.get(k).push(r);
+      }
+
+      for (const o of feedList) {
         if (!o || !o.name || isConfirmedClosed(o.name)) continue;
         const norm = normalizeKey(o.name);
-        if (nameOnlySet.has(norm)) {
-          // Enrich existing record if it was missing address/phone/website
-          for (const [k, existing] of byNorm.entries()) {
-            if (normalizeKey(existing.name) === norm) {
-              if (!existing.sources.includes('OpenStreetMap')) existing.sources.push('OpenStreetMap');
-              if (!existing.phone && o.phone) existing.phone = o.phone;
-              if (!existing.website && o.website) existing.website = o.website;
-              break;
-            }
+        const candidates = byName.get(norm) || [];
+        const existing = candidates.find(c => {
+          if (curatedIds.has(c.id)) return true;
+          const a = houseNumber(c.address), b = houseNumber(o.address);
+          return !a || !b || a === b;
+        });
+        if (existing) {
+          for (const src of o.sources) if (!existing.sources.includes(src)) existing.sources.push(src);
+          if (!existing.phone && o.phone) existing.phone = o.phone;
+          if (!existing.website && o.website) existing.website = o.website;
+          if (!houseNumber(existing.address) && houseNumber(o.address)) existing.address = o.address;
+          if ((!existing.hours || !Object.keys(existing.hours).length) && o.hours && Object.keys(o.hours).length) existing.hours = o.hours;
+          if (!existing.listingUrl && o.listingUrl) existing.listingUrl = o.listingUrl;
+          if (!curatedIds.has(existing.id)) {
+            if (/^Listed on Visit Columbia/.test(existing.description) && o.description && !/^Listed on Visit Columbia/.test(o.description)) existing.description = o.description;
+            if (o.status === 'new' && existing.status !== 'new') { existing.status = 'new'; existing.statusNote = o.statusNote; }
           }
           continue;
         }
-        const key = norm + '|' + normalizeKey(o.address).slice(0, 12);
-        if (!byNorm.has(key)) {
-          byNorm.set(key, o);
-        }
+        const rec = { ...o, sources: [...o.sources] };
+        records.push(rec);
+        if (!byName.has(norm)) byName.set(norm, []);
+        byName.get(norm).push(rec);
       }
 
+      const customIds = new Set();
       for (const c of customList) {
-        if (c && c.id) byNorm.set(c.id, c);
+        if (c && c.id && !customIds.has(c.id)) { customIds.add(c.id); records.push(c); }
       }
 
-      restaurants = Array.from(byNorm.values()).map(r => {
+      restaurants = records.map(r => {
         if (userClosedSet.has(r.id)) {
           return { ...r, status: 'closed', statusNote: r.statusNote || 'Flagged closed by you' };
         }
@@ -936,7 +989,8 @@
     };
 
     function renderAppBadges(apps, { max = Infinity, likely = false } = {}) {
-      const list = (apps && apps.length) ? apps : ['Dine-In Only'];
+      if (!apps || apps.length === 0) return '<span class="text-[11px] text-zinc-500">Pickup &amp; delivery not listed</span>';
+      const list = apps;
       const shown = list.slice(0, max);
       const extra = list.length - shown.length;
       return shown.map(a => {
@@ -981,7 +1035,7 @@
         feed = readJson('como_eats_feed_v1', null);
       }
 
-      mergeAllDatasets(placesToRestaurants(feed && feed.places), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
+      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])));
       populateDropdowns();
       renderDirectory();
       renderTracker();
@@ -989,7 +1043,7 @@
 
       const activeTotal = restaurants.filter(r => r.status !== 'closed').length;
       const updated = feed && (feed.placesUpdated || feed.updated);
-      if (feed && feed.places.length) {
+      if (feed && (feed.places.length || (feed.visitColumbia || []).length)) {
         const when = new Date(updated);
         const label = isNaN(when) ? '' : ` • Map data ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
@@ -1122,7 +1176,7 @@
                   ${r.status === 'new' ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-brand-100 text-brand-800 shrink-0">NEW</span>' : ''}
                 </div>
                 <div class="flex items-center gap-1 shrink-0 -mr-1.5">
-                  <span class="text-xs font-medium text-stone-500">${escapeHtml(r.price || '$$')}</span>
+                  ${r.price ? `<span class="text-xs font-medium text-stone-500">${escapeHtml(r.price)}</span>` : ''}
                   <button type="button" data-fav="${escapeHtml(r.id)}" aria-pressed="${isFav}" aria-label="${isFav ? 'Remove from favorites' : 'Add to favorites'}" class="w-8 h-8 inline-flex items-center justify-center text-base leading-none ${isFav ? 'text-amber-500' : 'text-stone-300 hover:text-stone-500'}">★</button>
                 </div>
               </div>
@@ -1183,7 +1237,7 @@
       modalRestaurantId = id;
       const st = getOpenStatus(r);
       document.getElementById('modalTitle').textContent = r.name;
-      document.getElementById('modalSubtitle').textContent = `${r.cuisine} • ${r.neighborhood} • ${r.price || '$$'}${r.rating ? ` • ★ ${r.rating.toFixed(1)} (${r.reviews.toLocaleString()} reviews)` : ''}`;
+      document.getElementById('modalSubtitle').textContent = `${[r.cuisine, r.neighborhood, r.price].filter(Boolean).join(' • ')}${r.rating ? ` • ★ ${r.rating.toFixed(1)} (${r.reviews.toLocaleString()} reviews)` : ''}`;
       document.getElementById('modalRatingNote').textContent = r.rating ? `Rating from Google Maps as of ${CURATED_AS_OF}` : '';
       document.getElementById('modalDesc').textContent = r.description;
       document.getElementById('modalAddress').textContent = r.address || 'Columbia, MO';
@@ -1194,7 +1248,7 @@
         ...r.sources.map(s => `<span class="px-2 py-0.5 rounded text-xs font-medium bg-stone-100 text-stone-700 border border-stone-200">${escapeHtml(s)}</span>`)
       ];
       document.getElementById('modalBadges').innerHTML = badges.join('');
-      document.getElementById('modalApps').innerHTML = r.apps.length ? renderAppBadges(r.apps) : '<span class="text-xs text-stone-600">None</span>';
+      document.getElementById('modalApps').innerHTML = renderAppBadges(r.apps);
       document.getElementById('modalAppsNote').classList.toggle('hidden', !r.appsLikely);
 
       const todayKey = DAY_KEYS[new Date().getDay()];
@@ -1210,6 +1264,8 @@
       document.getElementById('modalMapsLink').href = r.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ' Columbia MO')}`;
       const siteLink = document.getElementById('modalSiteLink');
       if (r.website) { siteLink.href = r.website; siteLink.classList.remove('hidden'); } else { siteLink.classList.add('hidden'); }
+      const listingLink = document.getElementById('modalListingLink');
+      if (r.listingUrl) { listingLink.href = r.listingUrl; listingLink.classList.remove('hidden'); } else { listingLink.classList.add('hidden'); }
 
       updateModalActionBtns(r);
       lastFocus = document.activeElement;
