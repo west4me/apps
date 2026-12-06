@@ -492,6 +492,14 @@ $age       = $cached ? time() - filemtime($cacheFile) : PHP_INT_MAX;
 $manual    = isset($_GET['refresh']) && $age > MANUAL_MIN_AGE;
 
 if ($cached && $age <= CACHE_TTL && !$manual) {
+    if (isset($_GET['refresh'])) {
+        // Asked to refresh too soon: say so, and when it will be allowed.
+        $data = json_decode($cached, true) ?: [];
+        $data = ['refreshNote' => 'Not refreshed: the last refresh was ' . round($age / 60) . ' minutes ago. Try again after '
+            . date('g:i A', filemtime($cacheFile) + MANUAL_MIN_AGE + 60) . ' (Central).'] + $data;
+        echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
     echo $cached;
     exit;
 }
