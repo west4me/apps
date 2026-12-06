@@ -271,11 +271,11 @@
           <a id="modalMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 transition">
             <i data-lucide="map-pin" class="w-3.5 h-3.5"></i><span>Google Maps</span>
           </a>
-          <a id="modalListingLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
-            <span>Visit Columbia listing</span>
-          </a>
           <a id="modalSiteLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
             <i data-lucide="globe" class="w-3.5 h-3.5"></i><span>Website</span>
+          </a>
+          <a id="modalListingLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white border border-stone-300 text-stone-700 text-xs font-semibold hover:bg-stone-100 transition">
+            <i data-lucide="newspaper" class="w-3.5 h-3.5"></i><span id="modalListingLabel">Visit Columbia listing</span>
           </a>
         </div>
         <div class="flex items-center gap-2">
@@ -829,6 +829,32 @@
       return short.length >= 5 && long.startsWith(short + ' ');
     }
 
+    // Sites that write about restaurants rather than belonging to one. A link to these is kept as the
+    // source article, never shown as the restaurant's own "Website".
+    const ARTICLE_SITES = [
+      [/(^|\.)insidecolumbia\.net$/, 'Inside Columbia'],
+      [/(^|\.)comomag\.com$/, 'COMO Magazine'],
+      [/(^|\.)visitcolumbiamo\.com$/, 'Visit Columbia'],
+      [/(^|\.)discoverthedistrict\.com$/, 'Discover The District'],
+      [/(^|\.)savorcolumbia\.com$/, 'Savor Columbia'],
+      [/(^|\.)939theeagle\.com$/, '93.9 The Eagle'],
+      [/(^|\.)themaneater\.com$/, 'The Maneater'],
+      [/(^|\.)columbiamissourian\.com$/, 'Columbia Missourian'],
+      [/(^|\.)abc17news\.com$/, 'ABC 17'],
+    ];
+    // Not a restaurant's site and not an article: map searches and delivery-app pages.
+    const NOT_A_WEBSITE = [/(^|\.)google\.[a-z.]+$/, /(^|\.)doordash\.com$/, /(^|\.)ubereats\.com$/, /(^|\.)grubhub\.com$/, /(^|\.)yelp\.com$/];
+
+    function tidyLinks(r) {
+      if (!r.website) return r;
+      let host = '';
+      try { host = new URL(r.website).hostname.toLowerCase(); } catch (e) { return { ...r, website: '' }; }
+      const article = ARTICLE_SITES.find(([re]) => re.test(host));
+      if (article) return { ...r, website: '', articleUrl: r.articleUrl || r.website, articleSource: r.articleSource || article[1] };
+      if (NOT_A_WEBSITE.some(re => re.test(host))) return { ...r, website: '' };
+      return r;
+    }
+
     function houseNumber(address) {
       const m = String(address || '').match(/^\s*(\d+)/);
       return m ? m[1] : null;
@@ -838,12 +864,13 @@
     // A feed listing with the same name as a curated spot enriches it instead of duplicating it.
     // Same-name feed listings at different street numbers stay separate (chains with several locations).
     function mergeAllDatasets(feedList = [], customList = [], userClosedSet = new Set()) {
-      const records = INITIAL_RESTAURANTS.map(r => ({ ...r, sources: [...r.sources] }));
+      const records = INITIAL_RESTAURANTS.map(r => tidyLinks({ ...r, sources: [...r.sources] }));
       const curatedIds = new Set(records.map(r => r.id));
       const keyed = records.map(r => ({ key: matchName(r.name), rec: r }));
 
-      for (const o of feedList) {
-        if (!o || !o.name || isConfirmedClosed(o.name)) continue;
+      for (const raw of feedList) {
+        if (!raw || !raw.name || isConfirmedClosed(raw.name)) continue;
+        const o = tidyLinks(raw);
         const key = matchName(o.name);
         const b = houseNumber(o.address);
         // Prefer a same-address match, then a match where either side has no street number.
@@ -1275,8 +1302,16 @@
       document.getElementById('modalMapsLink').href = r.mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name + ' Columbia MO')}`;
       const siteLink = document.getElementById('modalSiteLink');
       if (r.website) { siteLink.href = r.website; siteLink.classList.remove('hidden'); } else { siteLink.classList.add('hidden'); }
+      // Second link: where the information came from (a Visit Columbia listing or a news article).
       const listingLink = document.getElementById('modalListingLink');
-      if (r.listingUrl) { listingLink.href = r.listingUrl; listingLink.classList.remove('hidden'); } else { listingLink.classList.add('hidden'); }
+      const sourceHref = r.listingUrl || r.articleUrl;
+      if (sourceHref) {
+        listingLink.href = sourceHref;
+        document.getElementById('modalListingLabel').textContent = r.listingUrl ? 'Visit Columbia listing' : `${r.articleSource} article`;
+        listingLink.classList.remove('hidden');
+      } else {
+        listingLink.classList.add('hidden');
+      }
 
       updateModalActionBtns(r);
       lastFocus = document.activeElement;
