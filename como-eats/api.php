@@ -27,7 +27,10 @@ const NEWS_FEEDS = [
 // Visit Columbia's restaurant directory lists the newest additions first. (Their robots.txt
 // blocks /wp-json, so this reads the public directory page instead.)
 const VC_SECTION_URL = 'https://www.visitcolumbiamo.com/section/all-restaurants/';
-const VC_MAX_DETAIL_FETCHES = 15;
+const VC_MAX_DETAIL_FETCHES = 40;     // listing pages read per refresh (spreads the first full pass over a few days)
+const VC_DETAIL_MAX_AGE     = 30;     // days before a listing page is read again
+const VC_SITEMAP_MAX_AGE    = 7;      // days before the sitemap of all listings is read again
+const VC_SITEMAP_INDEX      = 'https://www.visitcolumbiamo.com/wp-sitemap.xml';
 const KEEP_TAGS = [
     'name', 'cuisine', 'amenity', 'shop', 'addr:housenumber', 'addr:street', 'addr:postcode',
     'phone', 'contact:phone', 'website', 'contact:website', 'opening_hours',
@@ -272,6 +275,134 @@ function merge_vc_listings(?array $fresh, array $vcSeen, string $today, ?callabl
     return [$listings, $vcSeen];
 }
 
+/**
+ * Visit Columbia's listing slug for a restaurant name, the way WordPress builds it:
+ * "50 Yard Line Sports Bar & Grill" -> "50-yard-line-sports-bar-grill".
+ */
+function vc_slug(string $name): string
+{
+    $s = html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    if (function_exists('transliterator_transliterate')) $s = transliterator_transliterate('Any-Latin; Latin-ASCII', $s);
+    elseif (function_exists('iconv')) $s = (string) @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
+    $s = strtolower($s);
+    $s = str_replace(["'", "\u{2019}", '&', '.'], '', $s);
+    $s = preg_replace('/[^a-z0-9]+/', '-', $s);
+    return trim($s, '-');
+}
+
+/** Slugs worth trying for a name: as written, and without a "(Downtown)"-style note. */
+function vc_slug_candidates(string $name): array
+{
+    $c = [vc_slug($name)];
+    $plain = trim(preg_replace('/\([^)]*\)/', ' ', $name));
+    if ($plain !== $name) $c[] = vc_slug($plain);
+    return array_values(array_unique(array_filter($c)));
+}
+
+/** Every listing slug in Visit Columbia's directory, from its public sitemap. Null on failure. */
+function fetch_vc_slugs(): ?array
+{
+    $index = http_get(VC_SITEMAP_INDEX, 20);
+    if ($index === null) return null;
+    preg_match_all('#<loc>\s*([^<]*directory[^<]*sitemap[^<]*\.xml)\s*</loc>#i', $index, $m);
+    $maps = $m[1] ?: ['https://www.visitcolumbiamo.com/directory-sitemap.xml'];
+    $slugs = [];
+    foreach ($maps as $url) {
+        $xml = http_get(html_entity_decode($url), 30);
+        if ($xml === null) continue;
+        preg_match_all('#<loc>\s*https://www\.visitcolumbiamo\.com/directory/([a-z0-9-]+)/?\s*</loc>#i', $xml, $mm);
+        foreach ($mm[1] as $slug) $slugs[strtolower($slug)] = true;
+    }
+    return $slugs ? array_keys($slugs) : null;
+}
+
+/** The restaurant's own website and description from its Visit Columbia listing page. */
+function fetch_vc_detail(string $slug): ?array
+{
+    $url = "https://www.visitcolumbiamo.com/directory/$slug/";
+    $html = http_get($url, 15);
+    if ($html === null) return null;
+    return parse_vc_detail($html) + ['url' => $url];
+}
+
+function parse_vc_detail(string $html): array
+{
+    $out = ['name' => '', 'website' => '', 'description' => ''];
+    if (preg_match('#<h1[^>]*>(.*?)</h1>#is', $html, $m)) $out['name'] = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    if (class_exists('DOMDocument')) {
+        $doc = new DOMDocument();
+        libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="UTF-8">' . $html);
+        libxml_clear_errors();
+        foreach ((new DOMXPath($doc))->query('//a[@href]') as $a) {
+            $text = trim(preg_replace('/\s+/', ' ', $a->textContent));
+            $href = trim($a->getAttribute('href'));
+            // The listing's own site is the "Check out <name>" button.
+            if (preg_match('/^check\s+out\b/i', $text) && preg_match('#^https?://#i', $href)
+                && !preg_match('#^https?://([^/]+\.)?visitcolumbiamo\.com#i', $href)) {
+                $out['website'] = $href;
+                break;
+            }
+        }
+    }
+    foreach (['og:description', 'description'] as $key) {
+        if (preg_match('#<meta[^>]+(?:property|name)=["\']' . preg_quote($key, '#') . '["\'][^>]+content=["\']([^"\']*)["\']#i', $html, $m)
+            || preg_match('#<meta[^>]+content=["\']([^"\']*)["\'][^>]+(?:property|name)=["\']' . preg_quote($key, '#') . '["\']#i', $html, $m)) {
+            $d = trim(html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($d !== '') { $out['description'] = $d; break; }
+        }
+    }
+    return $out;
+}
+
+/**
+ * Matches restaurant names to Visit Columbia listings and reads those listing pages,
+ * a batch per refresh, re-reading each about once a month.
+ */
+function update_vc_details(array $names, array $seen, string $today, ?callable $fetchSlugs = null, ?callable $fetchDetail = null): array
+{
+    $fetchSlugs  = $fetchSlugs  ?? 'fetch_vc_slugs';
+    $fetchDetail = $fetchDetail ?? 'fetch_vc_detail';
+    $age = function (?string $date) use ($today) { return $date ? (strtotime($today) - strtotime($date)) / 86400 : PHP_INT_MAX; };
+
+    if ($age($seen['vcSlugsDate'] ?? null) >= VC_SITEMAP_MAX_AGE) {
+        $slugs = $fetchSlugs();
+        if ($slugs) { $seen['vcSlugs'] = $slugs; $seen['vcSlugsDate'] = $today; }
+    }
+    $known = array_flip($seen['vcSlugs'] ?? []);
+    $details = $seen['vcDetails'] ?? [];
+
+    $queue = [];
+    foreach ($names as $name) {
+        foreach (vc_slug_candidates($name) as $slug) {
+            if (!isset($known[$slug])) continue;
+            if ($age($details[$slug]['fetched'] ?? null) >= VC_DETAIL_MAX_AGE) $queue[$slug] = $details[$slug]['fetched'] ?? '0000-00-00';
+            break;
+        }
+    }
+    asort($queue);   // never-read first, then oldest
+    $done = 0;
+    foreach (array_keys($queue) as $slug) {
+        if ($done >= VC_MAX_DETAIL_FETCHES) break;
+        $d = $fetchDetail($slug);
+        $done++;
+        if ($d === null) continue;
+        $details[$slug] = $d + ['fetched' => $today];
+        if ($done < VC_MAX_DETAIL_FETCHES) usleep(250000);   // be polite to their server
+    }
+    $seen['vcDetails'] = $details;
+
+    // A description that shows up on several listings is site boilerplate, not the restaurant's.
+    $counts = array_count_values(array_filter(array_column($details, 'description')));
+    $public = [];
+    foreach ($details as $slug => $d) {
+        $desc = ($d['description'] ?? '') !== '' && ($counts[$d['description']] ?? 0) < 3 ? $d['description'] : '';
+        if (($d['website'] ?? '') === '' && $desc === '') continue;
+        $public[$slug] = ['name' => $d['name'] ?? '', 'website' => $d['website'] ?? '', 'description' => $desc, 'url' => $d['url'] ?? "https://www.visitcolumbiamo.com/directory/$slug/"];
+    }
+    return [$public, $seen];
+}
+
 function write_atomic(string $file, string $data): void
 {
     $tmp = $file . '.tmp' . getmypid();
@@ -299,7 +430,15 @@ function rebuild(string $dir, ?array $previous): ?string
     }
 
     $vcFresh = fetch_visit_columbia();
-    [$vcListings, $seen['vc']] = merge_vc_listings($vcFresh, $seen['vc'] ?? [], $today, 'fetch_vc_description');
+    [$vcListings, $seen['vc']] = merge_vc_listings($vcFresh, $seen['vc'] ?? [], $today);
+
+    // Every name we know, to look up on Visit Columbia: the curated list, the map, and their newest listings.
+    $names = [];
+    $curated = @json_decode((string) @file_get_contents(__DIR__ . '/curated.json'), true);
+    foreach (is_array($curated) ? $curated : [] as $r) if (($r['status'] ?? '') !== 'closed' && !empty($r['name'])) $names[] = $r['name'];
+    foreach ($places as $p) if (!empty($p['tags']['name'])) $names[] = $p['tags']['name'];
+    foreach ($vcListings as $l) $names[] = $l['slug'];
+    [$vcDetails, $seen] = update_vc_details(array_values(array_unique($names)), $seen, $today);
     write_atomic($seenFile, json_encode($seen, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $headlines = fetch_headlines();
     if (!$headlines && !empty($previous['headlines'])) $headlines = $previous['headlines'];
@@ -311,6 +450,7 @@ function rebuild(string $dir, ?array $previous): ?string
         'places'       => $places,
         'vcOk'         => $vcFresh !== null && count($vcFresh) > 0,
         'visitColumbia'=> $vcListings,
+        'vcDetails'    => (object) $vcDetails,
         'headlines'    => $headlines,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     write_atomic("$dir/data.json", $payload);
@@ -349,12 +489,12 @@ if ($cached && !$manual) {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
     else { @ob_end_flush(); flush(); }
-    set_time_limit(120);
+    set_time_limit(300);
     rebuild($dir, json_decode($cached, true));
     exit;
 }
 
-set_time_limit(120);
+set_time_limit(300);
 $fresh = rebuild($dir, $cached ? json_decode($cached, true) : null);
 if ($fresh !== null) {
     echo $fresh;
