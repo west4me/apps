@@ -179,19 +179,31 @@ function parse_vc_section(string $html): array
 
     $out = [];
     foreach ($found as $slug => $item) {
-        // Walk up from the link to the listing card: the nearest ancestor that holds a Google Maps link.
+        // Walk up from the link to the listing card: the largest ancestor that holds no other listing.
         $node = $item['card'];
+        $card = null;
         for ($i = 0; $i < 6 && $node->parentNode; $i++) {
             $node = $node->parentNode;
-            $maps = $xp->query('.//a[contains(@href, "google.com/maps") or contains(@href, "maps.google")]', $node);
             $otherListing = false;
             foreach ($xp->query('.//a[contains(@href, "/directory/")]', $node) as $other) {
                 if (strpos($other->getAttribute('href'), "/directory/$slug") === false) { $otherListing = true; break; }
             }
             if ($otherListing) break;                  // went too far: this container holds other listings
-            if ($maps->length) {
-                $item['address'] = trim(preg_replace('/\s+/', ' ', $maps->item(0)->textContent));
-                break;
+            $card = $node;
+        }
+        if ($card) {
+            $maps = $xp->query('.//a[contains(@href, "google.com/maps") or contains(@href, "maps.google")]', $card);
+            if ($maps->length) $item['address'] = trim(preg_replace('/\s+/', ' ', $maps->item(0)->textContent));
+            // The card's heading is the most reliable name; then an image's alt text.
+            foreach ($xp->query('.//h1|.//h2|.//h3|.//h4|.//h5|.//*[contains(@class, "title")]', $card) as $h) {
+                $t = trim(preg_replace('/\s+/', ' ', $h->textContent));
+                if ($t !== '' && !preg_match('/learn more|to my trip/i', $t)) { $item['name'] = $t; break; }
+            }
+            if ($item['name'] === '') {
+                foreach ($xp->query('.//img[@alt]', $card) as $img) {
+                    $t = trim($img->getAttribute('alt'));
+                    if ($t !== '') { $item['name'] = $t; break; }
+                }
             }
         }
         if ($item['name'] === '') {
@@ -233,7 +245,9 @@ function merge_vc_listings(?array $fresh, array $vcSeen, string $today, ?callabl
     $fetches = 0;
     foreach ($fresh ?? [] as $l) {
         if (isset($items[$l['slug']])) {
-            if ($l['address'] !== '' && ($items[$l['slug']]['address'] ?? '') === '') $items[$l['slug']]['address'] = $l['address'];
+            // Keep the newest name and address the page shows (earlier runs may have had less to go on).
+            if ($l['name'] !== '') $items[$l['slug']]['name'] = $l['name'];
+            if ($l['address'] !== '') $items[$l['slug']]['address'] = $l['address'];
             continue;
         }
         $desc = '';
