@@ -7,31 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="app.css?v=1" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#fff8ed',
-              100: '#ffefd4',
-              200: '#ffdba8',
-              300: '#ffc070',
-              400: '#ff9a36',
-              500: '#f97316',
-              600: '#ea580c',
-              700: '#c2410c',
-              800: '#9a3412',
-              900: '#7c2d12',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f3ef; color: #18181b; }
     .braun-card { background-color: #ffffff; border: 1px solid #e4e2dc; }
@@ -1143,6 +1120,27 @@
     ];
     let groupChoice = {};   // sections the person opened or closed; cleared when filters change
 
+    // Cards are added in batches as you scroll, so a long section doesn't slow the first paint or typing.
+    const BATCH = 24;
+    const groupItems = {};  // key -> { items, shown, now }
+    const moreObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) showMore(entry.target.dataset.more);
+    }, { rootMargin: '600px 0px' }) : null;
+
+    function showMore(key) {
+      const g = groupItems[key];
+      const grid = document.querySelector(`[data-grid="${key}"]`);
+      const sentinel = document.querySelector(`[data-more="${key}"]`);
+      if (!g || !grid) return;
+      const next = g.items.slice(g.shown, g.shown + BATCH);
+      grid.insertAdjacentHTML('beforeend', next.map(r => renderCard(r, g.now)).join(''));
+      g.shown += next.length;
+      if (g.shown >= g.items.length && sentinel) {
+        if (moreObserver) moreObserver.unobserve(sentinel);
+        sentinel.remove();
+      }
+    }
+
     function groupOf(r, now) {
       if (r.status === 'coming_soon') return 'soon';
       const st = getOpenStatus(r, now);
@@ -1227,9 +1225,16 @@
               <span class="flex items-center gap-2 text-sm font-semibold text-zinc-900"><span class="w-2 h-2 rounded-full ${g.dot}"></span>${g.label}</span>
               <span class="flex items-center gap-1.5 text-xs text-zinc-600 tabular-nums">${items.length}<i data-lucide="chevron-down" class="w-4 h-4 transition-transform ${expanded ? '' : '-rotate-90'}"></i></span>
             </button>
-            ${expanded ? `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pb-2">${items.map(r => renderCard(r, now)).join('')}</div>` : ''}
+            ${expanded ? `<div data-grid="${g.key}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pb-2">${items.slice(0, BATCH).map(r => renderCard(r, now)).join('')}</div>
+            ${items.length > BATCH ? `<div data-more="${g.key}" class="h-px"></div>` : ''}` : ''}
           </section>`;
       }).join('');
+      if (moreObserver) moreObserver.disconnect();   // stop watching sentinels from the previous render
+      for (const g of GROUPS) groupItems[g.key] = { items: byGroup[g.key], shown: Math.min(BATCH, byGroup[g.key].length), now };
+      document.querySelectorAll('[data-more]').forEach(el => {
+        if (moreObserver) moreObserver.observe(el);
+        else showMore(el.dataset.more);   // very old browsers: just show everything
+      });
       lucide.createIcons();
     }
 
@@ -1353,10 +1358,12 @@
       syncSourcesOnOpen();
 
       const onFilterChange = () => { groupChoice = {}; renderDirectory(); };
+      let searchTimer = null;
       document.getElementById('searchInput').addEventListener('input', e => {
         filters.search = e.target.value;
         if (document.getElementById('directorySection').classList.contains('hidden')) document.getElementById('tabAll').click();
-        onFilterChange();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(onFilterChange, 150);   // wait for a pause in typing
       });
       document.getElementById('cuisineSelect').addEventListener('change', e => { filters.cuisine = e.target.value; onFilterChange(); });
       document.getElementById('appSelect').addEventListener('change', e => { filters.app = e.target.value; onFilterChange(); });
