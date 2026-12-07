@@ -1,7 +1,7 @@
 // Styles for index.html are prebuilt into app.css. After changing classes in index.html, rebuild with:
 //   npx tailwindcss@3.4.17 -c tailwind.config.js -i tailwind.input.css -o app.css --minify
 module.exports = {
-  content: ['./index.html'],
+  content: ['./index.html', './about.html'],
   theme: {
         extend: {
           fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },

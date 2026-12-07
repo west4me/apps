@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="app.css?v=2" />
+  <link rel="stylesheet" href="app.css?v=3" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f3ef; color: #18181b; }
@@ -37,9 +37,12 @@
           </p>
         </div>
         </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+        <a href="about.html" aria-label="About CoMo Eats" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold w-9 sm:w-auto sm:px-3 h-9 rounded border border-stone-200 bg-white text-zinc-800 hover:bg-stone-100 transition"><i data-lucide="info" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i><span class="hidden sm:inline">About</span></a>
         <button id="syncBtn" type="button" class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold px-3 h-9 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Refresh</span>
         </button>
+        </div>
       </div>
         <div class="flex gap-2">
         <div class="relative flex-1">
@@ -79,8 +82,6 @@
             <select id="sortSelect" class="w-full px-2 py-1.5 text-xs font-medium rounded border border-stone-200 bg-stone-50 text-stone-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 h-9">
               <option value="name">A–Z</option>
               <option value="newest">Newest</option>
-              <option value="rating">Top Rated</option>
-              <option value="reviews">Popular</option>
             </select>
           </div>
         </div>
@@ -170,7 +171,7 @@
         <div class="flex items-center justify-between gap-3">
           <div>
             <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-700">Sources</h2>
-            <p class="text-[11px] text-zinc-500 mt-0.5">OpenStreetMap, Visit Columbia's restaurant directory and two local news sites are checked automatically once a day. The rest are reviewed by hand.</p>
+            <p class="text-[11px] text-zinc-500 mt-0.5">OpenStreetMap, Visit Columbia's restaurant directory and two local news sites are checked automatically once a day. The others were used to compile the starting list. <a href="about.html" class="underline underline-offset-2">How this works</a></p>
           </div>
           <button id="trackerSyncBtn" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800 transition shrink-0">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Sync</span>
@@ -188,6 +189,13 @@
 
   </main>
 
+  <footer class="border-t border-[#e4e2dc] bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-[11px] text-zinc-500 space-y-1">
+      <p>Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">OpenStreetMap contributors</a>, available under the ODbL. Listings and descriptions from <a href="https://www.visitcolumbiamo.com/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">Visit Columbia</a>. Headlines from <a href="https://insidecolumbia.net/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">Inside Columbia</a> and <a href="https://comomag.com/" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2">COMO Magazine</a>.</p>
+      <p>Not affiliated with any restaurant, delivery app or source above. Info can be out of date, so check with the restaurant before you go. <a href="about.html" class="underline underline-offset-2 font-semibold text-zinc-700">About CoMo Eats</a></p>
+    </div>
+  </footer>
+
   <!-- Detail Modal -->
   <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/50 p-0 sm:p-4">
     <div class="bg-white rounded-t-lg sm:rounded max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-stone-200 p-5 space-y-4">
@@ -196,7 +204,6 @@
           <div id="modalBadges" class="flex flex-wrap gap-1.5 mb-1.5"></div>
           <h2 id="modalTitle" class="text-xl font-extrabold text-stone-900"></h2>
           <p id="modalSubtitle" class="text-xs text-stone-600 mt-0.5"></p>
-          <p id="modalRatingNote" class="text-[11px] text-stone-500 mt-0.5"></p>
         </div>
         <button id="closeDetailModal" type="button" aria-label="Close" class="w-10 h-10 -mr-2 -mt-2 inline-flex items-center justify-center rounded text-stone-500 hover:text-stone-800 hover:bg-stone-100 shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -247,7 +254,7 @@
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded bg-stone-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
-    // auto: fetched by the server once a day. Manual: reviewed by hand when the curated list is updated.
+    // auto: fetched by the server once a day. Others: used when the starting list (curated.json) was compiled.
     const SOURCES = [
       { name: 'OpenStreetMap', role: 'Citywide map of CoMo food spots', url: 'https://www.openstreetmap.org/', auto: true },
       { name: 'Inside Columbia', role: 'New Restaurant Round-Up & closings', url: 'https://insidecolumbia.net/insider/sips-spirits/new-restaurant-round-up/', auto: true },
@@ -258,10 +265,10 @@
       { name: 'CoMo Health Inspections', role: 'Boone County licensed permits & inspections', url: 'https://www.como.gov/health/environmental-health/inspections/', auto: false },
       { name: '93.9 The Eagle', role: 'Local breaking closure & opening alerts', url: 'https://939theeagle.com/', auto: false },
       { name: 'The Maneater', role: 'Campus & downtown restaurant coverage', url: 'https://themaneater.com/', auto: false },
-      { name: 'Google Maps', role: 'Hours, ratings & permanently closed check', url: 'https://www.google.com/maps/search/restaurants+in+Columbia+MO', auto: false }
+      { name: 'Google Maps', role: 'Hours & permanently closed check', url: 'https://www.google.com/maps/search/restaurants+in+Columbia+MO', auto: false }
     ];
 
-    // When the hand-entered ratings, hours and delivery apps were last checked. Update when you refresh the list.
+    // When the starting list (hours, delivery apps, statuses) in curated.json was compiled.
     const CURATED_AS_OF = 'Nov 2026';
 
     // Typical delivery/pickup options for chains. Used to estimate options for map-only listings (shown as "likely").
@@ -332,7 +339,7 @@
       /old neighborhood cafe/i
     ];
 
-    // The hand-curated list lives in curated.json, so the server can read the same names.
+    // The starting list lives in curated.json, so the server can read the same names.
     let INITIAL_RESTAURANTS = [];
 
     async function loadCurated() {
@@ -501,8 +508,6 @@
           neighborhood: inferNeighborhood(p.lat, p.lon, street),
           address: address || 'Columbia, MO',
           phone: t.phone || t['contact:phone'] || '',
-          rating: null,
-          reviews: 0,
           price: inferred.price,
           status: osmClosed ? 'closed' : (p.isNew ? 'new' : 'open'),
           statusNote: osmClosed ? 'Marked closed on OpenStreetMap' : (p.isNew && p.firstSeen ? `First appeared on OpenStreetMap ${formatDay(p.firstSeen)}` : ''),
@@ -528,8 +533,6 @@
           neighborhood: inferNeighborhood(null, null, l.address || ''),
           address,
           phone: '',
-          rating: null,
-          reviews: 0,
           price: '',
           status: l.isNew ? 'new' : 'open',
           statusNote: l.isNew && l.firstSeen ? `Added to Visit Columbia's directory ${formatDay(l.firstSeen)}` : '',
@@ -830,7 +833,7 @@
     }
 
     // Loads the daily data from api.php (served by williamcunningham.me). Falls back to the last copy
-    // saved in this browser, then to the hand-curated list, if the server can't be reached.
+    // saved in this browser, then to the starting list, if the server can't be reached.
     async function syncSourcesOnOpen(force = false) {
       const dot = document.getElementById('syncDot');
       const txt = document.getElementById('syncStatusText');
@@ -869,11 +872,11 @@
         const label = isNaN(when) ? '' : ` · Data from ${when.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
         txt.textContent = label.replace(/^ · /, '') || 'Data loaded';
-        note.textContent = `Curated list checked ${CURATED_AS_OF}`;
+        note.textContent = `Starting list compiled ${CURATED_AS_OF}`;
       } else {
         dot.className = 'w-2 h-2 rounded-full bg-stone-400 shrink-0';
         txt.textContent = 'Curated list only';
-        note.textContent = `Map data unavailable • Curated ${CURATED_AS_OF}`;
+        note.textContent = `Map data unavailable • Starting list ${CURATED_AS_OF}`;
       }
       if (force) showToast(feed ? 'Updated.' : 'Could not reach the server. Showing saved data.');
     }
@@ -927,17 +930,15 @@
       });
 
       list.sort((a, b) => {
-        if (filters.sort === 'rating') return (b.rating || 0) - (a.rating || 0) || (b.reviews || 0) - (a.reviews || 0) || a.name.localeCompare(b.name);
-        if (filters.sort === 'reviews') return (b.reviews || 0) - (a.reviews || 0) || a.name.localeCompare(b.name);
         if (filters.sort === 'name') return a.name.localeCompare(b.name);
         if (filters.sort === 'newest') {
           const rank = s => s === 'new' ? 2 : s === 'coming_soon' ? 1 : 0;
-          return rank(b.status) - rank(a.status) || (b.rating || 0) - (a.rating || 0);
+          return rank(b.status) - rank(a.status) || a.name.localeCompare(b.name);
         }
         if (filters.sort === 'openFirst') {
           const ao = getOpenStatus(a, now).isOpen === true ? 1 : 0;
           const bo = getOpenStatus(b, now).isOpen === true ? 1 : 0;
-          return bo - ao || (b.rating || 0) - (a.rating || 0);
+          return bo - ao || a.name.localeCompare(b.name);
         }
         return 0;
       });
@@ -1114,8 +1115,7 @@
       modalRestaurantId = id;
       const st = getOpenStatus(r);
       document.getElementById('modalTitle').textContent = r.name;
-      document.getElementById('modalSubtitle').textContent = `${[r.cuisine, r.neighborhood, r.price].filter(Boolean).join(' • ')}${r.rating ? ` • ★ ${r.rating.toFixed(1)} (${r.reviews.toLocaleString()} reviews)` : ''}`;
-      document.getElementById('modalRatingNote').textContent = r.rating ? `Rating from Google Maps as of ${CURATED_AS_OF}` : '';
+      document.getElementById('modalSubtitle').textContent = `${[r.cuisine, r.neighborhood, r.price].filter(Boolean).join(' • ')}`;
       document.getElementById('modalDesc').textContent = r.description;
       document.getElementById('modalAddress').textContent = r.address || 'Columbia, MO';
       document.getElementById('modalPhone').textContent = r.phone || 'No phone listed';

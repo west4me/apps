@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About CoMo Eats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="stylesheet" href="app.css?v=3" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f3ef; color: #18181b; }
+    .braun-card { background-color: #ffffff; border: 1px solid #e4e2dc; }
+    .about a { text-decoration: underline; text-underline-offset: 2px; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <header class="bg-white border-b border-[#e4e2dc]">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="./" class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded bg-zinc-900 text-white flex items-center justify-center shrink-0 text-sm font-bold" aria-hidden="true">CE</span>
+        <span class="text-base font-bold tracking-tight text-zinc-900 leading-tight">CoMo Eats <span class="font-normal text-zinc-500 text-xs">Columbia, MO</span></span>
+      </a>
+      <a href="./" class="inline-flex items-center justify-center text-xs font-semibold px-3 h-9 rounded bg-zinc-900 text-white hover:bg-zinc-800 transition shrink-0">Back to directory</a>
+    </div>
+  </header>
+
+  <main class="about max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-4 text-sm leading-relaxed text-zinc-700">
+
+    <section class="braun-card rounded p-5 space-y-2">
+      <h1 class="text-xl font-extrabold text-zinc-900">About CoMo Eats</h1>
+      <p>CoMo Eats is a free directory of places to eat in Columbia, Missouri. It shows what's open, what just opened, what's coming soon and what has closed, plus who delivers and who does pickup. It has no ads and doesn't collect any information about you. Favorites and filters are saved only in your own browser.</p>
+    </section>
+
+    <section class="braun-card rounded p-5 space-y-2">
+      <h2 class="text-base font-bold text-zinc-900">How it was made</h2>
+      <p>This site was built with the help of AI (Claude, by Anthropic). The AI wrote the code and compiled the starting restaurant list from public sources: local news, Visit Columbia's directory and map data.</p>
+      <p>Since then, it updates itself. Once a day the server automatically checks OpenStreetMap, Visit Columbia's restaurant directory, Inside Columbia and COMO Magazine for new, changed and closed spots. Nobody reviews the listings one by one.</p>
+      <p>Delivery and pickup options for some places are estimates based on map data and on what that chain usually offers.</p>
+    </section>
+
+    <section class="braun-card rounded p-5 space-y-2 border-l-4" style="border-left-color:#be123c">
+      <h2 class="text-base font-bold text-zinc-900">Disclaimer</h2>
+      <p>All information is gathered automatically and is provided as is, with no guarantee that it's accurate, complete or current. Restaurants change their hours, menus, delivery partners and locations, and sometimes they close. A listing here can lag behind those changes.</p>
+      <p>Before you make the trip or place an order, check with the restaurant, its website or the delivery app.</p>
+      <p>CoMo Eats is an independent personal project. It is not affiliated with, endorsed by or sponsored by any restaurant, delivery service, Visit Columbia, Inside Columbia, COMO Magazine, OpenStreetMap or the City of Columbia. All names and trademarks belong to their owners.</p>
+      <p>If you own a restaurant and something about it is wrong, the quickest fix is to update its listing on <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> or <a href="https://www.visitcolumbiamo.com/" target="_blank" rel="noopener noreferrer">Visit Columbia</a>. This site picks the change up on its next daily check.</p>
+    </section>
+
+    <section class="braun-card rounded p-5 space-y-2">
+      <h2 class="text-base font-bold text-zinc-900">Credits</h2>
+      <ul class="list-disc pl-5 space-y-1.5">
+        <li>Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">Open Database License</a>.</li>
+        <li>Restaurant listings and descriptions: <a href="https://www.visitcolumbiamo.com/section/all-restaurants/" target="_blank" rel="noopener noreferrer">Visit Columbia</a>. Each listing links back to its Visit Columbia page.</li>
+        <li>Opening and closing news: <a href="https://insidecolumbia.net/" target="_blank" rel="noopener noreferrer">Inside Columbia</a>, <a href="https://comomag.com/" target="_blank" rel="noopener noreferrer">COMO Magazine</a>, <a href="https://www.columbiamissourian.com/" target="_blank" rel="noopener noreferrer">Columbia Missourian</a>, <a href="https://939theeagle.com/" target="_blank" rel="noopener noreferrer">93.9 The Eagle</a> and <a href="https://themaneater.com/" target="_blank" rel="noopener noreferrer">The Maneater</a>.</li>
+        <li>Also referenced for the starting list: <a href="https://www.savorcolumbia.com/restaurants-bars" target="_blank" rel="noopener noreferrer">Savor Columbia</a> and <a href="https://directory.discoverthedistrict.com/category/food-drink/" target="_blank" rel="noopener noreferrer">Discover The District</a>.</li>
+        <li>Icons: <a href="https://lucide.dev/" target="_blank" rel="noopener noreferrer">Lucide</a>. Font: <a href="https://rsms.me/inter/" target="_blank" rel="noopener noreferrer">Inter</a>.</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-[#e4e2dc] bg-white">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 text-[11px] text-zinc-500">
+      Made in Columbia, MO. <a href="./" class="underline underline-offset-2">Back to the directory</a>
+    </div>
+  </footer>
+</body>
+</html>

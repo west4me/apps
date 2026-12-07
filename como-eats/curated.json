@@ -6,8 +6,6 @@
   "neighborhood": "The District",
   "address": "304 S 9th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 42,
   "price": "$$",
   "status": "new",
   "statusNote": "Opened Nov 2026 (COMO Magazine)",
@@ -38,8 +36,6 @@
   "neighborhood": "The District",
   "address": "1010 E Broadway Ste 102, Columbia, MO 65201",
   "phone": "(573) 397-5161",
-  "rating": 5,
-  "reviews": 95,
   "price": "$$",
   "status": "new",
   "statusNote": "Opened 2026 • Replaced A Little More Poke",
@@ -73,8 +69,6 @@
   "neighborhood": "The District",
   "address": "804 E Broadway, Columbia, MO 65201",
   "phone": "(573) 777-9997",
-  "rating": 4.8,
-  "reviews": 121,
   "price": "$$",
   "status": "new",
   "statusNote": "Opened Feb 2026 (COMO Magazine)",
@@ -106,8 +100,6 @@
   "neighborhood": "The District",
   "address": "912 E Broadway, Columbia, MO 65201",
   "phone": "(573) 228-6053",
-  "rating": 4.6,
-  "reviews": 8,
   "price": "$",
   "status": "new",
   "statusNote": "Opened 2026 (Inside Columbia)",
@@ -138,8 +130,6 @@
   "neighborhood": "The District",
   "address": "914 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 45,
   "price": "$",
   "status": "new",
   "statusNote": "Opened 2026 (Inside Columbia)",
@@ -170,8 +160,6 @@
   "neighborhood": "The District",
   "address": "132 S 9th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 230,
   "price": "$$",
   "status": "new",
   "statusNote": "Opened 2026 (Discover The District)",
@@ -203,8 +191,6 @@
   "neighborhood": "The District",
   "address": "11 N 9th St, Columbia, MO 65201",
   "phone": "(573) 449-8215",
-  "rating": 4.7,
-  "reviews": 211,
   "price": "$$",
   "status": "new",
   "statusNote": "Newer Downtown Cafe",
@@ -237,8 +223,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "217 N Stadium Blvd, Columbia, MO 65203",
   "phone": "(573) 443-5299",
-  "rating": 4.2,
-  "reviews": 950,
   "price": "$$",
   "status": "new",
   "statusNote": "Reopened + New Sunday Brunch (COMO Magazine Oct 2026)",
@@ -269,8 +253,6 @@
   "neighborhood": "The District",
   "address": "904 E Broadway Ste 101, Columbia, MO 65201",
   "phone": "(573) 777-9573",
-  "rating": 4.8,
-  "reviews": 246,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -301,8 +283,6 @@
   "neighborhood": "The District",
   "address": "107 N 9th St, Columbia, MO 65201",
   "phone": "(573) 777-9501",
-  "rating": 4.7,
-  "reviews": 285,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -333,8 +313,6 @@
   "neighborhood": "The District",
   "address": "21 N 9th St, Columbia, MO 65201",
   "phone": "(573) 777-8730",
-  "rating": 4.6,
-  "reviews": 895,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -365,8 +343,6 @@
   "neighborhood": "The District",
   "address": "47 E Broadway, Columbia, MO 65203",
   "phone": "(573) 442-9323",
-  "rating": 4.7,
-  "reviews": 887,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -396,8 +372,6 @@
   "neighborhood": "The District",
   "address": "110 S 9th St, Columbia, MO 65201",
   "phone": "(573) 874-9519",
-  "rating": 4.5,
-  "reviews": 1075,
   "price": "$",
   "status": "open",
   "apps": [
@@ -428,8 +402,6 @@
   "neighborhood": "The District",
   "address": "225 S 9th St, Columbia, MO 65201",
   "phone": "(573) 449-2454",
-  "rating": 4.6,
-  "reviews": 2100,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -462,8 +434,6 @@
   "neighborhood": "The District",
   "address": "1201 E Broadway, Columbia, MO 65201",
   "phone": "(573) 874-8629",
-  "rating": 4.4,
-  "reviews": 667,
   "price": "$",
   "status": "open",
   "apps": [
@@ -495,8 +465,6 @@
   "neighborhood": "The District",
   "address": "115 S 5th St, Columbia, MO 65201",
   "phone": "(573) 499-0400",
-  "rating": 4.5,
-  "reviews": 3658,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -527,8 +495,6 @@
   "neighborhood": "The District",
   "address": "816 E Broadway, Columbia, MO 65201",
   "phone": "(573) 443-5054",
-  "rating": 4.4,
-  "reviews": 534,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -559,8 +525,6 @@
   "neighborhood": "The District",
   "address": "23 S 8th St, Columbia, MO 65201",
   "phone": "(573) 303-0033",
-  "rating": 4.3,
-  "reviews": 69,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -592,8 +556,6 @@
   "neighborhood": "The District",
   "address": "214 S 8th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.9,
-  "reviews": 145,
   "price": "$",
   "status": "open",
   "apps": [
@@ -622,8 +584,6 @@
   "neighborhood": "The District",
   "address": "24 S 9th St, Columbia, MO 65201",
   "phone": "(573) 874-2852",
-  "rating": 4.7,
-  "reviews": 1164,
   "price": "$",
   "status": "open",
   "apps": [
@@ -655,8 +615,6 @@
   "neighborhood": "The District",
   "address": "10 Hitt St, Columbia, MO 65201",
   "phone": "(573) 256-2265",
-  "rating": 4.6,
-  "reviews": 404,
   "price": "$",
   "status": "open",
   "apps": [
@@ -687,8 +645,6 @@
   "neighborhood": "North Village Arts District",
   "address": "220 N 10th St, Columbia, MO 65201",
   "phone": "(573) 441-0400",
-  "rating": 4.5,
-  "reviews": 1598,
   "price": "$",
   "status": "open",
   "apps": [
@@ -721,8 +677,6 @@
   "neighborhood": "North Village Arts District",
   "address": "300 N 10th St Ste 100, Columbia, MO 65201",
   "phone": "(573) 447-8050",
-  "rating": 4.7,
-  "reviews": 435,
   "price": "$",
   "status": "open",
   "apps": [
@@ -752,8 +706,6 @@
   "neighborhood": "North Village Arts District",
   "address": "1204 Hinkson Ave, Columbia, MO 65201",
   "phone": "(573) 447-6547",
-  "rating": 4.5,
-  "reviews": 880,
   "price": "$",
   "status": "open",
   "apps": [
@@ -783,8 +735,6 @@
   "neighborhood": "The Arcade District",
   "address": "711 N College Ave, Columbia, MO 65201",
   "phone": "(573) 508-0561",
-  "rating": 4.6,
-  "reviews": 341,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -814,8 +764,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3107 Green Meadows Way, Columbia, MO 65203",
   "phone": "(573) 442-4969",
-  "rating": 4.6,
-  "reviews": 2256,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -846,8 +794,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "212 Green Meadows Rd Ste 9, Columbia, MO 65203",
   "phone": "(573) 825-6036",
-  "rating": 4.7,
-  "reviews": 684,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -878,8 +824,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3910 Peachtree Dr H, Columbia, MO 65203",
   "phone": "(573) 874-8009",
-  "rating": 4.4,
-  "reviews": 1138,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -911,8 +855,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "10 W Nifong Blvd, Columbia, MO 65203",
   "phone": "(573) 818-1790",
-  "rating": 4.6,
-  "reviews": 923,
   "price": "$",
   "status": "open",
   "apps": [
@@ -943,8 +885,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3908 Peachtree Dr, Columbia, MO 65203",
   "phone": "(573) 255-8590",
-  "rating": 4.4,
-  "reviews": 1107,
   "price": "$",
   "status": "open",
   "apps": [
@@ -976,8 +916,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "4107 S Providence Rd, Columbia, MO 65203",
   "phone": "(573) 443-6100",
-  "rating": 4.4,
-  "reviews": 632,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1009,8 +947,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "510 E Green Meadows Rd Ste 101, Columbia, MO 65203",
   "phone": "(573) 801-3459",
-  "rating": 4.1,
-  "reviews": 208,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1042,8 +978,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3709 S Providence Rd C, Columbia, MO 65203",
   "phone": "(573) 988-2566",
-  "rating": 4.5,
-  "reviews": 95,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1075,8 +1009,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1101 Grindstone Pkwy, Columbia, MO 65201",
   "phone": "(573) 234-4026",
-  "rating": 4.2,
-  "reviews": 259,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1108,8 +1040,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "2513 Old 63 S Ste 103, Columbia, MO 65201",
   "phone": "(573) 442-4984",
-  "rating": 4.7,
-  "reviews": 636,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1139,8 +1069,6 @@
   "neighborhood": "Southside / Corporate Lake",
   "address": "10 E Southampton Dr, Columbia, MO 65203",
   "phone": "(573) 442-7500",
-  "rating": 4.4,
-  "reviews": 1966,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1172,8 +1100,6 @@
   "neighborhood": "West Broadway",
   "address": "2101 W Broadway, Columbia, MO 65203",
   "phone": "(573) 445-8336",
-  "rating": 4.5,
-  "reviews": 1468,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1204,8 +1130,6 @@
   "neighborhood": "West Broadway",
   "address": "2001 W Worley St, Columbia, MO 65203",
   "phone": "(573) 445-3504",
-  "rating": 4.7,
-  "reviews": 2323,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1235,8 +1159,6 @@
   "neighborhood": "West Broadway",
   "address": "3101 W Broadway #101, Columbia, MO 65203",
   "phone": "(573) 777-3101",
-  "rating": 4.4,
-  "reviews": 358,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1268,8 +1190,6 @@
   "neighborhood": "West / Forum",
   "address": "1401 Forum Blvd, Columbia, MO 65203",
   "phone": "(573) 445-7772",
-  "rating": 4.6,
-  "reviews": 1443,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -1300,8 +1220,6 @@
   "neighborhood": "West / Forum",
   "address": "2200 Forum Blvd #108, Columbia, MO 65203",
   "phone": "(573) 446-5462",
-  "rating": 4.4,
-  "reviews": 578,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1331,8 +1249,6 @@
   "neighborhood": "West / Forum",
   "address": "1412 Forum Blvd, Columbia, MO 65203",
   "phone": "(573) 445-9444",
-  "rating": 4.3,
-  "reviews": 977,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1363,8 +1279,6 @@
   "neighborhood": "West / Scott Blvd",
   "address": "515 Scott Blvd Ste 101, Columbia, MO 65203",
   "phone": "(573) 607-9015",
-  "rating": 4.7,
-  "reviews": 336,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1394,8 +1308,6 @@
   "neighborhood": "South / Scott Blvd",
   "address": "3901 S Brushwood Lake Rd, Columbia, MO 65203",
   "phone": "(573) 427-3602",
-  "rating": 4.5,
-  "reviews": 307,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1427,8 +1339,6 @@
   "neighborhood": "West / Midway",
   "address": "5500 W Van Horn Tavern Rd, Columbia, MO 65203",
   "phone": "(573) 445-8100",
-  "rating": 4.7,
-  "reviews": 248,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1458,8 +1368,6 @@
   "neighborhood": "East / Conley",
   "address": "2540 Broadway Bluffs Dr #111, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 858,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1490,8 +1398,6 @@
   "neighborhood": "East / Conley",
   "address": "3510 Interstate 70 Dr SE, Columbia, MO 65201",
   "phone": "(573) 447-6243",
-  "rating": 4.6,
-  "reviews": 419,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1523,8 +1429,6 @@
   "neighborhood": "East / Conley",
   "address": "907 Rain Forest Pkwy, Columbia, MO 65202",
   "phone": "(573) 397-4515",
-  "rating": 4.5,
-  "reviews": 351,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1555,8 +1459,6 @@
   "neighborhood": "East / Clark Ln",
   "address": "5695 Clark Ln N, Columbia, MO 65202",
   "phone": "(573) 214-2080",
-  "rating": 4.4,
-  "reviews": 727,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1586,8 +1488,6 @@
   "neighborhood": "North / Paris Rd",
   "address": "4600 Paris Rd #102, Columbia, MO 65202",
   "phone": "(573) 443-3473",
-  "rating": 4.5,
-  "reviews": 2354,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1619,8 +1519,6 @@
   "neighborhood": "North / Paris Rd",
   "address": "1802 Paris Rd, Columbia, MO 65201",
   "phone": "(573) 442-2884",
-  "rating": 4.7,
-  "reviews": 984,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1651,8 +1549,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1416 Hathman Pl, Columbia, MO 65201",
   "phone": "(573) 443-0023",
-  "rating": 4.3,
-  "reviews": 912,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1685,8 +1581,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "15 Business Loop 70 W, Columbia, MO 65203",
   "phone": "(573) 777-1877",
-  "rating": 4.7,
-  "reviews": 241,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1720,8 +1614,6 @@
   "neighborhood": "The District",
   "address": "923 E Broadway, Columbia, MO 65201",
   "phone": "(573) 530-0626",
-  "rating": 4.6,
-  "reviews": 291,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1753,8 +1645,6 @@
   "neighborhood": "The District",
   "address": "522 E Broadway, Columbia, MO 65201",
   "phone": "(573) 256-2855",
-  "rating": 4.5,
-  "reviews": 658,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1786,8 +1676,6 @@
   "neighborhood": "The District",
   "address": "201 N 10th St, Columbia, MO 65201",
   "phone": "(573) 499-1010",
-  "rating": 4.5,
-  "reviews": 431,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1819,8 +1707,6 @@
   "neighborhood": "The District",
   "address": "811 Cherry St, Columbia, MO 65201",
   "phone": "(573) 874-3284",
-  "rating": 4.3,
-  "reviews": 673,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1852,8 +1738,6 @@
   "neighborhood": "The District",
   "address": "1101 E Broadway, Columbia, MO 65201",
   "phone": "(573) 817-2009",
-  "rating": 4,
-  "reviews": 881,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1884,8 +1768,6 @@
   "neighborhood": "The District",
   "address": "907 Alley A, Columbia, MO 65201",
   "phone": "(573) 442-2239",
-  "rating": 4.5,
-  "reviews": 560,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -1916,8 +1798,6 @@
   "neighborhood": "The District",
   "address": "1009 Park Ave, Columbia, MO 65201",
   "phone": "(573) 443-2867",
-  "rating": 4.4,
-  "reviews": 485,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1948,8 +1828,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "2010 Bernadette Dr, Columbia, MO 65203",
   "phone": "(573) 447-6847",
-  "rating": 4.6,
-  "reviews": 863,
   "price": "$",
   "status": "open",
   "apps": [
@@ -1981,8 +1859,6 @@
   "neighborhood": "East / Conley",
   "address": "2520 Broadway Bluffs Dr, Columbia, MO 65201",
   "phone": "(573) 442-5975",
-  "rating": 4.4,
-  "reviews": 2117,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2014,8 +1890,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "503 E Nifong Blvd, Columbia, MO 65201",
   "phone": "(573) 214-0393",
-  "rating": 4.4,
-  "reviews": 792,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2045,8 +1919,6 @@
   "neighborhood": "East / Conley",
   "address": "100 Brickton Rd, Columbia, MO 65203",
   "phone": "(573) 442-2415",
-  "rating": 4.4,
-  "reviews": 723,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2080,8 +1952,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3922 S Providence Rd, Columbia, MO 65203",
   "phone": "(573) 818-1584",
-  "rating": 4.2,
-  "reviews": 355,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2114,8 +1984,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "603 Orange St, Columbia, MO 65203",
   "phone": "(573) 442-9833",
-  "rating": 4.5,
-  "reviews": 1251,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2146,8 +2014,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "233 N Stadium Blvd, Columbia, MO 65203",
   "phone": "(573) 583-3116",
-  "rating": 4.2,
-  "reviews": 759,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2180,8 +2046,6 @@
   "neighborhood": "East / Conley",
   "address": "2703 Broadway Bluffs Dr #240, Columbia, MO 65201",
   "phone": "(573) 203-4255",
-  "rating": 4.4,
-  "reviews": 847,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2214,8 +2078,6 @@
   "neighborhood": "East / Conley",
   "address": "3004 Clark Ln, Columbia, MO 65202",
   "phone": "(573) 886-8535",
-  "rating": 4,
-  "reviews": 3001,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2249,8 +2111,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1912 W Worley St, Columbia, MO 65203",
   "phone": "(573) 445-3097",
-  "rating": 3.9,
-  "reviews": 1789,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2284,8 +2144,6 @@
   "neighborhood": "The District",
   "address": "7 Hitt St, Columbia, MO 65201",
   "phone": "(573) 722-4045",
-  "rating": 4.5,
-  "reviews": 498,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2316,8 +2174,6 @@
   "neighborhood": "North Village Arts District",
   "address": "504 Fay St, Columbia, MO 65201",
   "phone": "(573) 665-2628",
-  "rating": 4.8,
-  "reviews": 652,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2347,8 +2203,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "212 Green Meadows Rd Ste 2, Columbia, MO 65203",
   "phone": "(573) 441-1839",
-  "rating": 4.4,
-  "reviews": 534,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2379,8 +2233,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1116 Business Loop 70 E, Columbia, MO 65201",
   "phone": "(573) 607-9523",
-  "rating": 4.3,
-  "reviews": 638,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2412,8 +2264,6 @@
   "neighborhood": "The District",
   "address": "808 Cherry St, Columbia, MO 65201",
   "phone": "(573) 777-8808",
-  "rating": 4.4,
-  "reviews": 259,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2444,8 +2294,6 @@
   "neighborhood": "The District",
   "address": "200 N Providence Rd, Columbia, MO 65203",
   "phone": "(573) 970-6245",
-  "rating": 4.6,
-  "reviews": 202,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2476,8 +2324,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3301 W Broadway Business Park Ct, Columbia, MO 65203",
   "phone": "(573) 814-2303",
-  "rating": 4.5,
-  "reviews": 245,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2508,8 +2354,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1105 Grindstone Pkwy, Columbia, MO 65201",
   "phone": "(573) 442-5608",
-  "rating": 4.9,
-  "reviews": 430,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2542,8 +2386,6 @@
   "neighborhood": "The District",
   "address": "308 S 9th St #113, Columbia, MO 65201",
   "phone": "(573) 250-8124",
-  "rating": 4.1,
-  "reviews": 258,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2577,8 +2419,6 @@
   "neighborhood": "The District",
   "address": "21 S 9th St, Columbia, MO 65201",
   "phone": "(573) 443-7400",
-  "rating": 4.7,
-  "reviews": 933,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2609,8 +2449,6 @@
   "neighborhood": "The District",
   "address": "904 Elm St #100, Columbia, MO 65201",
   "phone": "(573) 219-0709",
-  "rating": 4.8,
-  "reviews": 214,
   "price": "$",
   "status": "open",
   "apps": [
@@ -2642,8 +2480,6 @@
   "neighborhood": "The District",
   "address": "22 N 9th St, Columbia, MO 65201",
   "phone": "(573) 507-6623",
-  "rating": 4.6,
-  "reviews": 277,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2674,8 +2510,6 @@
   "neighborhood": "East / Conley",
   "address": "31 Conley Rd, Columbia, MO 65201",
   "phone": "(573) 874-3000",
-  "rating": 4.2,
-  "reviews": 1936,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2706,8 +2540,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "2005 W Worley St, Columbia, MO 65203",
   "phone": "(573) 445-5910",
-  "rating": 4.5,
-  "reviews": 4465,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2737,8 +2569,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "2600 S Providence Rd, Columbia, MO 65203",
   "phone": "(573) 443-2600",
-  "rating": 4.1,
-  "reviews": 279,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -2768,8 +2598,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1400 Forum Blvd, Columbia, MO 65203",
   "phone": "(573) 446-6237",
-  "rating": 4.4,
-  "reviews": 455,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -2799,8 +2627,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3101 S Providence Trail, Columbia, MO 65203",
   "phone": "(573) 443-1796",
-  "rating": 4.6,
-  "reviews": 733,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2832,8 +2658,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1005 Club Village Dr, Columbia, MO 65203",
   "phone": "(573) 443-8004",
-  "rating": 4.6,
-  "reviews": 1871,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2864,8 +2688,6 @@
   "neighborhood": "The District",
   "address": "505 Cherry St, Columbia, MO 65201",
   "phone": "(573) 442-7281",
-  "rating": 4.7,
-  "reviews": 192,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -2896,8 +2718,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3103 W Broadway Business Park Ct #109, Columbia, MO 65203",
   "phone": "(573) 449-3948",
-  "rating": 4.3,
-  "reviews": 575,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2928,8 +2748,6 @@
   "neighborhood": "The District",
   "address": "820 E Broadway, Columbia, MO 65201",
   "phone": "(573) 441-8355",
-  "rating": 4.4,
-  "reviews": 726,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2960,8 +2778,6 @@
   "neighborhood": "The District",
   "address": "29 S 8th St, Columbia, MO 65201",
   "phone": "(573) 447-7100",
-  "rating": 4.1,
-  "reviews": 874,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -2992,8 +2808,6 @@
   "neighborhood": "The District",
   "address": "29 S 10th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.2,
-  "reviews": 609,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3024,8 +2838,6 @@
   "neighborhood": "The District",
   "address": "402 E Broadway, Columbia, MO 65201",
   "phone": "(573) 449-5987",
-  "rating": 4,
-  "reviews": 682,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3056,8 +2868,6 @@
   "neighborhood": "The District",
   "address": "1111 E Broadway, Columbia, MO 65201",
   "phone": "(573) 818-6207",
-  "rating": 4.3,
-  "reviews": 96,
   "price": "$$$",
   "status": "open",
   "apps": [
@@ -3088,8 +2898,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "2101 W Broadway, Columbia, MO 65203",
   "phone": "(573) 445-8800",
-  "rating": 3.9,
-  "reviews": 625,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3121,8 +2929,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3304 W Broadway Business Park Ct, Columbia, MO 65203",
   "phone": "(573) 445-1669",
-  "rating": 4.1,
-  "reviews": 1366,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3152,8 +2958,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "711 Vandiver Dr B, Columbia, MO 65202",
   "phone": "(573) 442-8821",
-  "rating": 4.2,
-  "reviews": 241,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3182,8 +2986,6 @@
   "neighborhood": "The District",
   "address": "821 Elm St, Columbia, MO 65201",
   "phone": "(573) 530-1199",
-  "rating": 4.2,
-  "reviews": 43,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3217,8 +3019,6 @@
   "neighborhood": "The District",
   "address": "422 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 33,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3248,8 +3048,6 @@
   "neighborhood": "East / Conley",
   "address": "41 Conley Rd, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.2,
-  "reviews": 600,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3282,8 +3080,6 @@
   "neighborhood": "East / Conley",
   "address": "2541 Broadway Bluffs Dr, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 500,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3316,8 +3112,6 @@
   "neighborhood": "The District",
   "address": "1106 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4,
-  "reviews": 99,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3351,8 +3145,6 @@
   "neighborhood": "The District",
   "address": "909 E Cherry St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 600,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3383,8 +3175,6 @@
   "neighborhood": "The District",
   "address": "709 Cherry St, Columbia, MO 65201",
   "phone": "(573) 256-1995",
-  "rating": 4.5,
-  "reviews": 1456,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3415,8 +3205,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3800 S Providence Rd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 650,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3445,8 +3233,6 @@
   "neighborhood": "The District",
   "address": "114 S 9th St Ste 102, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 400,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3476,8 +3262,6 @@
   "neighborhood": "North Village Arts District",
   "address": "110 Orr St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 220,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3507,8 +3291,6 @@
   "neighborhood": "The District",
   "address": "1201 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 300,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3537,8 +3319,6 @@
   "neighborhood": "North Village Arts District",
   "address": "1014 E Walnut St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 350,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3568,8 +3348,6 @@
   "neighborhood": "The District",
   "address": "1201 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 180,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3600,8 +3378,6 @@
   "neighborhood": "The District",
   "address": "1005 E Walnut St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 1100,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3631,8 +3407,6 @@
   "neighborhood": "The District",
   "address": "22 S 4th St, Columbia, MO 65201",
   "phone": "(573) 875-1173",
-  "rating": 4.5,
-  "reviews": 1386,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3662,8 +3436,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "701 Business Loop 70 W, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 650,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3694,8 +3466,6 @@
   "neighborhood": "The District",
   "address": "1005 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 400,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3726,8 +3496,6 @@
   "neighborhood": "The District",
   "address": "1101 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 300,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3757,8 +3525,6 @@
   "neighborhood": "The District",
   "address": "26 S 9th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 420,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3788,8 +3554,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3800 S Providence Rd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 280,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -3818,8 +3582,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1501 Business Loop 70 E, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 320,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3849,8 +3611,6 @@
   "neighborhood": "The District",
   "address": "514 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 600,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3880,8 +3640,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "600 Business Loop 70 W, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 750,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3910,8 +3668,6 @@
   "neighborhood": "North Village Arts District",
   "address": "1013 E Walnut St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 410,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3940,8 +3696,6 @@
   "neighborhood": "The District",
   "address": "915 Alley A, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 450,
   "price": "$",
   "status": "open",
   "apps": [
@@ -3971,8 +3725,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "3601 Buttonwood Dr, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.9,
-  "reviews": 520,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4001,8 +3753,6 @@
   "neighborhood": "The District",
   "address": "38 N 8th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 480,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4031,8 +3781,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "4380 S Providence Rd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 410,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4061,8 +3809,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "105 E Nifong Blvd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 700,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4091,8 +3837,6 @@
   "neighborhood": "The District",
   "address": "16 S 10th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 520,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4122,8 +3866,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1401 Hathman Pl, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 480,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4152,8 +3894,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "211 E Nifong Blvd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 490,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4182,8 +3922,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "2001 W Worley St, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 600,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4213,8 +3951,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1411 Hathman Pl, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 550,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4244,8 +3980,6 @@
   "neighborhood": "The District",
   "address": "220 S 8th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 420,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4275,8 +4009,6 @@
   "neighborhood": "East / Conley",
   "address": "5614 E St Charles Rd, Columbia, MO 65202",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 510,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4306,8 +4038,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1400 Cinnamon Hill Ln, Columbia, MO 65201",
   "phone": "(573) 442-6066",
-  "rating": 4.3,
-  "reviews": 246,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4338,8 +4068,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "901 Safari Dr #101, Columbia, MO 65202",
   "phone": "(573) 554-9000",
-  "rating": 4.4,
-  "reviews": 155,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4369,8 +4097,6 @@
   "neighborhood": "The District",
   "address": "905 Alley A #101, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.8,
-  "reviews": 190,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4400,8 +4126,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1301 Vandiver Dr Ste E, Columbia, MO 65202",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 160,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4430,8 +4154,6 @@
   "neighborhood": "The District",
   "address": "203 S Providence Rd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 900,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4465,8 +4187,6 @@
   "neighborhood": "East / Conley",
   "address": "2703 E Broadway Ste 236, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.2,
-  "reviews": 400,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4499,8 +4219,6 @@
   "neighborhood": "East / Conley",
   "address": "21 Conley Rd Unit U, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 450,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4533,8 +4251,6 @@
   "neighborhood": "East / Conley",
   "address": "300 Brickton Rd, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.6,
-  "reviews": 380,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4568,8 +4284,6 @@
   "neighborhood": "The District",
   "address": "406 S 9th St, Columbia, MO 65201",
   "phone": "",
-  "rating": 4,
-  "reviews": 320,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4602,8 +4316,6 @@
   "neighborhood": "The District",
   "address": "1205 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 93,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4636,8 +4348,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "601 Business Loop 70 W, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.1,
-  "reviews": 400,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4669,8 +4379,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "111 Business Loop 70 E, Columbia, MO 65203",
   "phone": "",
-  "rating": 3.8,
-  "reviews": 600,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4704,8 +4412,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "305 N Stadium Blvd, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 1500,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4738,8 +4444,6 @@
   "neighborhood": "North Village Arts District",
   "address": "700 Fay St, Columbia, MO 65201",
   "phone": "(573) 554-1662",
-  "rating": 4.8,
-  "reviews": 34,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4769,8 +4473,6 @@
   "neighborhood": "The District",
   "address": "1111 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.4,
-  "reviews": 450,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4800,8 +4502,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "3711 Discovery Pkwy, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.3,
-  "reviews": 320,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4831,8 +4531,6 @@
   "neighborhood": "The District",
   "address": "1025 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.5,
-  "reviews": 180,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4861,8 +4559,6 @@
   "neighborhood": "Southside / Rock Bridge",
   "address": "7650 S Hwy 163, Columbia, MO 65203",
   "phone": "",
-  "rating": 4.7,
-  "reviews": 380,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4892,8 +4588,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "2016 Paris Rd, Columbia, MO 65202",
   "phone": "(573) 449-0504",
-  "rating": 4.6,
-  "reviews": 638,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4923,8 +4617,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "4603 John Garry Dr #3, Columbia, MO 65203",
   "phone": "(573) 447-6058",
-  "rating": 4.6,
-  "reviews": 409,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -4955,8 +4647,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "1301 Vandiver Dr #J, Columbia, MO 65202",
   "phone": "(573) 355-5873",
-  "rating": 4.9,
-  "reviews": 116,
   "price": "$",
   "status": "open",
   "apps": [
@@ -4985,8 +4675,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3302 W Broadway Business Park Ct Ste E, Columbia, MO 65203",
   "phone": "(573) 445-6688",
-  "rating": 4,
-  "reviews": 78,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5017,8 +4705,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "215 N Stadium Blvd Ste 103, Columbia, MO 65203",
   "phone": "(573) 307-6913",
-  "rating": 4.1,
-  "reviews": 490,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -5049,8 +4735,6 @@
   "neighborhood": "The District",
   "address": "1007 E Broadway, Columbia, MO 65201",
   "phone": "(573) 228-6731",
-  "rating": 4.6,
-  "reviews": 713,
   "price": "$$",
   "status": "open",
   "apps": [
@@ -5081,8 +4765,6 @@
   "neighborhood": "The District",
   "address": "1020 E Broadway Ste F, Columbia, MO 65201",
   "phone": "(573) 777-9513",
-  "rating": 4.6,
-  "reviews": 95,
   "price": "$$",
   "status": "new",
   "statusNote": "Newer Downtown Deli (Discover The District)",
@@ -5113,8 +4795,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "203 E Nifong Blvd, Columbia, MO 65203",
   "phone": "(573) 499-1000",
-  "rating": 4.4,
-  "reviews": 388,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5147,8 +4827,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3103 W Broadway, Columbia, MO 65203",
   "phone": "(573) 875-0400",
-  "rating": 4.4,
-  "reviews": 424,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5182,8 +4860,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "2513 Old 63 S, Columbia, MO 65201",
   "phone": "(573) 886-2300",
-  "rating": 4.3,
-  "reviews": 686,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5217,8 +4893,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1101 Grindstone Pkwy Ste 105, Columbia, MO 65201",
   "phone": "(573) 874-0172",
-  "rating": 4.5,
-  "reviews": 304,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5251,8 +4925,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "2001 W Worley St Ste 100, Columbia, MO 65203",
   "phone": "(573) 447-7135",
-  "rating": 4.7,
-  "reviews": 511,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5285,8 +4957,6 @@
   "neighborhood": "East / Conley",
   "address": "21 Conley Rd, Columbia, MO 65201",
   "phone": "(573) 228-6126",
-  "rating": 3.9,
-  "reviews": 23,
   "price": "$",
   "status": "new",
   "statusNote": "Newly Opened on Conley Rd (Inside Columbia / Google Maps)",
@@ -5318,8 +4988,6 @@
   "neighborhood": "The District",
   "address": "603 Lee St, Columbia, MO 65201",
   "phone": "(573) 607-0842",
-  "rating": 4.5,
-  "reviews": 27,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5348,8 +5016,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1205 Grindstone Pkwy Ste 121, Columbia, MO 65201",
   "phone": "(573) 256-7783",
-  "rating": 4.2,
-  "reviews": 835,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5383,8 +5049,6 @@
   "neighborhood": "The District",
   "address": "704 E Broadway, Columbia, MO 65201",
   "phone": "(573) 442-7777",
-  "rating": 4.4,
-  "reviews": 487,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5414,8 +5078,6 @@
   "neighborhood": "The District",
   "address": "203 N 10th St, Columbia, MO 65201",
   "phone": "(573) 447-6034",
-  "rating": 4.5,
-  "reviews": 59,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5446,8 +5108,6 @@
   "neighborhood": "East / Conley",
   "address": "2641 Trimble Rd, Columbia, MO 65201",
   "phone": "(573) 514-7680",
-  "rating": 4,
-  "reviews": 921,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5481,8 +5141,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "2316 Paris Rd, Columbia, MO 65202",
   "phone": "(573) 474-5337",
-  "rating": 4.2,
-  "reviews": 919,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5516,8 +5174,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "1411 Cinnamon Hill Ln, Columbia, MO 65201",
   "phone": "(573) 615-3011",
-  "rating": 4.6,
-  "reviews": 342,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5550,8 +5206,6 @@
   "neighborhood": "The District",
   "address": "916 E Broadway #101, Columbia, MO 65201",
   "phone": "(573) 940-4134",
-  "rating": 4.3,
-  "reviews": 13,
   "price": "$",
   "status": "new",
   "statusNote": "New Downtown Wing Spot (Google Maps)",
@@ -5582,8 +5236,6 @@
   "neighborhood": "West / Midway",
   "address": "6401 US-40, Columbia, MO 65202",
   "phone": "(573) 445-6542",
-  "rating": 4,
-  "reviews": 333,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5612,8 +5264,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "421 N Stadium Blvd Ste 109, Columbia, MO 65203",
   "phone": "(573) 615-5100",
-  "rating": 4.5,
-  "reviews": 742,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5643,8 +5293,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1301 Grindstone Pkwy Bldg D, Columbia, MO 65201",
   "phone": "(573) 258-4972",
-  "rating": 4.3,
-  "reviews": 943,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5674,8 +5322,6 @@
   "neighborhood": "East / Conley",
   "address": "911 Rain Forest Pkwy, Columbia, MO 65202",
   "phone": "(573) 810-8900",
-  "rating": 4.1,
-  "reviews": 54,
   "price": "$",
   "status": "new",
   "statusNote": "Newer Eastside Pizza Spot (Google Maps)",
@@ -5707,8 +5353,6 @@
   "neighborhood": "West Broadway / Forum",
   "address": "3304 W Broadway Business Park Ct, Columbia, MO 65203",
   "phone": "(573) 447-1202",
-  "rating": 4.5,
-  "reviews": 1341,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5740,8 +5384,6 @@
   "neighborhood": "The District",
   "address": "1205 E Broadway, Columbia, MO 65201",
   "phone": "(573) 442-7272",
-  "rating": 3.7,
-  "reviews": 268,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5777,8 +5419,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "815 Business Loop 70 E, Columbia, MO 65201",
   "phone": "(573) 447-6232",
-  "rating": 4.5,
-  "reviews": 331,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5810,8 +5450,6 @@
   "neighborhood": "East / Clark Ln",
   "address": "3305 Clark Ln B, Columbia, MO 65202",
   "phone": "(573) 777-9457",
-  "rating": 4.8,
-  "reviews": 254,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5840,8 +5478,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "308 Business Loop 70 W, Columbia, MO 65203",
   "phone": "(228) 707-0338",
-  "rating": 4.5,
-  "reviews": 12,
   "price": "$",
   "status": "new",
   "statusNote": "New Late-Night Mexican Spot (Google Maps)",
@@ -5875,8 +5511,6 @@
   "neighborhood": "North / Bus Loop",
   "address": "711 Vandiver Dr H, Columbia, MO 65202",
   "phone": "(573) 607-9127",
-  "rating": 4.5,
-  "reviews": 208,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5905,8 +5539,6 @@
   "neighborhood": "The District",
   "address": "1020 E Broadway Ste G, Columbia, MO 65201",
   "phone": "",
-  "rating": 4.9,
-  "reviews": 121,
   "price": "$",
   "status": "open",
   "apps": [
@@ -5936,8 +5568,6 @@
   "neighborhood": "The District",
   "address": "23 S 8th St, Columbia, MO 65201",
   "phone": "(573) 234-6996",
-  "rating": 4.2,
-  "reviews": 30,
   "price": "$",
   "status": "new",
   "statusNote": "New Downtown Coffeehouse (Discover The District)",
@@ -5968,8 +5598,6 @@
   "neighborhood": "The District",
   "address": "1020 E Walnut St Ste 100, Columbia, MO 65201",
   "phone": "(660) 273-0165",
-  "rating": 5,
-  "reviews": 11,
   "price": "$",
   "status": "new",
   "statusNote": "New Tea Cafe (Discover The District)",
@@ -6000,8 +5628,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1401 Grindstone Pkwy, Columbia, MO 65201",
   "phone": "(573) 285-2006",
-  "rating": 4.8,
-  "reviews": 2908,
   "price": "$",
   "status": "open",
   "apps": [
@@ -6036,8 +5662,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1101 Grindstone Pkwy #101, Columbia, MO 65201",
   "phone": "(573) 445-5633",
-  "rating": 4.3,
-  "reviews": 233,
   "price": "$",
   "status": "open",
   "apps": [
@@ -6069,8 +5693,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1201 Grindstone Pkwy Ste 101, Columbia, MO 65201",
   "phone": "(573) 228-6375",
-  "rating": 4.6,
-  "reviews": 33,
   "price": "$",
   "status": "new",
   "statusNote": "Newer Grindstone Spot (Google Maps)",
@@ -6102,8 +5724,6 @@
   "neighborhood": "The District",
   "address": "800 E Broadway (former Sycamore), Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "coming_soon",
   "statusNote": "Opening Winter 2026/2027 (Inside Columbia)",
@@ -6125,8 +5745,6 @@
   "neighborhood": "The Arcade District",
   "address": "The Arcade District, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$$",
   "status": "coming_soon",
   "statusNote": "Opening Soon (Inside Columbia)",
@@ -6148,8 +5766,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "Grindstone Pkwy (former Casa Maria’s), Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "coming_soon",
   "statusNote": "Under Construction (Inside Columbia)",
@@ -6171,8 +5787,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "Rock Bridge Shopping Center, Columbia, MO 65203",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$",
   "status": "coming_soon",
   "statusNote": "Opening Soon (Inside Columbia)",
@@ -6194,8 +5808,6 @@
   "neighborhood": "West Broadway",
   "address": "Crossroads Shopping Center, Columbia, MO 65203",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "coming_soon",
   "statusNote": "Signage Up (Inside Columbia)",
@@ -6217,8 +5829,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "Columbia, MO",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$$",
   "status": "coming_soon",
   "statusNote": "Announced (Inside Columbia)",
@@ -6240,8 +5850,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "Grindstone Pkwy, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "coming_soon",
   "statusNote": "Slated Spring 2027 (Inside Columbia)",
@@ -6263,8 +5871,6 @@
   "neighborhood": "East / I-70 & Hwy 63",
   "address": "I-70 & Hwy 63, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "closed",
   "statusNote": "Permanently closed Nov 2025 (93.9 The Eagle)",
@@ -6284,8 +5890,6 @@
   "neighborhood": "Southside / Green Meadows",
   "address": "1020 Green Meadows Rd #102, Columbia, MO 65203",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "closed",
   "statusNote": "Permanently closed Sept 2025 (The Maneater)",
@@ -6306,8 +5910,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "1413 Grindstone Plaza Dr, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$",
   "status": "closed",
   "statusNote": "Permanently closed (Inside Columbia / Google Maps)",
@@ -6328,8 +5930,6 @@
   "neighborhood": "Southside",
   "address": "Columbia, MO",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "closed",
   "statusNote": "Permanently closed (Inside Columbia)",
@@ -6349,8 +5949,6 @@
   "neighborhood": "The District",
   "address": "28 S 9th St, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "closed",
   "statusNote": "Permanently closed (Google Maps)",
@@ -6370,8 +5968,6 @@
   "neighborhood": "The District",
   "address": "1010 E Broadway Ste 102, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$",
   "status": "closed",
   "statusNote": "Closed • Replaced by Sava (Inside Columbia)",
@@ -6392,8 +5988,6 @@
   "neighborhood": "The District",
   "address": "800 E Broadway, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$$",
   "status": "closed",
   "statusNote": "Closed • Becoming Murry’s Downtown",
@@ -6413,8 +6007,6 @@
   "neighborhood": "Southside / Grindstone",
   "address": "Grindstone Pkwy, Columbia, MO 65201",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$$",
   "status": "closed",
   "statusNote": "Closed • Becoming Rosie’s Tortilla Co.",
@@ -6434,8 +6026,6 @@
   "neighborhood": "The District",
   "address": "Downtown Columbia, MO",
   "phone": "",
-  "rating": null,
-  "reviews": 0,
   "price": "$",
   "status": "closed",
   "statusNote": "Closed (Columbia Missourian)",
