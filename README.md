@@ -31,7 +31,7 @@ heated seats and blind spot detection, and caches results in `subaru-finder/cach
 the cache is more than 30 minutes old; `api.php?status=1` shows setup and calls used.
 It stops at 450 calls a month so the free plan never runs out.
 
-The API key lives in `~/.marketcheck-key` on the server (home folder, outside the
+The API key lives in `~/marketcheck-key.txt` (or `~/.marketcheck-key`) on the server (home folder, outside the
 website), one line, nothing else.
 
 ## Deploys

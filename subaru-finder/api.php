@@ -11,7 +11,7 @@
  *   api.php?refresh=1  search now, if the cache is older than MANUAL_MIN_AGE
  *   api.php?status=1   setup check: is the key file present, calls used this month
  *
- * The MarketCheck API key lives in ~/.marketcheck-key in the hosting account's
+ * The MarketCheck API key lives in ~/marketcheck-key.txt (or ~/.marketcheck-key) in the hosting account's
  * home folder (outside the website), the same way deploy.php keeps its secret.
  */
 
@@ -48,8 +48,12 @@ function sf_json(int $code, array $data): void
 
 function sf_key(): string
 {
-    $k = getenv('MARKETCHECK_API_KEY') ?: @file_get_contents(SF_HOME . '/' . KEY_FILE);
-    return $k === false ? '' : trim((string)$k);
+    $k = getenv('MARKETCHECK_API_KEY');
+    foreach ([KEY_FILE, 'marketcheck-key.txt'] as $f) {
+        if ($k) break;
+        $k = @file_get_contents(SF_HOME . '/' . $f);
+    }
+    return $k ? trim((string)$k) : '';
 }
 
 function sf_read(string $name): ?array
@@ -284,7 +288,7 @@ $age = $cache ? time() - strtotime($cache['searchedAt'] ?? '1970-01-01') : PHP_I
 
 if (isset($_GET['status'])) {
     sf_json(200, [
-        'keyFile'     => $key !== '' ? 'found' : 'missing: create ~/' . KEY_FILE . ' with your MarketCheck API key',
+        'keyFile'     => $key !== '' ? 'found' : 'missing: create marketcheck-key.txt in your home folder (next to public_html) with your MarketCheck API key',
         'callsThisMonth' => sf_usage()['calls'],
         'monthlyBudget'  => MONTHLY_BUDGET,
         'lastSearch'  => $cache['searchedAt'] ?? null,
@@ -293,7 +297,7 @@ if (isset($_GET['status'])) {
 
 if ($key === '') {
     sf_json(200, ($cache ?? ['cars' => []]) + ['ok' => false, 'setup' => true,
-        'message' => 'Live search needs a free MarketCheck API key saved in ~/' . KEY_FILE . ' on the server.']);
+        'message' => 'Live search needs a free MarketCheck API key saved in marketcheck-key.txt in your home folder on the server.']);
 }
 
 $manual = isset($_GET['refresh']);
