@@ -33,7 +33,7 @@ if (!defined('MC_LISTING_BASE')) define('MC_LISTING_BASE', LISTING_BASE);
 if (!defined('SF_HOME')) define('SF_HOME', preg_replace('#/public_html(/.*)?$#', '', __DIR__));
 if (!defined('SF_CACHE')) define('SF_CACHE', __DIR__ . '/cache');
 
-const DATA_VERSION      = 5;      // bump when the shape of results.json changes; forces a fresh search
+const DATA_VERSION      = 6;      // bump when the shape of results.json changes; forces a fresh search
 const DETAILS_PER_RUN   = 30;     // cars whose equipment list is looked up per search (1 call each, once per car ever)
 const FEATURE_RESERVE   = 40;     // stop looking up features when fewer calls than this are left this month
 
@@ -52,7 +52,7 @@ const FEATURES = [
     'memorySeat'  => ['Memory seat',             '/memory[\s-]*seat|seat[\s-]*memory/i', 1],
     'heatedWheel' => ['Heated steering wheel',   '/heated[\s-]*steering/i', 1],
     'camera'      => ['Backup camera',           '/back[\s-]*up[\s-]*camera|rear[\s-]*(view|vision)[\s-]*camera/i', 1],
-    'surround'    => ['360° camera',             '/surround[\s-]*view|360|bird.?s[\s-]*eye/i', 1],
+    'surround'    => ['360° camera',             '/surround[\s-]*view|360[\s-]*(°|deg|view|camera|parking)|bird.?s[\s-]*eye/i', 1],
     'carplay'     => ['Apple CarPlay / Android Auto', '/car[\s-]*play|android[\s-]*auto/i', 1],
     'navigation'  => ['Navigation',              '/navigation/i', 1],
     'sunroof'     => ['Sunroof / moonroof',      '/sun[\s-]*roof|moon[\s-]*roof|panoram/i', 1],
@@ -189,17 +189,21 @@ function mc_all(array $params, string $key): array
 }
 
 /** Feature keys (from FEATURES) found in a list of equipment lines. */
-function match_features(array $lines): array
+function match_features(array $lines, string $model = ''): array
 {
     $found = [];
     foreach ($lines as $v) {
         if (!is_string($v) || $v === '') continue;
+        // "Third row seat: none", "Navigation not available" and the like don't count.
+        if (preg_match('/:\s*(none|no|n\/a|not available)\b|\bnot (available|equipped|included)\b|\bwithout\b|\bdelete\b/i', $v)) continue;
         foreach (FEATURES as $key => [$label, $re]) {
             if ($key === 'heated' && preg_match('/steering|rear[\s-]*seat|second[\s-]*row/i', $v)) continue;
             if ($key === 'powerSeat' && preg_match('/memory|passenger/i', $v)) continue;
             if (preg_match($re, $v)) $found[$key] = true;
         }
     }
+    // Only the Ascent (and the old Tribeca) has a third row; other "3rd row" lines are about something else.
+    if ($model !== '' && !preg_match('/ascent|tribeca/i', $model)) unset($found['thirdRow']);
     return array_keys($found);
 }
 
@@ -282,9 +286,11 @@ function search_now(string $key, bool $manual): array
     // Features: each car's equipment list is looked up once and saved by VIN (equipment never
     // changes). Lower-mileage and cheaper cars go first, a limited number per search.
     $fs = sf_read('features.json') ?? [];
-    $isNew = ($fs['source'] ?? '') === 'equipment';
-    $saved = $isNew ? ($fs['cars'] ?? []) : [];             // saves from the older method get looked up again
-    $older = $isNew ? ($fs['older'] ?? []) : ($fs['cars'] ?? []);
+    // cars:  id => equipment lines (so pattern fixes never need another lookup)
+    // older: id => feature keys from earlier methods, used until the car is looked up again
+    $isNew = ($fs['source'] ?? '') === 'lines';
+    $saved = $isNew ? ($fs['cars'] ?? []) : [];
+    $older = $isNew ? ($fs['older'] ?? []) : ($fs['cars'] ?? []) + ($fs['older'] ?? []);
     $todo = array_values(array_filter(array_keys($cars), fn($id) => !isset($saved[$id]) && $listingIds[$id] !== ''));
     usort($todo, fn($a, $b) => [($cars[$a]['miles'] > 50000), $cars[$a]['price'] ?? PHP_INT_MAX] <=> [($cars[$b]['miles'] > 50000), $cars[$b]['price'] ?? PHP_INT_MAX]);
     $featureNote = null;
@@ -298,20 +304,27 @@ function search_now(string $key, bool $manual): array
             $featureNote = 'Couldn\'t look up features for some cars: ' . $e->getMessage();
             break;
         }
-        $saved[$id] = $lines === null ? [] : match_features($lines);
+        $saved[$id] = $lines === null ? [] : array_values(array_unique(array_map(fn($x) => mb_substr(trim($x), 0, 200), $lines)));
         $looked++;
     }
     $saved = array_intersect_key($saved, $cars);           // forget cars no longer for sale
-    sf_write('features.json', ['source' => 'equipment', 'updatedAt' => date('c'), 'cars' => $saved]
-        + ($older ? ['older' => array_intersect_key($older, $cars)] : []));
+    $older = array_diff_key(array_intersect_key($older, $cars), $saved);
+    sf_write('features.json', ['source' => 'lines', 'updatedAt' => date('c'), 'cars' => $saved] + ($older ? ['older' => $older] : []));
     $left = count(array_filter(array_keys($cars), fn($id) => !isset($saved[$id])));
     if ($left && !$featureNote) $featureNote = $left . ' cars still need their features checked; that happens over the next searches.';
 
     foreach ($cars as $id => &$c) {
-        if (!isset($saved[$id]) && isset($older[$id])) $saved[$id] = $older[$id];   // until it's re-checked, use the older result
-        $known = isset($saved[$id]);
+        if (isset($saved[$id])) {
+            $keys = match_features($saved[$id], $c['model']);
+        } elseif (isset($older[$id])) {                         // until it's looked up again, use the older result
+            $keys = $older[$id];
+            if (!preg_match('/ascent|tribeca/i', $c['model'])) $keys = array_diff($keys, ['thirdRow']);
+        } else {
+            $keys = null;
+        }
+        $known = $keys !== null;
         $c['featuresChecked'] = $known;
-        $c['features'] = $known ? array_values(array_intersect($saved[$id], array_keys(FEATURES))) : [];
+        $c['features'] = $known ? array_values(array_intersect($keys, array_keys(FEATURES))) : [];
         $c['heated'] = in_array('heated', $c['features'], true);
         $c['blind']  = in_array('blind', $c['features'], true);
     }
