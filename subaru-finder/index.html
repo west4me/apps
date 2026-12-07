@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subaru Finder: Columbia, MO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Live search of used/certified Subarus near Columbia, MO (data from api.php).
+   Look: a dealer window sticker. Deep lake blue, warm paper, amber accent. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ef,#0f1a24);--card:light-dark(#fff,#16242f);--ink:light-dark(#14212b,#e8eef2);--mut:light-dark(#566572,#9fb0bd);--blue:light-dark(#0f4c75,#7cc0ea);--deep:#0b3552;--amb:#e8a21a;--line:light-dark(#dcd8cc,#2a3a47);--ok:light-dark(#1d6b3a,#7ed69c);--warn:light-dark(#8a5a00,#f3c66a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+button,select{min-height:44px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);padding:0 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+a{color:var(--blue)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:var(--deep);color:#f3f7fa}
+.hero p{max-width:62ch;color:#c9dbe7;margin:12px 0 0}
+.hero h1{font-size:clamp(32px,5vw,50px)}
+.go{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.panel{background:#f7f5ef;color:#14212b;border-radius:16px;padding:22px;border-top:8px solid var(--amb)}
+.big{width:100%;min-height:64px;font-size:20px;background:var(--amb);border-color:var(--amb);color:#1b1300;border-radius:12px;font-family:Archivo,sans-serif;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.row button{flex:1 1 140px;color:#0f4c75;border-color:#0f4c75}
+#msg{min-height:1.5em;margin:12px 0 0;font-weight:600;color:#0f4c75}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+.stat{background:rgba(255,255,255,.07);border-radius:12px;padding:14px}
+.stat b{display:block;font:800 clamp(22px,3vw,32px)/1 Archivo,sans-serif;color:var(--amb);white-space:nowrap}
+.stat span{font-size:14px;color:#c9dbe7}
+.crit{grid-column:1/-1;font-size:14px;color:#c9dbe7;margin:0}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes r{to{transform:rotate(1turn)}}
+@media(max-width:760px){.go{grid-template-columns:minmax(0,1fr)}}
+
+.setup{background:light-dark(#fdf0d6,#3a2c10);color:var(--ink);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.setup ol{margin:8px 0 0;padding-left:20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.tools label{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:15px}
+.tools .chk{min-height:44px}
+.tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.car{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.car h3{font-size:20px}
+.car .pr{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.car .pr b{font:800 26px Archivo,sans-serif;white-space:nowrap}
+.car .pr span{color:var(--mut);white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;border-radius:99px;padding:3px 10px;background:light-dark(#e6efe8,#183326);color:var(--ok);font-weight:600}
+.tag.ask{background:light-dark(#f4ece0,#2e2618);color:var(--warn)}
+.tag.cpo{background:light-dark(#e3edf5,#14304a);color:var(--blue)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:600;font-size:15px;margin-top:auto}
+.links a{min-height:32px;display:inline-flex;align-items:center}
+.empty{color:var(--mut);padding:24px 0}
+
+.vin{background:var(--card);border-top:1px solid var(--line)}
+.vin form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;max-width:640px}
+.vin input{flex:1 1 260px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+#vout{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:600}
+.notes ul{padding-left:20px;max-width:72ch;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<header class="band hero"><div class="wrap">
+  <h1>Low-mileage Subarus near Columbia, MO</h1>
+  <p>A live search of dealer inventory: used and certified Subarus with 50,000 miles or less, checked for heated seats and blind spot detection (the warning light in the side mirrors). Press the button to get a spreadsheet and a plain text file to email.</p>
+  <div class="go">
+    <div class="panel">
+      <button class="big" id="both" disabled>Get both files</button>
+      <div class="row">
+        <button id="xl" disabled>Spreadsheet (.xlsx)</button>
+        <button id="tx" disabled>Text file (.txt)</button>
+        <button id="cp" disabled>Copy email text</button>
+        <button id="again">Search again</button>
+      </div>
+      <p id="msg" role="status"><span class="spin"></span>Searching dealer inventory…</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sN">–</b><span>cars that match</span></div>
+      <div class="stat"><b id="sP">–</b><span>lowest price</span></div>
+      <div class="stat"><b id="sM">–</b><span>best highway mpg</span></div>
+      <p class="crit" id="when">Results refresh on their own once a day.</p>
+    </div>
+  </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="setup" id="setup" hidden>
+    <h2 style="font-size:22px">One-time setup: add the free API key</h2>
+    <ol>
+      <li>Sign up free at <a href="https://developers.marketcheck.com/sign-up" target="_blank" rel="noopener">developers.marketcheck.com</a> and copy your API key.</li>
+      <li>In cPanel File Manager, open your home folder (the one that holds <code>public_html</code>), click <b>+ File</b>, and name it <code>.marketcheck-key</code>.</li>
+      <li>Edit that file, paste the key on one line, save, and reload this page.</li>
+    </ol>
+  </div>
+  <h2 style="font-size:32px;margin-bottom:14px">The list</h2>
+  <div class="tools">
+    <label class="chk"><input type="checkbox" id="onlyOk" checked> Only cars confirmed to have both features</label>
+    <label>Within <select id="dist"><option value="15">15 miles (Columbia)</option><option value="35" selected>35 miles (incl. Jefferson City)</option></select></label>
+    <label>Sort <select id="sort"><option value="price">Price</option><option value="miles">Miles</option><option value="mpg">Gas mileage</option><option value="year">Newest</option><option value="dist">Closest</option></select></label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden></p>
+</div></main>
+
+<section class="band vin"><div class="wrap">
+  <h2 style="font-size:26px">Look up any VIN</h2>
+  <p style="color:var(--mut);margin:6px 0 0;max-width:62ch">Free government tools: the decoder shows how the car was built, and the recall check shows any open recalls.</p>
+  <form id="vf"><input id="vi" maxlength="17" placeholder="17-character VIN" aria-label="VIN" autocomplete="off"><button>Look up</button></form>
+  <div id="vout" role="status"></div>
+</div></section>
+
+<section class="band notes"><div class="wrap">
+  <h2 style="font-size:26px">Worth knowing</h2>
+  <ul id="notes"></ul>
+</div></section>
+
+<script>
+{
+const NOTES=[
+"\"Confirmed\" means the dealer's listing names the feature. A car marked \"Ask\" may still have it; dealers don't always list everything.",
+"Blind Spot Detection is Subaru's name for the warning light in the side mirror. Rear Cross-Traffic Alert usually comes with it.",
+"Listings rarely say \"parking sensors.\" Subaru's version is Reverse Automatic Braking, which some trims have. Ask the dealer.",
+"\"Fully adjustable seat\": most of these have a power driver's seat, but the number of adjustments varies by trim. Sit in it.",
+"Best gas mileage: the Crosstrek Hybrid, then the Crosstrek, Impreza, Legacy and Forester. Wilderness trims, XT turbos and the 3-row Ascent use the most gas.",
+"CPO = Subaru Certified Pre-Owned: inspected, with an extended powertrain warranty.",
+"For an accident history, ask the dealer for the free CARFAX or AutoCheck report."
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+const money=n=>n==null?"Call for price":"$"+n.toLocaleString("en-US");
+const mi=n=>n.toLocaleString("en-US")+" mi";
+const mpg=c=>c.cityMpg&&c.hwyMpg?c.cityMpg+" city / "+c.hwyMpg+" hwy":"Not listed";
+const dec=v=>"https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN="+encodeURIComponent(v);
+const rec=v=>"https://www.nhtsa.gov/recalls?vin="+encodeURIComponent(v);
+const phone=p=>{const d=String(p||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):String(p||"")};
+const name=c=>[c.year,"Subaru",c.model,c.trim].filter(Boolean).join(" ");
+let DATA=null;
+const sorters={
+  price:(a,b)=>(a.price??1e9)-(b.price??1e9),
+  miles:(a,b)=>a.miles-b.miles,
+  mpg:(a,b)=>((b.cityMpg||0)+(b.hwyMpg||0))-((a.cityMpg||0)+(a.hwyMpg||0))||(a.price??1e9)-(b.price??1e9),
+  year:(a,b)=>b.year-a.year||a.miles-b.miles,
+  dist:(a,b)=>(a.distance??999)-(b.distance??999)
+};
+function shown(){
+  if(!DATA)return[];
+  const only=$("#onlyOk").checked, d=+$("#dist").value;
+  return DATA.cars.filter(c=>(!only||(c.heated&&c.blind))&&(c.distance==null||c.distance<=d)).sort(sorters[$("#sort").value]);
+}
+function render(){
+  const L=shown();
+  $("#sN").textContent=L.length;
+  const prices=L.map(c=>c.price).filter(p=>p!=null);
+  $("#sP").textContent=prices.length?money(Math.min(...prices)):"–";
+  const h=L.map(c=>c.hwyMpg||0);$("#sM").textContent=h.length&&Math.max(...h)?Math.max(...h):"–";
+  $("#grid").innerHTML=L.map(c=>{const u=safeUrl(c.url);return `<article class="car">
+    <h3>${esc(name(c))}</h3>
+    <div class="pr"><b>${money(c.price)}</b><span>${mi(c.miles)}</span></div>
+    <div class="tags"><span class="tag${c.heated?"":" ask"}">${c.heated?"Heated seats":"Heated seats: ask"}</span><span class="tag${c.blind?"":" ask"}">${c.blind?"Blind spot":"Blind spot: ask"}</span>${c.certified?'<span class="tag cpo">Certified (CPO)</span>':""}</div>
+    <dl><dt>MPG</dt><dd>${esc(mpg(c))}</dd>
+    <dt>Dealer</dt><dd>${esc(c.dealer||"Not listed")}${c.address?"<br><small>"+esc(c.address)+"</small>":""}${c.phone?"<br><small>"+esc(phone(c.phone))+"</small>":""}</dd>
+    ${c.distance!=null?`<dt>Distance</dt><dd>${esc(c.distance)} mi</dd>`:""}
+    ${c.color?`<dt>Color</dt><dd>${esc(c.color)}</dd>`:""}
+    <dt>VIN</dt><dd>${c.vin?esc(c.vin):"Ask dealer"}</dd></dl>
+    <div class="links">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">See listing</a>`:""}${c.vin?`<a href="${dec(c.vin)}" target="_blank" rel="noopener">Decode VIN</a><a href="${rec(c.vin)}" target="_blank" rel="noopener">Recall check</a>`:""}</div>
+  </article>`}).join("");
+  const e=$("#empty");
+  if(!L.length&&DATA){e.hidden=false;e.textContent=DATA.cars.length?"No cars match these filters. Try unchecking \"Only cars confirmed\" or widening the distance.":"No cars found yet.";}else e.hidden=true;
+  ["#both","#xl","#tx","#cp"].forEach(s=>$(s).disabled=!L.length);
+}
+const msg=(t,spin)=>{$("#msg").innerHTML=(spin?'<span class="spin"></span>':"")+esc(t)};
+function when(){
+  if(!DATA||!DATA.searchedAt){$("#when").textContent="Results refresh on their own once a day.";return;}
+  const d=new Date(DATA.searchedAt);
+  $("#when").textContent="Last searched "+d.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Results refresh on their own once a day. Call before driving over; cars sell fast.";
+}
+async function load(refresh){
+  $("#again").disabled=true;msg(refresh?"Searching dealer inventory…":"Loading…",true);
+  try{
+    const r=await fetch("api.php"+(refresh?"?refresh=1":""),{cache:"no-store"});
+    const j=await r.json();
+    if(Array.isArray(j.cars)&&(j.cars.length||!DATA))DATA=j;
+    $("#setup").hidden=!j.setup;
+    if(j.setup)msg("Live search isn't set up yet. See the steps below.");
+    else if(j.ok===false&&!j.cars?.length)msg(j.message||"Search failed.");
+    else msg(j.note||(DATA.cars.length+" Subarus under 50k miles found. "+(refresh?"Fresh search done.":"")));
+    if(DATA&&DATA.featureNames&&!Object.keys(DATA.featureNames).length&&DATA.cars.length){
+      $("#onlyOk").checked=false;
+      msg("Found "+DATA.cars.length+" cars, but the listings don't say which features they have. Check each listing or ask the dealer.");
+    }
+  }catch(err){msg("Couldn't reach the search. Check your connection and try again.");}
+  when();render();$("#again").disabled=false;
+}
+
+function stamp(){const d=new Date();return d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}
+function fileName(ext){const d=new Date();return "Subarus Columbia MO "+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"."+ext;}
+function buildText(){
+  const L=shown(),only=$("#onlyOk").checked,out=[];
+  out.push("LOW-MILEAGE SUBARUS FOR SALE NEAR COLUMBIA, MO");
+  out.push("Searched "+stamp()+" | "+L.length+" cars | within "+$("#dist").value+" miles | sorted by "+$("#sort").selectedOptions[0].text.toLowerCase());
+  out.push("");
+  if(only){out.push("All have 50,000 miles or less, and each listing confirms heated seats");out.push("and blind spot detection (the warning light in the side mirror).");}
+  else{out.push("All have 50,000 miles or less. Heated seats and blind spot detection");out.push("(the warning light in the side mirror) are marked for each car.");}
+  out.push("Prices are as listed by the dealer. Call ahead, cars sell fast.");
+  out.push("");
+  out.push("==========================================================");
+  L.forEach((c,i)=>{
+    out.push("");
+    out.push((i+1)+". "+name(c)+(c.certified?"  [CERTIFIED PRE-OWNED]":""));
+    out.push("   Price:    "+money(c.price));
+    out.push("   Miles:    "+mi(c.miles));
+    out.push("   MPG:      "+mpg(c));
+    out.push("   Heated seats: "+(c.heated?"Yes":"Ask dealer")+"   Blind spot: "+(c.blind?"Yes":"Ask dealer"));
+    out.push("   Dealer:   "+(c.dealer||"Not listed")+(c.address?", "+c.address:"")+(c.phone?", "+phone(c.phone):""));
+    if(c.distance!=null)out.push("   Distance: "+c.distance+" mi");
+    if(safeUrl(c.url))out.push("   Listing:  "+c.url);
+    if(c.vin){out.push("   VIN:      "+c.vin);out.push("   Decode:   "+dec(c.vin));out.push("   Recalls:  "+rec(c.vin));}
+  });
+  out.push("");
+  out.push("==========================================================");
+  out.push("GOOD TO KNOW");
+  NOTES.forEach(n=>out.push("- "+n));
+  return out.join("\r\n");
+}
+function buildXlsx(){
+  const L=shown();
+  const rows=L.map(c=>({"Year":c.year,"Model":c.model,"Trim":c.trim,"Price":c.price,"Miles":c.miles,"City MPG":c.cityMpg??"","Hwy MPG":c.hwyMpg??"",
+    "Certified":c.certified?"Yes":"No","Heated seats":c.heated?"Yes":"Ask dealer","Blind spot":c.blind?"Yes":"Ask dealer",
+    "Dealer":c.dealer,"Address":c.address,"Phone":phone(c.phone),"Distance (mi)":c.distance??"","Color":c.color,"VIN":c.vin||"Ask dealer",
+    "Listing":safeUrl(c.url),"VIN decode":c.vin?dec(c.vin):"","Recall check":c.vin?rec(c.vin):""}));
+  const ws=XLSX.utils.json_to_sheet(rows);const cols=Object.keys(rows[0]);const R=XLSX.utils.decode_range(ws["!ref"]);
+  for(let r=1;r<=R.e.r;r++){
+    const p=ws[XLSX.utils.encode_cell({r,c:3})];if(p&&typeof p.v==="number")p.z='"$"#,##0';
+    const m=ws[XLSX.utils.encode_cell({r,c:4})];if(m)m.z="#,##0";
+    ["Listing","VIN decode","Recall check"].forEach(h=>{const cell=ws[XLSX.utils.encode_cell({r,c:cols.indexOf(h)})];if(cell&&cell.v)cell.l={Target:cell.v};});
+  }
+  ws["!cols"]=cols.map(h=>({wch:{Trim:24,Dealer:26,Address:30,Listing:50,"VIN decode":66,"Recall check":52,VIN:20}[h]||12}));
+  ws["!autofilter"]={ref:ws["!ref"]};
+  const n=XLSX.utils.aoa_to_sheet([["Searched "+stamp()],...NOTES.map(x=>[x])]);n["!cols"]=[{wch:120}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Subarus");XLSX.utils.book_append_sheet(wb,n,"Notes");
+  return XLSX.write(wb,{bookType:"xlsx",type:"array"});
+}
+function save(name,data,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+}
+const XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function needX(){if(!window.XLSX){msg("Spreadsheet tool still loading, try again in a second.");return false;}return true;}
+$("#xl").addEventListener("click",()=>{if(needX()){save(fileName("xlsx"),buildXlsx(),XT);msg("Spreadsheet downloaded.");}});
+$("#tx").addEventListener("click",()=>{save(fileName("txt"),buildText(),"text/plain;charset=utf-8");msg("Text file downloaded.");});
+$("#both").addEventListener("click",()=>{if(!needX())return;save(fileName("xlsx"),buildXlsx(),XT);setTimeout(()=>save(fileName("txt"),buildText(),"text/plain;charset=utf-8"),400);msg("Both files downloaded. Attach them to an email to Mom.");});
+$("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(buildText());msg("Copied. Paste it into an email.");}catch(e){msg("Couldn't copy here.");}});
+$("#again").addEventListener("click",()=>load(true));
+["#onlyOk","#dist","#sort"].forEach(s=>$(s).addEventListener("change",render));
+$("#vf").addEventListener("submit",e=>{e.preventDefault();const v=$("#vi").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const o=$("#vout");if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)){o.textContent="A VIN is 17 letters and numbers (never I, O or Q).";return;}
+  o.innerHTML=`<a href="${dec(v)}" target="_blank" rel="noopener">Decode ${esc(v)}</a><a href="${rec(v)}" target="_blank" rel="noopener">Check recalls</a>`;});
+$("#notes").innerHTML=NOTES.map(n=>"<li>"+esc(n)+"</li>").join("");
+load(false);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

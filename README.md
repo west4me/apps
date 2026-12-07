@@ -21,6 +21,19 @@ After changing classes, rebuild from the `como-eats` folder:
 
 and bump the `?v=` number on the `app.css` link so browsers fetch the new file.
 
+## Subaru Finder
+
+`subaru-finder/api.php` searches live dealer inventory through the MarketCheck
+Inventory Search API (free plan: 500 calls a month) for used and certified Subarus
+within 35 miles of Columbia (65201) with 50,000 miles or less. It checks which have
+heated seats and blind spot detection, and caches results in `subaru-finder/cache/`
+(created on the server, not in git) for a day. `api.php?refresh=1` searches again if
+the cache is more than 30 minutes old; `api.php?status=1` shows setup and calls used.
+It stops at 450 calls a month so the free plan never runs out.
+
+The API key lives in `~/.marketcheck-key` on the server (home folder, outside the
+website), one line, nothing else.
+
 ## Deploys
 
 On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a signed webhook).
