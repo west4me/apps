@@ -45,6 +45,16 @@ a{color:var(--blue)}
 .setup ol{margin:8px 0 0;padding-left:20px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
 .tools label{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:15px}
+.filters{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px;display:grid;gap:14px}
+.fgroup h3{font-size:15px;margin:0 0 8px;color:var(--mut);font-family:"Source Sans 3",sans-serif;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink);background:var(--bg);padding:0 14px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.chip small{font-weight:400;opacity:.75;margin-left:4px}
+.chip:disabled{opacity:.4;cursor:default}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fhead p{margin:0;color:var(--mut);font-size:15px}
+.link{border:0;min-height:40px;padding:0 4px;text-decoration:underline}
 .tools .chk{min-height:44px}
 .tools input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
@@ -57,6 +67,7 @@ a{color:var(--blue)}
 .tag{font-size:13px;border-radius:99px;padding:3px 10px;background:light-dark(#e6efe8,#183326);color:var(--ok);font-weight:600}
 .tag.ask{background:light-dark(#f4ece0,#2e2618);color:var(--warn)}
 .tag.cpo{background:light-dark(#e3edf5,#14304a);color:var(--blue)}
+.tag.off{background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:400}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0;font-size:15px}
 dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 .links{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:600;font-size:15px;margin-top:auto}
@@ -105,10 +116,16 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
     </ol>
   </div>
   <h2 style="font-size:32px;margin-bottom:14px">The list</h2>
-  <div class="tools">
-    <label class="chk"><input type="checkbox" id="onlyOk" checked> Only cars confirmed to have both features</label>
-    <label>Within <select id="dist"><option value="15">15 miles (Columbia)</option><option value="35" selected>35 miles (incl. Jefferson City)</option></select></label>
-    <label>Sort <select id="sort"><option value="price">Price</option><option value="miles">Miles</option><option value="mpg">Gas mileage</option><option value="year">Newest</option><option value="dist">Closest</option></select></label>
+  <div class="filters">
+    <div class="fhead"><p id="fsum">Loading filters…</p><button class="link" id="clear" type="button">Clear filters</button></div>
+    <div class="fgroup"><h3>Must have these features</h3><div class="chips" id="fchips"></div></div>
+    <div class="fgroup"><h3>Models</h3><div class="chips" id="mchips"></div></div>
+    <div class="tools" style="margin:0">
+      <label>Within <select id="dist"><option value="15">15 miles (Columbia)</option><option value="35" selected>35 miles (incl. Jefferson City)</option></select></label>
+      <label>Max price <select id="maxp"><option value="0">Any</option><option value="25000">$25,000</option><option value="30000">$30,000</option><option value="35000">$35,000</option><option value="40000">$40,000</option></select></label>
+      <label>Max miles <select id="maxm"><option value="0">50,000</option><option value="40000">40,000</option><option value="30000">30,000</option><option value="20000">20,000</option><option value="10000">10,000</option></select></label>
+      <label>Sort <select id="sort"><option value="price">Price</option><option value="model">Model</option><option value="miles">Miles</option><option value="mpg">Gas mileage</option><option value="year">Newest</option><option value="dist">Closest</option></select></label>
+    </div>
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden></p>
@@ -129,7 +146,7 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 <script>
 {
 const NOTES=[
-"\"Confirmed\" means the dealer's listing names the feature. A car marked \"Ask\" may still have it; dealers don't always list everything.",
+"Features come from what the dealer listed. A car missing one may still have it; dealers don't always list everything, so ask.",
 "Blind Spot Detection is Subaru's name for the warning light in the side mirror. Rear Cross-Traffic Alert usually comes with it.",
 "Listings rarely say \"parking sensors.\" Subaru's version is Reverse Automatic Braking, which some trims have. Ask the dealer.",
 "\"Fully adjustable seat\": most of these have a power driver's seat, but the number of adjustments varies by trim. Sit in it.",
@@ -147,21 +164,37 @@ const dec=v=>"https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN="+encodeURIComponen
 const rec=v=>"https://www.nhtsa.gov/recalls?vin="+encodeURIComponent(v);
 const phone=p=>{const d=String(p||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):String(p||"")};
 const name=c=>[c.year,"Subaru",c.model,c.trim].filter(Boolean).join(" ");
-let DATA=null;
+let DATA=null;const SEL={feat:new Set(["heated","blind"]),models:new Set()};let firstLoad=true;
 const sorters={
   price:(a,b)=>(a.price??1e9)-(b.price??1e9),
   miles:(a,b)=>a.miles-b.miles,
   mpg:(a,b)=>((b.cityMpg||0)+(b.hwyMpg||0))-((a.cityMpg||0)+(a.hwyMpg||0))||(a.price??1e9)-(b.price??1e9),
   year:(a,b)=>b.year-a.year||a.miles-b.miles,
-  dist:(a,b)=>(a.distance??999)-(b.distance??999)
+  dist:(a,b)=>(a.distance??999)-(b.distance??999),
+  model:(a,b)=>a.model.localeCompare(b.model)||a.trim.localeCompare(b.trim)||(a.price??1e9)-(b.price??1e9)
 };
+const flabel=k=>((DATA&&DATA.features||[]).find(f=>f.key===k)||{}).label||k;
 function shown(){
   if(!DATA)return[];
-  const only=$("#onlyOk").checked, d=+$("#dist").value;
-  return DATA.cars.filter(c=>(!only||(c.heated&&c.blind))&&(c.distance==null||c.distance<=d)).sort(sorters[$("#sort").value]);
+  const d=+$("#dist").value,mp=+$("#maxp").value,mm=+$("#maxm").value,F=[...SEL.feat];
+  return DATA.cars.filter(c=>(c.distance==null||c.distance<=d)&&(!mp||(c.price!=null&&c.price<=mp))&&(!mm||c.miles<=mm)
+    &&(!SEL.models.size||SEL.models.has(c.model))&&F.every(k=>(c.features||[]).includes(k))).sort(sorters[$("#sort").value]);
+}
+function chips(){
+  const F=(DATA&&DATA.features)||[];
+  for(const k of [...SEL.feat])if(!F.some(f=>f.key===k))SEL.feat.delete(k);
+  $("#fchips").innerHTML=F.length?F.map(f=>`<button class="chip" type="button" data-f="${esc(f.key)}" aria-pressed="${SEL.feat.has(f.key)}"${f.count?"":" disabled"}>${esc(f.label)}<small>${f.count}</small></button>`).join(""):'<span style="color:var(--mut)">Feature details aren\'t available yet.</span>';
+  const M={};(DATA?DATA.cars:[]).forEach(c=>{if(c.model)M[c.model]=(M[c.model]||0)+1});
+  $("#mchips").innerHTML=Object.keys(M).sort().map(m=>`<button class="chip" type="button" data-m="${esc(m)}" aria-pressed="${SEL.models.has(m)}">${esc(m)}<small>${M[m]}</small></button>`).join("");
+}
+function summary(){
+  const parts=[];if(SEL.feat.size)parts.push([...SEL.feat].map(flabel).join(" + "));if(SEL.models.size)parts.push([...SEL.models].join(", "));
+  if(+$("#maxp").value)parts.push("under "+money(+$("#maxp").value));if(+$("#maxm").value)parts.push("under "+mi(+$("#maxm").value));
+  parts.push("within "+$("#dist").value+" mi");return parts.join(" · ");
 }
 function render(){
   const L=shown();
+  $("#fsum").textContent=DATA?("Showing "+L.length+" of "+DATA.cars.length+" cars · "+summary()):"Loading…";
   $("#sN").textContent=L.length;
   const prices=L.map(c=>c.price).filter(p=>p!=null);
   $("#sP").textContent=prices.length?money(Math.min(...prices)):"–";
@@ -169,7 +202,7 @@ function render(){
   $("#grid").innerHTML=L.map(c=>{const u=safeUrl(c.url);return `<article class="car">
     <h3>${esc(name(c))}</h3>
     <div class="pr"><b>${money(c.price)}</b><span>${mi(c.miles)}</span></div>
-    <div class="tags"><span class="tag${c.heated?"":" ask"}">${c.heated?"Heated seats":"Heated seats: ask"}</span><span class="tag${c.blind?"":" ask"}">${c.blind?"Blind spot":"Blind spot: ask"}</span>${c.certified?'<span class="tag cpo">Certified (CPO)</span>':""}</div>
+    <div class="tags">${c.certified?'<span class="tag cpo">Certified (CPO)</span>':""}${c.featuresChecked?((DATA.features||[]).filter(f=>(c.features||[]).includes(f.key)).map(f=>`<span class="tag${SEL.feat.has(f.key)?"":" off"}">${esc(f.label)}</span>`).join("")||'<span class="tag ask">No features listed: ask dealer</span>'):'<span class="tag ask">Features not checked yet</span>'}</div>
     <dl><dt>MPG</dt><dd>${esc(mpg(c))}</dd>
     <dt>Dealer</dt><dd>${esc(c.dealer||"Not listed")}${c.address?"<br><small>"+esc(c.address)+"</small>":""}${c.phone?"<br><small>"+esc(phone(c.phone))+"</small>":""}</dd>
     ${c.distance!=null?`<dt>Distance</dt><dd>${esc(c.distance)} mi</dd>`:""}
@@ -178,7 +211,7 @@ function render(){
     <div class="links">${u?`<a href="${esc(u)}" target="_blank" rel="noopener">See listing</a>`:""}${c.vin?`<a href="${dec(c.vin)}" target="_blank" rel="noopener">Decode VIN</a><a href="${rec(c.vin)}" target="_blank" rel="noopener">Recall check</a>`:""}</div>
   </article>`}).join("");
   const e=$("#empty");
-  if(!L.length&&DATA){e.hidden=false;e.textContent=DATA.cars.length?"No cars match these filters. Try unchecking \"Only cars confirmed\" or widening the distance.":"No cars found yet.";}else e.hidden=true;
+  if(!L.length&&DATA){e.hidden=false;e.textContent=DATA.cars.length?"No cars match these filters. Try turning off a feature or model, or tap Clear filters.":"No cars found yet.";}else e.hidden=true;
   ["#both","#xl","#tx","#cp"].forEach(s=>$(s).disabled=!L.length);
 }
 const msg=(t,spin)=>{$("#msg").innerHTML=(spin?'<span class="spin"></span>':"")+esc(t)};
@@ -197,10 +230,11 @@ async function load(refresh){
     if(j.setup)msg("Live search isn't set up yet. See the steps below.");
     else if(j.ok===false&&!j.cars?.length)msg(j.message||"Search failed.");
     else msg(j.note||(DATA.cars.length+" Subarus under 50k miles found. "+(refresh?"Fresh search done.":"")));
-    if(DATA&&DATA.featureNames&&!Object.keys(DATA.featureNames).length&&DATA.cars.length){
-      $("#onlyOk").checked=false;
-      msg("Found "+DATA.cars.length+" cars, but the listings don't say which features they have. Check each listing or ask the dealer.");
-    }
+    if(DATA&&!(DATA.features||[]).length&&DATA.cars.length){
+      SEL.feat.clear();
+      msg("Found "+DATA.cars.length+" cars, but the listings don't say which features they have yet. Check each listing or ask the dealer.");
+    }else if(DATA&&DATA.featureNote)msg(DATA.featureNote);
+    chips();
   }catch(err){msg("Couldn't reach the search. Check your connection and try again.");}
   when();render();$("#again").disabled=false;
 }
@@ -208,12 +242,13 @@ async function load(refresh){
 function stamp(){const d=new Date();return d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}
 function fileName(ext){const d=new Date();return "Subarus Columbia MO "+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"."+ext;}
 function buildText(){
-  const L=shown(),only=$("#onlyOk").checked,out=[];
+  const L=shown(),out=[];
   out.push("LOW-MILEAGE SUBARUS FOR SALE NEAR COLUMBIA, MO");
   out.push("Searched "+stamp()+" | "+L.length+" cars | within "+$("#dist").value+" miles | sorted by "+$("#sort").selectedOptions[0].text.toLowerCase());
   out.push("");
-  if(only){out.push("All have 50,000 miles or less, and each listing confirms heated seats");out.push("and blind spot detection (the warning light in the side mirror).");}
-  else{out.push("All have 50,000 miles or less. Heated seats and blind spot detection");out.push("(the warning light in the side mirror) are marked for each car.");}
+  out.push("All are used Subarus with 50,000 miles or less.");
+  out.push("Filters: "+summary());
+  if(SEL.feat.has("blind"))out.push("Blind spot = the warning light in the side mirror.");
   out.push("Prices are as listed by the dealer. Call ahead, cars sell fast.");
   out.push("");
   out.push("==========================================================");
@@ -223,7 +258,7 @@ function buildText(){
     out.push("   Price:    "+money(c.price));
     out.push("   Miles:    "+mi(c.miles));
     out.push("   MPG:      "+mpg(c));
-    out.push("   Heated seats: "+(c.heated?"Yes":"Ask dealer")+"   Blind spot: "+(c.blind?"Yes":"Ask dealer"));
+    out.push("   Features: "+(c.featuresChecked?((c.features||[]).map(flabel).join(", ")||"none listed, ask dealer"):"not checked yet, ask dealer"));
     out.push("   Dealer:   "+(c.dealer||"Not listed")+(c.address?", "+c.address:"")+(c.phone?", "+phone(c.phone):""));
     if(c.distance!=null)out.push("   Distance: "+c.distance+" mi");
     if(safeUrl(c.url))out.push("   Listing:  "+c.url);
@@ -239,6 +274,7 @@ function buildXlsx(){
   const L=shown();
   const rows=L.map(c=>({"Year":c.year,"Model":c.model,"Trim":c.trim,"Price":c.price,"Miles":c.miles,"City MPG":c.cityMpg??"","Hwy MPG":c.hwyMpg??"",
     "Certified":c.certified?"Yes":"No","Heated seats":c.heated?"Yes":"Ask dealer","Blind spot":c.blind?"Yes":"Ask dealer",
+    "Features":c.featuresChecked?(c.features||[]).map(flabel).join(", "):"Not checked yet",
     "Dealer":c.dealer,"Address":c.address,"Phone":phone(c.phone),"Distance (mi)":c.distance??"","Color":c.color,"VIN":c.vin||"Ask dealer",
     "Listing":safeUrl(c.url),"VIN decode":c.vin?dec(c.vin):"","Recall check":c.vin?rec(c.vin):""}));
   const ws=XLSX.utils.json_to_sheet(rows);const cols=Object.keys(rows[0]);const R=XLSX.utils.decode_range(ws["!ref"]);
@@ -247,9 +283,9 @@ function buildXlsx(){
     const m=ws[XLSX.utils.encode_cell({r,c:4})];if(m)m.z="#,##0";
     ["Listing","VIN decode","Recall check"].forEach(h=>{const cell=ws[XLSX.utils.encode_cell({r,c:cols.indexOf(h)})];if(cell&&cell.v)cell.l={Target:cell.v};});
   }
-  ws["!cols"]=cols.map(h=>({wch:{Trim:24,Dealer:26,Address:30,Listing:50,"VIN decode":66,"Recall check":52,VIN:20}[h]||12}));
+  ws["!cols"]=cols.map(h=>({wch:{Features:60,Trim:24,Dealer:26,Address:30,Listing:50,"VIN decode":66,"Recall check":52,VIN:20}[h]||12}));
   ws["!autofilter"]={ref:ws["!ref"]};
-  const n=XLSX.utils.aoa_to_sheet([["Searched "+stamp()],...NOTES.map(x=>[x])]);n["!cols"]=[{wch:120}];
+  const n=XLSX.utils.aoa_to_sheet([["Searched "+stamp()],["Filters: "+summary()],...NOTES.map(x=>[x])]);n["!cols"]=[{wch:120}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Subarus");XLSX.utils.book_append_sheet(wb,n,"Notes");
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
@@ -264,7 +300,10 @@ $("#tx").addEventListener("click",()=>{save(fileName("txt"),buildText(),"text/pl
 $("#both").addEventListener("click",()=>{if(!needX())return;save(fileName("xlsx"),buildXlsx(),XT);setTimeout(()=>save(fileName("txt"),buildText(),"text/plain;charset=utf-8"),400);msg("Both files downloaded. Attach them to an email to Mom.");});
 $("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(buildText());msg("Copied. Paste it into an email.");}catch(e){msg("Couldn't copy here.");}});
 $("#again").addEventListener("click",()=>load(true));
-["#onlyOk","#dist","#sort"].forEach(s=>$(s).addEventListener("change",render));
+["#dist","#sort","#maxp","#maxm"].forEach(s=>$(s).addEventListener("change",render));
+$("#fchips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;const k=b.dataset.f;SEL.feat.has(k)?SEL.feat.delete(k):SEL.feat.add(k);b.setAttribute("aria-pressed",SEL.feat.has(k));render();});
+$("#mchips").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m;SEL.models.has(k)?SEL.models.delete(k):SEL.models.add(k);b.setAttribute("aria-pressed",SEL.models.has(k));render();});
+$("#clear").addEventListener("click",()=>{SEL.feat.clear();SEL.models.clear();["#maxp","#maxm"].forEach(s=>$(s).value="0");$("#dist").value="35";chips();render();});
 $("#vf").addEventListener("submit",e=>{e.preventDefault();const v=$("#vi").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   const o=$("#vout");if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)){o.textContent="A VIN is 17 letters and numbers (never I, O or Q).";return;}
   o.innerHTML=`<a href="${dec(v)}" target="_blank" rel="noopener">Decode ${esc(v)}</a><a href="${rec(v)}" target="_blank" rel="noopener">Check recalls</a>`;});
