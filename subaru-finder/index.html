@@ -28,6 +28,8 @@ a{color:var(--blue)}
 .hero h1{font-size:clamp(32px,5vw,50px)}
 .go{margin-top:24px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:stretch}
 .panel{background:#f7f5ef;color:#14212b;border-radius:16px;padding:22px;border-top:8px solid var(--amb)}
+.hpanel{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.hpanel #again{align-self:flex-start;color:#0f4c75;border-color:#0f4c75}
 .big{width:100%;min-height:64px;font-size:20px;background:var(--amb);border-color:var(--amb);color:#1b1300;border-radius:12px;font-family:Archivo,sans-serif;font-weight:800}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .row button{flex:1 1 140px;color:#0f4c75;border-color:#0f4c75}
@@ -73,6 +75,16 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 .links{display:flex;flex-wrap:wrap;gap:8px 16px;font-weight:600;font-size:15px;margin-top:auto}
 .links a{min-height:32px;display:inline-flex;align-items:center}
 .empty{color:var(--mut);padding:24px 0}
+.sendbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;margin:18px 0 0;padding:10px 12px 10px 18px;border-radius:14px;background:var(--deep);color:#f3f7fa;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 -6px 18px rgba(0,0,0,.18)}
+.sendbar b{font-family:Archivo,sans-serif;font-size:18px}
+.sendbar button{background:var(--amb);border-color:var(--amb);color:#1b1300;font-family:Archivo,sans-serif;font-weight:800}
+.sendbox{margin-top:28px;background:var(--card);border:1px solid var(--line);border-top:8px solid var(--amb);border-radius:16px;padding:22px;display:grid;gap:12px;max-width:760px}
+.sendbox h2{font-size:28px}
+.sendbox p{margin:0;color:var(--mut)}
+.sendbox label{display:grid;gap:6px;font-weight:600}
+.sendbox input{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.sendbox .row button{color:var(--blue);border-color:var(--blue)}
+#smsg{font-weight:600;color:var(--blue);min-height:1.4em}
 
 .vin{background:var(--card);border-top:1px solid var(--line)}
 .vin form{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;max-width:640px}
@@ -85,20 +97,14 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 
 <header class="band hero"><div class="wrap">
   <h1>Low-mileage Subarus near Columbia, MO</h1>
-  <p>A live search of dealer inventory: used and certified Subarus with 50,000 miles or less, checked for heated seats and blind spot detection (the warning light in the side mirrors). Press the button to get a spreadsheet and a plain text file to email.</p>
+  <p>A live search of dealer inventory: used and certified Subarus with 50,000 miles or less. Narrow the list with the filters, then send the cars you're left with as an email with a spreadsheet and text file.</p>
   <div class="go">
-    <div class="panel">
-      <button class="big" id="both" disabled>Get both files</button>
-      <div class="row">
-        <button id="xl" disabled>Spreadsheet (.xlsx)</button>
-        <button id="tx" disabled>Text file (.txt)</button>
-        <button id="cp" disabled>Copy email text</button>
-        <button id="again">Search again</button>
-      </div>
+    <div class="panel hpanel">
       <p id="msg" role="status"><span class="spin"></span>Searching dealer inventory…</p>
+      <button id="again">Search again</button>
     </div>
     <div class="stats">
-      <div class="stat"><b id="sN">–</b><span>cars that match</span></div>
+      <div class="stat"><b id="sN">–</b><span>cars in your list</span></div>
       <div class="stat"><b id="sP">–</b><span>lowest price</span></div>
       <div class="stat"><b id="sM">–</b><span>best highway mpg</span></div>
       <p class="crit" id="when">Results refresh on their own once a day.</p>
@@ -129,6 +135,21 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
   </div>
   <div class="grid" id="grid"></div>
   <p class="empty" id="empty" hidden></p>
+  <div class="sendbar" id="sendbar" hidden><span><b id="scount">0 cars</b> ready to send</span><button id="toSend" type="button">Review &amp; send</button></div>
+  <section class="sendbox" id="send" hidden>
+    <h2>Send your list</h2>
+    <p id="sendsum"></p>
+    <label for="to">Send to (optional)<input type="email" id="to" placeholder="name@example.com" autocomplete="email"></label>
+    <button class="big" id="share" type="button">Email these cars</button>
+    <p id="sharehint"></p>
+    <div class="row">
+      <button id="mail" type="button">Email as text</button>
+      <button id="xl" type="button">Spreadsheet (.xlsx)</button>
+      <button id="tx" type="button">Text file (.txt)</button>
+      <button id="cp" type="button">Copy text</button>
+    </div>
+    <p id="smsg" role="status"></p>
+  </section>
 </div></main>
 
 <section class="band vin"><div class="wrap">
@@ -164,7 +185,9 @@ const dec=v=>"https://vpic.nhtsa.dot.gov/decoder/Decoder?VIN="+encodeURIComponen
 const rec=v=>"https://www.nhtsa.gov/recalls?vin="+encodeURIComponent(v);
 const phone=p=>{const d=String(p||"").replace(/\D/g,"").replace(/^1(?=\d{10}$)/,"");return d.length===10?"("+d.slice(0,3)+") "+d.slice(3,6)+"-"+d.slice(6):String(p||"")};
 const name=c=>[c.year,"Subaru",c.model,c.trim].filter(Boolean).join(" ");
-let DATA=null;const SEL={feat:new Set(["heated","blind"]),models:new Set()};let firstLoad=true;
+let DATA=null;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sendList=()=>shown();const SEL={feat:new Set(["heated","blind"]),models:new Set()};let firstLoad=true;
 const sorters={
   price:(a,b)=>(a.price??1e9)-(b.price??1e9),
   miles:(a,b)=>a.miles-b.miles,
@@ -195,10 +218,12 @@ function summary(){
 function render(){
   const L=shown();
   $("#fsum").textContent=DATA?("Showing "+L.length+" of "+DATA.cars.length+" cars · "+summary()):"Loading…";
-  $("#sN").textContent=L.length;
-  const prices=L.map(c=>c.price).filter(p=>p!=null);
+  const S0=sendList();
+  $("#sN").textContent=S0.length;
+  const prices=S0.map(c=>c.price).filter(p=>p!=null);
   $("#sP").textContent=prices.length?money(Math.min(...prices)):"–";
-  const h=L.map(c=>c.hwyMpg||0);$("#sM").textContent=h.length&&Math.max(...h)?Math.max(...h):"–";
+  const h=S0.map(c=>c.hwyMpg||0);$("#sM").textContent=h.length&&Math.max(...h)?Math.max(...h):"–";
+  const S=sendList();
   $("#grid").innerHTML=L.map(c=>{const u=safeUrl(c.url);return `<article class="car">
     <h3>${esc(name(c))}</h3>
     <div class="pr"><b>${money(c.price)}</b><span>${mi(c.miles)}</span></div>
@@ -212,7 +237,11 @@ function render(){
   </article>`}).join("");
   const e=$("#empty");
   if(!L.length&&DATA){e.hidden=false;e.textContent=DATA.cars.length?"No cars match these filters. Try turning off a feature or model, or tap Clear filters.":"No cars found yet.";}else e.hidden=true;
-  ["#both","#xl","#tx","#cp"].forEach(s=>$(s).disabled=!L.length);
+  const n=S.length;
+  $("#sendbar").hidden=!DATA||!L.length;$("#send").hidden=!DATA||!L.length;
+  $("#scount").textContent=n+(n===1?" car":" cars");
+  $("#sendsum").textContent=n+(n===1?" car":" cars")+" will be sent: the list above. Change the filters to change what's sent. Filters: "+summary()+".";
+  ["#share","#mail","#xl","#tx","#cp"].forEach(s=>$(s).disabled=!n);
 }
 const msg=(t,spin)=>{$("#msg").innerHTML=(spin?'<span class="spin"></span>':"")+esc(t)};
 function when(){
@@ -242,9 +271,9 @@ async function load(refresh){
 function stamp(){const d=new Date();return d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});}
 function fileName(ext){const d=new Date();return "Subarus Columbia MO "+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"."+ext;}
 function buildText(){
-  const L=shown(),out=[];
+  const L=sendList(),out=[];
   out.push("LOW-MILEAGE SUBARUS FOR SALE NEAR COLUMBIA, MO");
-  out.push("Searched "+stamp()+" | "+L.length+" cars | within "+$("#dist").value+" miles | sorted by "+$("#sort").selectedOptions[0].text.toLowerCase());
+  out.push("Searched "+stamp()+" | "+L.length+(L.length===1?" car":" cars")+" | within "+$("#dist").value+" miles | sorted by "+$("#sort").selectedOptions[0].text.toLowerCase());
   out.push("");
   out.push("All are used Subarus with 50,000 miles or less.");
   out.push("Filters: "+summary());
@@ -271,7 +300,7 @@ function buildText(){
   return out.join("\r\n");
 }
 function buildXlsx(){
-  const L=shown();
+  const L=sendList();
   const rows=L.map(c=>({"Year":c.year,"Model":c.model,"Trim":c.trim,"Price":c.price,"Miles":c.miles,"City MPG":c.cityMpg??"","Hwy MPG":c.hwyMpg??"",
     "Certified":c.certified?"Yes":"No","Heated seats":c.heated?"Yes":"Ask dealer","Blind spot":c.blind?"Yes":"Ask dealer",
     "Features":c.featuresChecked?(c.features||[]).map(flabel).join(", "):"Not checked yet",
@@ -295,10 +324,39 @@ function save(name,data,type){
 }
 const XT="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 function needX(){if(!window.XLSX){msg("Spreadsheet tool still loading, try again in a second.");return false;}return true;}
-$("#xl").addEventListener("click",()=>{if(needX()){save(fileName("xlsx"),buildXlsx(),XT);msg("Spreadsheet downloaded.");}});
-$("#tx").addEventListener("click",()=>{save(fileName("txt"),buildText(),"text/plain;charset=utf-8");msg("Text file downloaded.");});
-$("#both").addEventListener("click",()=>{if(!needX())return;save(fileName("xlsx"),buildXlsx(),XT);setTimeout(()=>save(fileName("txt"),buildText(),"text/plain;charset=utf-8"),400);msg("Both files downloaded. Attach them to an email to Mom.");});
-$("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(buildText());msg("Copied. Paste it into an email.");}catch(e){msg("Couldn't copy here.");}});
+const TT="text/plain;charset=utf-8";
+const smsg=t=>{$("#smsg").textContent=t};
+function shortBody(){
+  const L=sendList(),out=["Here are "+L.length+" used Subarus near Columbia, MO with 50,000 miles or less ("+stamp()+").",""];
+  L.forEach((c,i)=>{out.push((i+1)+". "+name(c)+" | "+money(c.price)+" | "+mi(c.miles)+" | "+(c.dealer||"Dealer not listed")+(c.phone?" "+phone(c.phone):""));if(safeUrl(c.url))out.push("   "+c.url);});
+  out.push("","Full details (features, VINs, recall links) are in the attached spreadsheet and text file.");
+  return out.join("\n");
+}
+const subject=()=>"Subarus for sale near Columbia ("+sendList().length+" cars)";
+function mailto(body){
+  const to=$("#to").value.trim();
+  location.href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subject())+"&body="+encodeURIComponent(body);
+}
+const canShareFiles=()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File(["x"],"t.txt",{type:"text/plain"})]}));}catch(e){return false}};
+$("#sharehint").textContent=canShareFiles()?"Opens your phone's share sheet with the spreadsheet and text file attached. Pick Mail (or Gmail) and add the address there.":"Downloads the spreadsheet and text file, then opens a new email. Attach the two files from your Downloads folder.";
+$("#share").addEventListener("click",async()=>{
+  if(!needX())return;
+  const files=[new File([buildXlsx()],fileName("xlsx"),{type:XT}),new File([buildText()],fileName("txt"),{type:"text/plain"})];
+  if(canShareFiles()&&navigator.canShare({files})){
+    try{await navigator.share({files,title:subject(),text:shortBody()});smsg("Sent to your share sheet.");}
+    catch(e){if(e&&e.name!=="AbortError")smsg("Couldn't open sharing. Try the buttons below.");}
+    return;
+  }
+  save(files[0].name,files[0],XT);setTimeout(()=>save(files[1].name,files[1],TT),400);
+  setTimeout(()=>mailto("Hi! The list is attached (spreadsheet and text file).\n\n"+shortBody()),900);
+  smsg("Files downloaded. Attach them to the email that just opened.");
+});
+$("#mail").addEventListener("click",()=>{mailto(shortBody());smsg("Opened a new email with the list in the message.");});
+$("#xl").addEventListener("click",()=>{if(needX()){save(fileName("xlsx"),buildXlsx(),XT);smsg("Spreadsheet downloaded.");}});
+$("#tx").addEventListener("click",()=>{save(fileName("txt"),buildText(),TT);smsg("Text file downloaded.");});
+$("#cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(buildText());smsg("Copied. Paste it into an email.");}catch(e){smsg("Couldn't copy here.");}});
+$("#toSend").addEventListener("click",()=>$("#send").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}));
+$("#to").value=store.get("sf-to","");$("#to").addEventListener("change",()=>store.set("sf-to",$("#to").value.trim()));
 $("#again").addEventListener("click",()=>load(true));
 ["#dist","#sort","#maxp","#maxm"].forEach(s=>$(s).addEventListener("change",render));
 $("#fchips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;const k=b.dataset.f;SEL.feat.has(k)?SEL.feat.delete(k):SEL.feat.add(k);b.setAttribute("aria-pressed",SEL.feat.has(k));render();});
