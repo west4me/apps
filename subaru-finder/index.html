@@ -96,8 +96,8 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 <body>
 
 <header class="band hero"><div class="wrap">
-  <h1>Low-mileage Subarus near Columbia, MO</h1>
-  <p>A live search of dealer inventory: used and certified Subarus with 50,000 miles or less. Narrow the list with the filters, then send the cars you're left with as an email with a spreadsheet and text file.</p>
+  <h1>Used Subarus near Columbia, MO</h1>
+  <p>A live search of dealer inventory: used and certified Subarus, 50,000 miles or less by default (raise Max miles to see up to 100,000). Narrow the list with the filters, then send the cars you're left with as an email with a spreadsheet and text file.</p>
   <div class="go">
     <div class="panel hpanel">
       <p id="msg" role="status"><span class="spin"></span>Searching dealer inventory…</p>
@@ -129,7 +129,7 @@ dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
     <div class="tools" style="margin:0">
       <label>Within <select id="dist"><option value="15">15 miles (Columbia)</option><option value="35" selected>35 miles (incl. Jefferson City)</option></select></label>
       <label>Max price <select id="maxp"><option value="0">Any</option><option value="25000">$25,000</option><option value="30000">$30,000</option><option value="35000">$35,000</option><option value="40000">$40,000</option></select></label>
-      <label>Max miles <select id="maxm"><option value="0">50,000</option><option value="40000">40,000</option><option value="30000">30,000</option><option value="20000">20,000</option><option value="10000">10,000</option></select></label>
+      <label>Max miles <select id="maxm"><option value="100000">100,000</option><option value="75000">75,000</option><option value="50000" selected>50,000</option><option value="40000">40,000</option><option value="30000">30,000</option><option value="20000">20,000</option><option value="10000">10,000</option></select></label>
       <label>Sort <select id="sort"><option value="price">Price</option><option value="model">Model</option><option value="miles">Miles</option><option value="mpg">Gas mileage</option><option value="year">Newest</option><option value="dist">Closest</option></select></label>
     </div>
   </div>
@@ -212,7 +212,7 @@ function chips(){
 }
 function summary(){
   const parts=[];if(SEL.feat.size)parts.push([...SEL.feat].map(flabel).join(" + "));if(SEL.models.size)parts.push([...SEL.models].join(", "));
-  if(+$("#maxp").value)parts.push("under "+money(+$("#maxp").value));if(+$("#maxm").value)parts.push("under "+mi(+$("#maxm").value));
+  if(+$("#maxp").value)parts.push("under "+money(+$("#maxp").value));parts.push("up to "+mi(+$("#maxm").value));
   parts.push("within "+$("#dist").value+" mi");return parts.join(" · ");
 }
 function render(){
@@ -258,7 +258,7 @@ async function load(refresh){
     $("#setup").hidden=!j.setup;
     if(j.setup)msg("Live search isn't set up yet. See the steps below.");
     else if(j.ok===false&&!j.cars?.length)msg(j.message||"Search failed.");
-    else msg(j.note||(DATA.cars.length+" Subarus under 50k miles found. "+(refresh?"Fresh search done.":"")));
+    else msg(j.note||(DATA.cars.length+" used Subarus found (up to 100k miles). "+(refresh?"Fresh search done.":"")));
     if(DATA&&!(DATA.features||[]).length&&DATA.cars.length){
       SEL.feat.clear();
       msg("Found "+DATA.cars.length+" cars, but the listings don't say which features they have yet. Check each listing or ask the dealer.");
@@ -272,10 +272,10 @@ function stamp(){const d=new Date();return d.toLocaleDateString("en-US",{month:"
 function fileName(ext){const d=new Date();return "Subarus Columbia MO "+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"."+ext;}
 function buildText(){
   const L=sendList(),out=[];
-  out.push("LOW-MILEAGE SUBARUS FOR SALE NEAR COLUMBIA, MO");
+  out.push("USED SUBARUS FOR SALE NEAR COLUMBIA, MO");
   out.push("Searched "+stamp()+" | "+L.length+(L.length===1?" car":" cars")+" | within "+$("#dist").value+" miles | sorted by "+$("#sort").selectedOptions[0].text.toLowerCase());
   out.push("");
-  out.push("All are used Subarus with 50,000 miles or less.");
+  out.push("All are used Subarus with "+(+$("#maxm").value).toLocaleString("en-US")+" miles or less.");
   out.push("Filters: "+summary());
   if(SEL.feat.has("blind"))out.push("Blind spot = the warning light in the side mirror.");
   out.push("Prices are as listed by the dealer. Call ahead, cars sell fast.");
@@ -327,7 +327,7 @@ function needX(){if(!window.XLSX){msg("Spreadsheet tool still loading, try again
 const TT="text/plain;charset=utf-8";
 const smsg=t=>{$("#smsg").textContent=t};
 function shortBody(){
-  const L=sendList(),out=["Here are "+L.length+" used Subarus near Columbia, MO with 50,000 miles or less ("+stamp()+").",""];
+  const L=sendList(),out=["Here are "+L.length+" used Subarus near Columbia, MO with "+(+$("#maxm").value).toLocaleString("en-US")+" miles or less ("+stamp()+").",""];
   L.forEach((c,i)=>{out.push((i+1)+". "+name(c)+" | "+money(c.price)+" | "+mi(c.miles)+" | "+(c.dealer||"Dealer not listed")+(c.phone?" "+phone(c.phone):""));if(safeUrl(c.url))out.push("   "+c.url);});
   out.push("","Full details (features, VINs, recall links) are in the attached spreadsheet and text file.");
   return out.join("\n");
@@ -361,7 +361,7 @@ $("#again").addEventListener("click",()=>load(true));
 ["#dist","#sort","#maxp","#maxm"].forEach(s=>$(s).addEventListener("change",render));
 $("#fchips").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b||b.disabled)return;const k=b.dataset.f;SEL.feat.has(k)?SEL.feat.delete(k):SEL.feat.add(k);b.setAttribute("aria-pressed",SEL.feat.has(k));render();});
 $("#mchips").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;const k=b.dataset.m;SEL.models.has(k)?SEL.models.delete(k):SEL.models.add(k);b.setAttribute("aria-pressed",SEL.models.has(k));render();});
-$("#clear").addEventListener("click",()=>{SEL.feat.clear();SEL.models.clear();["#maxp","#maxm"].forEach(s=>$(s).value="0");$("#dist").value="35";chips();render();});
+$("#clear").addEventListener("click",()=>{SEL.feat.clear();SEL.models.clear();$("#maxp").value="0";$("#maxm").value="50000";$("#dist").value="35";chips();render();});
 $("#vf").addEventListener("submit",e=>{e.preventDefault();const v=$("#vi").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   const o=$("#vout");if(!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)){o.textContent="A VIN is 17 letters and numbers (never I, O or Q).";return;}
   o.innerHTML=`<a href="${dec(v)}" target="_blank" rel="noopener">Decode ${esc(v)}</a><a href="${rec(v)}" target="_blank" rel="noopener">Check recalls</a>`;});

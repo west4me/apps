@@ -3,7 +3,7 @@
  * Subaru Finder data feed.
  *
  * Searches live dealer inventory through the MarketCheck Inventory Search API for
- * used and certified Subarus near Columbia, MO with 50,000 miles or less, then
+ * used and certified Subarus near Columbia, MO with 100,000 miles or less, then
  * records which features each car has (heated seats, blind spot and more) for filtering.
  * Results are cached in ./cache so the free plan (500 calls a month) lasts.
  *
@@ -17,7 +17,7 @@
 
 const ZIP            = '65201';      // Columbia, MO
 const RADIUS         = 35;           // miles; covers Columbia plus Jefferson City
-const MAX_MILES      = 50000;
+const MAX_MILES      = 100000;       // the page shows 50,000 or less by default; users can raise it
 const MAKE           = 'Subaru';
 const CACHE_TTL      = 86400;        // re-search automatically once a day
 const MANUAL_MIN_AGE = 1800;         // the "Search again" button works every 30 minutes
@@ -26,20 +26,20 @@ const PAGE_ROWS      = 50;           // MarketCheck's maximum per call
 const MAX_PAGES      = 4;
 const KEY_FILE       = '.marketcheck-key';
 const API_BASE       = 'https://api.marketcheck.com/v2/search/car/active';
+const LISTING_BASE   = 'https://api.marketcheck.com/v2/listing/car/';   // + listing id: one car, with extra.features
 
 if (!defined('MC_API_BASE')) define('MC_API_BASE', API_BASE);
+if (!defined('MC_LISTING_BASE')) define('MC_LISTING_BASE', LISTING_BASE);
 if (!defined('SF_HOME')) define('SF_HOME', preg_replace('#/public_html(/.*)?$#', '', __DIR__));
 if (!defined('SF_CACHE')) define('SF_CACHE', __DIR__ . '/cache');
 
-const DATA_VERSION      = 3;      // bump when the shape of results.json changes; forces a fresh search
-const FEATURE_TTL       = 259200; // re-check features every 3 days (a car's equipment doesn't change)
-const FEATURE_MANUAL    = 86400;  // "Search again" can re-check features once a day
-const FEATURE_RESERVE   = 40;     // skip the feature check when fewer calls than this are left this month
+const DATA_VERSION      = 4;      // bump when the shape of results.json changes; forces a fresh search
+const DETAILS_PER_RUN   = 30;     // cars whose equipment list is looked up per search (1 call each, once per car ever)
+const FEATURE_RESERVE   = 40;     // stop looking up features when fewer calls than this are left this month
 
 /**
- * Features you can filter by. Each pattern is matched against MarketCheck's feature
- * names (its "high value features"); the first one or two names that match are used.
- * Order here is the order the buttons appear on the page.
+ * Features you can filter by: [label, pattern]. Each pattern is matched against every
+ * line of a car's equipment list. Order here is the order the buttons appear on the page.
  */
 const FEATURES = [
     'heated'      => ['Heated seats',            '/heat(ed)?[\s-]*(front[\s-]*)?seat|seat[s]?[\s-]*heat/i', 2],
@@ -115,17 +115,18 @@ function sf_count_call(): void
 }
 
 /** One MarketCheck call. Returns decoded JSON, or throws with a readable reason. */
-function mc_get(array $params, string $key): array
+function mc_get(array $params, string $key, string $base = ''): array
 {
     if (sf_usage()['calls'] >= MONTHLY_BUDGET) {
         throw new RuntimeException('Monthly search limit reached (' . MONTHLY_BUDGET . ' calls). Showing the last results until next month.');
     }
     $params['api_key'] = $key;
-    $url = MC_API_BASE . (strpos(MC_API_BASE, '?') === false ? '?' : '&') . http_build_query($params);
+    $base = $base ?: MC_API_BASE;
+    $url = $base . (strpos($base, '?') === false ? '?' : '&') . http_build_query($params);
     sf_count_call();
 
     if (!preg_match('#^https?://#', $url)) {                  // local file (tests only)
-        $body = defined('MC_TEST_HANDLER') ? call_user_func(MC_TEST_HANDLER, $params) : @file_get_contents(preg_replace('#\?.*$#', '', $url));
+        $body = defined('MC_TEST_HANDLER') ? call_user_func(MC_TEST_HANDLER, $params, $base) : @file_get_contents(preg_replace('#\?.*$#', '', $url));
         $code = $body === false ? 0 : 200;
     } elseif (function_exists('curl_init')) {
         $ch = curl_init($url);
@@ -187,30 +188,33 @@ function mc_all(array $params, string $key): array
     return [$listings, $facets, $total];
 }
 
-/** MarketCheck's feature names for each filter, e.g. heated => ["heated seats"]. Only features some car has. */
-function pick_feature_names(array $facets): array
+/** Feature keys (from FEATURES) found in a list of equipment lines. */
+function match_features(array $lines): array
 {
-    $values = [];
-    foreach (['high_value_features', 'features'] as $f) {
-        foreach ($facets[$f] ?? [] as $row) {
-            $v = is_array($row) ? ($row['item'] ?? $row['value'] ?? '') : (string)$row;
-            $n = is_array($row) ? (int)($row['count'] ?? 1) : 1;
-            if ($v !== '' && $n > 0) $values[$v] = ($values[$v] ?? 0) + $n;
-        }
-    }
-    arsort($values);                                   // most common name first
-    $picked = [];
-    foreach (FEATURES as $key => [$label, $re, $max]) {
-        $names = [];
-        foreach ($values as $v => $n) {
-            if ($key === 'heated' && preg_match('/steering/i', $v)) continue;
+    $found = [];
+    foreach ($lines as $v) {
+        if (!is_string($v) || $v === '') continue;
+        foreach (FEATURES as $key => [$label, $re]) {
+            if ($key === 'heated' && preg_match('/steering|rear[\s-]*seat|second[\s-]*row/i', $v)) continue;
             if ($key === 'powerSeat' && preg_match('/memory|passenger/i', $v)) continue;
-            if (preg_match($re, $v)) $names[] = $v;
-            if (count($names) >= $max) break;
+            if (preg_match($re, $v)) $found[$key] = true;
         }
-        if ($names) $picked[$key] = $names;
     }
-    return $picked;
+    return array_keys($found);
+}
+
+/** A car's equipment lines from the single-listing endpoint (extra.features and friends). Null if none listed. */
+function fetch_equipment(string $listingId, string $key): ?array
+{
+    $json = mc_get([], $key, MC_LISTING_BASE . rawurlencode($listingId));
+    $x = $json['extra'] ?? [];
+    $lines = [];
+    foreach (['features', 'high_value_features', 'options', 'options_packages'] as $k) {
+        $v = $x[$k] ?? $json[$k] ?? null;
+        if (is_string($v)) $v = preg_split('/[|,;]/', $v);
+        if (is_array($v)) foreach ($v as $item) $lines[] = is_array($item) ? implode(' ', array_filter($item, 'is_string')) : (string)$item;
+    }
+    return $lines ? $lines : null;
 }
 
 function keep(?string $s): string
@@ -263,60 +267,47 @@ function normalize(array $l): ?array
     ];
 }
 
-/**
- * Which cars have which features. One filtered search per feature name; the cars it
- * returns have that feature. Saved by VIN, since a car's equipment never changes.
- */
-function scan_features(array $names, string $key): array
-{
-    $byCar = [];
-    foreach ($names as $feature => $list) {
-        foreach ($list as $name) {
-            [$hits] = mc_all(base_params() + ['high_value_features' => $name], $key);
-            foreach ($hits as $h) $byCar[car_key($h)][$feature] = true;
-        }
-    }
-    return array_map('array_keys', $byCar);
-}
-
 /** Runs the searches and returns the payload the page reads. */
 function search_now(string $key, bool $manual): array
 {
-    [$all, $facets, $total] = mc_all(base_params() + ['facets' => 'high_value_features|0|300'], $key);
-    $names = pick_feature_names($facets);
+    [$all, , $total] = mc_all(base_params(), $key);
 
     $cars = [];
+    $listingIds = [];
     foreach ($all as $l) {
         $c = normalize($l);
-        if ($c && !isset($cars[$c['id']])) $cars[$c['id']] = $c;
+        if ($c && !isset($cars[$c['id']])) { $cars[$c['id']] = $c; $listingIds[$c['id']] = (string)($l['id'] ?? ''); }
     }
 
-    // Features: re-check every few days, or sooner when new cars showed up and the
-    // last check is old enough. Cars never checked yet show as "not checked".
-    $fs = sf_read('features.json') ?? ['scannedAt' => null, 'cars' => [], 'names' => []];
-    $since = $fs['scannedAt'] ? time() - strtotime($fs['scannedAt']) : PHP_INT_MAX;
-    $unchecked = array_diff(array_keys($cars), array_keys($fs['cars'] ?? []));
-    $due = $since > FEATURE_TTL || ($unchecked && $since > ($manual ? 3600 : FEATURE_MANUAL)) || ($manual && $since > FEATURE_MANUAL);
-    $callsLeft = MONTHLY_BUDGET - sf_usage()['calls'];
+    // Features: each car's equipment list is looked up once and saved by VIN (equipment never
+    // changes). Lower-mileage and cheaper cars go first, a limited number per search.
+    $fs = sf_read('features.json') ?? [];
+    $saved = $fs['cars'] ?? [];
+    $todo = array_values(array_filter(array_keys($cars), fn($id) => !isset($saved[$id]) && $listingIds[$id] !== ''));
+    usort($todo, fn($a, $b) => [($cars[$a]['miles'] > 50000), $cars[$a]['price'] ?? PHP_INT_MAX] <=> [($cars[$b]['miles'] > 50000), $cars[$b]['price'] ?? PHP_INT_MAX]);
     $featureNote = null;
-    if ($names && $due) {
-        if ($callsLeft < FEATURE_RESERVE) {
-            $featureNote = 'Skipped the feature check to save this month\'s free searches.';
-        } else {
-            $found = scan_features($names, $key);
-            $kept = [];
-            foreach (array_keys($cars) as $id) $kept[$id] = $found[$id] ?? [];
-            // Keep earlier results for cars still for sale elsewhere in the cache.
-            $fs = ['scannedAt' => date('c'), 'names' => $names, 'cars' => $kept + ($fs['cars'] ?? [])];
-            $fs['cars'] = array_intersect_key($fs['cars'], $cars + $kept);
-            sf_write('features.json', $fs);
+    $looked = 0;
+    foreach ($todo as $id) {
+        if ($looked >= DETAILS_PER_RUN) break;
+        if (MONTHLY_BUDGET - sf_usage()['calls'] < FEATURE_RESERVE) { $featureNote = 'Paused feature lookups to save this month\'s free searches.'; break; }
+        try {
+            $lines = fetch_equipment($listingIds[$id], $key);
+        } catch (Throwable $e) {
+            $featureNote = 'Couldn\'t look up features for some cars: ' . $e->getMessage();
+            break;
         }
+        $saved[$id] = $lines === null ? [] : match_features($lines);
+        $looked++;
     }
+    $saved = array_intersect_key($saved, $cars);           // forget cars no longer for sale
+    sf_write('features.json', ['updatedAt' => date('c'), 'cars' => $saved]);
+    $left = count(array_filter(array_keys($cars), fn($id) => !isset($saved[$id])));
+    if ($left && !$featureNote) $featureNote = $left . ' cars still need their features checked; that happens over the next searches.';
 
     foreach ($cars as $id => &$c) {
-        $known = isset($fs['cars'][$id]);
+        $known = isset($saved[$id]);
         $c['featuresChecked'] = $known;
-        $c['features'] = $known ? array_values(array_intersect($fs['cars'][$id], array_keys(FEATURES))) : [];
+        $c['features'] = $known ? array_values(array_intersect($saved[$id], array_keys(FEATURES))) : [];
         $c['heated'] = in_array('heated', $c['features'], true);
         $c['blind']  = in_array('blind', $c['features'], true);
     }
@@ -328,17 +319,15 @@ function search_now(string $key, bool $manual): array
     foreach ($cars as $c) foreach ($c['features'] as $f) $count[$f] = ($count[$f] ?? 0) + 1;
     $list = [];
     foreach (FEATURES as $k => [$label]) {
-        if (isset(($fs['names'] ?? [])[$k])) $list[] = ['key' => $k, 'label' => $label, 'count' => $count[$k] ?? 0];
+        if (!empty($count[$k])) $list[] = ['key' => $k, 'label' => $label, 'count' => $count[$k]];
     }
 
     return [
         'ok'             => true,
         'version'        => DATA_VERSION,
         'searchedAt'     => date('c'),
-        'featuresCheckedAt' => $fs['scannedAt'],
         'criteria'       => ['make' => MAKE, 'zip' => ZIP, 'radius' => RADIUS, 'maxMiles' => MAX_MILES],
         'features'       => $list,
-        'featureNames'   => $fs['names'] ?? [],
         'featureNote'    => $featureNote,
         'totalFound'     => $total,
         'cars'           => $cars,

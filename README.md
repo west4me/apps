@@ -25,8 +25,9 @@ and bump the `?v=` number on the `app.css` link so browsers fetch the new file.
 
 `subaru-finder/api.php` searches live dealer inventory through the MarketCheck
 Inventory Search API (free plan: 500 calls a month) for used and certified Subarus
-within 35 miles of Columbia (65201) with 50,000 miles or less. It checks which have
-what features each car has (re-checked every 3 days), and caches results in `subaru-finder/cache/`
+within 35 miles of Columbia (65201) with 100,000 miles or less (the page shows 50,000 or less
+by default). Each car's equipment list is looked up once (one call per car, up to 30 per search)
+and saved by VIN in `subaru-finder/cache/features.json`; results are cached in `subaru-finder/cache/`
 (created on the server, not in git) for a day. `api.php?refresh=1` searches again if
 the cache is more than 30 minutes old; `api.php?status=1` shows setup and calls used.
 It stops at 450 calls a month so the free plan never runs out.
