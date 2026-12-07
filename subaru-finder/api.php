@@ -33,7 +33,7 @@ if (!defined('MC_LISTING_BASE')) define('MC_LISTING_BASE', LISTING_BASE);
 if (!defined('SF_HOME')) define('SF_HOME', preg_replace('#/public_html(/.*)?$#', '', __DIR__));
 if (!defined('SF_CACHE')) define('SF_CACHE', __DIR__ . '/cache');
 
-const DATA_VERSION      = 4;      // bump when the shape of results.json changes; forces a fresh search
+const DATA_VERSION      = 5;      // bump when the shape of results.json changes; forces a fresh search
 const DETAILS_PER_RUN   = 30;     // cars whose equipment list is looked up per search (1 call each, once per car ever)
 const FEATURE_RESERVE   = 40;     // stop looking up features when fewer calls than this are left this month
 
@@ -282,7 +282,9 @@ function search_now(string $key, bool $manual): array
     // Features: each car's equipment list is looked up once and saved by VIN (equipment never
     // changes). Lower-mileage and cheaper cars go first, a limited number per search.
     $fs = sf_read('features.json') ?? [];
-    $saved = $fs['cars'] ?? [];
+    $isNew = ($fs['source'] ?? '') === 'equipment';
+    $saved = $isNew ? ($fs['cars'] ?? []) : [];             // saves from the older method get looked up again
+    $older = $isNew ? ($fs['older'] ?? []) : ($fs['cars'] ?? []);
     $todo = array_values(array_filter(array_keys($cars), fn($id) => !isset($saved[$id]) && $listingIds[$id] !== ''));
     usort($todo, fn($a, $b) => [($cars[$a]['miles'] > 50000), $cars[$a]['price'] ?? PHP_INT_MAX] <=> [($cars[$b]['miles'] > 50000), $cars[$b]['price'] ?? PHP_INT_MAX]);
     $featureNote = null;
@@ -300,11 +302,13 @@ function search_now(string $key, bool $manual): array
         $looked++;
     }
     $saved = array_intersect_key($saved, $cars);           // forget cars no longer for sale
-    sf_write('features.json', ['updatedAt' => date('c'), 'cars' => $saved]);
+    sf_write('features.json', ['source' => 'equipment', 'updatedAt' => date('c'), 'cars' => $saved]
+        + ($older ? ['older' => array_intersect_key($older, $cars)] : []));
     $left = count(array_filter(array_keys($cars), fn($id) => !isset($saved[$id])));
     if ($left && !$featureNote) $featureNote = $left . ' cars still need their features checked; that happens over the next searches.';
 
     foreach ($cars as $id => &$c) {
+        if (!isset($saved[$id]) && isset($older[$id])) $saved[$id] = $older[$id];   // until it's re-checked, use the older result
         $known = isset($saved[$id]);
         $c['featuresChecked'] = $known;
         $c['features'] = $known ? array_values(array_intersect($saved[$id], array_keys(FEATURES))) : [];
