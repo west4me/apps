@@ -31,7 +31,7 @@ if (!defined('MC_API_BASE')) define('MC_API_BASE', API_BASE);
 if (!defined('SF_HOME')) define('SF_HOME', preg_replace('#/public_html(/.*)?$#', '', __DIR__));
 if (!defined('SF_CACHE')) define('SF_CACHE', __DIR__ . '/cache');
 
-const DATA_VERSION      = 2;      // bump when the shape of results.json changes; forces a fresh search
+const DATA_VERSION      = 3;      // bump when the shape of results.json changes; forces a fresh search
 const FEATURE_TTL       = 259200; // re-check features every 3 days (a car's equipment doesn't change)
 const FEATURE_MANUAL    = 86400;  // "Search again" can re-check features once a day
 const FEATURE_RESERVE   = 40;     // skip the feature check when fewer calls than this are left this month
@@ -56,10 +56,9 @@ const FEATURES = [
     'carplay'     => ['Apple CarPlay / Android Auto', '/car[\s-]*play|android[\s-]*auto/i', 1],
     'navigation'  => ['Navigation',              '/navigation/i', 1],
     'sunroof'     => ['Sunroof / moonroof',      '/sun[\s-]*roof|moon[\s-]*roof|panoram/i', 1],
-    'leather'     => ['Leather seats',           '/leather/i', 1],
+    'leather'     => ['Leather / leatherette seats',           '/leather/i', 1],
     'liftgate'    => ['Power liftgate',          '/power[\s-]*(lift|tail|rear)[\s-]*gate|hands[\s-]*free[\s-]*(lift|tail)gate/i', 1],
-    'remoteStart' => ['Remote start',            '/remote[\s-]*(engine[\s-]*)?start/i', 1],
-    'keyless'     => ['Keyless / push-button start', '/keyless|push[\s-]*button[\s-]*start|proximity[\s-]*key/i', 1],
+    'keyless'     => ['Keyless / remote start',  '/keyless|push[\s-]*button[\s-]*start|proximity[\s-]*key|remote[\s-]*(engine[\s-]*)?start/i', 1],
     'thirdRow'    => ['Third-row seats',         '/third[\s-]*row|3rd[\s-]*row/i', 1],
     'audio'       => ['Premium audio',           '/harman|premium[\s-]*(audio|sound)/i', 1],
 ];
@@ -246,7 +245,7 @@ function normalize(array $l): ?array
         'id'        => $key,
         'vin'       => strlen($key) === 17 ? $key : '',
         'year'      => (int)($b['year'] ?? 0),
-        'model'     => keep($b['model'] ?? ''),
+        'model'     => preg_match('/^[A-Z]{4,}$/', keep($b['model'] ?? '')) ? ucfirst(strtolower(keep($b['model']))) : keep($b['model'] ?? ''),
         'trim'      => keep($b['trim'] ?? ''),
         'title'     => keep($l['heading'] ?? ''),
         'price'     => isset($l['price']) ? (int)round((float)$l['price']) : null,
@@ -317,7 +316,7 @@ function search_now(string $key, bool $manual): array
     foreach ($cars as $id => &$c) {
         $known = isset($fs['cars'][$id]);
         $c['featuresChecked'] = $known;
-        $c['features'] = $known ? array_values($fs['cars'][$id]) : [];
+        $c['features'] = $known ? array_values(array_intersect($fs['cars'][$id], array_keys(FEATURES))) : [];
         $c['heated'] = in_array('heated', $c['features'], true);
         $c['blind']  = in_array('blind', $c['features'], true);
     }
