@@ -35,7 +35,15 @@ const KEEP_TAGS = [
     'name', 'cuisine', 'amenity', 'shop', 'addr:housenumber', 'addr:street', 'addr:postcode',
     'phone', 'contact:phone', 'website', 'contact:website', 'opening_hours',
     'delivery', 'drive_through', 'takeaway', 'description',
+    'diet:vegetarian', 'diet:vegan', 'diet:gluten_free', 'diet:dairy_free', 'diet:lactose_free',
+    'diet:halal', 'diet:kosher',
 ];
+// Restaurant websites are read for dietary words ("vegan", "gluten-free"), a batch per refresh.
+const SITE_SCAN_PER_RUN  = 25;    // websites read per refresh
+const SITE_SCAN_SECONDS  = 75;    // stop reading websites after this long, whatever the count
+const SITE_SCAN_MAX_AGE  = 30;    // days before a website is read again
+// Hosts that belong to many places at once (social pages, delivery apps, directories): never scanned.
+const SITE_SCAN_SKIP = '#(^|\.)(facebook|instagram|twitter|x|tiktok|linktr|google|goo|yelp|doordash|ubereats|grubhub|mrdelivery|toasttab|clover|squareup|order\.online|visitcolumbiamo|insidecolumbia|comomag|discoverthedistrict|savorcolumbia|939theeagle|themaneater)\.#i';
 
 function http_get(string $url, int $timeout, ?string $postBody = null): ?string
 {
@@ -410,6 +418,121 @@ function update_vc_details(array $names, array $seen, string $today, ?callable $
     return [$public, $seen];
 }
 
+/**
+ * Dietary options a page's text mentions. Keep these patterns in step with DIET_WORDS in index.html.
+ * Mentions right after "no", "not" or "non-" don't count ("no vegan options", "non-vegan").
+ */
+function diet_mentions(string $text): array
+{
+    $patterns = [
+        'vegan'       => '/\bvegan\b|\bplant[\s-]based\b/i',
+        'vegetarian'  => '/\bvegetarian\b|\bmeatless\b/i',
+        'gluten_free' => '/\bgluten[\s-]?free\b/i',
+        'dairy_free'  => '/\bdairy[\s-]?free\b|\bnon[\s-]?dairy\b|\blactose[\s-]?free\b/i',
+        'halal'       => '/\bhalal\b/i',
+        'kosher'      => '/\bkosher\b(?![\s-]+(?:salt|pickles?|dills?|style|hot\s*dogs?))/i',
+    ];
+    $found = [];
+    foreach ($patterns as $tag => $re) {
+        if (!preg_match_all($re, $text, $m, PREG_OFFSET_CAPTURE)) continue;
+        foreach ($m[0] as [$word, $pos]) {
+            $before = substr($text, max(0, $pos - 24), min(24, $pos));
+            if (preg_match('/\b(no|not|non|without)[\s-]+(?:\w+\s+)?$/i', $before) && !preg_match('/^non[\s-]?dairy/i', $word)) continue;
+            $found[] = $tag;
+            break;
+        }
+    }
+    if (in_array('vegan', $found, true) && !in_array('vegetarian', $found, true)) $found[] = 'vegetarian';   // vegan food is vegetarian
+    return $found;
+}
+
+/** Visible text of an HTML page (meta description included), without scripts or styles. */
+function page_text(string $html): string
+{
+    $meta = '';
+    if (preg_match_all('#<meta[^>]+(?:name|property)=["\'](?:og:)?description["\'][^>]*>#i', $html, $mm)) {
+        foreach ($mm[0] as $tag) if (preg_match('#content=["\']([^"\']*)#i', $tag, $c)) $meta .= ' ' . $c[1];
+    }
+    $html = preg_replace('#<(script|style|noscript|svg|template)\b.*?</\1>#is', ' ', $html);
+    $text = html_entity_decode(strip_tags(preg_replace('#<(br|p|div|li|h\d)\b#i', ' <$1', (string) $html)), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return preg_replace('/\s+/u', ' ', $meta . ' ' . $text);
+}
+
+/** The site's menu page, if the home page links to one on the same site. */
+function menu_link(string $html, string $base): ?string
+{
+    if (!preg_match_all('#<a\b[^>]*href=["\']([^"\'\#]+)["\'][^>]*>(.*?)</a>#is', $html, $m, PREG_SET_ORDER)) return null;
+    $baseHost = strtolower((string) parse_url($base, PHP_URL_HOST));
+    foreach ($m as [, $href, $label]) {
+        $label = trim(strip_tags($label));
+        if (!preg_match('/\bmenus?\b/i', $label . ' ' . $href) || preg_match('/\.(pdf|jpe?g|png)(\?|$)/i', $href)) continue;
+        $href = html_entity_decode($href);
+        if (preg_match('#^https?://#i', $href)) $url = $href;
+        elseif (strpos($href, '//') === 0) $url = 'https:' . $href;
+        elseif (strpos($href, '/') === 0) $url = preg_replace('#^(https?://[^/]+).*$#i', '$1', $base) . $href;
+        elseif (!preg_match('#^[a-z]+:#i', $href)) {
+            $path = (string) (parse_url($base, PHP_URL_PATH) ?: '/');
+            $url = preg_replace('#^(https?://[^/]+).*$#i', '$1', $base) . substr($path, 0, strrpos($path, '/') + 1) . $href;
+        }
+        else continue;   // mailto:, tel: and the like
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+        if ($host === $baseHost || preg_replace('/^www\./', '', $host) === preg_replace('/^www\./', '', $baseHost)) return $url;
+    }
+    return null;
+}
+
+/** Host used as the key for a website ("www.example.com" -> "example.com"); '' when it shouldn't be scanned. */
+function site_key(string $url): string
+{
+    if (!preg_match('#^https?://#i', $url)) return '';
+    $host = preg_replace('/^www\./', '', strtolower((string) parse_url($url, PHP_URL_HOST)));
+    return ($host === '' || preg_match(SITE_SCAN_SKIP, $host . '.')) ? '' : $host;
+}
+
+/** Reads one restaurant website (home page plus its menu page) for dietary words. Null if unreachable. */
+function scan_site(string $url): ?array
+{
+    $home = http_get($url, 8);
+    if ($home === null) return null;
+    $text = page_text($home);
+    $menu = menu_link($home, $url);
+    if ($menu && $menu !== $url) {
+        $page = http_get($menu, 8);
+        if ($page !== null) $text .= ' ' . page_text($page);
+    }
+    return diet_mentions($text);
+}
+
+/**
+ * Reads restaurant websites for dietary words, a batch per refresh, each about once a month.
+ * $sites maps a host to a URL on it. Returns [host => [tags]] for hosts that mention any, and $seen.
+ */
+function update_site_diet(array $sites, array $seen, string $today, ?callable $scan = null): array
+{
+    $scan = $scan ?? 'scan_site';
+    $scanned = $seen['siteDiet'] ?? [];
+    $age = function (?string $date) use ($today) { return $date ? (strtotime($today) - strtotime($date)) / 86400 : PHP_INT_MAX; };
+    $queue = [];
+    foreach ($sites as $host => $url) {
+        if ($age($scanned[$host]['checked'] ?? null) >= SITE_SCAN_MAX_AGE) $queue[$host] = $scanned[$host]['checked'] ?? '0000-00-00';
+    }
+    asort($queue);   // never-read first, then oldest
+    $start = microtime(true);
+    $done = 0;
+    foreach (array_keys($queue) as $host) {
+        if ($done >= SITE_SCAN_PER_RUN || microtime(true) - $start > SITE_SCAN_SECONDS) break;
+        $tags = $scan($sites[$host]);
+        $done++;
+        // An unreachable site is tried again next month rather than every day.
+        $scanned[$host] = ['checked' => $today, 'tags' => $tags ?? ($scanned[$host]['tags'] ?? [])];
+    }
+    $seen['siteDiet'] = $scanned;
+    $public = [];
+    foreach ($scanned as $host => $s) if (!empty($s['tags']) && isset($sites[$host])) $public[$host] = $s['tags'];
+    $seen['siteDietStats'] = ['sites' => count($sites), 'read' => count(array_intersect_key($scanned, $sites)), 'readThisRun' => $done];
+    return [$public, $seen];
+}
+
 function write_atomic(string $file, string $data): void
 {
     $tmp = $file . '.tmp' . getmypid();
@@ -452,6 +575,14 @@ function rebuild(string $dir, ?array $previous): ?string
     }
     foreach ($vcListings as $l) $names[$l['slug']] = true;
     [$vcDetails, $seen] = update_vc_details($names, $seen, $today, null, null, array_column($vcListings, 'slug'));
+
+    // Every restaurant website we know, to read for dietary words.
+    $sites = [];
+    $addSite = function ($url) use (&$sites) { $k = site_key((string) $url); if ($k !== '' && !isset($sites[$k])) $sites[$k] = $url; };
+    foreach (is_array($curated) ? $curated : [] as $r) if (($r['status'] ?? '') !== 'closed') $addSite($r['website'] ?? '');
+    foreach ($places as $p) $addSite($p['tags']['website'] ?? $p['tags']['contact:website'] ?? '');
+    foreach ($vcDetails as $d) $addSite($d['website'] ?? '');
+    [$siteDiet, $seen] = update_site_diet($sites, $seen, $today);
     write_atomic($seenFile, json_encode($seen, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
     $headlines = fetch_headlines();
     if (!$headlines && !empty($previous['headlines'])) $headlines = $previous['headlines'];
@@ -465,6 +596,8 @@ function rebuild(string $dir, ?array $previous): ?string
         'visitColumbia'=> $vcListings,
         'vcDetails'    => (object) $vcDetails,
         'vcStats'      => $seen['vcStats'] ?? null,
+        'siteDiet'     => (object) $siteDiet,
+        'siteDietStats'=> $seen['siteDietStats'] ?? null,
         'headlines'    => $headlines,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     write_atomic("$dir/data.json", $payload);

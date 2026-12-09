@@ -10,7 +10,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="app.css?v=3" />
+  <link rel="stylesheet" href="app.css?v=4" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f4f3ef; color: #18181b; }
@@ -95,6 +95,14 @@
           <button type="button" data-toggle="driveThru" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Drive-Thru</button>
           <button type="button" data-toggle="newOnly" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">New Spots</button>
           <button type="button" data-toggle="favorites" aria-pressed="false" class="filter-pill px-2 h-9 rounded text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-100 transition text-center">Favorites ★</button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-baseline justify-between gap-2 px-0.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Dietary options</span>
+            <span id="dietFilterNote" class="hidden text-[11px] text-stone-500 truncate">Has options, not allergy-safe</span>
+          </div>
+          <div id="dietPills" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
         </div>
         </div>
     </div>
@@ -226,6 +234,12 @@
       </div>
 
       <div class="space-y-1.5">
+        <span class="text-xs font-bold text-stone-500 uppercase">Dietary Options</span>
+        <div id="modalDiet" class="divide-y divide-stone-200 text-xs bg-stone-50 rounded border border-stone-200"></div>
+        <p id="modalDietNote" class="text-[11px] text-stone-500 leading-snug">"Has options" doesn't mean it's safe for allergies or celiac. Ask the restaurant about cross-contact. <span id="modalDietAsk">Been there? Tap Yes or No to help others.</span></p>
+      </div>
+
+      <div class="space-y-1.5">
         <span class="text-xs font-bold text-stone-500 uppercase">Weekly Hours</span>
         <div id="modalHours" class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-stone-700 bg-stone-50 p-3 rounded border border-stone-200"></div>
       </div>
@@ -339,6 +353,93 @@
       /old neighborhood cafe/i
     ];
 
+    // Dietary options. Keys match OpenStreetMap's diet:* tags and diet.php.
+    const DIET_OPTIONS = [
+      { key: 'vegetarian',  label: 'Vegetarian' },
+      { key: 'vegan',       label: 'Vegan' },
+      { key: 'gluten_free', label: 'Gluten-free' },
+      { key: 'dairy_free',  label: 'Dairy-free' },
+      { key: 'halal',       label: 'Halal' },
+      { key: 'kosher',      label: 'Kosher' }
+    ];
+    // Words that mean a place has the option. Keep in step with diet_mentions() in api.php.
+    const DIET_WORDS = {
+      vegan:       /\bvegan\b|\bplant[\s-]based\b/gi,
+      vegetarian:  /\bvegetarian\b|\bmeatless\b/gi,
+      gluten_free: /\bgluten[\s-]?free\b/gi,
+      dairy_free:  /\bdairy[\s-]?free\b|\bnon[\s-]?dairy\b|\blactose[\s-]?free\b/gi,
+      halal:       /\bhalal\b/gi,
+      kosher:      /\bkosher\b(?![\s-]+(?:salt|pickles?|dills?|style|hot\s*dogs?))/gi
+    };
+    let dietReports = {};      // place id -> { vegan: [yes, no], ... } from diet.php
+    let myDietVotes = {};      // place id -> { vegan: 'yes' | 'no' } cast from this browser
+    let siteDietMap = {};      // website host -> ['vegan', ...] found by the server
+
+    // Dietary options a piece of text mentions; "no vegan options" and "non-vegan" don't count.
+    function dietMentions(text) {
+      const found = new Set();
+      for (const [key, re] of Object.entries(DIET_WORDS)) {
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(text))) {
+          const before = text.slice(Math.max(0, m.index - 24), m.index);
+          if (/\b(no|not|non|without)[\s-]+(?:\w+\s+)?$/i.test(before) && !/^non[\s-]?dairy/i.test(m[0])) continue;
+          found.add(key);
+          break;
+        }
+      }
+      if (found.has('vegan')) found.add('vegetarian');   // vegan food is vegetarian
+      return found;
+    }
+
+    function siteKey(url) {
+      try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) { return ''; }
+    }
+
+    // Works out each dietary option for a place from the map, its website, its description and visitors' votes.
+    // An option shows when any source mentions it, unless visitors mostly say no (2 or more).
+    function withDiet(r) {
+      const text = [r.description, ...(r.extraText || []), r.cuisine].join(' ');
+      const mentioned = dietMentions(text);
+      const onSite = new Set(siteDietMap[siteKey(r.website)] || []);
+      const osm = r.osmDiet || {};
+      const diet = {};
+      const tags = [];
+      for (const { key } of DIET_OPTIONS) {
+        const mapVal = osm[key] || (key === 'vegetarian' && osm.vegan && osm.vegan !== 'no' ? osm.vegan : '');
+        const [yes, no] = (dietReports[r.id] && dietReports[r.id][key]) || [0, 0];
+        const sources = [];
+        if (mapVal && mapVal !== 'no') sources.push('map');
+        if (onSite.has(key)) sources.push('site');
+        if (mentioned.has(key)) sources.push('listing');
+        if (yes > no) sources.push('people');
+        const outvoted = no >= 2 && no > yes;
+        const mapSaysNo = mapVal === 'no' && yes <= no;
+        const shown = sources.length > 0 && !outvoted && !mapSaysNo;
+        diet[key] = { shown, sources, yes, no, only: mapVal === 'only', mapNo: mapVal === 'no', outvoted: outvoted || mapSaysNo };
+        if (shown) tags.push(key);
+      }
+      return { ...r, diet, dietTags: tags };
+    }
+
+    function refreshDiet() {
+      restaurants = restaurants.map(withDiet);
+    }
+
+    // Reads visitors' dietary reports; keeps the last copy if the server can't be reached.
+    async function loadDietReports() {
+      try {
+        const res = await fetch('diet.php', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reports) {
+            dietReports = data.reports;
+            try { localStorage.setItem('como_eats_diet_v1', JSON.stringify(dietReports)); } catch (e) {}
+          }
+        }
+      } catch (e) {}
+    }
+
     // The starting list lives in curated.json, so the server can read the same names.
     let INITIAL_RESTAURANTS = [];
 
@@ -366,7 +467,8 @@
       pickup: false,
       driveThru: false,
       newOnly: false,
-      favorites: false
+      favorites: false,
+      diet: []          // dietary options a place must have (all of them)
     };
 
     const DAY_KEYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -491,6 +593,16 @@
       return { apps: Array.from(new Set(apps)), price: tags.amenity === 'fast_food' ? '$' : '$$' };
     }
 
+    // OpenStreetMap's diet:* tags (yes / only / limited / no), or null when there are none.
+    function osmDietTags(t) {
+      const out = {};
+      for (const { key } of DIET_OPTIONS) {
+        const v = String(t['diet:' + key] || (key === 'dairy_free' ? t['diet:lactose_free'] || '' : '')).toLowerCase();
+        if (['yes', 'only', 'limited', 'no'].includes(v)) out[key] = v;
+      }
+      return Object.keys(out).length ? out : null;
+    }
+
     // Turns the server's OpenStreetMap places into directory records.
     function placesToRestaurants(places) {
       return (places || []).filter(p => p && p.tags && p.tags.name).map(p => {
@@ -517,7 +629,8 @@
           website: t.website || t['contact:website'] || '',
           mapUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.name + ' Columbia MO')}`,
           description: t.description || (t.cuisine ? `Serves ${t.cuisine.replace(/;/g, ', ').replace(/_/g, ' ')}.` : `Columbia ${kind} spot.`),
-          hours: parseOsmHours(t.opening_hours)
+          hours: parseOsmHours(t.opening_hours),
+          osmDiet: osmDietTags(t)
         };
       });
     }
@@ -564,8 +677,10 @@
     function loadPersistedState() {
       try { localStorage.removeItem('como_eats_osm_v3'); } catch (e) {}  // old per-browser map cache
       favorites = new Set(readJson('como_eats_favs_v1', []));
+      dietReports = readJson('como_eats_diet_v1', {});
+      myDietVotes = readJson('como_eats_dietvotes_v1', {});
       const feed = readJson('como_eats_feed_v1', null);
-      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])), feed && feed.vcDetails);
+      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])), feed && feed.vcDetails, feed && feed.siteDiet);
       return feed;
     }
 
@@ -638,6 +753,7 @@
       if (!out.website && d.website) out.website = tidyLinks({ website: d.website }).website || '';
       if (!out.listingUrl && d.url) out.listingUrl = d.url;
       if (d.description && (!out.description || GENERIC_DESCRIPTION.test(out.description))) out.description = d.description;
+      else if (d.description && d.description !== out.description) out.extraText = [...(out.extraText || []), d.description];
       return out;
     }
 
@@ -649,7 +765,8 @@
     // Combines the curated list with the server feeds (OpenStreetMap + Visit Columbia).
     // A feed listing with the same name as a curated spot enriches it instead of duplicating it.
     // Same-name feed listings at different street numbers stay separate (chains with several locations).
-    function mergeAllDatasets(feedList = [], customList = [], userClosedSet = new Set(), vcDetails = null) {
+    function mergeAllDatasets(feedList = [], customList = [], userClosedSet = new Set(), vcDetails = null, siteDiet = null) {
+      siteDietMap = siteDiet || {};
       const records = INITIAL_RESTAURANTS.map(r => tidyLinks({ ...r, sources: [...r.sources] }));
       const curatedIds = new Set(records.map(r => r.id));
       const keyed = records.map(r => ({ key: matchName(r.name), rec: r }));
@@ -671,6 +788,8 @@
           if (!houseNumber(existing.address) && houseNumber(o.address)) existing.address = o.address;
           if ((!existing.hours || !Object.keys(existing.hours).length) && o.hours && Object.keys(o.hours).length) existing.hours = o.hours;
           if (!existing.listingUrl && o.listingUrl) existing.listingUrl = o.listingUrl;
+          if (o.osmDiet) existing.osmDiet = { ...o.osmDiet, ...(existing.osmDiet || {}) };
+          if (o.description && o.description !== existing.description) existing.extraText = [...(existing.extraText || []), o.description];
           if (o.status === 'closed' && !curatedIds.has(existing.id)) { existing.status = 'closed'; existing.statusNote = o.statusNote; }
           if (!curatedIds.has(existing.id)) {
             if (/^Listed on Visit Columbia/.test(existing.description) && o.description && !/^Listed on Visit Columbia/.test(o.description)) existing.description = o.description;
@@ -693,7 +812,7 @@
           return { ...r, status: 'closed', statusNote: r.statusNote || 'Flagged closed by you' };
         }
         return r;
-      });
+      }).map(withDiet);
     }
 
     function saveCustomRestaurants(list) {
@@ -842,6 +961,7 @@
       txt.textContent = 'Updating…';
 
       let feed = null;
+      const reportsLoaded = loadDietReports();
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 45000);
@@ -859,7 +979,8 @@
         feed = readJson('como_eats_feed_v1', null);
       }
 
-      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])), feed && feed.vcDetails);
+      await reportsLoaded;
+      mergeAllDatasets(feedRecords(feed), readJson('como_eats_custom_v2', []), new Set(readJson('como_eats_closed_v2', [])), feed && feed.vcDetails, feed && feed.siteDiet);
       populateDropdowns();
       renderDirectory();
       renderTracker();
@@ -907,7 +1028,7 @@
       let list = restaurants.filter(r => {
         if (r.status === 'closed') return false;
         if (q) {
-          const hay = `${r.name} ${r.cuisine} ${r.neighborhood} ${r.address} ${r.description} ${r.apps.join(' ')}`.toLowerCase();
+          const hay = `${r.name} ${r.cuisine} ${r.neighborhood} ${r.address} ${r.description} ${r.apps.join(' ')} ${dietLabels(r).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         if (filters.cuisine !== 'all' && r.cuisine !== filters.cuisine) return false;
@@ -926,6 +1047,7 @@
         if (filters.driveThru && !r.apps.includes('Drive-Thru')) return false;
         if (filters.newOnly && r.status !== 'new' && r.status !== 'coming_soon') return false;
         if (filters.favorites && !favorites.has(r.id)) return false;
+        if (filters.diet.length && !filters.diet.every(k => (r.dietTags || []).includes(k))) return false;
         return true;
       });
 
@@ -1009,6 +1131,7 @@
               </div>
               <h3 class="text-sm font-bold text-stone-900 leading-snug truncate"><button type="button" class="hover:text-brand-700 text-left truncate max-w-full" data-open="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button></h3>
               <p class="text-xs text-stone-600 truncate">${escapeHtml(r.cuisine)} · ${escapeHtml(r.neighborhood)}</p>
+              ${r.dietTags && r.dietTags.length ? `<p class="text-[11px] font-medium text-emerald-800 truncate flex items-center gap-1" title="Dietary options">${LEAF_ICON}<span class="truncate">${escapeHtml(dietLabels(r).join(' · '))}</span></p>` : ''}
             </div>
             <div class="pt-2 border-t border-[#eceae4] flex items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-1 min-w-0">${renderAppBadges(r.apps, { max: 3, likely: r.appsLikely })}</div>
@@ -1017,9 +1140,113 @@
           </article>`;
     }
 
+    const LEAF_ICON = '<svg viewBox="0 0 16 16" class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13c0-5.5 3.5-9 10-10-.5 6.5-4 10-9 10H3z"/><path d="M3 13l5.5-5.5"/></svg>';
+
+    // Names of the options a place has. "Vegan" makes "Vegetarian" redundant on a card.
+    function dietLabels(r) {
+      const tags = r.dietTags || [];
+      return DIET_OPTIONS.filter(o => tags.includes(o.key) && !(o.key === 'vegetarian' && tags.includes('vegan'))).map(o => o.label);
+    }
+
+    function renderDietPills() {
+      document.getElementById('dietPills').innerHTML = DIET_OPTIONS.map(o => {
+        const on = filters.diet.includes(o.key);
+        return `<button type="button" data-diet-filter="${o.key}" aria-pressed="${on}" class="px-2 h-9 rounded text-xs font-medium border transition text-center ${on ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-200 hover:bg-stone-100'}">${o.label}</button>`;
+      }).join('');
+      document.getElementById('dietFilterNote').classList.toggle('hidden', filters.diet.length === 0);
+    }
+
+    function dietWhy(d) {
+      const parts = [];
+      if (d.sources.includes('map')) parts.push(d.only ? 'Only option, per OpenStreetMap' : 'Listed on OpenStreetMap');
+      if (d.sources.includes('site')) parts.push('Mentioned on its website');
+      if (d.sources.includes('listing')) parts.push('Mentioned in its description');
+      if (d.mapNo) parts.push('Not offered, per OpenStreetMap');
+      if (d.yes) parts.push(`${d.yes} ${d.yes === 1 ? 'person' : 'people'} said yes`);
+      if (d.no) parts.push(`${d.no} said no`);
+      return parts.join(' · ');
+    }
+
+    function renderModalDiet(r) {
+      const canVote = !/^(custom|imp)-/.test(String(r.id));
+      const mine = myDietVotes[r.id] || {};
+      document.getElementById('modalDietAsk').classList.toggle('hidden', !canVote);
+      document.getElementById('modalDiet').innerHTML = DIET_OPTIONS.map(o => {
+        const d = (r.diet && r.diet[o.key]) || { shown: false, sources: [], yes: 0, no: 0 };
+        const why = dietWhy(d) || 'No info yet';
+        const state = d.shown
+          ? `<span class="text-emerald-700" aria-label="Has options">✓</span>`
+          : d.outvoted ? `<span class="text-rose-700" aria-label="Probably not">✕</span>` : `<span class="text-stone-400" aria-label="Unknown">–</span>`;
+        const btn = (vote, text) => {
+          const on = mine[o.key] === vote;
+          return `<button type="button" data-diet-vote="${vote}" data-diet-key="${o.key}" aria-pressed="${on}" aria-label="${escapeHtml(o.label)}: ${text}" class="h-8 min-w-[2.75rem] px-2 rounded border text-xs font-semibold transition ${on ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'}">${text}</button>`;
+        };
+        return `<div class="flex items-center justify-between gap-2 px-3 py-2">
+            <div class="min-w-0 flex items-start gap-2">
+              <span class="w-3 text-center font-bold shrink-0">${state}</span>
+              <div class="min-w-0"><div class="font-semibold ${d.shown ? 'text-stone-900' : 'text-stone-600'}">${o.label}</div><div class="text-[11px] text-stone-500">${escapeHtml(why)}</div></div>
+            </div>
+            ${canVote ? `<div class="flex gap-1 shrink-0">${btn('yes', 'Yes')}${btn('no', 'No')}</div>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    // Records this browser's answer (tapping the same answer again takes it back) and updates the counts.
+    async function castDietVote(id, key, vote) {
+      const mine = myDietVotes[id] || {};
+      const prev = mine[key] || null;
+      const next = prev === vote ? null : vote;
+      const before = dietReports[id] ? JSON.parse(JSON.stringify(dietReports[id])) : null;
+
+      // Show the change right away; the server's answer replaces it.
+      const counts = dietReports[id] ? { ...dietReports[id] } : {};
+      const [y, n] = counts[key] || [0, 0];
+      counts[key] = [y - (prev === 'yes') + (next === 'yes'), n - (prev === 'no') + (next === 'no')];
+      dietReports[id] = counts;
+      myDietVotes[id] = { ...mine, [key]: next };
+      if (!next) delete myDietVotes[id][key];
+      const redraw = () => {
+        refreshDiet();
+        const r = restaurants.find(x => x.id === id);
+        if (r && modalRestaurantId === id) renderModalDiet(r);
+        renderDirectory();
+      };
+      redraw();
+
+      let ok = false, message = 'Could not save your answer. Try again later.';
+      try {
+        const res = await fetch('diet.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, tag: key, vote: next || 'clear' })
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.counts) {
+          ok = true;
+          if (Object.keys(data.counts).length) dietReports[id] = data.counts; else delete dietReports[id];
+        } else if (data && data.error) {
+          message = data.error;
+        }
+      } catch (e) {}
+
+      if (!ok) {
+        if (before) dietReports[id] = before; else delete dietReports[id];
+        myDietVotes[id] = { ...mine };
+        showToast(message);
+      } else {
+        showToast(next ? 'Thanks! Your answer helps others.' : 'Answer removed.');
+      }
+      try {
+        localStorage.setItem('como_eats_dietvotes_v1', JSON.stringify(myDietVotes));
+        localStorage.setItem('como_eats_diet_v1', JSON.stringify(dietReports));
+      } catch (e) {}
+      redraw();
+    }
+
     function activeFilterCount() {
       return ['cuisine', 'app', 'neighborhood', 'price'].filter(k => filters[k] !== 'all').length
-        + ['openNow', 'delivery', 'pickup', 'driveThru', 'newOnly', 'favorites'].filter(k => filters[k]).length;
+        + ['openNow', 'delivery', 'pickup', 'driveThru', 'newOnly', 'favorites'].filter(k => filters[k]).length
+        + filters.diet.length;
     }
 
     function renderDirectory() {
@@ -1127,6 +1354,7 @@
       document.getElementById('modalBadges').innerHTML = badges.join('');
       document.getElementById('modalApps').innerHTML = renderAppBadges(r.apps);
       document.getElementById('modalAppsNote').classList.toggle('hidden', !r.appsLikely);
+      renderModalDiet(r);
 
       const todayKey = DAY_KEYS[new Date().getDay()];
       const hasHours = r.hours && Object.keys(r.hours).length > 0;
@@ -1193,6 +1421,7 @@
     document.addEventListener('DOMContentLoaded', async () => {
       await loadCurated();
       loadPersistedState();
+      renderDietPills();
       populateDropdowns();
       renderDirectory();
       renderTracker();
@@ -1239,6 +1468,8 @@
         filters.driveThru = false;
         filters.newOnly = false;
         filters.favorites = false;
+        filters.diet = [];
+        renderDietPills();
         document.getElementById('searchInput').value = '';
         document.getElementById('cuisineSelect').value = 'all';
         document.getElementById('appSelect').value = 'all';
@@ -1282,7 +1513,21 @@
         });
       });
 
+      document.getElementById('dietPills').addEventListener('click', e => {
+        const btn = e.target.closest('[data-diet-filter]');
+        if (!btn) return;
+        const key = btn.dataset.dietFilter;
+        filters.diet = filters.diet.includes(key) ? filters.diet.filter(k => k !== key) : [...filters.diet, key];
+        renderDietPills();
+        onFilterChange();
+      });
+
       document.body.addEventListener('click', e => {
+        const voteBtn = e.target.closest('[data-diet-vote]');
+        if (voteBtn && modalRestaurantId) {
+          castDietVote(modalRestaurantId, voteBtn.dataset.dietKey, voteBtn.dataset.dietVote);
+          return;
+        }
         const groupBtn = e.target.closest('[data-group]');
         if (groupBtn) {
           groupChoice[groupBtn.dataset.group] = groupBtn.getAttribute('aria-expanded') !== 'true';

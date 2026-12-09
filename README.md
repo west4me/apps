@@ -12,6 +12,15 @@ Each tool lives in its own top-level folder (e.g. `como-eats/`) and is served at
 once a day and caches them in `como-eats/cache/` (created on the server, not in git).
 `api.php?refresh=1` forces a refresh if the cache is more than an hour old.
 
+## CoMo Eats dietary options
+
+Vegetarian, vegan, gluten-free, dairy-free, halal and kosher labels come from
+OpenStreetMap `diet:*` tags, dietary words on restaurant websites (`api.php` reads
+25 sites per daily refresh, home page plus menu page, each about once a month),
+words in listing descriptions, and visitor votes. Votes go to `como-eats/diet.php`
+and are stored in `como-eats/cache/diet-reports.json`: one vote per network per
+place and option (IP kept only as a salted hash), 40 votes per network per day.
+
 ## CoMo Eats styles
 
 `como-eats/app.css` is prebuilt from the Tailwind classes in `como-eats/index.html`.
