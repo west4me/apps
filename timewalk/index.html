@@ -1883,11 +1883,15 @@ function generateFromGeo(id, cfg, S, geo){
     return out;
   }
   function stroke(pts, width, ch, ni){
-    var r = width / 2;
+    var r = Math.max(0.75, width / 2), lastC = null;
+    function mark(xx, yy){ if (ok(xx, yy)){ g[yy][xx] = ch; if (ni != null && (nameGrid[yy * W + xx] < 0 || width >= 2)) nameGrid[yy * W + xx] = ni; } }
     for (var i = 0; i < pts.length - 1; i++){
       var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(len * 2));
       for (var k = 0; k <= n; k++){
         var cx = a[0] + (b[0] - a[0]) * k / n, cy = a[1] + (b[1] - a[1]) * k / n;
+        var cc = [Math.floor(cx), Math.floor(cy)];
+        if (lastC && cc[0] !== lastC[0] && cc[1] !== lastC[1]) mark(cc[0], lastC[1]); /* no corner-only joins */
+        lastC = cc; mark(cc[0], cc[1]);
         for (var yy = Math.floor(cy - r); yy <= Math.floor(cy + r); yy++) for (var xx = Math.floor(cx - r); xx <= Math.floor(cx + r); xx++)
           if (ok(xx, yy) && (xx + 0.5 - cx) * (xx + 0.5 - cx) + (yy + 0.5 - cy) * (yy + 0.5 - cy) <= r * r + 0.3){ g[yy][xx] = ch; if (ni != null && (nameGrid[yy * W + xx] < 0 || width >= 2)) nameGrid[yy * W + xx] = ni; }
       }
@@ -1929,10 +1933,11 @@ function generateFromGeo(id, cfg, S, geo){
     });
     if (t.name && rects.length){
       var big = rects.reduce(function(a, r){ return (r.x1 - r.x0) * (r.y1 - r.y0) > (a.x1 - a.x0) * (a.y1 - a.y0) ? r : a; });
-      w.lm = { name: t["name:en"] || t.name, tags: t, rect: big };
+      w.lm = { name: t["name:en"] || t.name, tags: t, rect: big, bs: [] };
     }
     var levels = parseInt(t["building:levels"], 10);
-    var floors = levels > 0 ? Math.min(7, levels) : G.floors[0] + Math.floor(R() * (G.floors[1] - G.floors[0] + 1));
+    var hm = parseFloat(t.height);
+    var floors = levels > 0 ? Math.min(7, levels) : hm > 0 ? Math.max(1, Math.min(10, Math.round(hm / 3.6))) : G.floors[0] + Math.floor(R() * (G.floors[1] - G.floors[0] + 1));
     rects.forEach(function(r){
       for (var yy = r.y0; yy <= r.y1; yy++) for (var xx = r.x0; xx <= r.x1; xx++) g[yy][xx] = "H";
       var b = { x: r.x0, y: r.y0, w: r.x1 - r.x0 + 1, h: r.y1 - r.y0 + 1, floors: floors, tone: R(), name: t.name || null };
@@ -1944,7 +1949,7 @@ function generateFromGeo(id, cfg, S, geo){
         if (ok(tx, ty) && (g[ty][tx] === "p" || g[ty][tx] === "q")){ b.facing = ns[k][0]; break; }
       }
       buildings.push(b);
-      if (w.lm && w.lm.rect === r) w.lm.b = b;
+      if (w.lm){ w.lm.bs.push(b); b.name = w.lm.name; }
     });
     nBuild++;
   });
@@ -1978,14 +1983,17 @@ function generateFromGeo(id, cfg, S, geo){
   var before = buildings.length;
   fillFrontage({ g: g, W: W, H: H, R: R, cfg: Object.assign({}, cfg, { floors: G.floors }), buildings: buildings });
   extra.counts.filled = buildings.length - before;
+  extra.counts.opened = joinStreets(g, W, H, buildings, sx - 1, sy - 1);
   for (var y8 = 0; y8 < H; y8++) for (var x8 = 0; x8 < W; x8++) if (g[y8][x8] === "U") g[y8][x8] = R() < 0.12 ? "t" : "g";
 
   /* named buildings in the map records become landmarks */
   var used = {};
   ways.forEach(function(w){
-    if (!w.lm || !w.lm.b || used[w.lm.name] || buildings.indexOf(w.lm.b) < 0) return;
+    if (!w.lm || used[w.lm.name]) return;
+    var alive = w.lm.bs.filter(function(bb){ return buildings.indexOf(bb) >= 0; });
+    if (!alive.length) return;
     used[w.lm.name] = 1;
-    var t = w.lm.tags, b = w.lm.b, s0 = yearOf(t.start_date), e0 = yearOf(t.end_date);
+    var b = alive.reduce(function(a, c){ return c.w * c.h > a.w * a.h ? c : a; }), t = w.lm.tags, s0 = yearOf(t.start_date), e0 = yearOf(t.end_date); s0 = yearOf(t.start_date), e0 = yearOf(t.end_date);
     var kind = t.amenity === "place_of_worship" || t.building === "church" ? "A church" : t.amenity === "social_facility" ? "A charitable institution" : t.building && t.building !== "yes" ? "A " + t.building.replace(/_/g, " ") : "A building";
     var fact = kind + " recorded here from " + (s0 < 0 ? (-s0) + " BCE" : s0) + (e0 != null ? " until " + e0 + ", so in " + year + " it had " + (e0 - year) + " year" + (e0 - year === 1 ? "" : "s") + " left" : ", and still standing today") + ".";
     b.lmName = w.lm.name;
@@ -2012,6 +2020,52 @@ function generateFromGeo(id, cfg, S, geo){
   });
   extra.landmarks = extra.landmarks.slice(0, 40);
   return { map: g.map(function(rr){ return rr.join(""); }), w: W, h: H, sx: sx, sy: sy, cfg: cfg, buildings: buildings, extra: extra };
+}
+
+/* every street joins the network the player starts on; where the records leave a gap,
+   cut a passage through as few buildings as possible */
+function joinStreets(g, W, H, buildings, ox, oy){
+  function pass(ch){ return ch === "U" || ch === "g" || ch === "t" || !!WALK[ch]; }
+  var opened = 0, owner = new Int32Array(W * H).fill(-1);
+  function own(){ owner.fill(-1); buildings.forEach(function(bd, bi){ for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (xx >= 0 && yy >= 0 && xx < W && yy < H) owner[yy * W + xx] = bi; }); }
+  own();
+  for (var it = 0; it < 400; it++){
+    var comp = new Uint8Array(W * H), q = [[ox, oy]], qi = 0; comp[oy * W + ox] = 1;
+    while (qi < q.length){ var c = q[qi++]; [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var nx = c[0] + d[0], ny = c[1] + d[1], k = ny * W + nx; if (nx >= 0 && ny >= 0 && nx < W && ny < H && !comp[k] && pass(g[ny][nx])){ comp[k] = 1; q.push([nx, ny]); } }); }
+    var start = -1;
+    for (var i = 0; i < W * H && start < 0; i++){ var ch = g[Math.floor(i / W)][i % W]; if ((ch === "p" || ch === "q") && !comp[i]) start = i; }
+    if (start < 0) break;
+    /* 0-1 search: open ground is free, each building cell costs 1, water and the scene's walls are off limits */
+    var cost = new Int32Array(W * H).fill(1e9), prev = new Int32Array(W * H).fill(-1), dq = [start], head = 0, hit = -1;
+    cost[start] = 0;
+    while (head < dq.length){
+      var k0 = dq[head++], x0 = k0 % W, y0 = Math.floor(k0 / W);
+      if (comp[k0]){ hit = k0; break; }
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = x0 + d[0], ny = y0 + d[1]; if (nx < 0 || ny < 0 || nx >= W || ny >= H) return;
+        var ch2 = g[ny][nx], c2 = pass(ch2) ? 0 : ch2 === "H" ? 1 : -1; if (c2 < 0) return;
+        if (c2 === 1){ var ob = buildings[owner[ny * W + nx]]; if (ob && ob.name) return; } /* never cut through a named building */
+        var k2 = ny * W + nx, nc = cost[k0] + c2;
+        if (nc < cost[k2]){ cost[k2] = nc; prev[k2] = k0; if (c2 === 0) dq.splice(head, 0, k2); else dq.push(k2); }
+      });
+    }
+    if (hit < 0){ var xs = start % W, ys = Math.floor(start / W); g[ys][xs] = "U"; continue; } /* truly cut off (an island): let it be grass */
+    for (var k3 = hit; k3 >= 0; k3 = prev[k3]){
+      var cx = k3 % W, cy = Math.floor(k3 / W);
+      if (g[cy][cx] === "H"){
+        for (var bi = buildings.length - 1; bi >= 0; bi--){
+          var bd = buildings[bi];
+          if (cx >= bd.x && cx < bd.x + bd.w && cy >= bd.y && cy < bd.y + bd.h){
+            for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (g[yy][xx] === "H") g[yy][xx] = "U";
+            buildings.splice(bi, 1); opened++;
+          }
+        }
+        g[cy][cx] = "p";
+      }
+    }
+    own();
+  }
+  return opened;
 }
 
 /* ---------- shared: buildings line every street ---------- */
@@ -2255,7 +2309,7 @@ function buildScene(){
   occluders = []; npcRigs = []; npcPick = []; waterTex = null;
   var wcfg = state.world.cfg, sky = wcfg.sky || th.sky, fogR = wcfg.fog || th.fog || [20, 46];
   scene3.background = new THREE.Color(sky);
-  scene3.fog = new THREE.Fog(sky, fogR[0], fogR[1]);
+  scene3.fog = new THREE.Fog(sky, fogR[0], fogR[1]); frame.fog = null; frame.lastD = 0;
   scene3.add(new THREE.HemisphereLight("#fff4e0", "#4a3f35", s.theme === "hall" ? 1.0 : 0.9));
   var sun = new THREE.DirectionalLight("#ffe9c7", s.theme === "hall" ? 2.0 : 2.5);
   sun.position.set(2, 15, 14); sun.target.position.set(8, 0, 6);
@@ -2521,7 +2575,7 @@ function loop(t){
     if (state.moving){
       walking = true;
       var tx = state.moving[0], ty = state.moving[1];
-      var dx = tx - pl.px, dy = ty - pl.py, d = Math.sqrt(dx*dx + dy*dy), step = 3.6 * dt;
+      var dx = tx - pl.px, dy = ty - pl.py, d = Math.sqrt(dx*dx + dy*dy), step = 3.6 * (1 + Math.min(3, state.path.length / 12)) * dt;
       if (d > 0.001 && playerRig) playerRig.root.rotation.y += angleTo(playerRig.root.rotation.y, Math.atan2(dx, dy)) * Math.min(1, dt * 14);
       if (d <= step){
         pl.px = pl.x = tx; pl.py = pl.y = ty; state.moving = null;
@@ -2554,7 +2608,7 @@ function frame(t, dt, walking){
     r.label.position.y = left ? 2.38 : 1.95;
   });
 
-  if (clickX.visible){ clickX.userData.t += dt; var k = 1 - clickX.userData.t / 0.6; if (k <= 0) clickX.visible = false; else clickX.scale.setScalar(0.6 + k * 0.4); }
+  if (clickX.visible){ clickX.userData.t += dt; var k = 1 - clickX.userData.t / 0.6; if (k <= 0) clickX.visible = false; else clickX.scale.setScalar((0.6 + k * 0.4) * Math.max(1, camDist / 14)); }
 
   updateWalkers(dt);
   var fp = !!state.fp;
@@ -2562,7 +2616,18 @@ function frame(t, dt, walking){
   if (fp && state.autoFace && walking && state.moveDir) camYawGoal = Math.atan2(-state.moveDir[0], -state.moveDir[1]);
   camYaw += angleTo(camYaw, camYawGoal) * (1 - Math.exp(-dt * (fp ? 6 : 10)));
   camDist += (camDistGoal - camDist) * (1 - Math.exp(-dt * 8));
-  camTarget.lerp(new THREE.Vector3(pl.px + 0.5, 0.6, pl.py + 0.5), 1 - Math.exp(-dt * 7));
+  var wdz = state.world, zt = Math.max(0, Math.min(1, (camDist - 22) / Math.max(1, maxCamDist() - 22)));
+  var tgx = pl.px + 0.5 + (wdz.w / 2 - pl.px - 0.5) * zt, tgz = pl.py + 0.5 + (wdz.h / 2 - pl.py - 0.5) * zt;
+  camTarget.lerp(new THREE.Vector3(tgx, 0.6, tgz), 1 - Math.exp(-dt * 7));
+  camPitch = 0.95 + 0.42 * Math.max(0, Math.min(1, (camDist - 14) / 50));
+  var far = camDist > 22;
+  if (Math.abs((frame.lastD || 0) - camDist) > 0.3){
+    frame.lastD = camDist;
+    if (scene3.fog){ var f0 = frame.fog || (frame.fog = [scene3.fog.near, scene3.fog.far]); scene3.fog.near = f0[0] + Math.max(0, camDist - 14) * 1.3; scene3.fog.far = f0[1] + Math.max(0, camDist - 14) * 2.6; }
+    camera.far = Math.max(200, camDist * 5); camera.updateProjectionMatrix();
+    if (sunLight) sunLight.castShadow = camDist < 40; /* whole-city view: skip shadows, keep it smooth on phones */
+    if (sunLight){ var se = 13 + Math.max(0, camDist - 14) * 0.75, sc2 = sunLight.shadow.camera; sc2.left = sc2.bottom = -se; sc2.right = sc2.top = se; sc2.far = 45 + se; sc2.updateProjectionMatrix(); }
+  }
   var wantFov = fp ? 68 : 40;
   if (Math.abs(camera.fov - wantFov) > 0.1){ camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 8); camera.near = fp ? 0.05 : 0.1; camera.updateProjectionMatrix(); }
   if (fp){
@@ -2582,10 +2647,16 @@ function frame(t, dt, walking){
     var rx = Math.max(r.x0, Math.min(r.x1, camTarget.x)), rz = Math.max(r.z0, Math.min(r.z1, camTarget.z));
     var rv = (rx - camTarget.x) * Math.sin(camYaw) + (rz - camTarget.z) * Math.cos(camYaw);
     var rs = Math.abs((rx - camTarget.x) * Math.cos(camYaw) - (rz - camTarget.z) * Math.sin(camYaw));
-    r.g.visible = !inside && (fp || !(rv > 0.3 && rv < depthW && rs < sideW));
+    r.g.visible = !inside && (fp || far || !(rv > 0.3 && rv < depthW && rs < sideW));
   });
   drawMinimap();
-  landmarkLabels.forEach(function(l){ var dx = l.lm.x - pl.px, dz = l.lm.y - pl.py; l.sp.visible = dx * dx + dz * dz < 110; });
+  var lsc = Math.max(1, camDist / 16);
+  landmarkLabels.forEach(function(l){
+    var dx = l.lm.x - pl.px, dz = l.lm.y - pl.py; l.sp.visible = far || dx * dx + dz * dz < 110;
+    if (!l.base) l.base = l.sp.scale.clone();
+    l.sp.scale.set(l.base.x * lsc, l.base.y * lsc, 1); l.sp.position.y = (l.lm.h || 4) + 0.9 + (lsc - 1) * 0.6;
+  });
+  npcRigs.forEach(function(r){ if (r.q){ if (!r.qBase) r.qBase = r.q.scale.clone(); r.q.scale.set(r.qBase.x * lsc, r.qBase.y * lsc, 1); } });
   if ((frameN++ % 8) === 0){ var sn = streetNameAt(pl.x, pl.y); if (sn !== lastStreet){ lastStreet = sn; streetEl.textContent = sn; streetEl.hidden = !sn; } }
 
   var cdx = Math.sin(camYaw), cdz = Math.cos(camYaw);
@@ -2593,7 +2664,7 @@ function frame(t, dt, walking){
     var ox = o.x0 != null ? Math.max(o.x0, Math.min(o.x1, camTarget.x)) : o.x, oz = o.z0 != null ? Math.max(o.z0, Math.min(o.z1, camTarget.z)) : o.z;
     var v = (ox - camTarget.x) * cdx + (oz - camTarget.z) * cdz;
     var side = Math.abs((ox - camTarget.x) * cdz - (oz - camTarget.z) * cdx);
-    var goal = (!fp && v > 0.6 && v < depthW && side < sideW) ? 0.1 : 1;
+    var goal = (!fp && !far && v > 0.6 && v < depthW && side < sideW) ? 0.1 : 1;
     if (Math.abs(goal - o.a) > 0.005){
       o.a += (goal - o.a) * Math.min(1, dt * 8);
       o.g.scale.y = o.a;
@@ -2616,8 +2687,26 @@ function goTo(x, y){
     else hint.textContent = "Can't reach " + npc.name + " from here.";
     return;
   }
-  if (!walkable(x, y)) return;
+  if (!walkable(x, y)){
+    /* tapped a roof or the river from far away: head for the nearest street */
+    var best = null;
+    for (var r = 1; r <= 8 && !best; r++) for (var oy = -r; oy <= r; oy++) for (var ox = -r; ox <= r; ox++){
+      if (Math.max(Math.abs(ox), Math.abs(oy)) !== r || !walkable(x + ox, y + oy)) continue;
+      var dd = ox * ox + oy * oy; if (!best || dd < best[2]) best = [x + ox, y + oy, dd];
+    }
+    if (!best) return; x = best[0]; y = best[1];
+  }
   var path = bfs(pl.x, pl.y, [[x, y]]);
+  if (!path){
+    /* can't get all the way there (a closed courtyard, across the river): get as close as the streets allow */
+    var seen = {}, q = [[pl.x, pl.y]], best2 = null; seen[pl.y * COLS + pl.x] = 1;
+    while (q.length){
+      var c = q.shift(), d2 = (c[0] - x) * (c[0] - x) + (c[1] - y) * (c[1] - y);
+      if (!best2 || d2 < best2[2]) best2 = [c[0], c[1], d2];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(dd){ var nx = c[0] + dd[0], ny = c[1] + dd[1], k = ny * COLS + nx; if (!seen[k] && walkable(nx, ny)){ seen[k] = 1; q.push([nx, ny]); } });
+    }
+    if (best2 && (best2[0] !== pl.x || best2[1] !== pl.y)){ x = best2[0]; y = best2[1]; path = bfs(pl.x, pl.y, [[x, y]]); }
+  }
   if (path){
     state.path = path; state.pendingTalk = null; state.pendingWalker = null; state.autoFace = true;
     clickX.position.set(x + 0.5, 0, y + 0.5); clickX.visible = true; clickX.userData.t = 0;
@@ -2637,6 +2726,9 @@ function pick(e){
     goTo(ud.npc.x, ud.npc.y); return;
   }
   var p = new THREE.Vector3();
+  /* from high up, a tap usually lands on a roof: use the spot on the roof, not the ground behind it */
+  var solid = raycaster.intersectObjects(scene3.children, true).filter(function(h){ return h.object.isMesh && !h.object.isSprite && h.object !== playerRig.root; })[0];
+  if (solid && camDist > 14){ goTo(Math.floor(solid.point.x), Math.floor(solid.point.z)); return; }
   if (raycaster.ray.intersectPlane(groundPlane, p)) goTo(Math.floor(p.x), Math.floor(p.z));
 }
 
@@ -2644,23 +2736,51 @@ var down = null;
 var fpPitch = -0.08;
 cv.addEventListener("pointerdown", function(e){ down = { x:e.clientX, y:e.clientY, yaw:camYawGoal, pitch:fpPitch, moved:false }; });
 cv.addEventListener("pointermove", function(e){
-  if (!down) return;
+  if (!down || pinch) return;
   var dx = e.clientX - down.x;
   if (Math.abs(dx) > 8 || Math.abs(e.clientY - down.y) > 8) down.moved = true;
   var dy = e.clientY - down.y;
   if (down.moved && Math.abs(dx) > Math.abs(dy)){ camYawGoal = down.yaw - dx * (state.fp ? 0.008 : 0.012); camYaw = camYawGoal; state.autoFace = false; }
   else if (down.moved && state.fp){ fpPitch = Math.max(-0.9, Math.min(0.7, down.pitch - dy * 0.006)); }
 });
-cv.addEventListener("pointerup", function(e){ if (down && !down.moved) pick(e); down = null; });
+cv.addEventListener("pointerup", function(e){ if (down && !down.moved && !pinch) pick(e); down = null; });
 cv.addEventListener("pointercancel", function(){ down = null; });
 var wheelLock = 0;
-cv.addEventListener("wheel", function(e){ e.preventDefault(); var now = Date.now(); if (now - wheelLock < 120) return; wheelLock = now; zoomCam(e.deltaY > 0 ? 1 : -1); }, { passive:false });
+cv.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
+  /* first person in/out stays a deliberate step; everything else zooms smoothly */
+  if ((dy < 0 && !state.fp && camDistGoal <= 6.01) || (dy > 0 && state.fp)){ var now = Date.now(); if (now - wheelLock < 300) return; wheelLock = now; zoomCam(dy > 0 ? 1 : -1); return; }
+  if (state.fp) return;
+  camDistGoal = Math.max(6, Math.min(maxCamDist(), camDistGoal * Math.exp(dy * 0.0018)));
+}, { passive:false });
+/* two-finger pinch to zoom on phones */
+var touches = {}, pinch = null;
+cv.addEventListener("pointerdown", function(e){
+  touches[e.pointerId] = [e.clientX, e.clientY];
+  var ids = Object.keys(touches);
+  if (ids.length === 2){ var a = touches[ids[0]], b = touches[ids[1]]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, dist: camDistGoal }; down = null; }
+});
+cv.addEventListener("pointermove", function(e){
+  if (!touches[e.pointerId]) return;
+  touches[e.pointerId] = [e.clientX, e.clientY];
+  if (!pinch) return;
+  var ids = Object.keys(touches); if (ids.length < 2) return;
+  var a = touches[ids[0]], b = touches[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+  if (state.fp){ if (d / pinch.d < 0.75){ exitFP(); pinch.d = d; pinch.dist = 6; } return; }
+  camDistGoal = Math.max(6, Math.min(maxCamDist(), pinch.dist * pinch.d / d));
+});
+function endTouch(e){ delete touches[e.pointerId]; if (Object.keys(touches).length < 2){ if (pinch) down = null; pinch = null; } }
+cv.addEventListener("pointerup", endTouch); cv.addEventListener("pointercancel", endTouch);
+cv.style.touchAction = "none";
+function maxCamDist(){ var wd = state.world; return wd ? Math.max(24, Math.max(wd.w, wd.h) * 1.15) : 20; }
 
 function rotateCam(dir){ camYawGoal += dir * Math.PI / 4; }
 function zoomCam(dir){
   if (dir < 0 && !state.fp && camDistGoal <= 6.01){ enterFP(); return; }
   if (dir > 0 && state.fp){ exitFP(); return; }
-  camDistGoal = Math.max(6, Math.min(20, camDistGoal + dir * 2.5));
+  camDistGoal = Math.max(6, Math.min(maxCamDist(), dir > 0 ? camDistGoal * 1.6 : camDistGoal / 1.6));
+  if (dir < 0 && camDistGoal < 7) camDistGoal = 6;
 }
 function enterFP(){
   state.fp = true; fpPitch = -0.08; state.autoFace = false;
