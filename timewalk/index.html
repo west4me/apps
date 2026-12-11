@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Timewalk: 1776</title>
+<meta name="theme-color" content="#1c1917">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#1c1917;color:#f5f0e6;font-family:Georgia,"Times New Roman",serif;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;cursor:pointer}
+  #app{max-width:760px;margin:0 auto;padding:10px 10px 24px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .place{font-size:17px;font-weight:bold;line-height:1.2}
+  .date{font-size:13px;color:#d6c7a8}
+  .hbtns{display:flex;gap:6px}
+  .hbtn{background:#2e2a26;border:1px solid #57504a;color:#f5f0e6;border-radius:8px;padding:8px 10px;font-size:14px;white-space:nowrap}
+  .hbtn .count{background:#b45309;border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
+  #stage{position:relative;border-radius:10px;overflow:hidden;border:1px solid #57504a;touch-action:manipulation}
+  canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+  #hint{font-size:13px;color:#d6c7a8;margin:8px 2px 0;min-height:18px}
+  .sheet{margin-top:8px;background:#f5f0e6;color:#292524;border-top:4px solid #92400e;border-radius:10px;padding:12px 14px 14px}
+  .sheet h3{margin:0 0 2px;font-size:17px}
+  .sheet .who{font-size:12px;color:#78716c;margin-bottom:8px}
+  .sheet p{margin:0 0 10px;font-size:15px;line-height:1.5}
+  .choices{display:flex;flex-direction:column;gap:6px}
+  .choice{text-align:left;background:#fff;border:1px solid #d6d3d1;border-radius:8px;padding:10px 12px;font-size:15px;color:#292524}
+  .choice.done{color:#78716c}
+  .choice.done::after{content:" \2713";color:#15803d}
+  .choice.leave{background:transparent;border-style:dashed}
+  .tag{display:inline-block;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;letter-spacing:.03em;border-radius:6px;padding:2px 7px;margin-bottom:6px;text-transform:uppercase}
+  .tag.fact{background:#dcfce7;color:#14532d}
+  .tag.legend{background:#fee2e2;color:#7f1d1d}
+  .tag.debated{background:#fef3c7;color:#78350f}
+  .tag.hindsight{background:#e0e7ff;color:#312e81}
+  .note{font-size:13px;color:#57534e;background:#fff;border-left:3px solid #a8a29e;padding:6px 10px;margin:0 0 10px}
+  .overlay{margin-top:8px;background:#24201d;border:1px solid #57504a;border-radius:10px;padding:14px}
+  .overlay h2{margin:0 0 4px;font-size:19px}
+  .overlay .sub{color:#d6c7a8;font-size:14px;margin:0 0 12px}
+  .card{display:block;width:100%;text-align:left;background:#2e2a26;border:1px solid #57504a;border-radius:10px;padding:12px;margin-bottom:8px;color:#f5f0e6}
+  .card.here{border-color:#d97706}
+  .card b{font-size:16px}
+  .card small{display:block;color:#d6c7a8;margin-top:3px;font-size:13px;line-height:1.4}
+  .close{float:right;background:#57504a;border:0;color:#fff;border-radius:8px;padding:6px 10px;font-size:14px}
+  .jitem{background:#2e2a26;border-radius:8px;padding:10px;margin-bottom:8px;font-size:14px;line-height:1.45}
+  .jitem .src{color:#a8a29e;font-size:12px;margin-top:4px}
+  .intro{text-align:center;padding-top:18px}
+  .intro h1{font-size:30px;margin:0 0 6px;letter-spacing:.02em}
+  .intro p{font-size:15px;line-height:1.55;color:#e7dcc6;max-width:480px;margin:0 auto 12px}
+  .go{background:#b45309;border:0;color:#fff;border-radius:10px;padding:12px 22px;font-size:17px;margin-top:6px}
+  .legendrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0 14px}
+  .timeline{display:flex;gap:4px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .yr{flex:0 0 auto;font-family:system-ui,sans-serif;font-size:12px;border-radius:6px;padding:4px 8px;background:#2e2a26;color:#78716c;border:1px solid #3f3a35}
+  .yr.on{background:#b45309;color:#fff;border-color:#b45309}
+  .pad{display:none;grid-template-columns:repeat(3,48px);gap:4px;justify-content:center;margin-top:10px}
+  .pad button{height:44px;background:#2e2a26;border:1px solid #57504a;color:#f5f0e6;border-radius:8px;font-size:18px}
+  footer{margin-top:14px;font-size:12px;color:#a8a29e;line-height:1.5}
+  footer a{color:#d6c7a8}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <div class="place" id="placeName">Timewalk</div>
+      <div class="date" id="placeDate">1776</div>
+    </div>
+    <div class="hbtns">
+      <button class="hbtn" id="btnTravel">Meanwhile&hellip;</button>
+      <button class="hbtn" id="btnJournal">Journal<span class="count" id="jcount">0</span></button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" width="512" height="384"></canvas>
+  </div>
+  <div id="ui"></div>
+  <div id="hint">Tap the floor to walk. Tap a person to talk.</div>
+  <div class="timeline" id="timeline"></div>
+  <footer>
+    A prototype. Each answer is tagged <b>fact</b>, <b>debated</b>, <b>legend</b> (a popular story that isn&rsquo;t well supported), or <b>hindsight</b> (something no one in the scene could know yet). Characters marked &ldquo;composite&rdquo; are invented to stand in for ordinary people of the time.
+    <br><a href="../">&larr; All apps</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var TILE = 32, COLS = 16, ROWS = 12;
+var WALK = { ".":1, "r":1, "p":1, "g":1, "q":1, "b":1, "d":1 };
+
+var SCENES = {
+  philadelphia: {
+    name: "Pennsylvania State House",
+    where: "Philadelphia",
+    date: "Thursday, July 4, 1776",
+    blurb: "The Second Continental Congress is approving the final wording of the Declaration of Independence.",
+    clock: "Afternoon",
+    theme: "hall",
+    start: [7, 10],
+    map: [
+      "####ww####ww####",
+      "#..............#",
+      "#.cTTTc..cTTTc.#",
+      "#..............#",
+      "#.cTTTc..cTTTc.#",
+      "#..............#",
+      "#......rrr.....#",
+      "#.....rDDDr....#",
+      "#......rrr.....#",
+      "#..............#",
+      "#..............#",
+      "#######dd#######"
+    ],
+    npcs: [
+      { id:"hancock", name:"John Hancock", title:"President of Congress, age 39", x:8, y:6, coat:"#7f1d1d", hat:"#1c1917", hair:"#e7e5e4",
+        greet:"Welcome, friend. Mind the inkstands. We have finished our business with Mr. Jefferson's paper at last.",
+        topics:[
+          { q:"What happened here today?", a:["Congress has approved the final wording of the Declaration. Mind you, the vote for independence itself was two days ago, on the second of July.", "Today was about the words: how we explain ourselves to the world."], tag:"fact", fact:"Congress voted for independence on July 2, 1776, and approved the Declaration's final text on July 4.", src:"National Archives, Declaration of Independence: A History" },
+          { q:"Is everyone signing it today?", a:["Not today. The copy sent to the printer carries my name as President, attested by our secretary, Mr. Thomson.", "A clean copy on parchment is being prepared. Most of the delegates will sign that one in early August."], tag:"debated", fact:"Most delegates signed the parchment copy on August 2, 1776. Whether anyone besides Hancock signed anything on July 4 is still argued by historians.", src:"National Archives; Library of Congress" },
+          { q:"Why is your signature so big?", a:["Ha! You have heard some tale, I expect. I signed where there was room."], tag:"legend", fact:"The story that Hancock signed large so King George could read it \"without spectacles\" shows up in later retellings, not in records from 1776.", src:"National Archives; Massachusetts Historical Society", note:"He signed the parchment first, as President, so he had the most space." }
+        ] },
+      { id:"jefferson", name:"Thomas Jefferson", title:"Delegate from Virginia, age 33", x:3, y:3, coat:"#57534e", hat:null, hair:"#c2410c",
+        greet:"Good day. Forgive me if I seem out of sorts. It is a strange thing to watch a room full of men edit your writing.",
+        topics:[
+          { q:"Did you write the Declaration?", a:["I wrote the draft. Congress appointed five of us: Mr. Adams, Dr. Franklin, Mr. Sherman, Mr. Livingston, and myself.", "I wrote it in rented rooms at Seventh and Market. Mr. Adams and Dr. Franklin made changes before it went to Congress."], tag:"fact", fact:"Jefferson drafted the Declaration for the Committee of Five, working in rooms he rented in the Graff house at Seventh and Market Streets.", src:"National Archives; National Park Service" },
+          { q:"What did Congress change?", a:["They cut about a quarter of it. Among other things, they struck out my passage blaming the King for the slave trade.", "Delegates from South Carolina and Georgia objected, and some northern men whose towns profited from that trade were uneasy too."], tag:"fact", fact:"Congress removed Jefferson's passage condemning the slave trade, one of many cuts to his draft.", src:"Library of Congress, Jefferson's \"original Rough draught\"", note:"Worth knowing: Jefferson himself enslaved more than 600 people over his lifetime." },
+          { q:"What else did you do today?", a:["I bought a thermometer this morning, and took the readings. Warm, but not dreadful, in the mid-seventies by afternoon.", "I also bought seven pairs of gloves for my wife, Martha."], tag:"fact", fact:"Jefferson's account book shows he bought a thermometer and seven pairs of women's gloves on July 4, 1776, and he recorded the day's temperatures.", src:"Thomas Jefferson Foundation (Monticello)" }
+        ] },
+      { id:"adams", name:"John Adams", title:"Delegate from Massachusetts, age 40", x:11, y:3, coat:"#1e3a8a", hat:null, hair:"#e7e5e4",
+        greet:"Ah, a visitor. You've come on the wrong day, you know. The great day was Tuesday.",
+        topics:[
+          { q:"Why do you say Tuesday?", a:["The second of July! That is when we voted to be independent. I wrote my wife Abigail about it just yesterday.", "I told her: \"The Second Day of July 1776, will be the most memorable Epocha, in the History of America.\" Bonfires, illuminations, the lot."], tag:"fact", fact:"On July 3, 1776, Adams wrote to Abigail predicting July 2 would be celebrated with parades and illuminations.", src:"Massachusetts Historical Society, Adams Family Papers" },
+          { q:"Who first moved for independence?", a:["Mr. Richard Henry Lee of Virginia, on the seventh of June. His resolution said these colonies are, and of right ought to be, free and independent states.", "Twelve colonies voted yes on the second. New York's men had no instructions and stayed silent until later."], tag:"fact", fact:"The Lee Resolution was introduced June 7 and passed July 2 by twelve colonies; New York approved on July 9.", src:"National Archives, Lee Resolution" },
+          { q:"What happens to you later?", a:["Who can say? I expect I shall be hanged, or something rather less interesting."], tag:"hindsight", fact:"Adams became the second President of the United States. He and Jefferson both died on July 4, 1826, the 50th anniversary.", src:"National Park Service" }
+        ] },
+      { id:"franklin", name:"Benjamin Franklin", title:"Delegate from Pennsylvania, age 70", x:4, y:5, coat:"#78350f", hat:null, hair:"#f5f5f4", glasses:true,
+        greet:"Come in, come in. At my age one learns to sit near the window. Mind the flies; the stable next door sends its regards.",
+        topics:[
+          { q:"\"We must all hang together...\"", a:["\"...or most assuredly we shall all hang separately\"? Ha. A good line. I wish I could say I remember saying it."], tag:"legend", fact:"The famous \"hang together\" line is credited to Franklin, but it first appears in print decades after his death.", src:"Franklin Papers, Yale; quotation research" },
+          { q:"Did you edit the famous line?", a:["Young Jefferson wrote that certain truths were \"sacred & undeniable.\" Someone crossed that out and wrote \"self-evident.\"", "Whose pen it was, I leave to the scholars."], tag:"debated", fact:"Jefferson's rough draft shows \"sacred & undeniable\" changed to \"self-evident.\" Many credit Franklin; others think Jefferson made the change himself.", src:"Library of Congress, rough draft" },
+          { q:"What's next for you?", a:["There is talk of sending me to France. If King Louis will help us, we may yet win this thing.", "If you go to Paris, you may find some Frenchmen already thinking along those lines."], tag:"fact", fact:"Congress appointed Franklin a commissioner to France in September 1776. He reached Paris in December.", src:"Franklin Papers; Office of the Historian, State Department", link:"paris" }
+        ] },
+      { id:"thomson", name:"Charles Thomson", title:"Secretary of Congress, age 47", x:12, y:7, coat:"#334155", hat:"#1c1917", hair:"#a8a29e",
+        greet:"Charles Thomson, secretary. If it was said in this room, I probably wrote it down.",
+        topics:[
+          { q:"How will people hear about it?", a:["Mr. John Dunlap is printing it tonight as a broadside, a single big sheet. Copies go by rider to every colony and to General Washington."], tag:"fact", fact:"John Dunlap printed the first copies on the night of July 4. About 26 \"Dunlap broadsides\" are known to survive.", src:"Library of Congress; National Archives" },
+          { q:"Did the Liberty Bell ring today?", a:["Ring today? Whatever for? It will be read out to the public in the State House Yard on Monday."], tag:"legend", fact:"The tale of a bell ringer waiting for word on July 4 was invented in the 1840s. The Declaration was first read publicly on July 8, 1776, by Col. John Nixon.", src:"National Park Service, Liberty Bell", note:"The bell wasn't even called the \"Liberty Bell\" until abolitionists named it in the 1830s." }
+        ] }
+    ]
+  },
+
+  paris: {
+    name: "Rue Saint-Honoré",
+    where: "Paris, France",
+    date: "Early July 1776",
+    blurb: "Six hours ahead of Philadelphia. France is quietly deciding whether to help Britain's rebels.",
+    clock: "Evening",
+    theme: "street",
+    start: [8, 9],
+    map: [
+      "hhwhhwhhhhwhhwhh",
+      "hhdhhhhhhhhdhhhh",
+      "pppppppppppppppp",
+      "pppkkpppppppkkpp",
+      "pppppppppppppppp",
+      "pppppppFFppppppp",
+      "pppppppFFppppppp",
+      "pppppppppppppppp",
+      "gggggppppppggggg",
+      "gtggggppppggggtg",
+      "gggggppppppggggg",
+      "~~~~~~~~~~~~~~~~"
+    ],
+    npcs: [
+      { id:"beaumarchais", name:"Pierre-Augustin de Beaumarchais", title:"Playwright and secret agent, age 44", x:4, y:4, coat:"#6d28d9", hat:"#1c1917", hair:"#e7e5e4",
+        greet:"Bonsoir! You may know my comedy, The Barber of Seville. Tonight I am in a very different kind of business.",
+        topics:[
+          { q:"What kind of business?", a:["A trading company. Roderigue Hortalez and Company. Very respectable. Very private.", "The King of France and the King of Spain have each put in a million livres. Our cargo is muskets, powder, and uniforms for the Americans."], tag:"fact", fact:"In June 1776 France and Spain each secretly provided one million livres to Beaumarchais's front company, Roderigue Hortalez et Cie, to arm the Americans.", src:"Office of the Historian, U.S. State Department" },
+          { q:"Why help the Americans?", a:["Revenge, mostly. Britain took Canada from us thirteen years ago. A Britain busy in America is a Britain that is not bothering France."], tag:"fact", fact:"France's support grew from its loss to Britain in the Seven Years' War, which ended in 1763.", src:"Office of the Historian, U.S. State Department" }
+        ] },
+      { id:"vergennes", name:"Comte de Vergennes", title:"Foreign Minister of France, age 57", x:12, y:2, coat:"#1e3a8a", hat:"#1c1917", hair:"#f5f5f4",
+        greet:"You will forgive me. I can say very little in the street. Officially, France and Britain are at peace.",
+        topics:[
+          { q:"Will France join the war?", a:["Openly? Not yet. We need proof the Americans can actually win. A real victory in the field would change many minds at Versailles."], tag:"hindsight", fact:"France formally allied with the United States in February 1778, after the American victory at Saratoga in October 1777.", src:"Office of the Historian, U.S. State Department" },
+          { q:"Is an American envoy coming?", a:["A Mr. Silas Deane of Connecticut is arriving, posing as a merchant. And I am told Congress may send Dr. Franklin, which would be... very interesting."], tag:"fact", fact:"Silas Deane arrived in Paris in July 1776 as Congress's secret agent, posing as a merchant.", src:"Office of the Historian, U.S. State Department", link:"philadelphia" }
+        ] },
+      { id:"baker", name:"Marguerite", title:"Bread seller (composite character)", x:13, y:4, coat:"#9a3412", hat:"#f5f5f4", hair:"#78350f", composite:true,
+        greet:"Bread, monsieur? It is cheaper than last year, thank heaven. Last spring there were riots over it.",
+        topics:[
+          { q:"Riots over bread?", a:["The Flour War, they called it. Last spring, when the price shot up. People took grain from the markets and the boats.", "The minister Turgot had freed the grain trade, and prices went wild. In May they finally sent him away."], tag:"fact", fact:"The \"Flour War\" riots hit Paris and the countryside in spring 1775. Finance minister Turgot, who had freed the grain trade, was dismissed in May 1776.", src:"Encyclopaedia Britannica, Turgot", note:"Marguerite is invented, but bread prices really were a constant worry for ordinary Parisians." },
+          { q:"What do people think of the King?", a:["Louis is young. Not yet twenty-two! People say he means well. The Queen they gossip about more."], tag:"hindsight", fact:"Louis XVI was guillotined in January 1793 during the French Revolution. Helping the Americans badly strained France's finances, one of the causes of that revolution.", src:"Encyclopaedia Britannica, Louis XVI" }
+        ] }
+    ]
+  },
+
+  plymouth: {
+    name: "Plymouth Sound, aboard HMS Resolution",
+    where: "Plymouth, England",
+    date: "Early July 1776",
+    blurb: "Five hours ahead of Philadelphia. Captain James Cook is days from sailing on his third Pacific voyage.",
+    clock: "Evening",
+    theme: "dock",
+    start: [7, 3],
+    map: [
+      "hhhhhhhhhhhhhhhh",
+      "hhdhhhhhhhhdhhhh",
+      "pppppppppppppppp",
+      "ppxpppppxppppxpp",
+      "pppppppppppppppp",
+      "qqqqqqqqqqqqqqqq",
+      "~~~bbbbbbbbbb~~~",
+      "~~bbbbmbbbbbbb~~",
+      "~~bbbbbbbbbbbb~~",
+      "~~~bbbbbbbbbb~~~",
+      "~~~~~~~~~~~~~~~~",
+      "~~~~~~~~~~~~~~~~"
+    ],
+    npcs: [
+      { id:"cook", name:"Captain James Cook", title:"Commander, HMS Resolution, age 47", x:9, y:7, coat:"#1e3a8a", hat:"#1c1917", hair:"#e7e5e4",
+        greet:"Captain Cook. You've caught us loading the last of the stores. We sail within the week, wind willing.",
+        topics:[
+          { q:"Where are you going?", a:["Round the Cape of Good Hope, across to the Pacific, and then north. The Admiralty wants to know if there is a passage over the top of America, from the Pacific to the Atlantic.", "Parliament has offered twenty thousand pounds to whoever finds it."], tag:"fact", fact:"Cook sailed from Plymouth on July 12, 1776, to search for a Northwest Passage from the Pacific side.", src:"Royal Museums Greenwich" },
+          { q:"Aren't you worried about the war?", a:["We are a ship of science, not of war. I'd hope any honest captain would leave us be."], tag:"fact", fact:"In 1779 Benjamin Franklin, as the American envoy in France, asked American ships not to attack Cook's vessels, calling them \"common friends to mankind.\"", src:"Franklin Papers, Yale", link:"philadelphia" },
+          { q:"How does the voyage end?", a:["It ends when we come home, I trust. As they always have."], tag:"hindsight", fact:"Cook was killed in Hawaiʻi in February 1779 during a clash with Native Hawaiians. The ships returned to England in 1780 without him.", src:"Royal Museums Greenwich" }
+        ] },
+      { id:"mai", name:"Mai", title:"Traveler from Raʻiātea, about age 23", x:5, y:8, coat:"#a16207", hat:null, hair:"#1c1917", skin:"#8d5524",
+        greet:"Ia ora na! I have been two years in England. Now Captain Cook is taking me home.",
+        topics:[
+          { q:"What was England like?", a:["I met King George. I learned to play cards, to ride, to skate on ice! Everyone wanted to look at me.", "A painter, Mr. Reynolds, made my portrait."], tag:"fact", fact:"Mai (often called \"Omai\") arrived in England in 1774, met George III, and was painted by Joshua Reynolds. He sailed home with Cook in 1776.", src:"Royal Museums Greenwich; National Portrait Gallery" },
+          { q:"What are you bringing home?", a:["Presents! A suit of armor, a globe, toy soldiers, horses, guns. My people will see I have been somewhere."], tag:"fact", fact:"Mai returned with many gifts, including armor, livestock, and firearms. Cook left him on Huahine in 1777.", src:"Royal Museums Greenwich" }
+        ] },
+      { id:"bligh", name:"William Bligh", title:"Sailing master, age 21", x:11, y:6, coat:"#334155", hat:"#1c1917", hair:"#78350f",
+        greet:"Master Bligh. I keep the charts and the soundings. Captain Cook picked me himself.",
+        topics:[
+          { q:"What does a sailing master do?", a:["Navigation, mostly. I take the readings, mark the shoals, draw the charts. If we run aground, it's on my head."], tag:"fact", fact:"Bligh served as sailing master (the ship's chief navigator) on Resolution during Cook's third voyage.", src:"Royal Museums Greenwich" },
+          { q:"What will you do after?", a:["Command a ship of my own one day. I'd run a tight one."], tag:"hindsight", fact:"Bligh later commanded HMS Bounty, whose crew mutinied against him in 1789.", src:"Royal Museums Greenwich" }
+        ] }
+    ]
+  },
+
+  beijing: {
+    name: "Hall of Literary Profundity",
+    where: "Beijing, Qing China",
+    date: "Summer 1776 (41st year of the Qianlong reign)",
+    blurb: "Twelve hours ahead of Philadelphia. Scholars are compiling the largest collection of books in Chinese history.",
+    clock: "Early morning",
+    theme: "court",
+    start: [7, 10],
+    map: [
+      "RRRRRRRRRRRRRRRR",
+      "RssssssRRssssssR",
+      "R..............R",
+      "R.TTT......TTT.R",
+      "R..............R",
+      "RRRRRR....RRRRRR",
+      "gggggppppppggggg",
+      "gtgggppppppgggtg",
+      "gggggppPPppggggg",
+      "gggggppppppggggg",
+      "gtgggppppppgggtg",
+      "RRRRRRRddRRRRRRR"
+    ],
+    npcs: [
+      { id:"jiyun", name:"Ji Yun", title:"Chief editor, age 52", x:5, y:2, coat:"#1e3a8a", hat:"#7f1d1d", hair:"#1c1917",
+        greet:"Welcome. Step carefully; these stacks are tall. We are copying every important book in the empire.",
+        topics:[
+          { q:"Every book?", a:["Every book worth keeping. Classics, histories, philosophy, literature. The Emperor calls it the Complete Library of the Four Treasuries.", "When it is finished it will run to some 36,000 volumes, every page copied by hand."], tag:"fact", fact:"The Siku Quanshu (1773–1782), edited by Ji Yun, gathered about 3,500 works in roughly 36,000 hand-copied volumes.", src:"Encyclopaedia Britannica, Siku quanshu" },
+          { q:"What about books that aren't worth keeping?", a:["Ah. Some books disrespect the dynasty. Those are... corrected. Or burned.", "I would rather we spoke of something else."], tag:"fact", fact:"The project also hunted down books seen as hostile to the Qing. Thousands of titles were banned or destroyed in this \"literary inquisition.\"", src:"Encyclopaedia Britannica" }
+        ] },
+      { id:"heshen", name:"Heshen", title:"Rising courtier, age 26", x:9, y:4, coat:"#a16207", hat:"#7f1d1d", hair:"#1c1917",
+        greet:"You are speaking with a member of the Grand Council. As of this year, in fact. The Emperor is very generous to those who serve him well.",
+        topics:[
+          { q:"How did you rise so fast?", a:["I was a guard at the palace gate. The Emperor noticed me. I am... useful.", "This year he named me to the Grand Council, and to the Imperial Household Department. I am twenty-six."], tag:"fact", fact:"Heshen rose from palace guard to Grand Councillor in 1776, becoming the Qianlong Emperor's most powerful favorite.", src:"Encyclopaedia Britannica, Heshen" },
+          { q:"What happens to you later?", a:["I intend to serve the Emperor for a very long time, and to do very well by it."], tag:"hindsight", fact:"After Qianlong died in 1799, the next emperor forced Heshen to kill himself. His seized fortune was said to be enormous.", src:"Encyclopaedia Britannica, Heshen" }
+        ] },
+      { id:"amiot", name:"Jean Joseph Marie Amiot", title:"French scholar at court, age 58", x:13, y:2, coat:"#1c1917", hat:"#1c1917", hair:"#e7e5e4",
+        greet:"Bonjour, or should I say, ni hao. I have lived in Beijing for twenty-six years now. I write letters home about China.",
+        topics:[
+          { q:"What do you write about?", a:["Music, history, the art of war. I translated Sunzi's book on warfare into French a few years ago. Military men in Paris seem to like it."], tag:"fact", fact:"Amiot published the first European translation of Sun Tzu's Art of War, in French, in 1772.", src:"Encyclopaedia Britannica, Amiot" },
+          { q:"Why are you still here?", a:["The Pope dissolved my order, the Jesuits, three years ago. But the Emperor values our skills: astronomy, clocks, maps. So here I stay."], tag:"fact", fact:"The Jesuit order was suppressed in 1773, but former Jesuits like Amiot stayed on in Beijing in the Emperor's service.", src:"Encyclopaedia Britannica" }
+        ] },
+      { id:"merchant", name:"Lin", title:"Tea merchant from Fujian (composite character)", x:12, y:8, coat:"#166534", hat:"#44403c", hair:"#1c1917", composite:true,
+        greet:"I am up from Fujian on business. Tea, of course. What else does the world want from us?",
+        topics:[
+          { q:"Who buys your tea?", a:["Foreign ships at Canton. They may trade only there, and only through licensed merchants.", "The English Company buys mountains of it. Black tea, mostly, the kind they call \"Bohea.\""], tag:"fact", fact:"Under the Canton System, Western trade with China was limited to Canton (Guangzhou). The British East India Company was the biggest buyer of tea.", src:"Encyclopaedia Britannica, Canton system" },
+          { q:"Ever heard of Boston?", a:["Boston? No. Is it near London?"], tag:"fact", fact:"The tea dumped in the Boston Tea Party in 1773 was Chinese tea, much of it Bohea from Fujian, shipped by the East India Company.", src:"Boston Tea Party Ships & Museum; Massachusetts Historical Society", link:"philadelphia", note:"Lin is invented, but the tea really did come from his part of China." }
+        ] }
+    ]
+  }
+};
+
+var ORDER = ["philadelphia", "paris", "plymouth", "beijing"];
+
+var cv = document.getElementById("cv");
+var ctx = cv.getContext("2d");
+var ui = document.getElementById("ui");
+var hint = document.getElementById("hint");
+
+var state = { scene:null, player:null, path:[], moving:null, talking:null, overlay:false };
+var journal = loadJournal();
+
+function loadJournal(){
+  try { var j = JSON.parse(localStorage.getItem("timewalk-journal") || "{}"); return j && typeof j === "object" ? j : {}; }
+  catch(e){ return {}; }
+}
+function saveJournal(){
+  try { localStorage.setItem("timewalk-journal", JSON.stringify(journal)); } catch(e){}
+  document.getElementById("jcount").textContent = Object.keys(journal).length;
+}
+
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+function tileAt(x, y){ var s = state.scene; if (y < 0 || y >= ROWS || x < 0 || x >= COLS) return "#"; return s.map[y][x]; }
+function npcAt(x, y){ var n = state.scene.npcs; for (var i=0;i<n.length;i++) if (n[i].x===x && n[i].y===y) return n[i]; return null; }
+function walkable(x, y){ return !!WALK[tileAt(x,y)] && !npcAt(x,y); }
+
+function bfs(sx, sy, goals){
+  var key = function(x,y){ return y*COLS+x; };
+  var prev = {}; var q = [[sx,sy]]; prev[key(sx,sy)] = null;
+  var goalSet = {}; goals.forEach(function(g){ goalSet[key(g[0],g[1])] = true; });
+  while (q.length){
+    var c = q.shift();
+    if (goalSet[key(c[0],c[1])]){
+      var out = []; var k = key(c[0],c[1]);
+      while (prev[k] !== null){ out.unshift([k%COLS, Math.floor(k/COLS)]); k = prev[k]; }
+      return out;
+    }
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var nx=c[0]+d[0], ny=c[1]+d[1], nk=key(nx,ny);
+      if (prev.hasOwnProperty(nk)) return;
+      if (!walkable(nx,ny)) return;
+      prev[nk] = key(c[0],c[1]); q.push([nx,ny]);
+    });
+  }
+  return null;
+}
+
+function loadScene(id){
+  var s = SCENES[id];
+  state.scene = s; state.sceneId = id;
+  state.player = { x:s.start[0], y:s.start[1], px:s.start[0], py:s.start[1], face:-1 };
+  state.path = []; state.moving = null; state.talking = null; state.pendingTalk = null;
+  document.getElementById("placeName").textContent = s.where;
+  document.getElementById("placeDate").textContent = s.date;
+  hint.textContent = s.blurb;
+  closeUI();
+}
+
+function closeUI(){ ui.innerHTML = ""; state.overlay = false; state.talking = null; hint.style.display = ""; }
+function shown(){ hint.style.display = "none"; var el = ui.firstElementChild; if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior:"smooth", block:"nearest" }); }
+
+function talkTo(npc){
+  state.talking = npc;
+  var allDone = npc.topics.every(function(t){ return journal[npc.id+":"+t.q]; });
+  var html = '<div class="sheet"><h3>'+esc(npc.name)+'</h3><div class="who">'+esc(npc.title)+'</div>';
+  html += '<p>'+esc(npc.greet)+'</p><div class="choices">';
+  npc.topics.forEach(function(t, i){
+    var done = journal[npc.id+":"+t.q];
+    html += '<button class="choice'+(done?' done':'')+'" data-t="'+i+'">'+esc(t.q)+'</button>';
+  });
+  html += '<button class="choice leave" data-leave="1">'+(allDone?'Thank them and step away':'Step away')+'</button></div></div>';
+  ui.innerHTML = html;
+  ui.querySelectorAll("[data-t]").forEach(function(b){ b.onclick = function(){ showAnswer(npc, npc.topics[+b.getAttribute("data-t")], 0); }; });
+  ui.querySelector("[data-leave]").onclick = closeUI; shown();
+}
+
+function showAnswer(npc, t, i){
+  var html = '<div class="sheet"><h3>'+esc(npc.name)+'</h3><div class="who">You asked: '+esc(t.q)+'</div>';
+  html += '<p>'+esc(t.a[i])+'</p>';
+  var last = i >= t.a.length-1;
+  if (last){
+    var label = { fact:"Fact", legend:"Legend", debated:"Debated", hindsight:"Hindsight" }[t.tag];
+    html += '<span class="tag '+t.tag+'">'+label+'</span><p style="font-size:14px">'+esc(t.fact)+'</p>';
+    if (t.note) html += '<div class="note">'+esc(t.note)+'</div>';
+    html += '<div class="choices">';
+    if (t.link && t.link !== state.sceneId) html += '<button class="choice" data-go="'+t.link+'">Meanwhile: go to '+esc(SCENES[t.link].where)+'</button>';
+    html += '<button class="choice" data-back="1">Ask something else</button></div>';
+    var k = npc.id+":"+t.q;
+    if (!journal[k]){ journal[k] = { who:npc.name, scene:state.scene.where, date:state.scene.date, tag:t.tag, fact:t.fact, src:t.src, t:Date.now() }; saveJournal(); }
+  } else {
+    html += '<div class="choices"><button class="choice" data-next="1">Go on&hellip;</button></div>';
+  }
+  html += '</div>';
+  ui.innerHTML = html;
+  var n = ui.querySelector("[data-next]"); if (n) n.onclick = function(){ showAnswer(npc, t, i+1); };
+  var b = ui.querySelector("[data-back]"); if (b) b.onclick = function(){ talkTo(npc); };
+  var g = ui.querySelector("[data-go]"); if (g) g.onclick = function(){ loadScene(g.getAttribute("data-go")); }; shown();
+}
+
+function openTravel(){
+  state.overlay = true;
+  var html = '<div class="overlay"><button class="close" data-x="1">Close</button><h2>Meanwhile, in 1776&hellip;</h2><p class="sub">Same summer, different corners of the world.</p>';
+  ORDER.forEach(function(id){
+    var s = SCENES[id]; var here = id === state.sceneId;
+    var met = s.npcs.filter(function(n){ return n.topics.some(function(t){ return journal[n.id+":"+t.q]; }); }).length;
+    html += '<button class="card'+(here?' here':'')+'" data-go="'+id+'"><b>'+esc(s.where)+(here?' (you are here)':'')+'</b><small>'+esc(s.date)+' &middot; '+esc(s.clock)+' there</small><small>'+esc(s.blurb)+'</small><small>Talked to '+met+' of '+s.npcs.length+'</small></button>';
+  });
+  html += '</div>';
+  ui.innerHTML = html;
+  ui.querySelector("[data-x]").onclick = closeUI;
+  ui.querySelectorAll("[data-go]").forEach(function(b){ b.onclick = function(){ loadScene(b.getAttribute("data-go")); }; }); shown();
+}
+
+function openJournal(){
+  state.overlay = true;
+  var items = Object.keys(journal).map(function(k){ return journal[k]; }).sort(function(a,b){ return a.t-b.t; });
+  var total = 0; ORDER.forEach(function(id){ SCENES[id].npcs.forEach(function(n){ total += n.topics.length; }); });
+  var html = '<div class="overlay"><button class="close" data-x="1">Close</button><h2>Your journal</h2><p class="sub">'+items.length+' of '+total+' things learned.</p>';
+  if (!items.length) html += '<p class="sub">Talk to people to fill this in.</p>';
+  items.forEach(function(it){
+    var label = { fact:"Fact", legend:"Legend", debated:"Debated", hindsight:"Hindsight" }[it.tag];
+    html += '<div class="jitem"><span class="tag '+it.tag+'">'+label+'</span><div>'+esc(it.fact)+'</div><div class="src">'+esc(it.who)+', '+esc(it.scene)+' &middot; Source: '+esc(it.src)+'</div></div>';
+  });
+  if (items.length) html += '<button class="hbtn" data-reset="1" style="margin-top:6px">Clear journal</button>';
+  html += '</div>';
+  ui.innerHTML = html;
+  ui.querySelector("[data-x]").onclick = closeUI;
+  var r = ui.querySelector("[data-reset]");
+  if (r) r.onclick = function(){ journal = {}; saveJournal(); openJournal(); }; shown();
+}
+
+function intro(){
+  state.overlay = true;
+  ui.innerHTML = '<div class="overlay intro"><h1>Timewalk</h1><p style="color:#d6c7a8;margin-bottom:14px">Summer, 1776</p>'+
+    '<p>Stand in the room in Philadelphia as Congress approves the Declaration of Independence. Talk to the people there. Then jump to what else was happening in the world that same summer.</p>'+
+    '<div class="legendrow"><span class="tag fact">Fact</span><span class="tag debated">Debated</span><span class="tag legend">Legend</span><span class="tag hindsight">Hindsight</span></div>'+
+    '<p style="font-size:14px">Tap to walk, tap a person to talk. Arrow keys and space work too.</p>'+
+    '<button class="go" id="goBtn">Step into 1776</button></div>';
+  document.getElementById("goBtn").onclick = closeUI; shown();
+}
+
+function drawTimeline(){
+  var years = ["1492","1588","1687","1776","1789","1815","1869","1903","1969"];
+  document.getElementById("timeline").innerHTML = years.map(function(y){ return '<span class="yr'+(y==="1776"?" on":"")+'" title="'+(y==="1776"?"Now playing":"Coming later")+'">'+y+'</span>'; }).join("");
+}
+
+var PAL = {
+  hall:{ floor:"#a47148", floor2:"#9a6a43", wall:"#e8dcc4", wallTrim:"#8b5e34", win:"#a5c8e1", table:"#3f6212", chair:"#5b3a1e", rug:"#7f1d1d", desk:"#4a2c17", door:"#5b3a1e" },
+  street:{ path:"#a8a29e", path2:"#9c958f", house:"#d6c7a8", roof:"#57534e", win:"#3b4a5a", door:"#5b3a1e", grass:"#6b8e23", grass2:"#62832a", tree:"#3f6212", water:"#3b6e8f", stall:"#b45309", fount:"#78909c" },
+  dock:{ path:"#9c958f", path2:"#928b85", house:"#c9b99a", win:"#3b4a5a", door:"#5b3a1e", quay:"#6b6560", water:"#2f5f7f", water2:"#356a8c", deck:"#8b6a43", deck2:"#7f603c", mast:"#4a2c17", crate:"#a16207" },
+  court:{ floor:"#b9a58a", floor2:"#b09c80", wall:"#8b1e1e", roofTop:"#b45309", shelf:"#5b3a1e", table:"#3b2414", grass:"#7a9a44", grass2:"#6f8f3c", path:"#d4c4a8", path2:"#cbbb9e", tree:"#2f5d1f", burner:"#7c6a4a", door:"#3b2414" }
+};
+
+function drawTile(ch, x, y, theme, t){
+  var X = x*TILE, Y = y*TILE, P = PAL[theme], alt = (x+y)%2===0;
+  function r(c, a,b,w,h){ ctx.fillStyle = c; ctx.fillRect(X+a, Y+b, w, h); }
+  if (theme === "hall"){
+    if (ch === "#"){ r(P.wall,0,0,32,32); r(P.wallTrim,0,26,32,6); return; }
+    if (ch === "w"){ r(P.wall,0,0,32,32); r(P.wallTrim,4,4,24,24); r(P.win,6,6,20,20); r(P.wallTrim,15,6,2,20); r(P.wallTrim,6,15,20,2); return; }
+    if (ch === "d"){ r(P.door,0,0,32,32); r("#3b2414",15,0,2,32); return; }
+    r(alt?P.floor:P.floor2,0,0,32,32); r("rgba(0,0,0,.08)",0,31,32,1);
+    if (ch === "r"){ r(P.rug,0,0,32,32); r("#991b1b",3,3,26,26); return; }
+    if (ch === "T"){ r(P.table,0,4,32,24); r("#4d7c0f",0,4,32,3); r("#f5f0e6",10,10,8,10); r("#1c1917",22,12,3,3); return; }
+    if (ch === "D"){ r(P.rug,0,0,32,32); r(P.desk,0,6,32,22); r("#6b4423",0,6,32,3); r("#f5f0e6",8,12,14,10); return; }
+    if (ch === "c"){ r(P.chair,8,8,16,16); r("#3b2414",8,6,16,4); return; }
+  }
+  if (theme === "street"){
+    if (ch === "h"){ r(P.house,0,0,32,32); r(P.roof,0,0,32,6); return; }
+    if (ch === "w"){ r(P.house,0,0,32,32); r(P.roof,0,0,32,6); r(P.win,8,10,16,16); r("#f5f0e6",15,10,2,16); return; }
+    if (ch === "d"){ r(P.house,0,0,32,32); r(P.roof,0,0,32,6); r(P.door,8,12,16,20); return; }
+    if (ch === "p" || ch === "F" || ch === "k"){ r(alt?P.path:P.path2,0,0,32,32); r("rgba(0,0,0,.07)",0,15,32,1); r("rgba(0,0,0,.07)",alt?8:24,0,1,15); }
+    if (ch === "F"){ r(P.fount,2,2,28,28); r("#a5c8e1",6,6,20,20); return; }
+    if (ch === "k"){ r(P.stall,2,4,28,12); r("#fde68a",2,16,28,12); r("#92400e",6,18,6,6); r("#92400e",18,18,6,6); return; }
+    if (ch === "g" || ch === "t"){ r(alt?P.grass:P.grass2,0,0,32,32); }
+    if (ch === "t"){ r("#5b3a1e",14,18,4,12); ctx.fillStyle = P.tree; ctx.beginPath(); ctx.arc(X+16,Y+14,12,0,7); ctx.fill(); return; }
+    if (ch === "~"){ r(P.water,0,0,32,32); r("rgba(255,255,255,.18)",((t/80+x*7)%28)|0,10+(y%2)*8,6,2); return; }
+    return;
+  }
+  if (theme === "dock"){
+    if (ch === "h"){ r(P.house,0,0,32,32); r("#57534e",0,0,32,6); return; }
+    if (ch === "d"){ r(P.house,0,0,32,32); r("#57534e",0,0,32,6); r(P.door,8,12,16,20); return; }
+    if (ch === "p" || ch === "x"){ r(alt?P.path:P.path2,0,0,32,32); }
+    if (ch === "x"){ r(P.crate,4,4,24,24); r("#713f12",4,15,24,2); r("#713f12",15,4,2,24); return; }
+    if (ch === "q"){ r(P.quay,0,0,32,32); r("#57534e",0,28,32,4); return; }
+    if (ch === "~"){ r(((x+y)%2)?P.water:P.water2,0,0,32,32); r("rgba(255,255,255,.16)",((t/90+x*5)%26)|0,8+(y%2)*10,6,2); return; }
+    if (ch === "b" || ch === "m"){ r(alt?P.deck:P.deck2,0,0,32,32); r("rgba(0,0,0,.12)",0,10,32,1); r("rgba(0,0,0,.12)",0,21,32,1); }
+    if (ch === "m"){ ctx.fillStyle = P.mast; ctx.beginPath(); ctx.arc(X+16,Y+16,9,0,7); ctx.fill(); return; }
+    return;
+  }
+  if (theme === "court"){
+    if (ch === "R"){ r(P.wall,0,0,32,32); r(P.roofTop,0,0,32,8); r("#7c2d12",0,8,32,2); return; }
+    if (ch === "s"){ r(P.shelf,0,0,32,32); r("#fde68a",3,4,6,10); r("#bfdbfe",11,4,6,10); r("#fecaca",19,4,8,10); r("#fde68a",3,18,8,10); r("#d9f99d",13,18,6,10); r("#e7e5e4",21,18,6,10); return; }
+    if (ch === "d"){ r(P.door,0,0,32,32); r("#b45309",14,0,4,32); return; }
+    if (ch === "." || ch === "T"){ r(alt?P.floor:P.floor2,0,0,32,32); }
+    if (ch === "T"){ r(P.table,0,6,32,20); r("#f5f0e6",6,10,10,12); r("#1c1917",20,12,3,8); return; }
+    if (ch === "p" || ch === "P"){ r(alt?P.path:P.path2,0,0,32,32); }
+    if (ch === "P"){ r(P.burner,4,4,24,24); r("#57534e",10,10,12,12); r("rgba(245,240,230,.5)",14+Math.sin(t/400)*2,2,4,6); return; }
+    if (ch === "g" || ch === "t"){ r(alt?P.grass:P.grass2,0,0,32,32); }
+    if (ch === "t"){ r("#5b3a1e",14,18,4,12); ctx.fillStyle = P.tree; ctx.beginPath(); ctx.arc(X+16,Y+13,12,0,7); ctx.fill(); return; }
+    return;
+  }
+}
+
+function drawPerson(px, py, p, t, isPlayer){
+  var X = px*TILE, Y = py*TILE;
+  var bob = isPlayer ? 0 : Math.round(Math.sin(t/500 + (p.x||0))*1);
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(X+16, Y+28, 10, 4, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = p.coat; ctx.fillRect(X+8, Y+13+bob, 16, 14);
+  ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(X+15, Y+14+bob, 2, 12);
+  ctx.fillStyle = p.skin || "#f1c9a5"; ctx.fillRect(X+10, Y+3+bob, 12, 11);
+  if (p.hair){ ctx.fillStyle = p.hair; ctx.fillRect(X+9, Y+2+bob, 14, 4); ctx.fillRect(X+9, Y+5+bob, 2, 6); ctx.fillRect(X+21, Y+5+bob, 2, 6); }
+  if (p.hat){ ctx.fillStyle = p.hat; ctx.fillRect(X+7, Y+1+bob, 18, 4); ctx.fillRect(X+11, Y-2+bob, 10, 4); }
+  ctx.fillStyle = "#1c1917"; ctx.fillRect(X+13, Y+8+bob, 2, 2); ctx.fillRect(X+18, Y+8+bob, 2, 2);
+  if (p.glasses){ ctx.strokeStyle = "#1c1917"; ctx.lineWidth = 1; ctx.strokeRect(X+12.5, Y+7.5+bob, 3, 3); ctx.strokeRect(X+17.5, Y+7.5+bob, 3, 3); }
+}
+
+function render(t){
+  var s = state.scene; if (!s) return;
+  for (var y=0;y<ROWS;y++) for (var x=0;x<COLS;x++) drawTile(s.map[y][x], x, y, s.theme, t);
+  var pl = state.player;
+  var people = s.npcs.map(function(n){ return { y:n.y, f:function(){ drawPerson(n.x, n.y, n, t, false); } }; });
+  people.push({ y:pl.py, f:function(){ drawPerson(pl.px, pl.py, { coat:"#0f766e", hair:"#44403c", hat:null }, t, true); } });
+  people.sort(function(a,b){ return a.y-b.y; }).forEach(function(o){ o.f(); });
+  s.npcs.forEach(function(n){
+    var near = Math.abs(n.x-pl.x)+Math.abs(n.y-pl.y) <= 1;
+    var left = n.topics.some(function(tp){ return !journal[n.id+":"+tp.q]; });
+    if (left){
+      var by = n.y*TILE - 10 + Math.sin(t/250)*2;
+      ctx.fillStyle = "#f59e0b"; ctx.beginPath(); ctx.arc(n.x*TILE+16, by, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1c1917"; ctx.font = "bold 11px Georgia"; ctx.textAlign = "center"; ctx.fillText("?", n.x*TILE+16, by+4);
+    }
+    if (near){
+      ctx.font = "bold 12px Georgia"; ctx.textAlign = "center";
+      var label = n.name.split(" ").slice(-1)[0];
+      var w = ctx.measureText(label).width + 10;
+      var lx = Math.min(Math.max(n.x*TILE+16, w/2+2), COLS*TILE-w/2-2);
+      ctx.fillStyle = "rgba(28,25,23,.85)"; ctx.fillRect(lx-w/2, n.y*TILE+30, w, 16);
+      ctx.fillStyle = "#fff"; ctx.fillText(label, lx, n.y*TILE+42);
+    }
+  });
+}
+
+var last = 0;
+function loop(t){
+  var dt = Math.min(0.05, (t-last)/1000); last = t;
+  var pl = state.player;
+  if (pl){
+    if (!state.moving && state.path.length){ state.moving = state.path.shift(); }
+    if (state.moving){
+      var tx = state.moving[0], ty = state.moving[1];
+      var dx = tx-pl.px, dy = ty-pl.py, d = Math.sqrt(dx*dx+dy*dy), step = 6*dt;
+      if (d <= step){ pl.px = pl.x = tx; pl.py = pl.y = ty; state.moving = null;
+        if (!state.path.length && state.pendingTalk){ var n = state.pendingTalk; state.pendingTalk = null; talkTo(n); } }
+      else { pl.px += dx/d*step; pl.py += dy/d*step; }
+    }
+  }
+  render(t);
+  requestAnimationFrame(loop);
+}
+
+function goTo(x, y){
+  if (state.overlay || state.talking) return;
+  var pl = state.player; if (state.moving) { pl.x = state.moving[0]; pl.y = state.moving[1]; }
+  var npc = npcAt(x, y);
+  if (npc){
+    if (Math.abs(npc.x-pl.x)+Math.abs(npc.y-pl.y) === 1 && !state.moving){ talkTo(npc); return; }
+    var goals = [[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(function(g){ return walkable(g[0],g[1]); });
+    var p = bfs(pl.x, pl.y, goals);
+    if (p){ state.path = p; state.pendingTalk = npc; if (!p.length) talkTo(npc); }
+    else hint.textContent = "Can't reach " + npc.name + " from here.";
+    return;
+  }
+  if (!walkable(x,y)) return;
+  var path = bfs(pl.x, pl.y, [[x,y]]);
+  if (path){ state.path = path; state.pendingTalk = null; }
+}
+
+cv.addEventListener("click", function(e){
+  var r = cv.getBoundingClientRect();
+  var x = Math.floor((e.clientX - r.left) / r.width * COLS);
+  var y = Math.floor((e.clientY - r.top) / r.height * ROWS);
+  goTo(x, y);
+});
+
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){ closeUI(); return; }
+  if (state.overlay || state.talking || state.moving || !state.player) return;
+  var d = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], w:[0,-1], s:[0,1], a:[-1,0], d:[1,0] }[e.key];
+  var pl = state.player;
+  if (d){ e.preventDefault(); var nx = pl.x+d[0], ny = pl.y+d[1]; var n = npcAt(nx,ny); if (n) talkTo(n); else if (walkable(nx,ny)) state.path = [[nx,ny]]; return; }
+  if (e.key === " " || e.key === "Enter"){
+    e.preventDefault();
+    var near = state.scene.npcs.filter(function(n){ return Math.abs(n.x-pl.x)+Math.abs(n.y-pl.y) === 1; })[0];
+    if (near) talkTo(near);
+  }
+});
+
+document.getElementById("btnTravel").onclick = function(){ if (state.overlay && ui.querySelector(".overlay h2") && /Meanwhile/.test(ui.querySelector(".overlay h2").textContent)) closeUI(); else openTravel(); };
+document.getElementById("btnJournal").onclick = function(){ if (state.overlay && ui.querySelector(".overlay h2") && /journal/.test(ui.querySelector(".overlay h2").textContent)) closeUI(); else openJournal(); };
+
+drawTimeline();
+saveJournal();
+loadScene("philadelphia");
+intro();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

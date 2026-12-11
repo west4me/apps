@@ -44,6 +44,13 @@ It stops at 450 calls a month so the free plan never runs out.
 The API key lives in `~/marketcheck-key.txt` (or `~/.marketcheck-key`) on the server (home folder, outside the
 website), one line, nothing else.
 
+## Timewalk
+
+`timewalk/index.html` is a single-file prototype history game (no server code, no API keys).
+Scenes, characters and dialogue live in the `SCENES` object near the top of the script.
+Each answer carries a tag (`fact`, `debated`, `legend`, `hindsight`) and a source line.
+The journal is kept in the visitor's browser (localStorage).
+
 ## Deploys
 
 On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a signed webhook).
