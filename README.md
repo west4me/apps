@@ -73,3 +73,6 @@ The shared secret lives in `~/.apps-deploy-secret` on the server, outside the we
 An hourly cron job does the same copy as a backup. Each run writes `~/deploy.log`.
 
 Webhook check: 2026-12-06 08:14
+
+### Timewalk: cities from real map records
+Paris, Plymouth and Beijing now try to build themselves from open data when you enter them. The player's browser asks OpenHistoricalMap (Overpass API) for streets, buildings and water in a ~480 × 360 m box, keeps only features whose `start_date`/`end_date` include 1776, and asks Wikidata for places with a founding date before 1776 that weren't yet demolished. Streets become tiles (with their real names in the street label), building outlines become blocks, and Wikidata items become clickable landmarks. Anything the records leave empty is filled in by the period style rules. Results are cached in the browser for two weeks. If the records can't be reached or are too thin (fewer than 6 streets), the city falls back to the generated layout, and the caption says which one you got. Both data sources are CC0.
