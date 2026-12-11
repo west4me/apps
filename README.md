@@ -50,7 +50,12 @@ website), one line, nothing else.
 Scenes, characters and dialogue live in the `SCENES` object near the top of the script.
 Each answer carries a tag (`fact`, `debated`, `legend`, `hindsight`) and a source line.
 The journal is kept in the visitor's browser (localStorage).
-Each place is a generated city (`WORLDS` + `generateWorld()`): streets, water and blocks are laid out from a seed,
+Philadelphia is traced from the 1776 street plan (`generatePhilly()`): Seventh to Front Street,
+Mulberry to Spruce, the State House on Chestnut with its walled yard to Walnut, High Street's market
+sheds and Court House, Christ Church, Carpenters' Hall, City Tavern, the Walnut Street Jail, the Graff
+House and the Delaware wharves. Landmarks show a label nearby and a sourced fact card when tapped.
+On screens 900px and wider the game fills the window with panels in a side column.
+The other places are generated cities (`WORLDS` + `generateWorld()`): streets, water and blocks are laid out from a seed,
 the hand-made scene is stamped in the middle, and buildings line every street frontage. Roofs over
 stamped interiors hide when the player walks inside. Townspeople wander the streets. Zooming all the
 way in switches to first-person.
