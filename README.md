@@ -50,6 +50,10 @@ website), one line, nothing else.
 Scenes, characters and dialogue live in the `SCENES` object near the top of the script.
 Each answer carries a tag (`fact`, `debated`, `legend`, `hindsight`) and a source line.
 The journal is kept in the visitor's browser (localStorage).
+Each place is a generated city (`WORLDS` + `generateWorld()`): streets, water and blocks are laid out from a seed,
+the hand-made scene is stamped in the middle, and buildings line every street frontage. Roofs over
+stamped interiors hide when the player walks inside. Townspeople wander the streets. Zooming all the
+way in switches to first-person.
 Scenes are drawn in low-poly 3D with three.js (`timewalk/three.module.min.js`, r170, MIT license),
 built from each scene's tile map.
 The traveler creator ("You" button) saves gender, address, body, outfit, skin, hair and style

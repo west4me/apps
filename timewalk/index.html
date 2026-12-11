@@ -18,6 +18,8 @@
   .hbtn .count{background:#b45309;border-radius:9px;padding:0 6px;margin-left:4px;font-size:12px}
   #stage{position:relative;border-radius:10px;overflow:hidden;border:1px solid #57504a;touch-action:manipulation}
   canvas{display:block;width:100%;height:auto;touch-action:pan-y}
+  #mini{position:absolute;left:8px;top:8px;width:30%;max-width:150px;height:auto;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:#1c1917;image-rendering:pixelated;cursor:pointer}
+  .camctl button.on{background:#b45309;border-color:#d97706}
   .camctl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}
   .camctl button{width:38px;height:38px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(28,25,23,.7);color:#f5f0e6;font-size:20px;line-height:1}
   #hint{font-size:13px;color:#d6c7a8;margin:8px 2px 0;min-height:18px}
@@ -117,6 +119,7 @@
   </div>
   <div id="stage">
     <canvas id="cv" width="512" height="410"></canvas>
+    <canvas id="mini" width="150" height="132" aria-label="Minimap. Tap to walk there."></canvas>
     <div class="camctl">
       <button id="rotL" aria-label="Turn camera left">&#x27F2;</button>
       <button id="rotR" aria-label="Turn camera right">&#x27F3;</button>
@@ -139,7 +142,7 @@ import * as THREE from "./three.module.min.js";
 "use strict";
 
 var TILE = 32, COLS = 16, ROWS = 12;
-var WALK = { ".":1, "r":1, "p":1, "g":1, "q":1, "b":1, "d":1 };
+var WALK = { ".":1, "r":1, "p":1, "g":1, "q":1, "b":1, "d":1, "y":1 };
 
 var SCENES = {
   philadelphia: {
@@ -395,7 +398,13 @@ function bfs(sx, sy, goals){
 }
 
 function loadScene(id){
-  var s = SCENES[id];
+  var data = SCENES[id], wd = generateWorld(id);
+  COLS = wd.w; ROWS = wd.h; state.world = wd; state.fp = false;
+  var s = Object.assign({}, data, {
+    map: wd.map,
+    npcs: data.npcs.map(function(n){ return Object.assign({}, n, { x: n.x + wd.sx, y: n.y + wd.sy }); }),
+    start: [data.start[0] + wd.sx, data.start[1] + wd.sy]
+  });
   document.getElementById("world").hidden = true;
   document.getElementById("stage").hidden = false;
   document.getElementById("btnTravel").hidden = false;
@@ -410,7 +419,7 @@ function loadScene(id){
   buildScene();
 }
 
-function closeUI(){ stopPreview(); ui.innerHTML = ""; state.overlay = false; state.talking = null; hint.style.display = ""; }
+function closeUI(){ stopPreview(); walkers.forEach(function(w){ if (w !== state.pendingWalker) w.paused = false; }); ui.innerHTML = ""; state.overlay = false; state.talking = null; hint.style.display = ""; }
 function shown(){ hint.style.display = "none"; var el = ui.firstElementChild; if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior:"smooth", block:"nearest" }); }
 
 function talkTo(npc){
@@ -963,19 +972,32 @@ function buildPerson(p){
   }
   if (p.fan){ var fn = mesh(armR, new THREE.CircleGeometry(0.16, 16, 0, Math.PI * 0.7), matDS(p.fan, 0.8), 0, -0.52, 0.08); fn.rotation.set(-0.3, 0, -1.2); }
 
-  /* head and face */
-  add(cyl(0.065, 0.07, 0.1, 12), skinM, 0, 1.08, 0);
-  var head = add(sph(0.17, 20, 16), skinM, 0, 1.25, 0); head.scale.set(1, 1.1, 1);
-  add(sph(0.03, 8, 6), mat(shade(skin, -0.06), 0.7), 0, 1.235, 0.175);
-  var mouth = add(geo(0.06, 0.012, 0.01), mat(shade(skin, -0.22), 0.6), 0, 1.185, 0.163); mouth.rotation.x = -0.3;
+  /* head and face: a real head shape, smaller in proportion to the body */
+  add(cyl(0.062, 0.07, 0.14, 14), skinM, 0, 1.09, 0);
+  var headStart = root.children.length;
+  var faceM = mat(skin, 0.55), shadeM = mat(shade(skin, -0.05), 0.6);
+  add(getHeadGeo(), faceM, 0, 1.25, 0);
+  var lip = "#" + new THREE.Color(skin).lerp(new THREE.Color("#a8483f"), 0.38).getHexString();
+  var iris = p.eyes || (new THREE.Color(skin).getHSL({}).l > 0.6 ? "#4a6a8a" : "#4a3020");
   var hairHex = p.powder ? "#" + new THREE.Color(p.hairColor || "#4a3728").lerp(new THREE.Color("#efece6"), 0.72).getHexString() : (p.hairColor || "#4a3728");
   [-1, 1].forEach(function(s){
-    var wh = add(sph(0.03, 10, 8), mat("#f8f5ee", 0.4), s * 0.062, 1.275, 0.148); wh.scale.set(1, 0.85, 0.6);
-    add(sph(0.018, 8, 6), mat("#1c1917", 0.2), s * 0.062, 1.275, 0.163);
-    var brow = add(geo(0.065, 0.016, 0.02), mat(p.powder ? shade(p.hairColor || "#4a3728", 0) : hairHex, 0.9), s * 0.064, 1.33, 0.158); brow.rotation.z = -s * 0.12;
-    var ear = add(sph(0.035, 8, 6), skinM, s * 0.17, 1.25, 0); ear.scale.set(0.5, 1, 0.8);
+    var ex = s * 0.058;
+    var wh = add(sph(0.026, 14, 10), mat("#f6f2ea", 0.35), ex, 1.272, 0.149); wh.scale.set(1.1, 0.72, 0.6);
+    add(sph(0.0145, 12, 8), mat(iris, 0.3), ex, 1.271, 0.161);
+    add(sph(0.0072, 8, 6), mat("#0d0d0d", 0.2), ex, 1.271, 0.1715);
+    var lid = add(sph(0.028, 14, 8), shadeM, ex, 1.283, 0.151); lid.scale.set(1.15, 0.42, 0.66);
+    var brow = add(cap(0.0075, 0.045), mat(p.powder ? shade(p.hairColor || "#4a3728", 0.05) : hairHex, 0.9), ex + s * 0.004, 1.312, 0.163);
+    brow.rotation.z = Math.PI / 2 - s * 0.16; brow.rotation.y = s * 0.25;
+    var ear = add(sph(0.036, 12, 8), faceM, s * 0.158, 1.25, -0.005); ear.scale.set(0.42, 1, 0.72);
+    add(sph(0.014, 8, 6), shadeM, s * 0.164, 1.248, 0.004);
+    var nos = add(sph(0.015, 8, 6), faceM, s * 0.02, 1.205, 0.172); nos.scale.set(1, 0.8, 1);
+    var ck = add(sph(0.045, 12, 8), mat(shade(skin, 0.015), 0.6), s * 0.085, 1.215, 0.115); ck.scale.set(1, 0.8, 0.7);
   });
-  if (p.glasses){ [-1, 1].forEach(function(s){ add(new THREE.TorusGeometry(0.036, 0.007, 6, 14), mat("#57534e", 0.4), s * 0.062, 1.275, 0.172); }); }
+  var bridge = add(geo(0.03, 0.075, 0.035), faceM, 0, 1.243, 0.165); bridge.rotation.x = -0.28;
+  add(sph(0.024, 12, 10), faceM, 0, 1.205, 0.181);
+  var ul = add(cap(0.0105, 0.034), mat(lip, 0.5), 0, 1.164, 0.158); ul.rotation.z = Math.PI / 2;
+  var ll = add(cap(0.0125, 0.028), mat(shade(lip, 0.03), 0.5), 0, 1.149, 0.154); ll.rotation.z = Math.PI / 2;
+  if (p.glasses){ [-1, 1].forEach(function(s){ add(new THREE.TorusGeometry(0.034, 0.006, 6, 16), mat("#57534e", 0.35), s * 0.058, 1.272, 0.176); }); add(geo(0.03, 0.006, 0.006), mat("#57534e", 0.35), 0, 1.277, 0.178); }
 
   /* hair */
   var hm = mat(hairHex, 0.95), hs = p.hair || "queue18";
@@ -1058,7 +1080,18 @@ function buildPerson(p){
     var sk = add(new THREE.SphereGeometry(0.188, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), mat(hc, 0.85), 0, 1.29, -0.01); sk.scale.set(1.02, 1, 1.02); sk.rotation.x = -0.2;
     add(sph(0.028, 8, 6), mat(p.knot || "#b91c1c", 0.5), 0, 1.475, -0.03);
   }
+  var headG = new THREE.Group(); headG.position.set(0, 1.13, 0); headG.scale.setScalar(0.86);
+  root.children.slice(headStart).forEach(function(ch){ ch.position.y -= 1.13; headG.add(ch); });
+  root.add(headG);
   return { root: root, legL: legL, legR: legR, armL: armL, armR: armR, phase: 0 };
+}
+
+var headGeo = null;
+function getHeadGeo(){
+  if (headGeo) return headGeo;
+  var pts = [[0,-0.2],[0.045,-0.198],[0.088,-0.182],[0.118,-0.15],[0.14,-0.1],[0.155,-0.04],[0.165,0.02],[0.17,0.07],[0.165,0.12],[0.146,0.165],[0.11,0.2],[0.06,0.22],[0,0.226]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+  headGeo = new THREE.LatheGeometry(pts, 32); headGeo.scale(0.95, 1, 1.06); headGeo.computeVertexNormals();
+  return headGeo;
 }
 
 /* the historical characters, dressed from period sources */
@@ -1298,39 +1331,465 @@ function finishCreator(){
 }
 
 /* ---------- scene ---------- */
+/* ---------- procedural cities ---------- */
+var WORLDS = {
+  philadelphia: { w:50, h:44, sx:17, sy:13, seed:1776, layout:"grid", blockW:[6,7], blockH:[5,6], facade:"facadeBrick", floors:[2,3], roofColor:"#4b3b33",
+    street:["cobble","#a39b91"], sky:"#a9c9e2", fog:[20,46], tower:true, yardSouth:true, region:"west",
+    roofs:[{ x:0, y:0, w:16, h:12, color:"#5a4a40", rise:3.0 }],
+    lines:["Have you heard? Congress has been arguing about independence for weeks.", "Mind the mud. The paving stops two streets over.", "They say the printer Dunlap will be busy tonight.", "Fresh bread at the market on High Street!", "The bells were ringing earlier. Something is afoot in the State House."] },
+  paris: { w:50, h:42, sx:17, sy:12, seed:1774, layout:"irregular", blockW:[5,7], blockH:[4,6], facade:"facadeStone", floors:[3,4], roofColor:"#55545d",
+    street:["cobble","#a8a29e"], river:{ row:11, band:4 }, region:"west",
+    lines:["Bread is cheaper than last spring, thank heaven.", "They say an American agent is in town, dressed as a merchant.", "Have you seen the new comedy by Monsieur Beaumarchais?", "Mind the carriages!", "The river is high this week."] },
+  plymouth: { w:46, h:30, sx:15, sy:9, seed:1620, layout:"irregular", blockW:[4,7], blockH:[4,5], facade:"facadeWhite", floors:[2,3], roofColor:"#7a3b2a",
+    street:["cobble","#9c958f"], sea:{ row:6, quay:5 }, region:"west",
+    lines:["Captain Cook sails any day now.", "The press gangs are out. Keep your head down.", "Fresh pilchards! Fresh fish!", "War with the colonies, they say. Bad for trade.", "That ship's off to the other side of the world."] },
+  beijing: { w:50, h:44, sx:17, sy:13, seed:1736, layout:"hutong", facade:"facadeGrey", floors:[1,1], roofColor:"#5f6366",
+    street:["pavers","#b9ad99"], region:"qing",
+    roofs:[{ x:0, y:0, w:16, h:6, color:"#c2711b", rise:1.6 }],
+    lines:["The scholars in the library work from dawn until dark.", "Mind the carts in the lane.", "Tea from Fujian, the finest you will find!", "They say the emperor's new favorite was a palace guard not long ago.", "Lanterns for the festival, cheap!"] }
+};
+
+function generateWorld(id){
+  var cfg = WORLDS[id], S = SCENES[id], W = cfg.w, H = cfg.h, R = rng(cfg.seed), sx = cfg.sx, sy = cfg.sy;
+  var g = [], buildings = [], extra = {};
+  for (var y = 0; y < H; y++){ var row = []; for (var x = 0; x < W; x++) row.push("U"); g.push(row); }
+  function ok(x, y){ return x >= 0 && y >= 0 && x < W && y < H; }
+  function set(x, y, c){ if (ok(x, y)) g[y][x] = c; }
+  function get(x, y){ return ok(x, y) ? g[y][x] : "#"; }
+  function inStamp(x, y){ return x >= sx && x < sx + 16 && y >= sy && y < sy + 12; }
+  function ri(a, b){ return a + Math.floor(R() * (b - a + 1)); }
+
+  function streetLines(from, to, dir, range, alleyChance){
+    var out = [], p = from;
+    while (true){
+      var b = ri(range[0], range[1]), w = R() < alleyChance ? 1 : 2;
+      if (dir < 0){ p = p - b - w; if (p < 1) break; out.push([p, w]); }
+      else { p = p + b; if (p + w > to - 1) break; out.push([p, w]); p += w; }
+    }
+    return out;
+  }
+  var vx = [], hy = [];
+  if (cfg.layout === "hutong"){
+    vx = streetLines(sx - 2, 0, -1, [10, 12], 0).concat(streetLines(sx + 18, W, 1, [10, 12], 0));
+    for (var ly = sy - 2 - 6; ly > 0; ly -= 6) hy.push([ly, 1]);
+    for (ly = sy + 14 + 5; ly < H - 1; ly += 6) hy.push([ly, 1]);
+  } else {
+    var aw = cfg.layout === "grid" ? 0.45 : 0.6;
+    vx = streetLines(sx - 2, 0, -1, cfg.blockW, aw).concat(streetLines(sx + 18, W, 1, cfg.blockW, aw));
+    hy = streetLines(sy - 2, 0, -1, cfg.blockH, aw).concat(streetLines(sy + 14, H, 1, cfg.blockH, aw));
+  }
+  hy.forEach(function(h){ for (var x = 0; x < W; x++) for (var k = 0; k < h[1]; k++) set(x, h[0] + k, "p"); });
+  var bandsY = hy.map(function(h){ return h[0]; }).concat([0, H]).sort(function(a, b){ return a - b; });
+  vx.forEach(function(v){
+    for (var i = 0; i < bandsY.length - 1; i++){
+      var shift = cfg.layout === "irregular" ? ri(-1, 1) : 0;
+      if (cfg.layout === "irregular" && R() < 0.15) continue;
+      for (var y = bandsY[i]; y < bandsY[i + 1]; y++) for (var k = 0; k < v[1]; k++) set(v[0] + k + shift, y, "p");
+    }
+  });
+  for (var y2 = sy - 2; y2 < sy + 14; y2++) for (var x2 = sx - 2; x2 < sx + 18; x2++) set(x2, y2, "p");
+
+  if (cfg.river){
+    var r0 = sy + cfg.river.row, r1 = r0 + cfg.river.band - 1;
+    for (var x3 = 0; x3 < W; x3++){
+      for (var y3 = r0; y3 <= r1; y3++) set(x3, y3, "~");
+      if (!inStamp(x3, r0 - 1)) set(x3, r0 - 1, "q");
+      set(x3, r1 + 1, "q");
+    }
+  }
+  if (cfg.sea){
+    for (var y4 = sy + cfg.sea.row; y4 < H; y4++) for (var x4 = 0; x4 < W; x4++) set(x4, y4, "~");
+    for (var x5 = 0; x5 < W; x5++) set(x5, sy + cfg.sea.quay, "q");
+  }
+  for (var y6 = 0; y6 < 12; y6++) for (var x6 = 0; x6 < 16; x6++) set(sx + x6, sy + y6, S.map[y6][x6]);
+
+  if (cfg.tower){
+    var tx = sx + 6, ty = sy + 12;
+    for (var yy = ty; yy < ty + 3; yy++){ set(tx, yy, "X"); set(tx + 3, yy, "X"); set(tx + 1, yy, "p"); set(tx + 2, yy, "p"); }
+    extra.tower = { x: tx, y: ty, w: 4, h: 3 };
+  }
+
+  /* blocks of leftover land become buildings, parks or courtyard houses */
+  var seen = {};
+  for (var by = 0; by < H; by++) for (var bx = 0; bx < W; bx++){
+    if (g[by][bx] !== "U" || seen[by * W + bx]) continue;
+    var cells = [], q = [[bx, by]]; seen[by * W + bx] = 1;
+    var x0 = bx, x1 = bx, y0 = by, y1 = by;
+    while (q.length){
+      var c = q.pop(); cells.push(c);
+      x0 = Math.min(x0, c[0]); x1 = Math.max(x1, c[0]); y0 = Math.min(y0, c[1]); y1 = Math.max(y1, c[1]);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var nx = c[0] + d[0], ny = c[1] + d[1]; if (ok(nx, ny) && g[ny][nx] === "U" && !seen[ny * W + nx]){ seen[ny * W + nx] = 1; q.push([nx, ny]); } });
+    }
+    var bw = x1 - x0 + 1, bh = y1 - y0 + 1, full = cells.length === bw * bh;
+    if (cfg.yardSouth && cells.some(function(c){ return c[0] === sx + 8 && c[1] === sy + 16; })){
+      var yc = cells.filter(function(c){ return c[1] >= sy + 14 && c[1] <= sy + 22 && c[0] >= sx - 1 && c[0] <= sx + 16; });
+      yc.forEach(function(c){ g[c[1]][c[0]] = R() < 0.14 && get(c[0] - 1, c[1]) !== "t" ? "t" : "g"; });
+      var ym = Math.floor((sy + 14 + sy + 22) / 2);
+      yc.forEach(function(c){ if (c[0] === sx + 7 || c[0] === sx + 8 || c[1] === ym) g[c[1]][c[0]] = "p"; });
+      continue;
+    }
+    var isYard = false;
+    if (isYard || cells.length < 6 || bw < 2 || bh < 2 || (!full && cells.length < 16) || R() < 0.08){
+      cells.forEach(function(c){ g[c[1]][c[0]] = "g"; });
+      cells.forEach(function(c){ if (R() < (isYard ? 0.16 : 0.2) && get(c[0] - 1, c[1]) !== "t" && get(c[0], c[1] - 1) !== "t") g[c[1]][c[0]] = "t"; });
+      if (isYard){ var mx = sx + 7; for (var py = y0; py <= y1; py++){ set(mx, py, "p"); set(mx + 1, py, "p"); } var my = Math.floor((y0 + y1) / 2); for (var px = x0; px <= x1; px++) set(px, my, "p"); }
+      continue;
+    }
+    if (cfg.layout === "hutong"){
+      var cx0 = x0;
+      while (cx0 <= x1){
+        var cw = Math.min(ri(5, 7), x1 - cx0 + 1); if (x1 - (cx0 + cw) + 1 < 4) cw = x1 - cx0 + 1;
+        var allU = true; for (var a = cx0; a < cx0 + cw; a++) for (var b2 = y0; b2 <= y1; b2++) if (g[b2][a] !== "U") allU = false;
+        if (!allU || cw < 3 || bh < 4){ for (var a2 = cx0; a2 < cx0 + cw; a2++) for (var b3 = y0; b3 <= y1; b3++) if (g[b3][a2] === "U") g[b3][a2] = "g"; cx0 += cw; continue; }
+        for (var a3 = cx0; a3 < cx0 + cw; a3++) for (var b4 = y0; b4 <= y1; b4++){
+          var edge = a3 === cx0 || a3 === cx0 + cw - 1 || b4 === y0 || b4 === y1;
+          g[b4][a3] = edge ? "W" : "y";
+        }
+        for (var a4 = cx0 + 1; a4 < cx0 + cw - 1; a4++) g[y0 + 1][a4] = "H";
+        buildings.push({ x: cx0 + 1, y: y0 + 1, w: cw - 2, h: 1, floors: 1, facing: "s", hutong: true });
+        var gate = cx0 + Math.floor(cw / 2); g[y1][gate] = "y"; extra.gates = (extra.gates || []).concat([[gate, y1]]);
+        if (R() < 0.6 && bh >= 5) g[y1 - 1][cx0 + 1] = "t";
+        cx0 += cw;
+      }
+      continue;
+    }
+    continue;
+  }
+
+  /* buildings line every street, the way real towns fill in */
+  if (cfg.layout !== "hutong"){
+    function isStreet(x, y){ var c = get(x, y); return c === "p" || c === "q"; }
+    function lots(run, along, make){
+      var i = 0;
+      while (i < run.length){
+        var lw = Math.min(ri(2, 4), run.length - i); if (run.length - (i + lw) === 1) lw += 1;
+        make(run.slice(i, i + lw)); i += lw;
+      }
+    }
+    [[1, "n"], [-1, "s"]].forEach(function(d){
+      for (var y = 0; y < H; y++){
+        var run = [];
+        for (var x = 0; x <= W; x++){
+          var f = x < W && g[y][x] === "U" && isStreet(x, y - d[0]);
+          if (f) run.push(x);
+          if ((!f || x === W) && run.length){
+            lots(run, "x", function(xs){
+              var depth = 3;
+              xs.forEach(function(xx){ var k = 0; while (k < 3 && get(xx, y + k * d[0]) === "U") k++; depth = Math.min(depth, k); });
+              if (depth < 2 && !(depth === 1 && xs.length >= 2 && R() < 0.5)) return;
+              var y0 = d[0] > 0 ? y : y - depth + 1;
+              xs.forEach(function(xx){ for (var k = 0; k < depth; k++) g[y0 + k][xx] = "H"; });
+              buildings.push({ x: xs[0], y: y0, w: xs.length, h: depth, floors: ri(cfg.floors[0], cfg.floors[1]), facing: d[1], tone: R() });
+            });
+            run = [];
+          }
+        }
+      }
+    });
+    [[1, "w"], [-1, "e"]].forEach(function(d){
+      for (var x = 0; x < W; x++){
+        var run = [];
+        for (var y = 0; y <= H; y++){
+          var f = y < H && g[y][x] === "U" && isStreet(x - d[0], y);
+          if (f) run.push(y);
+          if ((!f || y === H) && run.length){
+            lots(run, "y", function(ys){
+              var depth = 3;
+              ys.forEach(function(yy){ var k = 0; while (k < 3 && get(x + k * d[0], yy) === "U") k++; depth = Math.min(depth, k); });
+              if (depth < 2) return;
+              var x0 = d[0] > 0 ? x : x - depth + 1;
+              ys.forEach(function(yy){ for (var k = 0; k < depth; k++) g[yy][x0 + k] = "H"; });
+              buildings.push({ x: x0, y: ys[0], w: depth, h: ys.length, floors: ri(cfg.floors[0], cfg.floors[1]), facing: d[1], tone: R() });
+            });
+            run = [];
+          }
+        }
+      }
+    });
+    for (var yy2 = 0; yy2 < H; yy2++) for (var xx2 = 0; xx2 < W; xx2++) if (g[yy2][xx2] === "U") g[yy2][xx2] = R() < 0.14 ? "t" : "g";
+  }
+  for (var y7 = 0; y7 < H; y7++) for (var x7 = 0; x7 < W; x7++) if (g[y7][x7] === "U") g[y7][x7] = "g";
+  return { map: g.map(function(r){ return r.join(""); }), w: W, h: H, sx: sx, sy: sy, cfg: cfg, buildings: buildings, extra: extra };
+}
+
+/* ---------- facades: one window bay per tile and floor ---------- */
+TEX.facadeBrick = function(g, S, R){
+  g.fillStyle = "#8f3f2c"; g.fillRect(0, 0, S, S);
+  for (var r = 0; r < 16; r++){ var off = (r % 2) * 8; for (var c = -1; c < 9; c++){ g.fillStyle = shade("#8f3f2c", (R() - 0.5) * 0.1); g.fillRect(off + c * 16 + 1, r * 8 + 1, 14, 6); } }
+  g.fillStyle = "#e9e1d2"; g.fillRect(36, 26, 56, 70); g.fillRect(30, 94, 68, 7);
+  g.fillStyle = "#2a3644"; g.fillRect(42, 32, 44, 58);
+  g.fillStyle = "#e9e1d2"; for (var i = 1; i < 3; i++) g.fillRect(42 + i * 44 / 3 - 1, 32, 3, 58); for (var j = 1; j < 4; j++) g.fillRect(42, 32 + j * 58 / 4 - 1, 44, 3);
+  g.fillStyle = "#c9b79a"; g.fillRect(34, 20, 60, 6);
+};
+TEX.facadeStone = function(g, S, R){
+  g.fillStyle = "#ddd0b6"; g.fillRect(0, 0, S, S);
+  g.strokeStyle = "rgba(120,100,70,.35)"; g.lineWidth = 1;
+  for (var r = 0; r < 6; r++){ g.beginPath(); g.moveTo(0, r * 22 + 0.5); g.lineTo(S, r * 22 + 0.5); g.stroke(); var off = (r % 2) * 32; for (var c = 0; c < 3; c++){ g.beginPath(); g.moveTo(off + c * 64 + 0.5, r * 22); g.lineTo(off + c * 64 + 0.5, r * 22 + 22); g.stroke(); } }
+  specks(g, S, R, 500, ["#000", "#fff"], 2, 0.06);
+  g.fillStyle = "#f0e7d4"; g.fillRect(38, 14, 52, 92);
+  g.fillStyle = "#33414f"; g.fillRect(44, 20, 40, 80);
+  g.fillStyle = "#f0e7d4"; g.fillRect(62, 20, 4, 80); g.fillRect(44, 46, 40, 3); g.fillRect(44, 72, 40, 3);
+  g.strokeStyle = "#1c1917"; g.lineWidth = 2; g.strokeRect(36, 96, 56, 12); for (var k = 0; k < 7; k++){ g.beginPath(); g.moveTo(40 + k * 8, 96); g.lineTo(40 + k * 8, 108); g.stroke(); }
+  g.fillStyle = "#cbbd9f"; g.fillRect(0, 0, S, 6);
+};
+TEX.facadeWhite = function(g, S, R){
+  g.fillStyle = "#ebe6da"; g.fillRect(0, 0, S, S);
+  specks(g, S, R, 1200, ["#d6cfbf", "#f5f2ea"], 3, 0.6);
+  g.fillStyle = "#3b2b20"; g.fillRect(40, 34, 48, 54);
+  g.fillStyle = "#2a3644"; g.fillRect(45, 39, 38, 44);
+  g.fillStyle = "#3b2b20"; g.fillRect(62, 39, 4, 44); g.fillRect(45, 59, 38, 4);
+  g.fillStyle = "#cfc7b6"; g.fillRect(36, 88, 56, 6);
+};
+TEX.facadeGrey = function(g, S, R){
+  g.fillStyle = "#7d8085"; g.fillRect(0, 0, S, S);
+  for (var r = 0; r < 21; r++){ var off = (r % 2) * 6; for (var c = -1; c < 11; c++){ g.fillStyle = shade("#7d8085", (R() - 0.5) * 0.08); g.fillRect(off + c * 12 + 1, r * 6 + 1, 10, 4); } }
+  g.fillStyle = "#4a3426"; g.fillRect(44, 26, 40, 30);
+  g.strokeStyle = "#c9b38a"; g.lineWidth = 2;
+  for (var i = 0; i < 5; i++){ g.beginPath(); g.moveTo(44 + i * 10, 26); g.lineTo(44 + i * 10, 56); g.stroke(); }
+  for (var j = 0; j < 4; j++){ g.beginPath(); g.moveTo(44, 26 + j * 10); g.lineTo(84, 26 + j * 10); g.stroke(); }
+};
+
+var roofsInside = [], minimap = null, sunLight = null, walkers = [];
+function buildWorld(s, th){
+  var wd = state.world, cfg = wd.cfg, map = s.map, W = wd.w, Hh = wd.h, sx = wd.sx, sy = wd.sy;
+  roofsInside = [];
+  function inStamp(x, y){ return x >= sx && x < sx + 16 && y >= sy && y < sy + 12; }
+  var inst = {}, trees = [];
+  function addInst(key, m, x, y){ (inst[key] || (inst[key] = { m: m, list: [] })).list.push([x, y]); }
+  var streetM = tmat(cfg.street[0], cfg.street[1]), quayM = tmat("stoneBlocks", "#7a746d"), grassM = tmat("grass"), yardM = tmat("pavers", "#cbbfa6");
+  for (var y = 0; y < Hh; y++) for (var x = 0; x < W; x++){
+    var ch = map[y][x];
+    if (inStamp(x, y)){ buildTile(ch, x, y, s.theme, th, map, y - sy); continue; }
+    if (ch === "p" || ch === "X") addInst("street", streetM, x, y);
+    else if (ch === "q") addInst("quay", quayM, x, y);
+    else if (ch === "g" || ch === "t") addInst("grass", grassM, x, y);
+    else if (ch === "y" || ch === "W" || ch === "H") addInst("yard", yardM, x, y);
+    if (ch === "t") trees.push([x, y]);
+    if (ch === "W") addInst("wall", null, x, y);
+  }
+  var dummy = new THREE.Object3D();
+  Object.keys(inst).forEach(function(k){
+    var it = inst[k];
+    if (k === "wall"){
+      var wm = new THREE.InstancedMesh(geo(1, 1.8, 1), tmat("facadeGrey", null, 1, 1), it.list.length);
+      var cm = new THREE.InstancedMesh(geo(1.08, 0.16, 1.08), mat("#4b4f55", 0.8), it.list.length);
+      it.list.forEach(function(p, i){ dummy.position.set(p[0] + 0.5, 0.9, p[1] + 0.5); dummy.updateMatrix(); wm.setMatrixAt(i, dummy.matrix); dummy.position.y = 1.88; dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); });
+      wm.castShadow = cm.castShadow = true; wm.receiveShadow = true; scene3.add(wm); scene3.add(cm); return;
+    }
+    var im = new THREE.InstancedMesh(geo(1, 0.4, 1), it.m, it.list.length);
+    it.list.forEach(function(p, i){ dummy.position.set(p[0] + 0.5, -0.2, p[1] + 0.5); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
+    im.receiveShadow = true; scene3.add(im);
+  });
+  if (trees.length){
+    var trunk = new THREE.InstancedMesh(cyl(0.09, 0.15, 1.3, 8), tmat("bark", "#5b3a1e", 1, 2), trees.length);
+    var leaf = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.55, 1), tmat("leaves", cfg.region === "qing" ? "#2f5d1f" : "#3f6212", 2, 2), trees.length * 3);
+    var TR = rng(cfg.seed + 3);
+    trees.forEach(function(t, i){
+      var cx = t[0] + 0.5, cz = t[1] + 0.5, sc = 0.85 + TR() * 0.4;
+      dummy.position.set(cx, 0.65 * sc, cz); dummy.rotation.set(0, TR() * 6, 0); dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); trunk.setMatrixAt(i, dummy.matrix);
+      [[0, 1.65, 0, 1], [0.3, 1.45, 0.15, 0.75], [-0.25, 2.0, -0.1, 0.7]].forEach(function(b, j){
+        dummy.position.set(cx + b[0] * sc, b[1] * sc, cz + b[2] * sc); dummy.rotation.set(TR() * 3, TR() * 3, TR() * 3); var s2 = b[3] * sc; dummy.scale.set(s2, s2, s2); dummy.updateMatrix(); leaf.setMatrixAt(i * 3 + j, dummy.matrix);
+      });
+    });
+    trunk.castShadow = leaf.castShadow = true; trunk.receiveShadow = leaf.receiveShadow = true; scene3.add(trunk); scene3.add(leaf);
+  }
+
+  wd.buildings.forEach(function(b){
+    var g = new THREE.Group(), FH = 1.15, Hb = b.hutong ? 1.9 : b.floors * FH + 0.2;
+    var cx = b.x + b.w / 2, cz = b.y + b.h / 2;
+    var side = tmat(cfg.facade, null, b.h, b.hutong ? 1 : b.floors), front = tmat(cfg.facade, null, b.w, b.hutong ? 1 : b.floors), top = mat(cfg.roofColor);
+    var body = new THREE.Mesh(geo(b.w, Hb, b.h), [side, side, top, top, front, front]);
+    body.position.set(cx, Hb / 2, cz); body.castShadow = body.receiveShadow = true; g.add(body);
+    var along = b.w >= b.h, span = along ? b.h : b.w, len = along ? b.w : b.h;
+    var rise = b.hutong ? 0.55 : Math.min(1.4, span * 0.45);
+    var rf = mesh(g, roofPrism(span + 0.3, rise, len + 0.08), tmat("roof", cfg.roofColor, 1, 1), cx, Hb, cz);
+    if (!along) rf.rotation.y = Math.PI / 2;
+    if (b.hutong){ var ridge = mesh(g, cyl(0.07, 0.07, len + 0.3, 8), mat("#3f4246"), cx, Hb + rise, cz); ridge.rotation.z = Math.PI / 2; }
+    else if (b.w >= 3 && b.tone > 0.4) box(g, 0.3, 0.9, 0.3, tmat("stoneBlocks", "#8c5a40", 1, 1), cx + b.w / 2 - 0.5, Hb + rise * 0.6, cz);
+    var doorM = b.hutong ? mat("#8b1e1e", 0.6) : tmat("wood", b.tone > 0.5 ? "#3b2414" : "#4a3020", 1, 1);
+    var ns = b.facing === "n" || b.facing === "s";
+    var dX = ns ? b.x + Math.floor(b.w / 2) + 0.5 : (b.facing === "e" ? b.x + b.w + 0.03 : b.x - 0.03);
+    var dZ = ns ? (b.facing === "s" ? b.y + b.h + 0.03 : b.y - 0.03) : b.y + Math.floor(b.h / 2) + 0.5;
+    box(g, ns ? 0.6 : 0.06, 1.15, ns ? 0.06 : 0.6, doorM, dX, 0.58, dZ, { noCast: true });
+    if (!b.hutong) box(g, ns ? 0.72 : 0.1, 0.08, ns ? 0.1 : 0.72, mat("#e9e1d2"), dX, 1.2, dZ, { noCast: true });
+    scene3.add(g); occluders.push({ g: g, x0: b.x, x1: b.x + b.w, z0: b.y, z1: b.y + b.h, a: 1 });
+  });
+  (wd.extra.gates || []).forEach(function(gp){
+    var gg = new THREE.Group(); box(gg, 0.12, 2.1, 0.2, mat("#8b1e1e"), gp[0] + 0.06, 1.05, gp[1] + 0.5); box(gg, 0.12, 2.1, 0.2, mat("#8b1e1e"), gp[0] + 0.94, 1.05, gp[1] + 0.5);
+    mesh(gg, roofPrism(0.9, 0.35, 1.3), tmat("roof", "#4b4f55", 1, 1), gp[0] + 0.5, 2.1, gp[1] + 0.5); scene3.add(gg);
+  });
+
+  if (wd.extra.tower){
+    var t = wd.extra.tower, tg = new THREE.Group(), brick = tmat("facadeBrick", null, 1, 2);
+    box(tg, 1, 2.6, 3, brick, t.x + 0.5, 1.3, t.y + 1.5); box(tg, 1, 2.6, 3, brick, t.x + 3.5, 1.3, t.y + 1.5);
+    box(tg, 4, 3.2, 3, tmat("facadeBrick", null, 4, 3), t.x + 2, 4.2, t.y + 1.5);
+    box(tg, 4.2, 0.2, 3.2, mat("#efe8da"), t.x + 2, 5.9, t.y + 1.5);
+    mesh(tg, cyl(1.0, 1.1, 1.6, 8), mat("#efe8da", 0.7), t.x + 2, 6.8, t.y + 1.5);
+    mesh(tg, cyl(0.75, 0.8, 1.2, 8), mat("#efe8da", 0.7), t.x + 2, 8.2, t.y + 1.5);
+    mesh(tg, new THREE.ConeGeometry(0.75, 2.4, 8), mat("#3f5f55", 0.6), t.x + 2, 10.0, t.y + 1.5);
+    mesh(tg, sph(0.1), mat("#d4af37", 0.3), t.x + 2, 11.25, t.y + 1.5);
+    scene3.add(tg); occluders.push({ g: tg, x0: t.x, x1: t.x + 4, z0: t.y, z1: t.y + 3, a: 1 });
+  }
+
+  (cfg.roofs || []).forEach(function(r){
+    var rg = new THREE.Group(), x0 = sx + r.x, z0 = sy + r.y, H0 = th.wallH + 0.15;
+    var along = r.w >= r.h, span = along ? r.h : r.w, len = along ? r.w : r.h;
+    var rm = mesh(rg, roofPrism(span + 0.6, r.rise, len + 0.4), tmat("roof", r.color, 1, 1), x0 + r.w / 2, H0, z0 + r.h / 2);
+    if (!along) rm.rotation.y = Math.PI / 2;
+    box(rg, r.w + 0.2, 0.15, r.h + 0.2, mat(shade(r.color, -0.1)), x0 + r.w / 2, H0 - 0.05, z0 + r.h / 2, { noCast: true });
+    scene3.add(rg); roofsInside.push({ g: rg, x0: x0, x1: x0 + r.w, z0: z0, z1: z0 + r.h });
+  });
+}
+
+function addGroundAndWater(s, th){
+  var wd = state.world, map = s.map, W = wd.w, Hh = wd.h, M = 40, cfg = wd.cfg;
+  var groundM = tmat(cfg.region === "qing" ? "grass" : "grass", null, 20, 20);
+  var big = new THREE.PlaneGeometry(1, 1);
+  function plane(m, w, d, x, y, z){ var me = new THREE.Mesh(big, m); me.rotation.x = -Math.PI / 2; me.scale.set(w, d, 1); me.position.set(x, y, z); me.receiveShadow = true; scene3.add(me); }
+  var hasWater = map.some(function(r){ return r.indexOf("~") >= 0; });
+  if (hasWater){ waterTex = tex("water", cfg.sea ? "#2a5f82" : "#356f8f", 60, 60); plane(new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.35, metalness: 0.05 }), W + 2 * M, Hh + 2 * M, W / 2, -0.24, Hh / 2); }
+  function water(x, y){ return map[y][x] === "~"; }
+  plane(groundM, W + 2 * M, M, W / 2, -0.03, -M / 2);
+  if (!water(0, Hh - 1)) plane(groundM, W + 2 * M, M, W / 2, -0.03, Hh + M / 2);
+  [0, W - 1].forEach(function(col){
+    var start = 0;
+    for (var y = 1; y <= Hh; y++){
+      if (y === Hh || water(col, y) !== water(col, start)){
+        if (!water(col, start)) plane(groundM, M, y - start, col === 0 ? -M / 2 : W + M / 2, -0.03, (start + y) / 2);
+        start = y;
+      }
+    }
+  });
+}
+
+/* ---------- minimap ---------- */
+function drawMinimapBase(){
+  var wd = state.world, c = document.getElementById("mini"), map = state.scene.map;
+  c.width = wd.w * 3; c.height = wd.h * 3;
+  var g = c.getContext("2d");
+  var col = { p:"#cdbf9f", q:"#9a948c", g:"#6f8f3c", t:"#4f6f2c", "~":"#3b6e8f", H:"#6b4a3a", W:"#6b6e73", y:"#d6ccb8", X:"#8f3f2c", b:"#9a7448", m:"#9a7448" };
+  for (var y = 0; y < wd.h; y++) for (var x = 0; x < wd.w; x++){
+    var ch = map[y][x], inS = x >= wd.sx && x < wd.sx + 16 && y >= wd.sy && y < wd.sy + 12;
+    g.fillStyle = col[ch] || (WALK[ch] ? (inS ? "#e2cfa5" : "#cdbf9f") : (inS ? "#8b5e34" : "#5b4a3a"));
+    g.fillRect(x * 3, y * 3, 3, 3);
+  }
+  minimap = { base: g.getImageData(0, 0, c.width, c.height), g: g, c: c, n: 0 };
+}
+function drawMinimap(){
+  if (!minimap) return;
+  if ((minimap.n++ % 4) !== 0) return;
+  var g = minimap.g; g.putImageData(minimap.base, 0, 0);
+  g.fillStyle = "#f59e0b";
+  state.scene.npcs.forEach(function(n){ g.fillRect(n.x * 3 - 1, n.y * 3 - 1, 5, 5); });
+  g.fillStyle = "#e7e5e4"; walkers.forEach(function(w){ g.fillRect(w.px * 3, w.py * 3, 3, 3); });
+  var pl = state.player; g.fillStyle = "#dc2626"; g.beginPath(); g.arc(pl.px * 3 + 1.5, pl.py * 3 + 1.5, 3.5, 0, 7); g.fill();
+  g.strokeStyle = "#fff"; g.lineWidth = 1; g.stroke();
+}
+
+/* ---------- townspeople ---------- */
+function randomLook(region, R){
+  var keys = Object.keys(STYLES), cuts = ["coat", "gown", "long", "coat", "gown"];
+  var c = { skin: SKINS[Math.floor(R() * SKINS.length)], hairColor: HAIRS[Math.floor(R() * 5)], hairStyle: ["tied", "long", "bun", "cropped"][Math.floor(R() * 4)], cut: cuts[Math.floor(R() * cuts.length)] };
+  c.style = keys[Math.floor(R() * keys.length)];
+  if (R() < 0.6) c.style = R() < 0.5 ? "everyday" : "reserved";
+  return playerProps(region, c, c.style);
+}
+function spawnWalkers(){
+  walkers = [];
+  var wd = state.world, cfg = wd.cfg, R = rng(cfg.seed + 11), map = state.scene.map, streets = [];
+  for (var y = 0; y < wd.h; y++) for (var x = 0; x < wd.w; x++){
+    var inS = x >= wd.sx && x < wd.sx + 16 && y >= wd.sy && y < wd.sy + 12;
+    if (!inS && (map[y][x] === "p" || map[y][x] === "q")) streets.push([x, y]);
+  }
+  for (var i = 0; i < 12 && streets.length; i++){
+    var st = streets[Math.floor(R() * streets.length)];
+    var rig = buildPerson(randomLook(cfg.region, R));
+    var w = { rig: rig, x: st[0], y: st[1], px: st[0], py: st[1], path: [], moving: null, wait: R() * 3, line: cfg.lines[i % cfg.lines.length], R: rng(cfg.seed + 100 + i) };
+    rig.root.position.set(st[0] + 0.5, 0, st[1] + 0.5);
+    rig.root.traverse(function(o){ if (o.isMesh){ o.userData.walker = w; npcPick.push(o); } });
+    scene3.add(rig.root); walkers.push(w);
+  }
+}
+function walkerPath(w){
+  var R = w.R, best = null;
+  for (var tries = 0; tries < 8 && !best; tries++){
+    var tx = w.x + Math.floor((R() - 0.5) * 20), ty = w.y + Math.floor((R() - 0.5) * 20);
+    var ch = tileAt(tx, ty);
+    if (ch !== "p" && ch !== "q" && ch !== "g" && ch !== "y") continue;
+    var p = bfs(w.x, w.y, [[tx, ty]]);
+    if (p && p.length > 2 && p.length < 30) best = p;
+  }
+  return best || [];
+}
+function updateWalkers(dt){
+  var pl = state.player;
+  walkers.forEach(function(w){
+    if (w.paused){
+      var dx = pl.px - w.px, dz = pl.py - w.py;
+      w.rig.root.rotation.y += angleTo(w.rig.root.rotation.y, Math.atan2(dx, dz)) * Math.min(1, dt * 6);
+      animateRig(w.rig, false, dt); return;
+    }
+    if (!w.moving){
+      if (w.path.length) w.moving = w.path.shift();
+      else { w.wait -= dt; if (w.wait <= 0){ w.path = walkerPath(w); w.wait = 1 + w.R() * 4; } }
+    }
+    var walking = false;
+    if (w.moving){
+      walking = true;
+      var mx = w.moving[0] - w.px, mz = w.moving[1] - w.py, d = Math.sqrt(mx * mx + mz * mz), step = 1.6 * dt;
+      if (d > 0.001) w.rig.root.rotation.y += angleTo(w.rig.root.rotation.y, Math.atan2(mx, mz)) * Math.min(1, dt * 10);
+      if (d <= step){ w.px = w.x = w.moving[0]; w.py = w.y = w.moving[1]; w.moving = null; }
+      else { w.px += mx / d * step; w.py += mz / d * step; }
+    }
+    w.rig.root.position.set(w.px + 0.5, 0, w.py + 0.5);
+    animateRig(w.rig, walking, dt * 0.75);
+  });
+}
+function approachWalker(w){
+  if (state.overlay || state.talking) return;
+  w.paused = true; w.path = []; if (w.moving){ w.px = w.x = Math.round(w.px); w.py = w.y = Math.round(w.py); w.moving = null; }
+  var pl = state.player;
+  if (Math.abs(w.x - pl.x) + Math.abs(w.y - pl.y) <= 1 && !state.moving){ talkWalker(w); return; }
+  var goals = [[w.x + 1, w.y], [w.x - 1, w.y], [w.x, w.y + 1], [w.x, w.y - 1]].filter(function(g){ return walkable(g[0], g[1]); });
+  var p = bfs(pl.x, pl.y, goals);
+  if (p){ state.path = p; state.pendingTalk = null; state.pendingWalker = w; state.autoFace = true; if (!p.length) talkWalker(w); }
+  else w.paused = false;
+}
+function talkWalker(w){
+  state.pendingWalker = null; state.talking = w;
+  if (playerRig) playerRig.root.rotation.y = Math.atan2(w.px - state.player.px, w.py - state.player.py);
+  ui.innerHTML = '<div class="sheet"><h3>Passerby</h3><div class="who">Composite character, invented to show everyday life</div><p>'+esc(w.line)+'</p><div class="choices"><button class="choice leave" data-leave="1">Step away</button></div></div>';
+  ui.querySelector("[data-leave]").onclick = function(){ w.paused = false; closeUI(); };
+  shown();
+}
+
 function buildScene(){
   if (!renderer) initGL();
   resize();
   var s = state.scene, th = THEMES[s.theme];
   scene3 = new THREE.Scene();
   occluders = []; npcRigs = []; npcPick = []; waterTex = null;
-  scene3.background = new THREE.Color(th.sky);
-  scene3.fog = th.fog ? new THREE.Fog(th.sky, th.fog[0], th.fog[1]) : null;
+  var wcfg = state.world.cfg, sky = wcfg.sky || th.sky, fogR = wcfg.fog || th.fog || [20, 46];
+  scene3.background = new THREE.Color(sky);
+  scene3.fog = new THREE.Fog(sky, fogR[0], fogR[1]);
   scene3.add(new THREE.HemisphereLight("#fff4e0", "#4a3f35", s.theme === "hall" ? 1.0 : 0.9));
   var sun = new THREE.DirectionalLight("#ffe9c7", s.theme === "hall" ? 2.0 : 2.5);
   sun.position.set(2, 15, 14); sun.target.position.set(8, 0, 6);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   var sc = sun.shadow.camera; sc.left = -13; sc.right = 13; sc.top = 13; sc.bottom = -13; sc.near = 1; sc.far = 45;
   sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
-  scene3.add(sun); scene3.add(sun.target);
+  scene3.add(sun); scene3.add(sun.target); sunLight = sun;
+  addGroundAndWater(s, th);
+  buildWorld(s, th);
+  if (s.theme === "hall") buildRug(s.map);
+  drawMinimapBase();
 
   var big = new THREE.PlaneGeometry(1, 1);
-  function plane(m, sx, sz, x, y, z){ var me = new THREE.Mesh(big, m); me.rotation.x = -Math.PI/2; me.scale.set(sx, sz, 1); me.position.set(x, y, z); me.receiveShadow = true; scene3.add(me); return me; }
-  if (th.water){
-    waterTex = tex("water", s.theme === "dock" ? "#2a5f82" : "#356f8f", 70, 70);
-    plane(new THREE.MeshStandardMaterial({ map: waterTex, roughness: 0.35, metalness: 0.05 }), 140, 140, 8, -0.24, 6);
-    plane(tmat(th.ground, null, 70, 35), 140, 70, 8, -0.03, th.landTo - 35);
-  } else {
-    plane(tmat(th.ground === "grassDark" ? "grass" : th.ground, th.ground === "grassDark" ? "#4a5e2c" : null, 70, 70), 140, 140, 8, -0.03, 6);
-  }
-
-  for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) buildTile(s.map[y][x], x, y, s.theme, th, s.map);
-  if (s.theme === "hall") buildRug(s.map);
 
   s.npcs.forEach(function(n){
     var rig = buildPerson(npcProps(n));
     rig.root.position.set(n.x + 0.5, 0, n.y + 0.5);
-    rig.root.rotation.y = n.y > ROWS/2 ? Math.PI : 0;
+    rig.root.rotation.y = (n.y - state.world.sy) > 6 ? Math.PI : 0;
     rig.root.traverse(function(o){ if (o.isMesh){ o.userData.npc = n; npcPick.push(o); } });
     rig.q = questionSprite(); rig.q.position.set(0, 2.0, 0); rig.root.add(rig.q);
     rig.label = textSprite(n.name.split(" ").slice(-1)[0], "rgba(28,25,23,.85)", "#ffffff", 256); rig.label.position.set(0, 2.4, 0); rig.root.add(rig.label);
@@ -1347,6 +1806,7 @@ function buildScene(){
   box(clickX, 0.5, 0.03, 0.08, "#dc2626", 0, 0.03, 0, { noCast:true, ry: -Math.PI/4 });
   clickX.visible = false; clickX.userData.t = 0; scene3.add(clickX);
 
+  spawnWalkers();
   camTarget.set(state.player.x + 0.5, 0.6, state.player.y + 0.5);
   camYaw = camYawGoal = s.camYaw || 0;
 }
@@ -1368,7 +1828,8 @@ function windowOnSouth(g, cx, cz, y, w, h, glass){
   box(g, w + 0.18, 0.06, 0.14, mat("#d6cbb5"), cx, y - h/2 - 0.06, cz + 0.56, { noCast:true });
 }
 
-function buildTile(ch, x, y, theme, th, map){
+function buildTile(ch, x, y, theme, th, map, ly){
+  if (ly == null) ly = y;
   var cx = x + 0.5, cz = y + 0.5, H = th.wallH, g;
   function wallGroup(m, h, rx){
     g = new THREE.Group();
@@ -1422,7 +1883,7 @@ function buildTile(ch, x, y, theme, th, map){
       wallGroup(["plaster", shade("#d9c8a6", ((hashStr("b" + Math.floor(x/3)) % 7) - 3) * 0.015)], H);
       box(g, 1.02, 0.5, 1.02, tmat("stoneBlocks", "#a39a8c", 1, 0.5), cx, 0.25, cz);
       box(g, 1.04, 0.12, 1.04, mat("#efe6d2"), cx, H - 0.06, cz);
-      if (y === 1){
+      if (ly === 1){
         var rf = mesh(g, roofPrism(2.4, 1.3, 1.02), tmat("roof", "#55545d", 1, 1), cx, H, cz - 0.5);
         if (x % 3 === 1) box(g, 0.28, 0.9, 0.28, tmat("stoneBlocks", "#8c5a40", 1, 1), cx + 0.15, H + 1.0, cz - 0.6);
         if (ch !== "d") windowOnSouth(g, cx, cz, 1.05, 0.4, 0.6);
@@ -1457,7 +1918,7 @@ function buildTile(ch, x, y, theme, th, map){
     if (ch === "h" || ch === "d"){
       wallGroup(["plaster", shade("#cbbd9f", ((hashStr("p" + Math.floor(x/4)) % 7) - 3) * 0.02)], H);
       box(g, 1.02, 0.45, 1.02, tmat("stoneBlocks", "#8f877c", 1, 0.5), cx, 0.22, cz);
-      if (y === 1){
+      if (ly === 1){
         mesh(g, roofPrism(2.4, 1.2, 1.02), tmat("roof", "#8a3b2a", 1, 1), cx, H, cz - 0.5);
         if (ch === "h" && x % 2 === 0) windowOnSouth(g, cx, cz, 1.7, 0.42, 0.66);
       }
@@ -1499,7 +1960,7 @@ function buildTile(ch, x, y, theme, th, map){
 
   if (theme === "court"){
     if (ch === "R"){
-      var h = (y === 5) ? 2.2 : H;
+      var h = (ly === 5) ? 2.2 : H;
       wallGroup(["lacquer", "#8b1e1e"], h);
       box(g, 1.02, 0.3, 1.02, tmat("stoneBlocks", "#8a8580", 1, 0.3), cx, 0.15, cz);
       box(g, 1.04, 0.16, 1.04, mat("#14532d", 0.7), cx, h - 0.2, cz);
@@ -1579,7 +2040,9 @@ function loop(t){
       if (d <= step){
         pl.px = pl.x = tx; pl.py = pl.y = ty; state.moving = null;
         if (!state.path.length && state.pendingTalk){ var n = state.pendingTalk; state.pendingTalk = null; facePlayerTo(n); talkTo(n); }
+        else if (!state.path.length && state.pendingWalker){ talkWalker(state.pendingWalker); }
       } else { pl.px += dx/d*step; pl.py += dy/d*step; }
+      if (d > 0.001) state.moveDir = [dx / d, dy / d];
     }
     if (scene3 && playerRig) frame(t, dt, walking);
   }
@@ -1607,18 +2070,35 @@ function frame(t, dt, walking){
 
   if (clickX.visible){ clickX.userData.t += dt; var k = 1 - clickX.userData.t / 0.6; if (k <= 0) clickX.visible = false; else clickX.scale.setScalar(0.6 + k * 0.4); }
 
-  camYaw += angleTo(camYaw, camYawGoal) * (1 - Math.exp(-dt * 10));
+  updateWalkers(dt);
+  var fp = !!state.fp;
+  playerRig.root.visible = !fp;
+  if (fp && state.autoFace && walking && state.moveDir) camYawGoal = Math.atan2(-state.moveDir[0], -state.moveDir[1]);
+  camYaw += angleTo(camYaw, camYawGoal) * (1 - Math.exp(-dt * (fp ? 6 : 10)));
   camDist += (camDistGoal - camDist) * (1 - Math.exp(-dt * 8));
   camTarget.lerp(new THREE.Vector3(pl.px + 0.5, 0.6, pl.py + 0.5), 1 - Math.exp(-dt * 7));
-  var cp = Math.cos(camPitch) * camDist;
-  camera.position.set(camTarget.x + Math.sin(camYaw) * cp, camTarget.y + Math.sin(camPitch) * camDist, camTarget.z + Math.cos(camYaw) * cp);
-  camera.lookAt(camTarget.x - Math.sin(camYaw) * 1.2, camTarget.y, camTarget.z - Math.cos(camYaw) * 1.2);
+  var wantFov = fp ? 68 : 40;
+  if (Math.abs(camera.fov - wantFov) > 0.1){ camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 8); camera.near = fp ? 0.05 : 0.1; camera.updateProjectionMatrix(); }
+  if (fp){
+    var fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), bob = walking ? Math.sin(playerRig.phase * 2) * 0.02 : 0;
+    var ex = pl.px + 0.5 + fx * 0.12, ez = pl.py + 0.5 + fz * 0.12, ey = 1.3 + bob;
+    camera.position.set(ex, ey, ez);
+    camera.lookAt(ex + fx * Math.cos(fpPitch), ey + Math.sin(fpPitch), ez + fz * Math.cos(fpPitch));
+  } else {
+    var cp = Math.cos(camPitch) * camDist;
+    camera.position.set(camTarget.x + Math.sin(camYaw) * cp, camTarget.y + Math.sin(camPitch) * camDist, camTarget.z + Math.cos(camYaw) * cp);
+    camera.lookAt(camTarget.x - Math.sin(camYaw) * 1.2, camTarget.y, camTarget.z - Math.cos(camYaw) * 1.2);
+  }
+  if (sunLight){ sunLight.position.set(camTarget.x - 6, 16, camTarget.z + 8); sunLight.target.position.set(camTarget.x, 0, camTarget.z); }
+  roofsInside.forEach(function(r){ r.g.visible = !(pl.px + 0.5 > r.x0 && pl.px + 0.5 < r.x1 && pl.py + 0.5 > r.z0 && pl.py + 0.5 < r.z1); });
+  drawMinimap();
 
   var cdx = Math.sin(camYaw), cdz = Math.cos(camYaw);
   occluders.forEach(function(o){
-    var v = (o.x - camTarget.x) * cdx + (o.z - camTarget.z) * cdz;
-    var side = Math.abs((o.x - camTarget.x) * cdz - (o.z - camTarget.z) * cdx);
-    var goal = (v > 0.6 && side < 4.5) ? 0.1 : 1;
+    var ox = o.x0 != null ? Math.max(o.x0, Math.min(o.x1, camTarget.x)) : o.x, oz = o.z0 != null ? Math.max(o.z0, Math.min(o.z1, camTarget.z)) : o.z;
+    var v = (ox - camTarget.x) * cdx + (oz - camTarget.z) * cdz;
+    var side = Math.abs((ox - camTarget.x) * cdz - (oz - camTarget.z) * cdx);
+    var goal = (!fp && v > 0.6 && v < 9 && side < 4.5) ? 0.1 : 1;
     if (Math.abs(goal - o.a) > 0.005){
       o.a += (goal - o.a) * Math.min(1, dt * 8);
       o.g.scale.y = o.a;
@@ -1644,7 +2124,7 @@ function goTo(x, y){
   if (!walkable(x, y)) return;
   var path = bfs(pl.x, pl.y, [[x, y]]);
   if (path){
-    state.path = path; state.pendingTalk = null;
+    state.path = path; state.pendingTalk = null; state.pendingWalker = null; state.autoFace = true;
     clickX.position.set(x + 0.5, 0, y + 0.5); clickX.visible = true; clickX.userData.t = 0;
   }
 }
@@ -1655,25 +2135,53 @@ function pick(e){
   var ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
   var hits = raycaster.intersectObjects(npcPick, false);
-  if (hits.length){ var n = hits[0].object.userData.npc; goTo(n.x, n.y); return; }
+  if (hits.length){
+    var ud = hits[0].object.userData;
+    if (ud.walker){ approachWalker(ud.walker); return; }
+    goTo(ud.npc.x, ud.npc.y); return;
+  }
   var p = new THREE.Vector3();
   if (raycaster.ray.intersectPlane(groundPlane, p)) goTo(Math.floor(p.x), Math.floor(p.z));
 }
 
 var down = null;
-cv.addEventListener("pointerdown", function(e){ down = { x:e.clientX, y:e.clientY, yaw:camYawGoal, moved:false }; });
+var fpPitch = -0.08;
+cv.addEventListener("pointerdown", function(e){ down = { x:e.clientX, y:e.clientY, yaw:camYawGoal, pitch:fpPitch, moved:false }; });
 cv.addEventListener("pointermove", function(e){
   if (!down) return;
   var dx = e.clientX - down.x;
   if (Math.abs(dx) > 8 || Math.abs(e.clientY - down.y) > 8) down.moved = true;
-  if (down.moved && Math.abs(dx) > Math.abs(e.clientY - down.y)){ camYawGoal = down.yaw - dx * 0.012; camYaw = camYawGoal; }
+  var dy = e.clientY - down.y;
+  if (down.moved && Math.abs(dx) > Math.abs(dy)){ camYawGoal = down.yaw - dx * (state.fp ? 0.008 : 0.012); camYaw = camYawGoal; state.autoFace = false; }
+  else if (down.moved && state.fp){ fpPitch = Math.max(-0.9, Math.min(0.7, down.pitch - dy * 0.006)); }
 });
 cv.addEventListener("pointerup", function(e){ if (down && !down.moved) pick(e); down = null; });
 cv.addEventListener("pointercancel", function(){ down = null; });
-cv.addEventListener("wheel", function(e){ e.preventDefault(); camDistGoal = Math.max(6, Math.min(20, camDistGoal + (e.deltaY > 0 ? 1 : -1))); }, { passive:false });
+var wheelLock = 0;
+cv.addEventListener("wheel", function(e){ e.preventDefault(); var now = Date.now(); if (now - wheelLock < 120) return; wheelLock = now; zoomCam(e.deltaY > 0 ? 1 : -1); }, { passive:false });
 
 function rotateCam(dir){ camYawGoal += dir * Math.PI / 4; }
-function zoomCam(dir){ camDistGoal = Math.max(6, Math.min(20, camDistGoal + dir * 2.5)); }
+function zoomCam(dir){
+  if (dir < 0 && !state.fp && camDistGoal <= 6.01){ enterFP(); return; }
+  if (dir > 0 && state.fp){ exitFP(); return; }
+  camDistGoal = Math.max(6, Math.min(20, camDistGoal + dir * 2.5));
+}
+function enterFP(){
+  state.fp = true; fpPitch = -0.08; state.autoFace = false;
+  if (playerRig){ camYawGoal = playerRig.root.rotation.y + Math.PI; }
+  document.getElementById("zIn").classList.add("on");
+  hint.style.display = ""; hint.textContent = "First-person view. Drag to look around, tap the ground to walk, zoom out to leave.";
+}
+function exitFP(){
+  state.fp = false; camDistGoal = 6;
+  document.getElementById("zIn").classList.remove("on");
+  hint.textContent = state.scene.blurb;
+}
+document.getElementById("mini").addEventListener("click", function(e){
+  if (!state.world) return;
+  var r = this.getBoundingClientRect();
+  goTo(Math.floor((e.clientX - r.left) / r.width * state.world.w), Math.floor((e.clientY - r.top) / r.height * state.world.h));
+});
 document.getElementById("rotL").onclick = function(){ rotateCam(-1); };
 document.getElementById("rotR").onclick = function(){ rotateCam(1); };
 document.getElementById("zIn").onclick = function(){ zoomCam(-1); };
@@ -1697,6 +2205,7 @@ document.addEventListener("keydown", function(e){
     var from = state.path.length ? state.path[state.path.length - 1] : (state.moving || [pl.x, pl.y]);
     if (state.path.length >= 2) return;
     var nx = from[0] + gx, ny = from[1] + gz, n = npcAt(nx, ny);
+    state.autoFace = false;
     if (n){
       if (state.moving || state.path.length) state.pendingTalk = n;
       else { facePlayerTo(n); talkTo(n); }
