@@ -1552,7 +1552,7 @@ function buildWorld(s, th){
   for (var y = 0; y < Hh; y++) for (var x = 0; x < W; x++){
     var ch = map[y][x];
     if (inStamp(x, y)){ buildTile(ch, x, y, s.theme, th, map, y - sy); continue; }
-    if (ch === "p" || ch === "X" || ch === "M") addInst("street", streetM, x, y);
+    if (ch === "p" || ch === "X" || ch === "M" || (ch === "H" && wd.extra.source === "data")) addInst("street", streetM, x, y); /* paving shows in the slivers between real outlines */
     if (ch === "Y"){ addInst("grass", grassM, x, y); addInst("ywall", null, x, y); }
     else if (ch === "q") addInst("quay", quayM, x, y);
     else if (ch === "g" || ch === "t") addInst("grass", grassM, x, y);
@@ -1593,7 +1593,15 @@ function buildWorld(s, th){
     trunk.castShadow = leaf.castShadow = true; trunk.receiveShadow = leaf.receiveShadow = true; scene3.add(trunk); scene3.add(leaf);
   }
 
+  var dataCity = wd.extra.source === "data";
   wd.buildings.forEach(function(b){
+    if (dataCity && !b.church){
+      var hg = b.kind === "gate" ? buildGate(b) : buildHouse(b, map);
+      var hlm = (wd.extra.landmarks || []).filter(function(l){ return l.b === b; })[0];
+      if (hlm) hg.traverse(function(o){ if (o.isMesh){ o.userData.landmark = hlm; npcPick.push(o); } });
+      scene3.add(hg); occluders.push({ g: hg, x0: b.x, x1: b.x + b.w, z0: b.y, z1: b.y + b.h, a: 1 });
+      return;
+    }
     if (b.church){
       var cg = buildChurch(b.church);
       var clm = (wd.extra.landmarks || []).filter(function(l){ return l.b === b; })[0];
@@ -1788,7 +1796,7 @@ function talkWalker(w){
 /* Only cities whose 1776 records are good enough are listed. Checked Dec 2026:
    Paris, Île de la Cité: hundreds of dated buildings and streets. Plymouth: none. Beijing: 20th-century only. */
 var GEO = {
-  paris: { lat: 48.85316, lon: 2.34835, year: 1776, tileM: 4, w: 120, h: 90, floors: [3, 5], baked: "data/paris-1776.json" }
+  paris: { lat: 48.85316, lon: 2.34835, year: 1776, tileM: 4, w: 120, h: 90, floors: [2, 4], baked: "data/paris-1776.json" }
 };
 var OHM_URL = "https://overpass-api.openhistoricalmap.org/api/interpreter";
 var WD_URL = "https://query.wikidata.org/sparql";
@@ -1891,7 +1899,7 @@ function generateFromGeo(id, cfg, S, geo){
   }
   function stroke(pts, width, ch, ni){
     var r = Math.max(0.75, width / 2), lastC = null;
-    function mark(xx, yy){ if (ok(xx, yy)){ g[yy][xx] = ch; if (ni != null && (nameGrid[yy * W + xx] < 0 || width >= 2)) nameGrid[yy * W + xx] = ni; } }
+    function mark(xx, yy){ if (ok(xx, yy) && (g[yy][xx] !== "H" || ch === "~")){ g[yy][xx] = ch; if (ni != null && (nameGrid[yy * W + xx] < 0 || width >= 2)) nameGrid[yy * W + xx] = ni; } }
     for (var i = 0; i < pts.length - 1; i++){
       var a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(len * 2));
       for (var k = 0; k <= n; k++){
@@ -1900,7 +1908,7 @@ function generateFromGeo(id, cfg, S, geo){
         if (lastC && cc[0] !== lastC[0] && cc[1] !== lastC[1]) mark(cc[0], lastC[1]); /* no corner-only joins */
         lastC = cc; mark(cc[0], cc[1]);
         for (var yy = Math.floor(cy - r); yy <= Math.floor(cy + r); yy++) for (var xx = Math.floor(cx - r); xx <= Math.floor(cx + r); xx++)
-          if (ok(xx, yy) && (xx + 0.5 - cx) * (xx + 0.5 - cx) + (yy + 0.5 - cy) * (yy + 0.5 - cy) <= r * r + 0.3){ g[yy][xx] = ch; if (ni != null && (nameGrid[yy * W + xx] < 0 || width >= 2)) nameGrid[yy * W + xx] = ni; }
+          if ((xx + 0.5 - cx) * (xx + 0.5 - cx) + (yy + 0.5 - cy) * (yy + 0.5 - cy) <= r * r + 0.3) mark(xx, yy);
       }
     }
   }
@@ -1915,6 +1923,41 @@ function generateFromGeo(id, cfg, S, geo){
   });
   if (!hasWaterArea) riverLines.forEach(function(pts){ stroke(pts, 18, "~"); });
   ways.forEach(function(w){ if (w.t.island) polyCells(w.pts).forEach(function(c){ set(c[0], c[1], "U"); }); });
+  /* buildings first, from their recorded outlines: streets then run in the gaps between them */
+  function obbOf(P){
+    var mx = 0, my = 0; P.forEach(function(q){ mx += q[0]; my += q[1]; }); mx /= P.length; my /= P.length;
+    var sxx = 0, syy = 0, sxy = 0;
+    P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; });
+    var an = 0.5 * Math.atan2(2 * sxy, sxx - syy), ax = Math.cos(an), ay = Math.sin(an);
+    if (ax < 0){ ax = -ax; ay = -ay; }
+    var a0 = 1e9, a1 = -1e9, p0 = 1e9, p1 = -1e9;
+    P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my, u = dx * ax + dy * ay, v = -dx * ay + dy * ax; a0 = Math.min(a0, u); a1 = Math.max(a1, u); p0 = Math.min(p0, v); p1 = Math.max(p1, v); });
+    return { cx: mx + ax * (a0 + a1) / 2 - ay * (p0 + p1) / 2, cz: my + ay * (a0 + a1) / 2 + ax * (p0 + p1) / 2, len: a1 - a0, wid: p1 - p0, ang: Math.atan2(ay, ax) };
+  }
+  var CHURCH_NAME = /^(É|E)glise|^Chapelle|^Saint[ -]|^Sainte[ -]|^St[ .-]/i;
+  ways.forEach(function(w){
+    var t = w.t; if (!t.building || w.pts.length < 4) return;
+    var cells = polyCells(w.pts).filter(function(c){ return g[c[1]][c[0]] !== "~"; });
+    if (!cells.length) return;
+    var P = w.pts.slice(0, w.pts.length - 1), ob = obbOf(P), nm = t.name || "";
+    var isChurch = (t.amenity === "place_of_worship" || /^(church|cathedral|chapel)$/.test(t.building) || (CHURCH_NAME.test(nm) && !/H[oô]pital|Chapitre/i.test(nm))) && cells.length >= 6;
+    var bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+    cells.forEach(function(c){ g[c[1]][c[0]] = "H"; bx0 = Math.min(bx0, c[0]); by0 = Math.min(by0, c[1]); bx1 = Math.max(bx1, c[0]); by1 = Math.max(by1, c[1]); });
+    var b = { x: bx0, y: by0, w: bx1 - bx0 + 1, h: by1 - by0 + 1, tone: R(), name: nm || null, cells: cells, poly: P, obb: ob };
+    if (isChurch){
+      b.floors = 3;
+      b.church = { cx: ob.cx, cz: ob.cz, len: ob.len, wid: ob.wid, ang: ob.ang, big: ob.len >= 18 };
+    } else {
+      var levels = parseInt(t["building:levels"], 10), hm = parseFloat(t.height);
+      /* Paris houses of the 1700s: a shop floor plus three or four floors, then an attic in the roof */
+      b.floors = levels > 0 ? Math.max(1, Math.min(7, levels - 1)) : hm > 0 ? Math.max(1, Math.min(8, Math.round((hm - 4.5) / 3.2))) : (R() < 0.55 ? 3 : R() < 0.7 ? 4 : 2);
+      b.kind = t.historic === "city_gate" || /Ch[aâ]telet/i.test(nm) ? "gate"
+        : t.amenity === "social_facility" || /H[oô]pital|Hôtel-Dieu/i.test(nm) ? "hospital"
+        : /Chapitre|Hôtel |Palais/i.test(nm) || cells.length >= 22 ? "stone" : "house";
+    }
+    buildings.push(b); nBuild++;
+    if (nm) w.lm = { name: t["name:en"] || nm, tags: t, bs: [b] };
+  });
   ways.forEach(function(w){
     var t = w.t; if (!t.highway) return;
     var wdth = /primary|secondary|trunk/.test(t.highway) ? 3 : /tertiary|residential|unclassified|living_street|road/.test(t.highway) ? 2 : 1;
@@ -1922,64 +1965,6 @@ function generateFromGeo(id, cfg, S, geo){
     var ni = null;
     if (t.name){ ni = names.indexOf(t.name); if (ni < 0){ names.push(t.name); ni = names.length - 1; } }
     stroke(w.pts, wdth, bridge ? "q" : "p", ni); nStreets++;
-  });
-  ways.forEach(function(w){
-    var t = w.t; if (!t.building || w.pts.length < 4) return;
-    var cells = polyCells(w.pts).filter(function(c){ return g[c[1]][c[0]] === "U"; });
-    if (!cells.length) return;
-    var isChurch = (t.amenity === "place_of_worship" || /^(church|cathedral|chapel)$/.test(t.building)) && cells.length >= 9;
-    if (isChurch){
-      /* churches get a real church model, aligned to the footprint's long axis */
-      var P = w.pts.slice(0, w.pts.length - 1), mx = 0, my = 0;
-      P.forEach(function(q){ mx += q[0]; my += q[1]; }); mx /= P.length; my /= P.length;
-      var sxx = 0, syy = 0, sxy = 0;
-      P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; });
-      var an = 0.5 * Math.atan2(2 * sxy, sxx - syy), ax = Math.cos(an), ay = Math.sin(an);
-      if (ax < 0){ ax = -ax; ay = -ay; } /* churches face west, altar to the east */
-      var a0 = 1e9, a1 = -1e9, p0 = 1e9, p1 = -1e9;
-      P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my, u = dx * ax + dy * ay, v = -dx * ay + dy * ax; a0 = Math.min(a0, u); a1 = Math.max(a1, u); p0 = Math.min(p0, v); p1 = Math.max(p1, v); });
-      var ccx = mx + ax * (a0 + a1) / 2 - ay * (p0 + p1) / 2, ccz = my + ay * (a0 + a1) / 2 + ax * (p0 + p1) / 2;
-      var bx0 = W, by0 = H, bx1 = 0, by1 = 0;
-      cells.forEach(function(c){ g[c[1]][c[0]] = "H"; bx0 = Math.min(bx0, c[0]); by0 = Math.min(by0, c[1]); bx1 = Math.max(bx1, c[0]); by1 = Math.max(by1, c[1]); });
-      var len = a1 - a0, wid = p1 - p0;
-      var cb = { x: bx0, y: by0, w: bx1 - bx0 + 1, h: by1 - by0 + 1, floors: 3, tone: 0.5, name: t.name || "church",
-        church: { cx: ccx + 0.5, cz: ccz + 0.5, len: len, wid: wid, ang: Math.atan2(ay, ax), big: len >= 18 }, cells: cells };
-      buildings.push(cb); nBuild++;
-      if (t.name){ w.lm = { name: t["name:en"] || t.name, tags: t, bs: [cb] }; }
-      return;
-    }
-    var byRow = {};
-    cells.forEach(function(c){ (byRow[c[1]] = byRow[c[1]] || []).push(c[0]); });
-    var rects = [];
-    Object.keys(byRow).map(Number).sort(function(a, b){ return a - b; }).forEach(function(yy){
-      var xs = byRow[yy].sort(function(a, b){ return a - b; }), runs = [], s = xs[0], p = xs[0];
-      for (var i = 1; i <= xs.length; i++){ if (i === xs.length || xs[i] !== p + 1){ runs.push([s, p]); s = xs[i]; } p = xs[i]; }
-      runs.forEach(function(rn){
-        var m = rects.filter(function(r){ return r.x0 === rn[0] && r.x1 === rn[1] && r.y1 === yy - 1; })[0];
-        if (m) m.y1 = yy; else rects.push({ x0: rn[0], x1: rn[1], y0: yy, y1: yy });
-      });
-    });
-    if (t.name && rects.length){
-      var big = rects.reduce(function(a, r){ return (r.x1 - r.x0) * (r.y1 - r.y0) > (a.x1 - a.x0) * (a.y1 - a.y0) ? r : a; });
-      w.lm = { name: t["name:en"] || t.name, tags: t, rect: big, bs: [] };
-    }
-    var levels = parseInt(t["building:levels"], 10);
-    var hm = parseFloat(t.height);
-    var floors = levels > 0 ? Math.min(7, levels) : hm > 0 ? Math.max(1, Math.min(10, Math.round(hm / 3.6))) : G.floors[0] + Math.floor(R() * (G.floors[1] - G.floors[0] + 1));
-    rects.forEach(function(r){
-      for (var yy = r.y0; yy <= r.y1; yy++) for (var xx = r.x0; xx <= r.x1; xx++) g[yy][xx] = "H";
-      var b = { x: r.x0, y: r.y0, w: r.x1 - r.x0 + 1, h: r.y1 - r.y0 + 1, floors: floors, tone: R(), name: t.name || null };
-      var ns = [["s", 0, b.h], ["n", 0, -1], ["e", b.w, 0], ["w", -1, 0]];
-      b.facing = "s";
-      for (var k = 0; k < ns.length; k++){
-        var tx = ns[k][0] === "e" ? b.x + b.w : ns[k][0] === "w" ? b.x - 1 : b.x + Math.floor(b.w / 2);
-        var ty = ns[k][0] === "s" ? b.y + b.h : ns[k][0] === "n" ? b.y - 1 : b.y + Math.floor(b.h / 2);
-        if (ok(tx, ty) && (g[ty][tx] === "p" || g[ty][tx] === "q")){ b.facing = ns[k][0]; break; }
-      }
-      buildings.push(b);
-      if (w.lm){ w.lm.bs.push(b); b.name = w.lm.name; }
-    });
-    nBuild++;
   });
   if (nStreets < 6) return null;
   extra.counts = { streets: nStreets, buildings: nBuild };
@@ -2005,8 +1990,19 @@ function generateFromGeo(id, cfg, S, geo){
     if ((ch === "p" || ch === "q") && !(c[0] >= sx - 3 && c[0] <= sx + 18 && c[1] >= sy - 3 && c[1] <= sy + 14)){ hit = c; break; }
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var nx = c[0] + d[0], ny = c[1] + d[1], k = ny * W + nx; if (ok(nx, ny) && !seen[k] && g[ny][nx] !== "~"){ seen[k] = 1; prev[k] = c[1] * W + c[0]; q.push([nx, ny]); } });
   }
-  if (hit){ var k2 = hit[1] * W + hit[0]; while (k2 !== -1 && k2 != null){ var hx = k2 % W, hy = Math.floor(k2 / W); if (g[hy][hx] !== "p" && g[hy][hx] !== "q"){ g[hy][hx] = "p"; buildings = buildings.filter(function(b){ return b.church || !(hx >= b.x && hx < b.x + b.w && hy >= b.y && hy < b.y + b.h); }); } k2 = prev[k2]; } }
-  for (var by = 0; by < H; by++) for (var bx = 0; bx < W; bx++) if (g[by][bx] === "H" && !buildings.some(function(b){ return bx >= b.x && bx < b.x + b.w && by >= b.y && by < b.y + b.h; })) g[by][bx] = "U";
+  if (hit){ var k2 = hit[1] * W + hit[0]; while (k2 !== -1 && k2 != null){ var hx = k2 % W, hy = Math.floor(k2 / W); if (g[hy][hx] !== "p" && g[hy][hx] !== "q"){ g[hy][hx] = "p"; buildings.forEach(function(b){ if (b.cells && b.cells.some(function(c){ return c[0] === hx && c[1] === hy; })) b.carved = (b.carved || 0) + 1; }); } k2 = prev[k2]; } }
+  /* the scene's own row of buildings along the north of the square becomes ordinary houses of the street */
+  if (S.map[0] && /^[hwd]+$/.test(S.map[0])){
+    var lots = [3, 4, 3, 3, 3], lx = sx;
+    lots.forEach(function(lw){
+      for (var yy3 = sy; yy3 < sy + 2; yy3++) for (var xx3 = lx; xx3 < lx + lw; xx3++) g[yy3][xx3] = "H";
+      buildings.push({ x: lx, y: sy, w: lw, h: 2, floors: 3 + (R() < 0.5 ? 1 : 0), tone: R(), facing: "s", kind: "house" });
+      lx += lw;
+    });
+  }
+  var covered = new Uint8Array(W * H);
+  buildings.forEach(function(b){ if (b.cells) b.cells.forEach(function(c){ covered[c[1] * W + c[0]] = 1; }); else for (var yy = b.y; yy < b.y + b.h; yy++) for (var xx = b.x; xx < b.x + b.w; xx++) covered[yy * W + xx] = 1; });
+  for (var by = 0; by < H; by++) for (var bx = 0; bx < W; bx++) if (g[by][bx] === "H" && !covered[by * W + bx]) g[by][bx] = "U";
 
   var before = buildings.length;
   fillFrontage({ g: g, W: W, H: H, R: R, cfg: Object.assign({}, cfg, { floors: G.floors }), buildings: buildings });
@@ -2022,10 +2018,10 @@ function generateFromGeo(id, cfg, S, geo){
     if (!alive.length) return;
     used[w.lm.name] = 1;
     var b = alive.reduce(function(a, c){ return c.w * c.h > a.w * a.h ? c : a; }), t = w.lm.tags, s0 = yearOf(t.start_date), e0 = yearOf(t.end_date); s0 = yearOf(t.start_date), e0 = yearOf(t.end_date);
-    var kind = t.amenity === "place_of_worship" || t.building === "church" ? "A church" : t.amenity === "social_facility" ? "A charitable institution" : t.building && t.building !== "yes" ? "A " + t.building.replace(/_/g, " ") : "A building";
+    var kind = b.church ? "A church" : b.kind === "gate" ? "A fortified gate" : t.amenity === "place_of_worship" || t.building === "church" ? "A church" : t.amenity === "social_facility" ? "A charitable institution" : t.building && t.building !== "yes" ? "A " + t.building.replace(/_/g, " ") : "A building";
     var fact = kind + " recorded here from " + (s0 < 0 ? (-s0) + " BCE" : s0) + (e0 != null ? " until " + e0 + ", so in " + year + " it had " + (e0 - year) + " year" + (e0 - year === 1 ? "" : "s") + " left" : ", and still standing today") + ".";
     b.lmName = w.lm.name;
-    extra.landmarks.push({ name: w.lm.name, x: b.church ? b.church.cx : b.x + b.w / 2, y: b.church ? b.church.cz : b.y + b.h / 2, h: b.church ? (b.church.big ? 25 : 12) : b.floors * 1.15 + 1.6, b: b, fact: fact,
+    extra.landmarks.push({ name: w.lm.name, x: b.obb ? b.obb.cx : b.x + b.w / 2, y: b.obb ? b.obb.cz : b.y + b.h / 2, h: b.church ? (b.church.big ? 25 : 12) : b.kind === "gate" ? 9 : b.floors * 1.15 + 1.4 + 3, b: b, fact: fact,
       src: "OpenHistoricalMap" + (t.wikipedia ? " · Wikipedia: " + t.wikipedia.replace(/^\w+:/, "") : "") });
   });
 
@@ -2083,14 +2079,8 @@ function joinStreets(g, W, H, buildings, ox, oy){
     for (var k3 = hit; k3 >= 0; k3 = prev[k3]){
       var cx = k3 % W, cy = Math.floor(k3 / W);
       if (g[cy][cx] === "H"){
-        for (var bi = buildings.length - 1; bi >= 0; bi--){
-          var bd = buildings[bi];
-          if (bd.cells) continue; /* modelled churches keep their footprint */
-          if (cx >= bd.x && cx < bd.x + bd.w && cy >= bd.y && cy < bd.y + bd.h){
-            for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (g[yy][xx] === "H") g[yy][xx] = "U";
-            buildings.splice(bi, 1); opened++;
-          }
-        }
+        var ob2 = buildings[owner[k3]];
+        if (ob2){ ob2.carved = (ob2.carved || 0) + 1; opened++; }
         g[cy][cx] = "p";
       }
     }
@@ -2178,6 +2168,241 @@ function buildChurch(c){
     box(g, 0.08, 1.7, 0.8, dark, x0 - 0.03, 0.85, 0, { noCast: true });
     for (var wx = x0 + tD + 0.8; wx < ce - 0.3; wx += 1.4){ slit(wx, wh * 0.6, cw / 2 + 0.02, 0.35, 1.6, true); slit(wx, wh * 0.6, -cw / 2 - 0.02, 0.35, 1.6, true); }
   }
+  return root;
+}
+
+
+/* ---------- Paris houses, 1776 ----------
+   Built from each recorded footprint. Sources for the look: the 1607 and 1667 Paris edicts made owners
+   plaster over timber frames against fire, so street fronts were lime-and-plaster in pale buff and grey;
+   most ordinary houses had a shop at street level and three or four floors above, then an attic with dormers;
+   roofs were flat clay tile or slate, with tall plastered chimney stacks on the party walls. */
+var HOUSE_PLASTER = ["#e7dcc5", "#dcccaf", "#e9dfcc", "#d6c6a8", "#efe6d4", "#d9c39f", "#cfc4b2"];
+var houseTexCache = {};
+function houseTex(kind, color, variant){
+  var key = kind + "|" + color + "|" + variant;
+  if (houseTexCache[key]) return houseTexCache[key];
+  var c = document.createElement("canvas"); c.width = 128; c.height = 128;
+  var g = c.getContext("2d"), R = rng(color.length * 31 + variant * 7 + kind.length);
+  g.fillStyle = color; g.fillRect(0, 0, 128, 128);
+  for (var i = 0; i < 260; i++){ g.fillStyle = "rgba(" + (R() < 0.5 ? "60,45,30" : "255,250,240") + "," + (0.03 + R() * 0.05) + ")"; g.fillRect(R() * 128, R() * 128, 2 + R() * 6, 1 + R() * 4); }
+  function win(x, y, w, h, panesX, panesY, frame){
+    g.fillStyle = frame; g.fillRect(x - 5, y - 5, w + 10, h + 9);
+    g.fillStyle = "#2a3341"; g.fillRect(x, y, w, h);
+    var grd = g.createLinearGradient(x, y, x + w, y + h); grd.addColorStop(0, "rgba(170,190,210,.35)"); grd.addColorStop(1, "rgba(20,25,35,0)");
+    g.fillStyle = grd; g.fillRect(x, y, w, h);
+    g.fillStyle = "#e9e4d8";
+    for (var px = 1; px < panesX; px++) g.fillRect(x + px * w / panesX - 1.5, y, 3, h);
+    for (var py = 1; py < panesY; py++) g.fillRect(x, y + py * h / panesY - 1.5, w, 3);
+    g.fillRect(x, y, w, 3); g.fillRect(x, y + h - 3, w, 3); g.fillRect(x, y, 3, h); g.fillRect(x + w - 3, y, 3, h);
+  }
+  if (kind === "upper"){
+    /* one bay of one floor: tall casement window with small panes, a sill band below */
+    g.fillStyle = "rgba(0,0,0,.10)"; g.fillRect(0, 118, 128, 10);
+    g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(0, 116, 128, 2);
+    win(40, 22, 48, 82, 2, 4, shade(color, -0.12));
+    if (variant % 3 === 1){ g.strokeStyle = "#26231f"; g.lineWidth = 2; g.strokeRect(36, 86, 56, 16); for (var k = 40; k < 92; k += 6){ g.beginPath(); g.moveTo(k, 86); g.lineTo(k, 102); g.stroke(); } }
+    if (variant % 3 === 2){ g.fillStyle = shade(color, -0.2); g.fillRect(34, 12, 60, 6); }
+  } else if (kind === "shop"){
+    /* street level: a shopfront under a wooden lintel, with shutters, or an arched carriage door */
+    g.fillStyle = shade(color, -0.08); g.fillRect(0, 0, 128, 128);
+    g.fillStyle = "rgba(0,0,0,.18)"; for (var j = 0; j < 128; j += 16) g.fillRect(0, j, 128, 1);
+    if (variant % 2 === 0){
+      g.fillStyle = "#4b3221"; g.fillRect(14, 22, 100, 106);
+      g.fillStyle = "#6b4a30"; for (var s = 18; s < 110; s += 12) g.fillRect(s, 26, 9, 100);
+      g.fillStyle = "#3a2618"; g.fillRect(10, 16, 108, 8);
+      g.fillStyle = "#c9b48a"; g.fillRect(30, 4, 68, 12); g.fillStyle = "#5a3d24"; g.fillRect(34, 8, 60, 4);
+    } else {
+      g.fillStyle = "#3b2618"; g.beginPath(); g.moveTo(26, 128); g.lineTo(26, 52); g.arc(64, 52, 38, Math.PI, 0); g.lineTo(102, 128); g.closePath(); g.fill();
+      g.strokeStyle = "#5b3d27"; g.lineWidth = 3; for (var d = 34; d < 100; d += 10){ g.beginPath(); g.moveTo(d, 128); g.lineTo(d, 40); g.stroke(); }
+      g.fillStyle = shade(color, -0.25); g.fillRect(24, 50, 4, 78); g.fillRect(100, 50, 4, 78);
+    }
+  } else if (kind === "stone"){
+    /* dressed limestone with tall windows and carved lintels, for hôtels and public buildings */
+    g.strokeStyle = "rgba(90,80,60,.35)"; g.lineWidth = 1;
+    for (var r = 0; r < 128; r += 16){ g.beginPath(); g.moveTo(0, r); g.lineTo(128, r); g.stroke(); for (var q = (r / 16) % 2 ? 0 : 32; q < 128; q += 64){ g.beginPath(); g.moveTo(q, r); g.lineTo(q, r + 16); g.stroke(); } }
+    win(42, 26, 44, 84, 2, 5, shade(color, 0.04));
+    g.fillStyle = shade(color, -0.1); g.fillRect(36, 14, 56, 8); g.fillRect(38, 112, 52, 5);
+  } else if (kind === "stoneBase"){
+    g.fillStyle = shade(color, -0.05); g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = "rgba(70,60,45,.5)"; g.lineWidth = 2; for (var r2 = 0; r2 < 128; r2 += 21){ g.beginPath(); g.moveTo(0, r2); g.lineTo(128, r2); g.stroke(); }
+    g.fillStyle = "#3a2a1c"; g.beginPath(); g.moveTo(40, 128); g.lineTo(40, 64); g.arc(64, 64, 24, Math.PI, 0); g.lineTo(88, 128); g.closePath(); g.fill();
+  }
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  return (houseTexCache[key] = t);
+}
+var houseMatCache = {};
+function houseMat(kind, color, variant, bay, storey){
+  var key = kind + "|" + color + "|" + variant + "|" + bay + "|" + storey;
+  if (houseMatCache[key]) return houseMatCache[key];
+  var t = houseTex(kind, color, variant).clone(); t.needsUpdate = true;
+  t.repeat.set(1 / bay, 1 / storey); t.offset.set(0, -1 / storey);
+  return (houseMatCache[key] = new THREE.MeshStandardMaterial({ map: t, roughness: 0.93, metalness: 0 }));
+}
+
+/* walls: the footprint pushed up from y0 to y0 + h */
+function extrudePoly(pts, y0, h){
+  var sh = new THREE.Shape(); sh.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+  var geo2 = new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false });
+  geo2.rotateX(Math.PI / 2); geo2.translate(0, y0 + h, 0);
+  return geo2;
+}
+/* a hipped roof over a rectangle: inset = how far each slope runs in before the next stage (a ridge when it meets) */
+function hipGeo(L, Wd, rise, inset){
+  var i2 = Math.min(inset, Wd / 2), tl = Math.max(0, L / 2 - i2), tw = Math.max(0, Wd / 2 - i2);
+  var b = [[-L / 2, -Wd / 2], [L / 2, -Wd / 2], [L / 2, Wd / 2], [-L / 2, Wd / 2]], t = [[-tl, -tw], [tl, -tw], [tl, tw], [-tl, tw]];
+  var pos = [], uv = [];
+  function tri(a, b2, c2){ [a, b2, c2].forEach(function(v){ pos.push(v[0], v[1], v[2]); uv.push(v[3], v[4]); }); }
+  for (var k = 0; k < 4; k++){
+    var n = (k + 1) % 4, edge = Math.hypot(b[n][0] - b[k][0], b[n][1] - b[k][1]), slope = Math.hypot(i2, rise) * 1.2;
+    var B0 = [b[k][0], 0, b[k][1], 0, 0], B1 = [b[n][0], 0, b[n][1], edge, 0];
+    var T0 = [t[k][0], rise, t[k][1], (edge - Math.hypot(t[n][0] - t[k][0], t[n][1] - t[k][1])) / 2, slope], T1 = [t[n][0], rise, t[n][1], T0[3] + Math.hypot(t[n][0] - t[k][0], t[n][1] - t[k][1]), slope];
+    tri(B0, T1, B1); tri(B0, T0, T1);
+  }
+  if (tw > 0 && tl > 0){ tri([-tl, rise, -tw, 0, 0], [tl, rise, tw, 1, 1], [tl, rise, -tw, 1, 0]); tri([-tl, rise, -tw, 0, 0], [-tl, rise, tw, 0, 1], [tl, rise, tw, 1, 1]); }
+  var gg = new THREE.BufferGeometry();
+  gg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); gg.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  gg.computeVertexNormals();
+  return gg;
+}
+/* merge many small parts into one mesh per material, so a city of houses stays quick to draw */
+function mergeParts(group, parts){
+  var by = {};
+  parts.forEach(function(p){ (by[p.m.uuid] = by[p.m.uuid] || { m: p.m, list: [] }).list.push(p); });
+  Object.keys(by).forEach(function(k){
+    var pos = [], nor = [], uv = [];
+    by[k].list.forEach(function(p){
+      var gg = p.g.index ? p.g.toNonIndexed() : p.g.clone();
+      if (!gg.attributes.normal) gg.computeVertexNormals();
+      if (p.mx) gg.applyMatrix4(p.mx);
+      var a = gg.attributes; pos.push.apply(pos, a.position.array); nor.push.apply(nor, a.normal.array);
+      if (a.uv) uv.push.apply(uv, a.uv.array); else for (var i = 0; i < a.position.count; i++) uv.push(0, 0);
+    });
+    var out = new THREE.BufferGeometry();
+    out.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    var me = new THREE.Mesh(out, by[k].m); me.castShadow = me.receiveShadow = true; group.add(me);
+  });
+}
+function partMx(x, y, z, ry, sx, sy, sz){ var m = new THREE.Matrix4(); m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry || 0, 0)), new THREE.Vector3(sx || 1, sy || 1, sz || 1)); return m; }
+
+function rectsOf(cells){
+  var byRow = {}, rects = [];
+  cells.forEach(function(c){ (byRow[c[1]] = byRow[c[1]] || []).push(c[0]); });
+  Object.keys(byRow).map(Number).sort(function(a, b){ return a - b; }).forEach(function(yy){
+    var xs = byRow[yy].sort(function(a, b){ return a - b; }), s = xs[0], p = xs[0];
+    for (var i = 1; i <= xs.length; i++){
+      if (i === xs.length || xs[i] !== p + 1){
+        var m = rects.filter(function(r){ return r.x0 === s && r.x1 === p && r.y1 === yy - 1; })[0];
+        if (m) m.y1 = yy; else rects.push({ x0: s, x1: p, y0: yy, y1: yy });
+        s = xs[i];
+      }
+      p = xs[i];
+    }
+  });
+  return rects;
+}
+
+function buildHouse(b, map){
+  var group = new THREE.Group(), parts = [], R = rng(Math.floor(b.x * 131 + b.y * 17 + b.w * 7 + b.h));
+  var stoneKind = b.kind === "stone" || b.kind === "hospital";
+  var color = stoneKind ? "#d8cfba" : HOUSE_PLASTER[Math.floor(R() * HOUSE_PLASTER.length)], variant = Math.floor(R() * 6);
+  var slate = stoneKind || R() < 0.35, roofM = tmat("roof", slate ? "#5a636e" : "#8d5b44", 1, 1);
+  var GH = stoneKind ? 1.6 : 1.35, FH = stoneKind ? 1.3 : 1.1, top = GH + b.floors * FH;
+  var lowM = houseMat(stoneKind ? "stoneBase" : "shop", color, variant, stoneKind ? 1.6 : 1.25, GH);
+  var upM = houseMat(stoneKind ? "stone" : "upper", color, variant, stoneKind ? 1.3 : 1.15, FH);
+  var trimM = mat(shade(color, -0.12)), potM = mat("#9b5a3c"), glassM = mat("#2a3341", 0.3);
+  /* footprints: the recorded outline, or (where a lane had to be cut through) the cells still standing */
+  var foot = [];
+  if (b.poly && !b.carved) foot.push({ pts: b.poly, ob: b.obb });
+  else {
+    var cells = b.cells ? b.cells.filter(function(c){ return map[c[1]][c[0]] === "H"; }) : null;
+    var rs = cells ? rectsOf(cells) : [{ x0: b.x, x1: b.x + b.w - 1, y0: b.y, y1: b.y + b.h - 1 }];
+    rs.forEach(function(r){
+      var pts = [[r.x0, r.y0], [r.x1 + 1, r.y0], [r.x1 + 1, r.y1 + 1], [r.x0, r.y1 + 1]], lw = r.x1 - r.x0 + 1, lh = r.y1 - r.y0 + 1;
+      foot.push({ pts: pts, ob: { cx: r.x0 + lw / 2, cz: r.y0 + lh / 2, len: Math.max(lw, lh), wid: Math.min(lw, lh), ang: lw >= lh ? 0 : Math.PI / 2 } });
+    });
+  }
+  foot.forEach(function(f){
+    var pts = f.pts, ob = f.ob;
+    parts.push({ g: extrudePoly(pts, 0, GH), m: lowM });
+    parts.push({ g: extrudePoly(pts, GH, top - GH), m: upM });
+    /* cornice: the outline pushed out a little */
+    var cx = ob.cx, cz = ob.cz, grow = 0.14;
+    var big = pts.map(function(q){ var dx = q[0] - cx, dz = q[1] - cz, d = Math.hypot(dx, dz) || 1; return [q[0] + dx / d * grow, q[1] + dz / d * grow]; });
+    parts.push({ g: extrudePoly(big, top - 0.08, 0.16), m: trimM });
+    var L = ob.len + 0.3, Wd = ob.wid + 0.3, ry = -ob.ang;
+    if (stoneKind){
+      /* mansard: a steep lower slope then a low cap, slate */
+      var r1 = Math.min(1.9, Wd * 0.42), r2 = Math.min(0.9, Wd * 0.18), inset = Math.min(Wd * 0.22, 0.7);
+      parts.push({ g: hipGeo(L, Wd, r1, inset), m: roofM, mx: partMx(cx, top + 0.08, cz, ry) });
+      parts.push({ g: hipGeo(L - 2 * inset, Wd - 2 * inset, r2, Wd), m: roofM, mx: partMx(cx, top + 0.08 + r1, cz, ry) });
+      var rise = r1;
+    } else {
+      var rise = Math.min(2.4, Math.max(0.8, Wd * 0.62));
+      parts.push({ g: hipGeo(L, Wd, rise, Wd / 2), m: roofM, mx: partMx(cx, top + 0.08, cz, ry) });
+    }
+    /* dormers along both long slopes */
+    var ca = Math.cos(ob.ang), sa = Math.sin(ob.ang);
+    if (ob.wid >= 1.6){
+      var nD = Math.max(1, Math.floor((ob.len - 0.6) / 1.5)), step = ob.len / nD;
+      [-1, 1].forEach(function(side){
+        for (var k = 0; k < nD; k++){
+          if (!stoneKind && R() < 0.3) continue;
+          var u = -ob.len / 2 + step * (k + 0.5), v = side * (Wd / 2 - (stoneKind ? 0.35 : 0.55));
+          var dx = cx + u * ca - v * sa, dz = cz + u * sa + v * ca, dy = top + (stoneKind ? 0.75 : 0.5);
+          parts.push({ g: geo(0.5, 0.62, 0.55), m: mat(color), mx: partMx(dx, dy, dz, ry) });
+          var gx = dx - side * sa * 0.28, gz = dz + side * ca * 0.28;
+          parts.push({ g: geo(0.3, 0.38, 0.04), m: glassM, mx: partMx(gx, dy - 0.02, gz, ry) });
+          parts.push({ g: roofPrism(0.62, 0.32, 0.62), m: roofM, mx: partMx(dx, dy + 0.31, dz, ry + Math.PI / 2) });
+        }
+      });
+    }
+    /* chimney stacks on the end walls, with clay pots */
+    [-1, 1].forEach(function(e2){
+      if (R() < 0.25) return;
+      /* stacks sit where the roof is high enough to clear: near the ridge line, not on the eaves */
+      var u = e2 * Math.max(0, ob.len / 2 - Math.min(ob.wid / 2, ob.len / 2) - 0.1), v = (R() - 0.5) * 0.3, hx = cx + u * ca - v * sa, hz = cz + u * sa + v * ca, hh = rise * 0.9 + 0.7;
+      parts.push({ g: geo(0.28, hh, 0.5), m: mat(shade(color, -0.06)), mx: partMx(hx, top + hh / 2, hz, ry) });
+      for (var pp = -1; pp <= 1; pp += 2) parts.push({ g: cyl(0.05, 0.06, 0.2, 6), m: potM, mx: partMx(hx + (-sa) * pp * 0.12, top + hh + 0.09, hz + ca * pp * 0.12, 0) });
+    });
+  });
+  mergeParts(group, parts);
+  if (b.kind === "hospital") hospitalExtras(group, b, top);
+  return group;
+}
+/* the Enfants-Trouvés (Boffrand, 1746-48): a classical front with a centre bay under a pediment */
+function hospitalExtras(group, b, top){
+  var ob = b.obb, st = mat("#e2d9c4");
+  [-1, 1].forEach(function(side){
+    var v = side * (ob.wid / 2 + 0.06), ca = Math.cos(ob.ang), sa = Math.sin(ob.ang);
+    var x = ob.cx - v * sa, z = ob.cz + v * ca;
+    var bay = new THREE.Group(); bay.position.set(x, 0, z); bay.rotation.y = -ob.ang; group.add(bay);
+    box(bay, 3.2, top, 0.3, tmat("stoneBlocks", "#e0d6c0", 2, 3), 0, top / 2, 0);
+    mesh(bay, roofPrism(3.6, 0.95, 0.45), st, 0, top + 0.05, 0).rotation.y = Math.PI / 2; /* pediment */
+    box(bay, 3.6, 0.18, 0.5, st, 0, top, 0);
+    for (var k = -1; k <= 1; k += 2) box(bay, 0.22, top - 1.6, 0.18, st, k * 1.2, 1.6 + (top - 1.6) / 2, side * 0.2);
+  });
+}
+/* the Petit Châtelet (rebuilt 1369): a gate with lodgings over the passage and two round flanking towers */
+function buildGate(b){
+  var ob = b.obb, root = new THREE.Group(); root.position.set(ob.cx, 0, ob.cz); root.rotation.y = -ob.ang;
+  var stone = tmat("stoneBlocks", "#bdb39d", 2, 3), slateM = tmat("roof", "#4f5760", 1, 1), dark = mat("#1d1814");
+  var L = Math.max(3, ob.len), Wd = Math.max(2.5, ob.wid), Hm = 15.68 / 3.2;
+  box(root, L * 0.7, Hm, Wd, stone, 0, Hm / 2, 0);
+  mesh(root, roofPrism(Wd + 0.2, 1.8, L * 0.7 + 0.1), slateM, 0, Hm, 0);
+  /* the vaulted passage through */
+  [-1, 1].forEach(function(s){
+    var arch = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.06, 16, 1, false, -Math.PI / 2, Math.PI), dark);
+    arch.rotation.z = Math.PI / 2; arch.rotation.y = Math.PI / 2; arch.position.set(0, 1.6, s * (Wd / 2 + 0.02)); root.add(arch);
+    box(root, 1.8, 1.6, 0.06, dark, 0, 0.8, s * (Wd / 2 + 0.02), { noCast: true });
+    for (var k = -1; k <= 1; k += 2) box(root, 0.08, 0.5, 0.04, mat("#2b3341"), k * L * 0.2, Hm * 0.7, s * (Wd / 2 + 0.03), { noCast: true });
+  });
+  [-1, 1].forEach(function(s){
+    var r = Math.min(1.5, Wd * 0.32), tx = s * (L * 0.35), th = Hm + 1.6;
+    mesh(root, cyl(r, r * 1.08, th, 16), stone, tx, th / 2, -Wd / 2 + r * 0.6);
+    mesh(root, cone(r * 1.15, 2.8, 28), mat("#525a64", 0.6), tx, th + 1.4, -Wd / 2 + r * 0.6);
+    for (var k2 = 0; k2 < 3; k2++) box(root, 0.08, 0.45, 0.08, mat("#1d1814"), tx, 2 + k2 * 1.4, -Wd / 2 + r * 0.6 - r, { noCast: true });
+  });
   return root;
 }
 
