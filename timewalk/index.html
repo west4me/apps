@@ -803,149 +803,288 @@ function getTricorn(){
   return tricornGeo;
 }
 
-function buildPerson(p, hatStyle){
-  var root = new THREE.Group(), skin = p.skin || "#e3b08f", coat = p.coat;
-  var build = p.build || "straight", cut = p.cut || "coat";
-  var bw = build === "broad" ? 1.13 : 1;
-  var coatM = mat(coat, p.silk ? 0.45 : 0.8), skinM = mat(skin, 0.7);
-  var vestM = mat(p.vest || "#efe6d2", 0.8), trimM = p.trim ? mat(p.trim, 0.35) : null;
-  function limb(x, y){ var g = new THREE.Group(); g.position.set(x, y, 0); root.add(g); return g; }
+/* ---------- people, dressed for 1776 ---------- */
+function matDS(hex, rough){ var k = "ds|" + hex + "|" + (rough || ""); return matCache[k] || (matCache[k] = new THREE.MeshStandardMaterial({ color: hex, roughness: rough == null ? 0.8 : rough, side: THREE.DoubleSide })); }
+function shell(rt, rb, h, gap){ var k = "sh" + rt + "|" + rb + "|" + h + "|" + gap; return geoCache[k] || (geoCache[k] = new THREE.CylinderGeometry(rt, rb, h, 28, 1, true, gap / 2, Math.PI * 2 - gap)); }
+function cone(r, h, seg, open){ var k = "cn" + r + "|" + h + "|" + seg + "|" + !!open; return geoCache[k] || (geoCache[k] = new THREE.ConeGeometry(r, h, seg || 16, 1, !!open)); }
+function hemi(r, thetaLen){ var k = "hm" + r + "|" + thetaLen; return geoCache[k] || (geoCache[k] = new THREE.SphereGeometry(r, 22, 12, 0, Math.PI * 2, 0, Math.PI * thetaLen)); }
 
+var badgeMat = null;
+function mandarinBadge(){
+  if (badgeMat) return badgeMat;
+  var c = document.createElement("canvas"); c.width = c.height = 128; var g = c.getContext("2d");
+  g.fillStyle = "#1d2540"; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = "#d4a24c"; g.lineWidth = 8; g.strokeRect(4, 4, 120, 120);
+  for (var i = 0; i < 5; i++){ g.fillStyle = i % 2 ? "#3b6ea8" : "#e8e4da"; g.fillRect(10, 100 + i * 4, 108, 4); }
+  g.fillStyle = "#c0392b"; g.beginPath(); g.arc(100, 26, 9, 0, 7); g.fill();
+  g.fillStyle = "#cfd8e8"; [[24, 30], [40, 22], [86, 52]].forEach(function(p){ g.beginPath(); g.arc(p[0], p[1], 7, 0, 7); g.arc(p[0] + 8, p[1] + 2, 6, 0, 7); g.fill(); });
+  g.fillStyle = "#f8f6f0"; g.beginPath(); g.ellipse(62, 70, 20, 11, -0.3, 0, 7); g.fill();
+  g.strokeStyle = "#f8f6f0"; g.lineWidth = 4; g.beginPath(); g.moveTo(74, 62); g.quadraticCurveTo(84, 44, 76, 34); g.stroke();
+  g.fillStyle = "#c0392b"; g.beginPath(); g.arc(76, 33, 4, 0, 7); g.fill();
+  g.strokeStyle = "#1c1917"; g.lineWidth = 2; g.beginPath(); g.moveTo(58, 80); g.lineTo(56, 98); g.moveTo(66, 80); g.lineTo(68, 98); g.stroke();
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (badgeMat = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }));
+}
+
+function buildPerson(p){
+  var root = new THREE.Group(), skin = p.skin || "#e3b08f", o = p.outfit || "suit";
+  var bw = p.build === "broad" ? 1.12 : 1, curvy = p.build === "curvy";
+  var skinM = mat(skin, 0.7), coat = p.coat || "#6b4a2e", coatM = mat(coat, p.silk ? 0.45 : 0.8);
+  var west = o === "suit" || o === "long" || o === "gown" || o === "jacket";
+  var womens = o === "gown" || o === "jacket";
+  function limb(x, y){ var g = new THREE.Group(); g.position.set(x, y, 0); root.add(g); return g; }
+  function add(g, m, x, y, z){ return mesh(root, g, m, x, y, z); }
+
+  /* legs and shoes */
   var legL = limb(-0.1, 0.5), legR = limb(0.1, 0.5);
   [legL, legR].forEach(function(l){
-    if (cut === "long"){
-      mesh(l, cap(0.08, 0.3), mat(p.breeches || "#3a3530", 0.85), 0, -0.2, 0);
+    if (o === "suit"){
+      mesh(l, cap(0.085, 0.12), mat(p.breeches || coat, 0.8), 0, -0.1, 0);
+      mesh(l, cap(0.063, 0.22), mat(p.stockings || "#e9e3d6", 0.8), 0, -0.3, 0);
+    } else if (o === "long"){
+      mesh(l, cap(0.08, 0.3), mat(p.breeches || "#e8e2d2", 0.85), 0, -0.2, 0);
     } else {
-      mesh(l, cap(0.085, 0.12), mat(p.breeches || "#3a3530", 0.8), 0, -0.1, 0);
-      mesh(l, cap(0.065, 0.22), mat(p.stockings || "#e9e3d6", 0.8), 0, -0.3, 0);
+      mesh(l, cap(0.06, 0.3), mat("#2b2622", 0.8), 0, -0.2, 0);
     }
-    var sh = mesh(l, sph(0.09, 12, 8), mat("#1c1917", 0.5), 0, -0.46, 0.04); sh.scale.set(0.9, 0.5, 1.5);
-    if (cut === "coat") mesh(l, geo(0.06, 0.03, 0.02), mat("#c9a227", 0.4), 0, -0.44, 0.15);
+    var sh = mesh(l, sph(0.09, 12, 8), mat(p.shoes || "#1c1917", 0.5), 0, -0.46, 0.04); sh.scale.set(0.9, 0.5, 1.5);
+    if (west) mesh(l, geo(0.07, 0.035, 0.02), mat(p.trim ? "#d4af37" : "#c9c9c9", 0.3), 0, -0.44, 0.16);
+    else mesh(l, geo(0.15, 0.03, 0.24), mat("#efe9dc", 0.8), 0, -0.49, 0.04);
   });
 
-  var torso = build === "curvy" ? cyl(0.2, 0.17, 0.5, 18) : cyl(0.19 * bw, 0.23 * bw, 0.5, 18);
-  mesh(root, torso, coatM, 0, 0.78, 0);
-  if (build === "curvy"){ var bust = mesh(root, sph(0.19, 18, 12), coatM, 0, 0.9, 0.02); bust.scale.set(1.02, 0.55, 1.0); }
+  /* bodies */
+  if (o === "suit" || o === "long"){
+    var W = mat(p.waist || "#e9dfc8", 0.7), CD = matDS(coat, p.silk ? 0.45 : 0.8);
+    add(cyl(0.18 * bw, 0.2 * bw, 0.5, 18), W, 0, 0.78, 0);
+    add(cyl(0.2 * bw, 0.225 * bw, 0.14, 18), W, 0, 0.47, 0);
+    for (var b = 0; b < 7; b++) add(sph(0.014, 6, 4), mat(p.buttons || (p.trim ? "#d4af37" : "#8b6b3e"), 0.35), 0, 0.98 - b * 0.075, 0.19 * bw + 0.012);
+    add(shell(0.195 * bw, 0.215 * bw, 0.52, 0.8), CD, 0, 0.78, 0);
+    add(shell(0.22 * bw, (o === "long" ? 0.34 : 0.31) * bw, o === "long" ? 0.56 : 0.42, 1.6), CD, 0, o === "long" ? 0.3 : 0.39, 0);
+    var col = add(new THREE.TorusGeometry(0.11, 0.03, 8, 22), coatM, 0, 1.01, -0.01); col.rotation.x = Math.PI / 2;
+    [-1, 1].forEach(function(s){
+      var a = s * 0.43, r = 0.2 * bw;
+      if (p.lapel){
+        var lp = add(geo(0.07, 0.42, 0.012), mat(p.lapel, 0.7), Math.sin(a) * (r + 0.01), 0.8, Math.cos(a) * (r + 0.01)); lp.rotation.y = a;
+        if (p.trim){ var le = add(geo(0.012, 0.42, 0.014), mat(p.trim, 0.3), Math.sin(a + s * 0.18) * (r + 0.012), 0.8, Math.cos(a + s * 0.18) * (r + 0.012)); le.rotation.y = a; }
+      } else if (p.trim){
+        var tr = add(geo(0.018, 0.5, 0.012), mat(p.trim, 0.3), Math.sin(a) * (r + 0.006), 0.78, Math.cos(a) * (r + 0.006)); tr.rotation.y = a;
+      }
+    });
+    add(cyl(0.072, 0.076, 0.08, 12), mat("#f6f3ec", 0.8), 0, 1.06, 0);
+    var jab = add(sph(0.05, 10, 8), mat("#f6f3ec", 0.8), 0, 0.97, 0.19 * bw); jab.scale.set(1, 1.5, 0.45);
+    if (p.nosegay){ [["#e11d48", 0], ["#f472b6", 0.035], ["#16a34a", -0.03]].forEach(function(f){ add(sph(0.03, 8, 6), mat(f[0], 0.7), 0.1 + f[1], 0.9 + f[1], 0.2); }); }
+  }
+  else if (womens){
+    add(cyl(curvy ? 0.2 : 0.19, curvy ? 0.155 : 0.175, 0.42, 20), coatM, 0, 0.82, 0);
+    if (curvy){ var bust = add(sph(0.19, 18, 12), coatM, 0, 0.9, 0.02); bust.scale.set(1.02, 0.52, 1.0); }
+    var st = add(cone(0.1, 0.36, 3), mat(p.waist || "#efe2c0", 0.6), 0, 0.82, curvy ? 0.17 : 0.155); st.rotation.x = Math.PI; st.scale.z = 0.3;
+    var fi = add(new THREE.TorusGeometry(0.15, 0.05, 8, 26), mat("#f7f4ec", 0.9), 0, 1.0, 0); fi.rotation.x = Math.PI / 2; fi.scale.set(1, 1.1, 0.6);
+    var fv = add(cone(0.09, 0.18, 3), mat("#f7f4ec", 0.9), 0, 0.93, curvy ? 0.18 : 0.16); fv.rotation.x = Math.PI; fv.scale.z = 0.3;
+    add(cyl(0.17, 0.44, 0.6, 28), mat(p.petticoat || shade(coat, 0.12), 0.75), 0, 0.31, 0);
+    if (o === "gown"){
+      add(shell(0.185, 0.47, 0.62, 1.0), matDS(coat, p.silk ? 0.45 : 0.8), 0, 0.32, 0);
+      var bu = add(sph(0.19, 16, 12), coatM, 0, 0.56, -0.15); bu.scale.set(1.25, 0.7, 0.95);
+    } else {
+      add(shell(0.18, 0.29, 0.2, 0.9), matDS(coat, 0.8), 0, 0.54, 0);
+    }
+    if (p.apron){ add(new THREE.CylinderGeometry(0.21, 0.43, 0.52, 16, 1, true, -0.62, 1.24), matDS(p.apron, 0.9), 0, 0.33, 0); add(cyl(0.165, 0.165, 0.04, 20), mat(p.apron, 0.9), 0, 0.6, 0); }
+    if (p.trim){ var ht = add(new THREE.TorusGeometry(0.44, 0.016, 6, 40), mat(p.trim, 0.3), 0, 0.02, 0); ht.rotation.x = Math.PI / 2; }
+  }
+  else if (o === "robe" || o === "manchuRobe"){
+    var RM = mat(coat, p.silk ? 0.45 : 0.85);
+    add(cyl(0.2 * bw, 0.22 * bw, 0.5, 20), RM, 0, 0.78, 0);
+    add(cyl(0.22 * bw, (o === "manchuRobe" ? 0.33 : 0.34) * bw, 0.68, 24), RM, 0, 0.31, 0);
+    var edge = mat(p.edge || shade(coat, -0.15), 0.6);
+    var lf = add(geo(0.022, 0.3, 0.012), edge, 0.09 * bw, 0.88, 0.195 * bw); lf.rotation.z = 0.75;
+    var lf2 = add(geo(0.022, 0.42, 0.012), edge, 0.17 * bw, 0.62, 0.21 * bw); lf2.rotation.y = 0.7;
+    [0, 1, 2].forEach(function(i){ add(sph(0.014, 6, 4), mat("#c9a227", 0.35), 0.03 + i * 0.06, 0.98 - i * 0.06, 0.205 * bw); });
+    if (p.trim){ var rt = add(new THREE.TorusGeometry(0.335 * bw, 0.02, 6, 40), mat(p.trim, 0.35), 0, -0.02, 0); rt.rotation.x = Math.PI / 2; var nt = add(new THREE.TorusGeometry(0.085, 0.02, 6, 20), mat(p.trim, 0.35), 0, 1.04, 0.01); nt.rotation.x = Math.PI / 2; }
+    if (p.magua){
+      var MM = mat(p.magua, 0.8);
+      add(cyl(0.215 * bw, 0.25 * bw, 0.42, 20), MM, 0, 0.8, 0);
+      add(cyl(0.25 * bw, 0.265 * bw, 0.06, 20), MM, 0, 0.57, 0);
+      for (var k = 0; k < 5; k++) add(sph(0.015, 6, 4), mat("#c9a227", 0.35), 0, 0.98 - k * 0.09, 0.225 * bw + 0.005);
+    }
+    if (p.surcoat){
+      add(cyl(0.215 * bw, 0.3 * bw, 0.66, 22), mat(p.surcoat, 0.8), 0, 0.66, 0);
+      var bd = add(geo(0.2, 0.2, 0.012), mandarinBadge(), 0, 0.8, 0.228 * bw); bd.castShadow = false;
+    }
+    if (p.beads){
+      var be = add(new THREE.TorusGeometry(0.17, 0.013, 8, 44), mat(p.beads, 0.35), 0, 0.88, 0.1); be.rotation.x = 1.15;
+      add(sph(0.03, 10, 8), mat("#b45309", 0.35), 0, 0.72, 0.245 * bw);
+    }
+  }
+  else if (o === "aoqun"){
+    add(cyl(0.2, 0.25, 0.48, 20), coatM, 0, 0.78, 0);
+    add(cyl(0.25, 0.31, 0.2, 22), coatM, 0, 0.45, 0);
+    var tm = mat(p.trim || shade(coat, -0.25), 0.6);
+    var t1 = add(new THREE.TorusGeometry(0.31, 0.018, 6, 36), tm, 0, 0.355, 0); t1.rotation.x = Math.PI / 2;
+    var t2 = add(new THREE.TorusGeometry(0.085, 0.02, 6, 20), tm, 0, 1.03, 0.01); t2.rotation.x = Math.PI / 2;
+    var af = add(geo(0.022, 0.34, 0.012), tm, 0.09, 0.86, 0.2); af.rotation.z = 0.75;
+    add(cyl(0.21, 0.36, 0.5, 30), mat(p.skirt || "#2f3b4f", 0.8), 0, 0.25, 0);
+    var pn = add(geo(0.2, 0.42, 0.01), mat(shade(p.skirt || "#2f3b4f", 0.08), 0.7), 0, 0.24, 0.3); pn.rotation.x = -0.29;
+  }
 
-  var hemY;
-  if (cut === "gown"){
-    mesh(root, cyl(0.19, 0.46, 0.66, 28), coatM, 0, 0.3, 0); hemY = 0.0;
-    if (p.apron){ var apM = new THREE.MeshStandardMaterial({ color:"#f3eee2", roughness:0.9, side:THREE.DoubleSide }); mesh(root, new THREE.CylinderGeometry(0.218, 0.424, 0.5, 16, 1, true, -0.6, 1.2), apM, 0, 0.33, 0); mesh(root, cyl(0.172, 0.172, 0.04, 20), mat("#f3eee2", 0.9), 0, 0.6, 0); }
-  } else if (cut === "robe"){
-    mesh(root, cyl(0.235 * bw, 0.36 * bw, 0.66, 24), coatM, 0, 0.31, 0); hemY = 0.0;
-    var flap = mesh(root, geo(0.16, 0.26, 0.012), trimM || mat(shade(coat, 0.1), 0.6), 0.07, 0.88, 0.205); flap.rotation.z = 0.5;
-  } else if (cut === "long"){
-    mesh(root, cyl(0.235 * bw, 0.32 * bw, 0.48, 22), coatM, 0, 0.36, -0.01); hemY = 0.12;
-  } else {
-    mesh(root, cyl(0.235 * bw, 0.3 * bw, 0.28, 18), coatM, 0, 0.44, -0.01); hemY = 0.3;
-  }
-  if (trimM){
-    var hemR = cut === "gown" ? 0.46 : cut === "robe" ? 0.36 * bw : cut === "long" ? 0.32 * bw : 0.3 * bw;
-    var t1 = mesh(root, new THREE.TorusGeometry(hemR, 0.018, 6, 32), trimM, 0, hemY + 0.02, 0); t1.rotation.x = Math.PI/2;
-    if (cut === "robe"){ var t2 = mesh(root, new THREE.TorusGeometry(0.2 * bw, 0.018, 6, 28), trimM, 0, 1.02, 0); t2.rotation.x = Math.PI/2; }
-  }
-  if (cut !== "robe"){
-    var vest = cut === "gown" ? mesh(root, geo(0.15, 0.28, 0.03), vestM, 0, 0.72, build === "curvy" ? 0.19 : 0.2) : mesh(root, geo(0.15, 0.44, 0.04), vestM, 0, 0.75, 0.2); vest.rotation.x = -0.08;
-    if (cut !== "gown") for (var b = 0; b < 4; b++) mesh(root, sph(0.015, 6, 4), mat(p.trim || "#c9a227", 0.4), 0, 0.92 - b*0.1, 0.225);
-  }
-  [-1, 1].forEach(function(s){ var sp = mesh(root, sph(0.11 * (build === "curvy" ? 0.92 : bw), 14, 10), coatM, s*0.2*bw, 1.0, 0); sp.scale.set(1, 0.8, 1); });
+  /* shoulders */
+  [-1, 1].forEach(function(s){ var sp = add(sph((womens ? 0.095 : 0.11) * bw, 14, 10), o === "aoqun" || o === "robe" || o === "manchuRobe" ? (p.magua ? mat(p.magua) : p.surcoat ? mat(p.surcoat) : coatM) : coatM, s * 0.2 * bw, 1.0, 0); sp.scale.set(1, 0.8, 1); });
 
+  /* arms */
   var armL = limb(-0.25 * bw, 0.99), armR = limb(0.25 * bw, 0.99);
   [armL, armR].forEach(function(a){
-    mesh(a, cap(0.07, 0.32), coatM, 0, -0.22, 0);
-    mesh(a, cyl(0.085, 0.085, 0.07, 12), trimM || mat(shade(coat, 0.12), 0.8), 0, -0.4, 0);
-    mesh(a, sph(0.06, 12, 8), skinM, 0, -0.48, 0);
+    if (o === "suit" || o === "long"){
+      mesh(a, cap(0.07, 0.3), coatM, 0, -0.21, 0);
+      mesh(a, cyl(0.093, 0.1, 0.13, 14), mat(p.cuff || p.lapel || coat, 0.75), 0, -0.36, 0);
+      if (p.trim){ var ct = mesh(a, new THREE.TorusGeometry(0.097, 0.012, 6, 18), mat(p.trim, 0.3), 0, -0.3, 0); ct.rotation.x = Math.PI / 2; }
+      mesh(a, cone(0.06, 0.07, 12, true), matDS("#f6f3ec", 0.9), 0, -0.45, 0);
+      mesh(a, sph(0.055, 12, 8), skinM, 0, -0.5, 0);
+    } else if (womens){
+      mesh(a, cap(0.066, 0.14), coatM, 0, -0.12, 0);
+      mesh(a, new THREE.CylinderGeometry(0.068, 0.115, 0.1, 18, 1, true), matDS("#f7f4ec", 0.9), 0, -0.27, 0);
+      mesh(a, cap(0.045, 0.14), skinM, 0, -0.38, 0);
+      mesh(a, sph(0.052, 12, 8), skinM, 0, -0.5, 0);
+    } else if (o === "aoqun"){
+      mesh(a, cap(0.07, 0.24), coatM, 0, -0.17, 0);
+      mesh(a, cyl(0.075, 0.12, 0.15, 16), coatM, 0, -0.37, 0);
+      var bt = mesh(a, new THREE.TorusGeometry(0.12, 0.016, 6, 18), mat(p.trim || shade(coat, -0.25), 0.6), 0, -0.445, 0); bt.rotation.x = Math.PI / 2;
+      mesh(a, sph(0.052, 12, 8), skinM, 0, -0.48, 0);
+    } else {
+      mesh(a, cap(0.072, 0.32), coatM, 0, -0.22, 0);
+      if (p.magua || p.surcoat) mesh(a, cyl(0.088, 0.094, 0.24, 14), mat(p.magua || p.surcoat, 0.8), 0, -0.16, 0);
+      mesh(a, sph(0.052, 12, 8), skinM, 0, -0.5, 0);
+      var hoof = mesh(a, hemi(0.075, 0.5), mat(p.cuff || shade(coat, 0.12), 0.7), 0, -0.44, 0.01); hoof.rotation.x = 0.35; hoof.scale.set(1, 0.55, 1.25);
+    }
   });
   if (p.cane){
-    mesh(armR, cyl(0.018, 0.018, 0.95, 8), mat("#1c1917", 0.4), 0.04, -0.86, 0.1);
-    mesh(armR, sph(0.04, 10, 8), mat("#d4af37", 0.3), 0.04, -0.4, 0.1);
+    mesh(armR, cyl(0.016, 0.016, 0.95, 8), mat("#2b1d12", 0.4), 0.04, -0.86, 0.1);
+    mesh(armR, sph(0.038, 10, 8), mat("#d4af37", 0.3), 0.04, -0.4, 0.1);
   }
+  if (p.fan){ var fn = mesh(armR, new THREE.CircleGeometry(0.16, 16, 0, Math.PI * 0.7), matDS(p.fan, 0.8), 0, -0.52, 0.08); fn.rotation.set(-0.3, 0, -1.2); }
 
-  mesh(root, cyl(0.065, 0.07, 0.1, 12), skinM, 0, 1.08, 0);
-  if (cut !== "robe"){ var crav = mesh(root, sph(0.07, 10, 8), mat(p.neck || "#efe6d2", 0.8), 0, 1.03, 0.1); crav.scale.set(p.neck ? 1.4 : 1, 0.8, 0.6); }
-  var head = mesh(root, sph(0.17, 20, 16), skinM, 0, 1.25, 0); head.scale.set(1, 1.1, 1);
-  mesh(root, sph(0.03, 8, 6), mat(shade(skin, -0.06), 0.7), 0, 1.235, 0.175);
-  var mouth = mesh(root, geo(0.06, 0.012, 0.01), mat(shade(skin, -0.22), 0.6), 0, 1.185, 0.163); mouth.rotation.x = -0.3;
+  /* head and face */
+  add(cyl(0.065, 0.07, 0.1, 12), skinM, 0, 1.08, 0);
+  var head = add(sph(0.17, 20, 16), skinM, 0, 1.25, 0); head.scale.set(1, 1.1, 1);
+  add(sph(0.03, 8, 6), mat(shade(skin, -0.06), 0.7), 0, 1.235, 0.175);
+  var mouth = add(geo(0.06, 0.012, 0.01), mat(shade(skin, -0.22), 0.6), 0, 1.185, 0.163); mouth.rotation.x = -0.3;
+  var hairHex = p.powder ? "#e9e5dc" : (p.hairColor || "#4a3728");
   [-1, 1].forEach(function(s){
-    var wh = mesh(root, sph(0.03, 10, 8), mat("#f8f5ee", 0.4), s*0.062, 1.275, 0.148); wh.scale.set(1, 0.85, 0.6);
-    mesh(root, sph(0.018, 8, 6), mat("#1c1917", 0.2), s*0.062, 1.275, 0.163);
-    var brow = mesh(root, geo(0.065, 0.016, 0.02), mat(p.hair || shade(skin, -0.25), 0.9), s*0.064, 1.33, 0.158); brow.rotation.z = -s*0.12;
-    var ear = mesh(root, sph(0.035, 8, 6), skinM, s*0.17, 1.25, 0); ear.scale.set(0.5, 1, 0.8);
+    var wh = add(sph(0.03, 10, 8), mat("#f8f5ee", 0.4), s * 0.062, 1.275, 0.148); wh.scale.set(1, 0.85, 0.6);
+    add(sph(0.018, 8, 6), mat("#1c1917", 0.2), s * 0.062, 1.275, 0.163);
+    var brow = add(geo(0.065, 0.016, 0.02), mat(p.powder ? shade(p.hairColor || "#4a3728", 0) : hairHex, 0.9), s * 0.064, 1.33, 0.158); brow.rotation.z = -s * 0.12;
+    var ear = add(sph(0.035, 8, 6), skinM, s * 0.17, 1.25, 0); ear.scale.set(0.5, 1, 0.8);
   });
-  if (p.glasses){
-    [-1, 1].forEach(function(s){ mesh(root, new THREE.TorusGeometry(0.036, 0.007, 6, 14), mat("#57534e", 0.4), s*0.062, 1.275, 0.172); });
+  if (p.glasses){ [-1, 1].forEach(function(s){ add(new THREE.TorusGeometry(0.036, 0.007, 6, 14), mat("#57534e", 0.4), s * 0.062, 1.275, 0.172); }); }
+
+  /* hair */
+  var hm = mat(hairHex, 0.95), hs = p.hair || "queue18";
+  function capHair(){ var t = add(new THREE.SphereGeometry(0.183, 22, 12, 0, Math.PI * 2, 0, Math.PI * 0.5), hm, 0, 1.27, -0.012); t.scale.set(1.03, 1.08, 1.05); t.rotation.x = -0.5; return t; }
+  if (hs === "queue18"){
+    capHair();
+    [-1, 1].forEach(function(s){ var roll = add(cap(0.04, 0.07), hm, s * 0.168, 1.22, -0.03); roll.rotation.x = Math.PI / 2; });
+    add(cap(0.038, 0.14), hm, 0, 1.07, -0.18);
+    [-1, 1].forEach(function(s){ var bow = add(sph(0.04, 10, 8), mat("#141414", 0.5), s * 0.04, 1.16, -0.19); bow.scale.set(1, 0.6, 0.4); });
+  } else if (hs === "long"){
+    capHair();
+    var back = add(cap(0.15, 0.22), hm, 0, 1.06, -0.09); back.scale.set(1.15, 1, 0.55);
+    [-1, 1].forEach(function(s){ var side = add(cap(0.05, 0.2), hm, s * 0.15, 1.12, -0.01); side.scale.set(1, 1, 1.2); });
+  } else if (hs === "pouf"){
+    capHair();
+    var hi = add(sph(0.17, 20, 14), hm, 0, 1.42, -0.03); hi.scale.set(1.08, 1.28, 1.1);
+    [-1, 1].forEach(function(s){ [0, 1].forEach(function(i){ var cu = add(cap(0.035, 0.08), hm, s * 0.17, 1.24 - i * 0.07, -0.02); cu.rotation.x = Math.PI / 2; }); });
+    add(sph(0.075, 12, 10), hm, 0, 1.2, -0.17);
+    if (p.plume){ [-0.06, 0.04].forEach(function(dx, i){ var pl = add(cap(0.03, 0.3), mat(p.plume, 0.9), dx, 1.78 + i * 0.03, -0.05); pl.rotation.z = (i ? -0.35 : 0.3); pl.scale.set(1, 1, 2); }); }
+  } else if (hs === "cropped"){
+    var c2 = capHair(); c2.scale.set(1.01, 1.03, 1.02);
+  } else if (hs === "qingQueue"){
+    var bh = add(new THREE.SphereGeometry(0.184, 20, 12, Math.PI, Math.PI, 0, Math.PI * 0.62), hm, 0, 1.27, -0.005); bh.scale.set(1.02, 1.08, 1.04);
+    var crown = add(new THREE.SphereGeometry(0.184, 20, 8, 0, Math.PI * 2, 0, Math.PI * 0.18), hm, 0, 1.27, -0.04); crown.scale.set(1.02, 1.08, 1.04);
+    for (var q = 0; q < 11; q++) add(sph(0.032 - q * 0.0012, 8, 6), hm, (q % 2 ? 0.012 : -0.012), 1.1 - q * 0.05, -0.19 - q * 0.007);
+    add(cyl(0.012, 0.02, 0.1, 6), mat("#141414", 0.6), 0, 0.52, -0.27);
+  } else if (hs === "hanBun"){
+    capHair();
+    add(sph(0.08, 12, 10), hm, 0, 1.17, -0.17);
+    var pin = add(cyl(0.008, 0.008, 0.24, 6), mat("#d4af37", 0.3), 0, 1.19, -0.18); pin.rotation.z = Math.PI / 2;
+    if (p.flower) add(sph(0.035, 8, 6), mat(p.flower, 0.6), 0.1, 1.24, -0.12);
+  } else if (hs === "manchu"){
+    capHair();
+    var bar = add(cap(0.05, 0.26), hm, 0, 1.44, -0.06); bar.rotation.z = Math.PI / 2; bar.scale.set(1, 1, 0.6);
+    [-1, 1].forEach(function(s){ add(sph(0.04, 8, 6), mat(p.flower || "#e11d48", 0.6), s * 0.15, 1.46, 0.0); });
+    add(sph(0.03, 8, 6), mat("#f2c94c", 0.4), 0, 1.47, 0.02);
+    add(cyl(0.006, 0.006, 0.18, 6), mat("#b91c1c", 0.6), 0.19, 1.36, -0.02);
   }
 
-  var hs = p.hairStyle || ((hatStyle === "qing" || p.queue) ? "queue" : "tied");
-  if (p.hair){
-    var hm = mat(p.hair, 0.95);
-    var top = mesh(root, new THREE.SphereGeometry(0.183, 22, 12, 0, Math.PI*2, 0, Math.PI*0.5), hm, 0, 1.27, -0.012); top.scale.set(1.03, 1.08, 1.05); top.rotation.x = -0.5;
-    if (hs === "queue"){
-      mesh(root, cap(0.03, 0.4), hm, 0, 0.98, -0.18);
-    } else if (hs === "tied"){
-      [-1, 1].forEach(function(s){ var roll = mesh(root, cap(0.04, 0.08), hm, s*0.165, 1.2, -0.03); roll.rotation.x = Math.PI/2; });
-      mesh(root, cap(0.045, 0.1), hm, 0, 1.1, -0.17);
-      mesh(root, sph(0.035, 8, 6), mat("#1c1917", 0.6), 0, 1.17, -0.19);
-    } else if (hs === "long"){
-      var back = mesh(root, cap(0.15, 0.22), hm, 0, 1.06, -0.09); back.scale.set(1.15, 1, 0.55);
-      [-1, 1].forEach(function(s){ var side = mesh(root, cap(0.05, 0.2), hm, s*0.15, 1.12, -0.01); side.scale.set(1, 1, 1.2); });
-    } else if (hs === "bun"){
-      mesh(root, sph(0.09, 14, 10), hm, 0, 1.36, -0.15);
-      if (p.ornament) mesh(root, sph(0.035, 8, 6), mat(p.ornament, 0.4), 0.08, 1.4, -0.1);
-    }
-  }
-
-  var hstyle = p.hatStyle || hatStyle;
-  if (p.hat && hstyle !== "none"){
-    var hatM = mat(p.hat, 0.9), hatTop = 1.43;
-    if (hstyle === "qing"){
-      mesh(root, new THREE.ConeGeometry(0.26, 0.17, 20), hatM, 0, 1.47, 0);
-      var fr = mesh(root, new THREE.ConeGeometry(0.2, 0.12, 20, 1, true), mat("#b91c1c", 0.9), 0, 1.5, 0); fr.material.side = THREE.DoubleSide;
-      mesh(root, sph(0.035, 10, 8), mat(p.trim || "#dc2626", 0.4), 0, 1.58, 0); hatTop = 1.5;
-    } else if (hstyle === "skull"){
-      var sk = mesh(root, new THREE.SphereGeometry(0.186, 18, 10, 0, Math.PI*2, 0, Math.PI*0.45), hatM, 0, 1.29, -0.01); sk.scale.set(1.02, 1, 1.02); sk.rotation.x = -0.35;
-      mesh(root, sph(0.03, 8, 6), mat("#b91c1c", 0.5), 0, 1.47, 0); hatTop = 1.45;
-    } else if (hstyle === "cap"){
-      var bon = mesh(root, new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI*2, 0, Math.PI*0.5), hatM, 0, 1.29, -0.02); bon.scale.set(1.04, 1.05, 1.05); bon.rotation.x = -0.55;
-      var ruf = mesh(root, new THREE.TorusGeometry(0.2, 0.024, 6, 24), hatM, 0, 1.3, -0.02); ruf.rotation.x = Math.PI/2 - 0.55;
-      hatTop = 1.42;
-    } else if (hstyle === "wide"){
-      mesh(root, cyl(0.36, 0.36, 0.025, 28), hatM, 0, 1.39, 0);
-      mesh(root, cyl(0.15, 0.17, 0.16, 20), hatM, 0, 1.47, 0);
-      if (p.hatBand) mesh(root, cyl(0.172, 0.172, 0.05, 20), mat(p.hatBand, 0.6), 0, 1.42, 0);
-      hatTop = 1.55;
-    } else {
-      if (p.hatTrim){ var tg = mesh(root, getTricorn(), mat(p.hatTrim, 0.35), 0, 1.395, 0); tg.scale.set(1.07, 1, 1.07); }
-      mesh(root, getTricorn(), hatM, 0, 1.4, 0);
-      var crown = mesh(root, new THREE.SphereGeometry(0.15, 16, 10, 0, Math.PI*2, 0, Math.PI/2), hatM, 0, 1.43, 0); crown.scale.set(1, 0.7, 1);
-    }
-    if (p.feather){
-      var f = mesh(root, cap(0.025, 0.34), mat(p.feather, 0.9), -0.17, hatTop + 0.1, -0.06); f.rotation.z = 0.75; f.rotation.x = -0.3; f.scale.set(1, 1, 2.2);
-    }
+  /* hats */
+  var ht2 = p.hat, hc = p.hatColor || "#1c1917";
+  if (ht2 === "tricorn"){
+    var sc = p.hatScale || 1, g = new THREE.Group(); g.position.set(0, 1.4, 0); g.scale.setScalar(sc); root.add(g);
+    if (p.hatTrim){ var tg = mesh(g, getTricorn(), mat(p.hatTrim, 0.35), 0, -0.005, 0); tg.scale.set(1.07, 1, 1.07); }
+    mesh(g, getTricorn(), mat(hc, 0.9), 0, 0, 0);
+    var cr = mesh(g, hemi(0.15, 0.5), mat(hc, 0.9), 0, 0.03, 0); cr.scale.set(1, 0.7, 1);
+    if (p.cockade) mesh(g, cyl(0.035, 0.035, 0.01, 12), mat(p.cockade, 0.6), -0.12, 0.08, 0.14).rotation.x = Math.PI / 2;
+    if (p.feather){ var f = mesh(g, cap(0.025, 0.34), mat(p.feather, 0.9), -0.17, 0.12, -0.06); f.rotation.z = 0.75; f.rotation.x = -0.3; f.scale.set(1, 1, 2.2); }
+  } else if (ht2 === "wide"){
+    add(cyl(0.36, 0.36, 0.022, 30), mat(hc, 0.85), 0, 1.39, 0);
+    add(cyl(0.15, 0.17, 0.15, 22), mat(hc, 0.85), 0, 1.47, 0);
+    if (p.hatBand){ add(cyl(0.173, 0.173, 0.05, 22), mat(p.hatBand, 0.6), 0, 1.42, 0); var bw2 = add(sph(0.05, 10, 8), mat(p.hatBand, 0.6), 0.12, 1.42, -0.12); bw2.scale.set(1, 0.6, 1.5); }
+    if (p.feather){ var f2 = add(cap(0.028, 0.34), mat(p.feather, 0.9), -0.2, 1.55, -0.08); f2.rotation.z = 0.9; f2.rotation.x = -0.2; f2.scale.set(1, 1, 2.2); }
+  } else if (ht2 === "mob"){
+    var bon = add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(hc, 0.9), 0, 1.29, -0.02); bon.scale.set(1.04, 1.05, 1.05); bon.rotation.x = -0.55;
+    var ruf = add(new THREE.TorusGeometry(0.2, 0.024, 6, 24), mat(hc, 0.9), 0, 1.3, -0.02); ruf.rotation.x = Math.PI / 2 - 0.55;
+    if (p.hatBand){ var rb = add(new THREE.TorusGeometry(0.185, 0.014, 6, 24), mat(p.hatBand, 0.6), 0, 1.32, -0.03); rb.rotation.x = Math.PI / 2 - 0.55; }
+  } else if (ht2 === "bonnet"){
+    var bn = add(new THREE.SphereGeometry(0.215, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), mat(hc, 0.9), 0, 1.28, -0.03); bn.scale.set(1.05, 1.08, 1.1); bn.rotation.x = -0.75;
+  } else if (ht2 === "summer"){
+    add(cone(0.29, 0.15, 28), mat("#eae2c8", 0.9), 0, 1.46, 0);
+    add(cone(0.21, 0.11, 28, true), matDS("#b91c1c", 0.9), 0, 1.5, 0);
+    add(cyl(0.025, 0.03, 0.04, 10), mat("#d4af37", 0.3), 0, 1.555, 0);
+    add(sph(0.035, 10, 8), mat(p.finial || "#dc2626", 0.3), 0, 1.595, 0);
+  } else if (ht2 === "skull"){
+    var sk = add(new THREE.SphereGeometry(0.188, 18, 10, 0, Math.PI * 2, 0, Math.PI * 0.42), mat(hc, 0.85), 0, 1.29, -0.01); sk.scale.set(1.02, 1, 1.02); sk.rotation.x = -0.2;
+    add(sph(0.028, 8, 6), mat(p.knot || "#b91c1c", 0.5), 0, 1.475, -0.03);
   }
   return { root: root, legL: legL, legR: legR, armL: armL, armR: armR, phase: 0 };
 }
 
-function hatStyleFor(npc, theme){
-  if (npc.id === "baker") return "cap";
-  if (theme === "court") return "qing";
-  return "tricorn";
-}
+/* the historical characters, dressed from period sources */
+var NPC_LOOK = {
+  hancock:   { outfit:"suit", coat:"#7a1f2b", waist:"#efe2c0", breeches:"#7a1f2b", trim:"#d4af37", silk:true, hair:"queue18", powder:true, hat:"tricorn", hatTrim:"#d4af37" },
+  jefferson: { outfit:"suit", coat:"#5b4a3a", waist:"#9b2c2c", breeches:"#5b4a3a", hair:"queue18", hairColor:"#b4532a" },
+  adams:     { outfit:"suit", coat:"#2c3e55", waist:"#d9ceb4", breeches:"#2c3e55", hair:"queue18", powder:true, hat:"tricorn" },
+  franklin:  { outfit:"suit", coat:"#6b4a2e", waist:"#6b4a2e", breeches:"#6b4a2e", hair:"long", hairColor:"#d6d3cc", glasses:true },
+  thomson:   { outfit:"suit", coat:"#3f4a56", waist:"#c9c1ae", breeches:"#3f4a56", hair:"queue18", hairColor:"#8a857c", hat:"tricorn" },
+  beaumarchais:{ outfit:"suit", coat:"#5b2a86", waist:"#f2d38a", breeches:"#5b2a86", trim:"#d4af37", silk:true, hair:"queue18", powder:true, hat:"tricorn", hatTrim:"#d4af37", cane:true, nosegay:true },
+  vergennes: { outfit:"suit", coat:"#1f3a5f", waist:"#efe2c0", breeches:"#1f3a5f", trim:"#d4af37", silk:true, hair:"queue18", powder:true, hat:"tricorn" },
+  baker:     { outfit:"jacket", coat:"#8a5a3c", petticoat:"#5e6f80", apron:"#f1ebdd", hair:"cropped", hairColor:"#78350f", hat:"mob", hatColor:"#f7f4ec", build:"curvy" },
+  cook:      { outfit:"suit", coat:"#1b2a4a", lapel:"#f5f3ec", trim:"#d4af37", waist:"#f5f3ec", breeches:"#f5f3ec", stockings:"#f5f3ec", cuff:"#f5f3ec", hair:"queue18", hairColor:"#b9b4aa", hat:"tricorn", hatTrim:"#d4af37" },
+  mai:       { outfit:"long", coat:"#8a6d3b", waist:"#efe2c0", breeches:"#e8e2d2", hair:"long", hairColor:"#141414", skin:"#8d5524" },
+  bligh:     { outfit:"suit", coat:"#1b2a4a", waist:"#f5f3ec", breeches:"#f5f3ec", hair:"queue18", hairColor:"#6b4423", hat:"tricorn" },
+  jiyun:     { outfit:"robe", coat:"#4a6a8a", surcoat:"#1d2540", beads:"#c98a2e", hair:"qingQueue", hairColor:"#141414", hat:"summer" },
+  heshen:    { outfit:"robe", coat:"#b7791f", surcoat:"#1d2540", beads:"#2f7d6a", silk:true, hair:"qingQueue", hairColor:"#141414", hat:"summer" },
+  amiot:     { outfit:"robe", coat:"#2b2b33", magua:"#1c1917", hair:"cropped", hairColor:"#cfcac0", hat:"skull", hatColor:"#1c1917" },
+  merchant:  { outfit:"robe", coat:"#3c5a8a", magua:"#2b2b2b", hair:"qingQueue", hairColor:"#141414", hat:"skull", hatColor:"#1c1917", fan:"#efe2c0" }
+};
+function npcProps(n){ var l = NPC_LOOK[n.id] || { coat:n.coat }; return Object.assign({ skin: n.skin }, l, l.skin ? { skin: l.skin } : {}); }
 
 /* ---------- the player's traveler ---------- */
 var STYLES = {
-  everyday: { label:"Everyday", blurb:"Plain and practical. Blends in anywhere.",
-    west:{ coat:"#7c5a3a", vest:"#e9dfc8", breeches:"#5b4636", hat:"#4a3a2a", gown:"#8a6f52", gownHat:"#f3eee2", gownHatStyle:"cap", apron:true },
-    qing:{ robe:"#4a5a7a", hat:"#1c1917", hatStyle:"skull" } },
-  wealthy: { label:"Wealthy", blurb:"Velvet, silk, gold buttons and a walking cane.",
-    west:{ coat:"#4c1d95", vest:"#f2d38a", breeches:"#2e1065", hat:"#1c1917", hatTrim:"#d4af37", trim:"#d4af37", cane:true, feather:"#f5f5f4", gown:"#0f766e", gownHat:"#e7d3a1", gownHatStyle:"wide", hatBand:"#0f766e", silk:true },
-    qing:{ robe:"#b7791f", trim:"#f5d77a", hat:"#1c1917", hatStyle:"qing", silk:true, cane:true } },
-  outgoing: { label:"Outgoing", blurb:"Bright colors and a big feather. Hard to miss.",
-    west:{ coat:"#dc2626", vest:"#facc15", breeches:"#1e3a8a", hat:"#1e3a8a", feather:"#22c55e", neck:"#2563eb", gown:"#f59e0b", gownHat:"#fde68a", gownHatStyle:"wide", hatBand:"#dc2626" },
-    qing:{ robe:"#be123c", trim:"#facc15", hat:"#1c1917", hatStyle:"qing", ornament:"#facc15" } },
-  reserved: { label:"Reserved", blurb:"Dark, simple and quiet. Watches more than talks.",
-    west:{ coat:"#374151", vest:"#4b5563", breeches:"#1f2937", hat:"#111827", hatStyle:"wide", neck:"#f5f5f4", gown:"#4b5563", gownHat:"#9ca3af", gownHatStyle:"cap" },
-    qing:{ robe:"#1f2937", hat:"#1c1917", hatStyle:"skull" } }
+  everyday: { label:"Everyday", blurb:"Plain wool and linen. Blends in anywhere.", blurbQing:"Plain cotton and a simple cap. Blends in anywhere.",
+    west:{ suit:{ coat:"#6b4a2e", waist:"#c9b48a", breeches:"#4a3a2a", stockings:"#d8d2c4", hat:"tricorn", hatColor:"#2b2420" },
+           gown:{ outfit:"jacket", coat:"#7a5c45", petticoat:"#5d6b7a", apron:"#f1ebdd", hat:"mob", hatColor:"#f7f4ec" } },
+    qing:{ man:{ outfit:"robe", coat:"#3c5a8a", hat:"skull", hatColor:"#1c1917" },
+           woman:{ outfit:"aoqun", coat:"#5b7fb0", trim:"#1f2a44", skirt:"#2f3b4f" } } },
+  wealthy: { label:"Wealthy", blurb:"Silk, gold lace and powdered hair.", blurbQing:"Fine silk, a riding jacket and a fan, or flowers in your hair.",
+    west:{ suit:{ coat:"#3b1f5e", waist:"#efe2c0", breeches:"#3b1f5e", trim:"#d4af37", silk:true, powder:true, cane:true, hat:"tricorn", hatTrim:"#d4af37" },
+           gown:{ outfit:"gown", coat:"#2f6f6a", petticoat:"#efe2c0", waist:"#f2d38a", trim:"#d4af37", silk:true, powder:true, hat:"wide", hatColor:"#e7d3a1", hatBand:"#2f6f6a", feather:"#f5f5f4", plume:"#f5f5f4" } },
+    qing:{ man:{ outfit:"robe", coat:"#c79a3e", magua:"#2a2a3a", silk:true, hat:"skull", hatColor:"#1c1917", knot:"#16a34a", fan:"#f5efe0" },
+           woman:{ outfit:"manchuRobe", coat:"#a83256", trim:"#f2c94c", silk:true, flower:"#f472b6" } } },
+  outgoing: { label:"Outgoing", blurb:"Bright silks and a big feather. Hard to miss.", blurbQing:"Bold colors and gold trim. Hard to miss.",
+    west:{ suit:{ coat:"#d9507a", waist:"#9fd3c7", breeches:"#d9507a", silk:true, buttons:"#f5f5f4", nosegay:true, hat:"tricorn", hatColor:"#1c1917", hatScale:0.7, feather:"#22c55e" },
+           gown:{ outfit:"gown", coat:"#e9a23b", petticoat:"#fbe7c6", waist:"#fbe7c6", hat:"wide", hatColor:"#fde68a", hatBand:"#dc2626", feather:"#22c55e", plume:"#22c55e" } },
+    qing:{ man:{ outfit:"robe", coat:"#b23a48", magua:"#2f6d8a", trim:"#f2c94c", hat:"skull", hatColor:"#1c1917" },
+           woman:{ outfit:"aoqun", coat:"#e0607e", trim:"#f2c94c", skirt:"#3c7a6a", flower:"#facc15" } } },
+  reserved: { label:"Reserved", blurb:"Plain and dark, like a Quaker. Watches more than talks.", blurbQing:"Dark, plain and quiet. Watches more than talks.",
+    west:{ suit:{ coat:"#5a5148", waist:"#5a5148", breeches:"#5a5148", stockings:"#8a8378", buttons:"#3b342d", hat:"wide", hatColor:"#1c1917" },
+           gown:{ outfit:"gown", coat:"#6b6560", petticoat:"#57524d", waist:"#6b6560", hat:"bonnet", hatColor:"#2b2b2b" } },
+    qing:{ man:{ outfit:"robe", coat:"#4b4f54", magua:"#1c1917", hat:"skull", hatColor:"#1c1917" },
+           woman:{ outfit:"aoqun", coat:"#5a5f66", trim:"#1c1917", skirt:"#1f2328" } } }
 };
 var GENDERS = [
   { v:"woman", label:"Woman", defaults:{ build:"curvy", cut:"gown", hairStyle:"bun" } },
@@ -955,7 +1094,7 @@ var GENDERS = [
 var CHOICES = {
   build: [["straight","Straight"],["curvy","Curvy"],["broad","Broad"]],
   cut: [["coat","Coat and breeches"],["gown","Gown"],["long","Long coat and trousers"]],
-  hairStyle: [["tied","Tied back"],["long","Long"],["bun","Bun"],["cropped","Short"]],
+  hairStyle: [["tied","Tied back"],["long","Long and loose"],["bun","Dressed high"],["cropped","Short"]],
   address: [["auto","Match my gender"],["sir","Sir"],["madam","Madam"],["friend","Friend"]]
 };
 var SKINS = ["#f3d2b8", "#e3b08f", "#c68a62", "#a86b43", "#7d4b2b", "#563220"];
@@ -979,24 +1118,24 @@ function addressWord(lang){
 
 function playerProps(region, c, styleKey){
   c = c || character || defaultCharacter();
-  var st = STYLES[styleKey || c.style], qing = region === "qing";
-  var p = { skin:c.skin, hair:c.hairColor, hairStyle:c.hairStyle, build:c.build };
-  if (qing){
-    var v = st.qing;
-    p.cut = "robe"; p.coat = v.robe; p.trim = v.trim; p.silk = v.silk; p.cane = v.cane;
-    if (c.cut === "gown"){ p.hat = null; p.hairStyle = c.hairStyle === "cropped" ? "cropped" : "bun"; p.ornament = v.ornament || v.trim || "#dc2626"; }
-    else { p.hat = v.hat; p.hatStyle = v.hatStyle; }
+  var st = STYLES[styleKey || c.style], p = { skin:c.skin, build:c.build, hairColor:c.hairColor }, look;
+  if (region === "qing"){
+    if (c.cut === "gown"){
+      look = st.qing.woman; Object.assign(p, look);
+      p.hair = look.outfit === "manchuRobe" ? "manchu" : "hanBun";
+    } else {
+      look = st.qing.man; Object.assign(p, look);
+      p.hair = "qingQueue";
+    }
     return p;
   }
-  var w = st.west;
-  p.cut = c.cut; p.trim = w.trim; p.cane = w.cane; p.neck = w.neck; p.silk = w.silk;
-  if (c.cut === "gown"){
-    p.coat = w.gown; p.vest = w.trim ? "#f2d38a" : shade(w.gown, 0.15); p.apron = w.apron;
-    p.hat = w.gownHat; p.hatStyle = w.gownHatStyle; p.hatBand = w.hatBand; p.feather = w.feather;
-  } else {
-    p.coat = w.coat; p.vest = w.vest; p.breeches = w.breeches;
-    p.hat = w.hat; p.hatStyle = w.hatStyle || "tricorn"; p.hatTrim = w.hatTrim; p.feather = w.feather;
-  }
+  if (c.cut === "gown"){ look = st.west.gown; Object.assign(p, look); }
+  else { look = st.west.suit; Object.assign(p, look); p.outfit = c.cut === "long" ? "long" : "suit"; }
+  p.hair = { tied:"queue18", long:"long", bun:"pouf", cropped:"cropped" }[c.hairStyle] || "queue18";
+  if (p.hair === "pouf" && (p.hat === "mob" || p.hat === "bonnet")) p.hair = "cropped";
+  else if (p.hair === "pouf"){ p.hat = null; p.plume = look.plume || (look.feather || null); }
+  else p.plume = null;
+  if (p.hat === "mob" && p.hair === "long") p.hair = "cropped";
   return p;
 }
 function regionFor(theme){ return theme === "court" ? "qing" : "west"; }
@@ -1068,7 +1207,7 @@ function openCreator(first){
       '<button class="chip'+(pvRegion() === "west" ? ' on' : '')+'" data-region="west">1776 America and Europe</button>'+
       '<button class="chip'+(pvRegion() === "qing" ? ' on' : '')+'" data-region="qing">Qing China</button></div></div>'+
     '<h4>Style</h4><p class="hint2">Your style changes to fit wherever and whenever you travel.</p><div class="sgrid">'+
-    Object.keys(STYLES).map(function(k){ var s = STYLES[k]; return '<button class="scard'+(character.style === k ? ' on' : '')+'" data-k="style" data-v="'+k+'"><img data-thumb="'+k+'" alt=""><b>'+s.label+'</b><small>'+s.blurb+'</small></button>'; }).join("")+
+    Object.keys(STYLES).map(function(k){ var s = STYLES[k]; return '<button class="scard'+(character.style === k ? ' on' : '')+'" data-k="style" data-v="'+k+'"><img data-thumb="'+k+'" alt=""><b>'+s.label+'</b><small data-blurb="'+k+'">'+(pvRegion() === "qing" ? s.blurbQing : s.blurb)+'</small></button>'; }).join("")+
     '</div>'+
     '<h4>Gender</h4>'+chipRow("gender", GENDERS.map(function(g){ return [g.v, g.label]; }))+
     '<p class="hint2">Sets a starting body, outfit and hair. Change any of them below.</p>'+
@@ -1078,6 +1217,7 @@ function openCreator(first){
     '<h4>Skin tone</h4>'+swatchRow("skin", SKINS)+
     '<p class="hint2" style="margin-top:8px">Or something less ordinary:</p>'+swatchRow("skin", FANTASY_SKINS).replace('</div>', customSkinSwatch() + '</div>')+
     '<h4>Hair</h4>'+chipRow("hairStyle", CHOICES.hairStyle)+swatchRow("hairColor", HAIRS)+
+    '<p class="hint2" style="margin-top:8px">The Wealthy style powders your hair, as the fashion was in 1776. In Qing China the law required men to shave the forehead and wear a long braid, so anyone in a coat gets that look there. Women wore their hair up.</p>'+
     '<button class="go" data-done="1" style="margin-top:14px">'+(first ? 'Start exploring' : 'Done')+'</button></div>';
   ui.innerHTML = html;
   hint.style.display = "none";
@@ -1127,6 +1267,7 @@ function refreshCreator(thumbs){
   ui.querySelectorAll("[data-k]").forEach(function(b){ b.classList.toggle("on", character[b.getAttribute("data-k")] === b.getAttribute("data-v")); });
   ui.querySelectorAll("[data-region]").forEach(function(b){ b.classList.toggle("on", pv.region === b.getAttribute("data-region")); });
   setPreviewPerson(playerProps(pv.region));
+  ui.querySelectorAll("[data-blurb]").forEach(function(el){ var st = STYLES[el.getAttribute("data-blurb")]; el.textContent = pv.region === "qing" ? st.blurbQing : st.blurb; });
   markCustomSkin();
   if (thumbs) makeThumbs();
   rebuildPlayer();
@@ -1175,7 +1316,7 @@ function buildScene(){
   if (s.theme === "hall") buildRug(s.map);
 
   s.npcs.forEach(function(n){
-    var rig = buildPerson(n, hatStyleFor(n, s.theme));
+    var rig = buildPerson(npcProps(n));
     rig.root.position.set(n.x + 0.5, 0, n.y + 0.5);
     rig.root.rotation.y = n.y > ROWS/2 ? Math.PI : 0;
     rig.root.traverse(function(o){ if (o.isMesh){ o.userData.npc = n; npcPick.push(o); } });
