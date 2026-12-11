@@ -73,6 +73,21 @@
   .pick .go{margin-top:2px}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chip{background:#2e2a26;border:1px solid #57504a;color:#f5f0e6;border-radius:16px;padding:6px 12px;font-size:14px}
+  .creator h4{margin:14px 0 6px;font-size:15px;color:#f5f0e6}
+  .creator .hint2{margin:-2px 0 6px;font-size:13px;color:#a8a29e}
+  .crow{display:flex;flex-wrap:wrap;gap:6px}
+  .chip.on{background:#b45309;border-color:#d97706;color:#fff}
+  .sw{width:34px;height:34px;border-radius:50%;border:2px solid #57504a;padding:0}
+  .sw.on{border-color:#fff;box-shadow:0 0 0 2px #d97706}
+  .pbox{display:flex;flex-direction:column;align-items:center;background:#2e2a26;border-radius:10px;padding:8px;margin-top:6px}
+  #pcv{width:100%;max-width:300px;height:auto;touch-action:pan-y}
+  .ptog{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font-size:13px;color:#d6c7a8;margin-top:4px}
+  .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .scard{background:#2e2a26;border:1px solid #57504a;border-radius:10px;padding:6px 8px 10px;color:#f5f0e6;text-align:center}
+  .scard img{display:block;width:100%;max-width:150px;aspect-ratio:150/180;margin:0 auto;background:#3a342f;border-radius:8px}
+  .scard b{display:block;font-size:15px;margin-top:4px}
+  .scard small{display:block;font-size:12px;color:#d6c7a8;line-height:1.35;margin-top:2px}
+  .scard.on{border:2px solid #d97706;background:#3a2c1c}
   footer{margin-top:14px;font-size:12px;color:#a8a29e;line-height:1.5}
   footer a{color:#d6c7a8}
 </style>
@@ -85,7 +100,8 @@
       <div class="date" id="placeDate">1776</div>
     </div>
     <div class="hbtns">
-      <button class="hbtn" id="btnTravel">World map</button>
+      <button class="hbtn" id="btnTravel">Map</button>
+      <button class="hbtn" id="btnYou">You</button>
       <button class="hbtn" id="btnJournal">Journal<span class="count" id="jcount">0</span></button>
     </div>
   </header>
@@ -143,7 +159,7 @@ var SCENES = {
     ],
     npcs: [
       { id:"hancock", name:"John Hancock", title:"President of Congress, age 39", x:8, y:6, coat:"#7f1d1d", hat:"#1c1917", hair:"#e7e5e4",
-        greet:"Welcome, friend. Mind the inkstands. We have finished our business with Mr. Jefferson's paper at last.",
+        greet:"Welcome, {addr}. Mind the inkstands. We have finished our business with Mr. Jefferson's paper at last.",
         topics:[
           { q:"What happened here today?", a:["Congress has approved the final wording of the Declaration. Mind you, the vote for independence itself was two days ago, on the second of July.", "Today was about the words: how we explain ourselves to the world."], tag:"fact", fact:"Congress voted for independence on July 2, 1776, and approved the Declaration's final text on July 4.", src:"National Archives, Declaration of Independence: A History" },
           { q:"Is everyone signing it today?", a:["Not today. The copy sent to the printer carries my name as President, attested by our secretary, Mr. Thomson.", "A clean copy on parchment is being prepared. Most of the delegates will sign that one in early August."], tag:"debated", fact:"Most delegates signed the parchment copy on August 2, 1776. Whether anyone besides Hancock signed anything on July 4 is still argued by historians.", src:"National Archives; Library of Congress" },
@@ -203,7 +219,7 @@ var SCENES = {
     ],
     npcs: [
       { id:"beaumarchais", name:"Pierre-Augustin de Beaumarchais", title:"Playwright and secret agent, age 44", x:4, y:4, coat:"#6d28d9", hat:"#1c1917", hair:"#e7e5e4",
-        greet:"Bonsoir! You may know my comedy, The Barber of Seville. Tonight I am in a very different kind of business.",
+        greet:"Bonsoir, {addrFr}! You may know my comedy, The Barber of Seville. Tonight I am in a very different kind of business.",
         topics:[
           { q:"What kind of business?", a:["A trading company. Roderigue Hortalez and Company. Very respectable. Very private.", "The King of France and the King of Spain have each put in a million livres. Our cargo is muskets, powder, and uniforms for the Americans."], tag:"fact", fact:"In June 1776 France and Spain each secretly provided one million livres to Beaumarchais's front company, Roderigue Hortalez et Cie, to arm the Americans.", src:"Office of the Historian, U.S. State Department" },
           { q:"Why help the Americans?", a:["Revenge, mostly. Britain took Canada from us thirteen years ago. A Britain busy in America is a Britain that is not bothering France."], tag:"fact", fact:"France's support grew from its loss to Britain in the Seven Years' War, which ended in 1763.", src:"Office of the Historian, U.S. State Department" }
@@ -215,7 +231,7 @@ var SCENES = {
           { q:"Is an American envoy coming?", a:["A Mr. Silas Deane of Connecticut is arriving, posing as a merchant. And I am told Congress may send Dr. Franklin, which would be... very interesting."], tag:"fact", fact:"Silas Deane arrived in Paris in July 1776 as Congress's secret agent, posing as a merchant.", src:"Office of the Historian, U.S. State Department", link:"philadelphia" }
         ] },
       { id:"baker", name:"Marguerite", title:"Bread seller (composite character)", x:13, y:4, coat:"#9a3412", hat:"#f5f5f4", hair:"#78350f", composite:true,
-        greet:"Bread, monsieur? It is cheaper than last year, thank heaven. Last spring there were riots over it.",
+        greet:"Bread, {addrFr}? It is cheaper than last year, thank heaven. Last spring there were riots over it.",
         topics:[
           { q:"Riots over bread?", a:["The Flour War, they called it. Last spring, when the price shot up. People took grain from the markets and the boats.", "The minister Turgot had freed the grain trade, and prices went wild. In May they finally sent him away."], tag:"fact", fact:"The \"Flour War\" riots hit Paris and the countryside in spring 1775. Finance minister Turgot, who had freed the grain trade, was dismissed in May 1776.", src:"Encyclopaedia Britannica, Turgot", note:"Marguerite is invented, but bread prices really were a constant worry for ordinary Parisians." },
           { q:"What do people think of the King?", a:["Louis is young. Not yet twenty-two! People say he means well. The Queen they gossip about more."], tag:"hindsight", fact:"Louis XVI was guillotined in January 1793 during the French Revolution. Helping the Americans badly strained France's finances, one of the causes of that revolution.", src:"Encyclopaedia Britannica, Louis XVI" }
@@ -248,7 +264,7 @@ var SCENES = {
     ],
     npcs: [
       { id:"cook", name:"Captain James Cook", title:"Commander, HMS Resolution, age 47", x:9, y:7, coat:"#1e3a8a", hat:"#1c1917", hair:"#e7e5e4",
-        greet:"Captain Cook. You've caught us loading the last of the stores. We sail within the week, wind willing.",
+        greet:"Good evening, {addr}. Captain Cook. You've caught us loading the last of the stores. We sail within the week, wind willing.",
         topics:[
           { q:"Where are you going?", a:["Round the Cape of Good Hope, across to the Pacific, and then north. The Admiralty wants to know if there is a passage over the top of America, from the Pacific to the Atlantic.", "Parliament has offered twenty thousand pounds to whoever finds it."], tag:"fact", fact:"Cook sailed from Plymouth on July 12, 1776, to search for a Northwest Passage from the Pacific side.", src:"Royal Museums Greenwich" },
           { q:"Aren't you worried about the war?", a:["We are a ship of science, not of war. I'd hope any honest captain would leave us be."], tag:"fact", fact:"In 1779 Benjamin Franklin, as the American envoy in France, asked American ships not to attack Cook's vessels, calling them \"common friends to mankind.\"", src:"Franklin Papers, Yale", link:"philadelphia" },
@@ -387,14 +403,14 @@ function loadScene(id){
   buildScene();
 }
 
-function closeUI(){ ui.innerHTML = ""; state.overlay = false; state.talking = null; hint.style.display = ""; }
+function closeUI(){ stopPreview(); ui.innerHTML = ""; state.overlay = false; state.talking = null; hint.style.display = ""; }
 function shown(){ hint.style.display = "none"; var el = ui.firstElementChild; if (el && el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ behavior:"smooth", block:"nearest" }); }
 
 function talkTo(npc){
   state.talking = npc;
   var allDone = npc.topics.every(function(t){ return journal[npc.id+":"+t.q]; });
   var html = '<div class="sheet"><h3>'+esc(npc.name)+'</h3><div class="who">'+esc(npc.title)+'</div>';
-  html += '<p>'+esc(npc.greet)+'</p><div class="choices">';
+  html += '<p>'+esc(npc.greet.replace("{addr}", addressWord()).replace("{addrFr}", addressWord("fr")))+'</p><div class="choices">';
   npc.topics.forEach(function(t, i){
     var done = journal[npc.id+":"+t.q];
     html += '<button class="choice'+(done?' done':'')+'" data-t="'+i+'">'+esc(t.q)+'</button>';
@@ -443,6 +459,7 @@ function openTravel(){
 }
 
 function openJournal(){
+  stopPreview();
   state.overlay = true;
   var items = Object.keys(journal).map(function(k){ return journal[k]; }).sort(function(a,b){ return a.t-b.t; });
   var total = 0; ORDER.forEach(function(id){ SCENES[id].npcs.forEach(function(n){ total += n.topics.length; }); });
@@ -499,6 +516,7 @@ function drawPins(){
 }
 
 function pickPanel(){
+  stopPreview();
   if (!selected){
     ui.innerHTML = '<div class="chips">'+ORDER.map(function(id){ return '<button class="chip" data-sel="'+id+'">'+esc(SCENES[id].where)+'</button>'; }).join("")+'</div>';
   } else {
@@ -519,7 +537,7 @@ function intro(){
     '<div class="legendrow"><span class="tag fact">Fact</span><span class="tag debated">Debated</span><span class="tag legend">Legend</span><span class="tag hindsight">Hindsight</span></div>'+
     '<p style="font-size:14px">Tap to walk, tap a person to talk. Swipe sideways or use the buttons to turn the camera. On a keyboard: WASD to walk, arrows to turn and zoom.</p>'+
     '<button class="go" id="goBtn">Choose a place</button></div>';
-  document.getElementById("goBtn").onclick = function(){ pickPanel(); hint.style.display = ""; }; shown();
+  document.getElementById("goBtn").onclick = function(){ if (!character) openCreator(true); else { pickPanel(); hint.style.display = ""; } }; shown();
 }
 
 function drawTimeline(){
@@ -784,32 +802,64 @@ function getTricorn(){
 
 function buildPerson(p, hatStyle){
   var root = new THREE.Group(), skin = p.skin || "#e3b08f", coat = p.coat;
-  var coatM = mat(coat, 0.8), skinM = mat(skin, 0.7), cream = mat("#efe6d2", 0.8);
+  var build = p.build || "straight", cut = p.cut || "coat";
+  var bw = build === "broad" ? 1.13 : 1;
+  var coatM = mat(coat, p.silk ? 0.45 : 0.8), skinM = mat(skin, 0.7);
+  var vestM = mat(p.vest || "#efe6d2", 0.8), trimM = p.trim ? mat(p.trim, 0.35) : null;
   function limb(x, y){ var g = new THREE.Group(); g.position.set(x, y, 0); root.add(g); return g; }
 
   var legL = limb(-0.1, 0.5), legR = limb(0.1, 0.5);
   [legL, legR].forEach(function(l){
-    mesh(l, cap(0.085, 0.12), mat("#3a3530", 0.8), 0, -0.1, 0);
-    mesh(l, cap(0.065, 0.22), mat("#e9e3d6", 0.8), 0, -0.3, 0);
+    if (cut === "long"){
+      mesh(l, cap(0.08, 0.3), mat(p.breeches || "#3a3530", 0.85), 0, -0.2, 0);
+    } else {
+      mesh(l, cap(0.085, 0.12), mat(p.breeches || "#3a3530", 0.8), 0, -0.1, 0);
+      mesh(l, cap(0.065, 0.22), mat(p.stockings || "#e9e3d6", 0.8), 0, -0.3, 0);
+    }
     var sh = mesh(l, sph(0.09, 12, 8), mat("#1c1917", 0.5), 0, -0.46, 0.04); sh.scale.set(0.9, 0.5, 1.5);
-    mesh(l, geo(0.06, 0.03, 0.02), mat("#c9a227", 0.4), 0, -0.44, 0.15);
+    if (cut === "coat") mesh(l, geo(0.06, 0.03, 0.02), mat("#c9a227", 0.4), 0, -0.44, 0.15);
   });
 
-  mesh(root, cyl(0.19, 0.23, 0.5, 18), coatM, 0, 0.78, 0);
-  mesh(root, cyl(0.235, 0.3, 0.28, 18), coatM, 0, 0.44, -0.01);
-  var vest = mesh(root, geo(0.15, 0.44, 0.04), cream, 0, 0.75, 0.2); vest.rotation.x = -0.08;
-  for (var b = 0; b < 4; b++) mesh(root, sph(0.015, 6, 4), mat("#c9a227", 0.4), 0, 0.92 - b*0.1, 0.225);
-  [-1, 1].forEach(function(s){ var sp = mesh(root, sph(0.11, 14, 10), coatM, s*0.2, 1.0, 0); sp.scale.set(1, 0.8, 1); });
+  var torso = build === "curvy" ? cyl(0.2, 0.17, 0.5, 18) : cyl(0.19 * bw, 0.23 * bw, 0.5, 18);
+  mesh(root, torso, coatM, 0, 0.78, 0);
+  if (build === "curvy"){ var bust = mesh(root, sph(0.19, 18, 12), coatM, 0, 0.9, 0.02); bust.scale.set(1.02, 0.55, 1.0); }
 
-  var armL = limb(-0.25, 0.99), armR = limb(0.25, 0.99);
+  var hemY;
+  if (cut === "gown"){
+    mesh(root, cyl(0.19, 0.46, 0.66, 28), coatM, 0, 0.3, 0); hemY = 0.0;
+    if (p.apron){ var apM = new THREE.MeshStandardMaterial({ color:"#f3eee2", roughness:0.9, side:THREE.DoubleSide }); mesh(root, new THREE.CylinderGeometry(0.218, 0.424, 0.5, 16, 1, true, -0.6, 1.2), apM, 0, 0.33, 0); mesh(root, cyl(0.172, 0.172, 0.04, 20), mat("#f3eee2", 0.9), 0, 0.6, 0); }
+  } else if (cut === "robe"){
+    mesh(root, cyl(0.235 * bw, 0.36 * bw, 0.66, 24), coatM, 0, 0.31, 0); hemY = 0.0;
+    var flap = mesh(root, geo(0.16, 0.26, 0.012), trimM || mat(shade(coat, 0.1), 0.6), 0.07, 0.88, 0.205); flap.rotation.z = 0.5;
+  } else if (cut === "long"){
+    mesh(root, cyl(0.235 * bw, 0.32 * bw, 0.48, 22), coatM, 0, 0.36, -0.01); hemY = 0.12;
+  } else {
+    mesh(root, cyl(0.235 * bw, 0.3 * bw, 0.28, 18), coatM, 0, 0.44, -0.01); hemY = 0.3;
+  }
+  if (trimM){
+    var hemR = cut === "gown" ? 0.46 : cut === "robe" ? 0.36 * bw : cut === "long" ? 0.32 * bw : 0.3 * bw;
+    var t1 = mesh(root, new THREE.TorusGeometry(hemR, 0.018, 6, 32), trimM, 0, hemY + 0.02, 0); t1.rotation.x = Math.PI/2;
+    if (cut === "robe"){ var t2 = mesh(root, new THREE.TorusGeometry(0.2 * bw, 0.018, 6, 28), trimM, 0, 1.02, 0); t2.rotation.x = Math.PI/2; }
+  }
+  if (cut !== "robe"){
+    var vest = cut === "gown" ? mesh(root, geo(0.15, 0.28, 0.03), vestM, 0, 0.72, build === "curvy" ? 0.19 : 0.2) : mesh(root, geo(0.15, 0.44, 0.04), vestM, 0, 0.75, 0.2); vest.rotation.x = -0.08;
+    if (cut !== "gown") for (var b = 0; b < 4; b++) mesh(root, sph(0.015, 6, 4), mat(p.trim || "#c9a227", 0.4), 0, 0.92 - b*0.1, 0.225);
+  }
+  [-1, 1].forEach(function(s){ var sp = mesh(root, sph(0.11 * (build === "curvy" ? 0.92 : bw), 14, 10), coatM, s*0.2*bw, 1.0, 0); sp.scale.set(1, 0.8, 1); });
+
+  var armL = limb(-0.25 * bw, 0.99), armR = limb(0.25 * bw, 0.99);
   [armL, armR].forEach(function(a){
     mesh(a, cap(0.07, 0.32), coatM, 0, -0.22, 0);
-    mesh(a, cyl(0.085, 0.085, 0.07, 12), mat(shade(coat, 0.12), 0.8), 0, -0.4, 0);
+    mesh(a, cyl(0.085, 0.085, 0.07, 12), trimM || mat(shade(coat, 0.12), 0.8), 0, -0.4, 0);
     mesh(a, sph(0.06, 12, 8), skinM, 0, -0.48, 0);
   });
+  if (p.cane){
+    mesh(armR, cyl(0.018, 0.018, 0.95, 8), mat("#1c1917", 0.4), 0.04, -0.86, 0.1);
+    mesh(armR, sph(0.04, 10, 8), mat("#d4af37", 0.3), 0.04, -0.4, 0.1);
+  }
 
   mesh(root, cyl(0.065, 0.07, 0.1, 12), skinM, 0, 1.08, 0);
-  var crav = mesh(root, sph(0.07, 10, 8), cream, 0, 1.03, 0.1); crav.scale.set(1, 0.8, 0.6);
+  if (cut !== "robe"){ var crav = mesh(root, sph(0.07, 10, 8), mat(p.neck || "#efe6d2", 0.8), 0, 1.03, 0.1); crav.scale.set(p.neck ? 1.4 : 1, 0.8, 0.6); }
   var head = mesh(root, sph(0.17, 20, 16), skinM, 0, 1.25, 0); head.scale.set(1, 1.1, 1);
   mesh(root, sph(0.03, 8, 6), mat(shade(skin, -0.06), 0.7), 0, 1.23, 0.17);
   [-1, 1].forEach(function(s){
@@ -817,31 +867,54 @@ function buildPerson(p, hatStyle){
     var ear = mesh(root, sph(0.035, 8, 6), skinM, s*0.17, 1.25, 0); ear.scale.set(0.5, 1, 0.8);
   });
   if (p.glasses){
-    [-1, 1].forEach(function(s){ var gl = mesh(root, new THREE.TorusGeometry(0.035, 0.008, 6, 14), mat("#57534e", 0.4), s*0.06, 1.28, 0.165); });
+    [-1, 1].forEach(function(s){ mesh(root, new THREE.TorusGeometry(0.035, 0.008, 6, 14), mat("#57534e", 0.4), s*0.06, 1.28, 0.165); });
   }
+
+  var hs = p.hairStyle || ((hatStyle === "qing" || p.queue) ? "queue" : "tied");
   if (p.hair){
     var hm = mat(p.hair, 0.95);
     var top = mesh(root, new THREE.SphereGeometry(0.182, 20, 12, 0, Math.PI*2, 0, Math.PI*0.55), hm, 0, 1.27, -0.015); top.scale.set(1, 1.05, 1.05);
-    if (hatStyle === "qing" || p.queue){
+    if (hs === "queue"){
       mesh(root, cap(0.03, 0.4), hm, 0, 0.98, -0.18);
-    } else {
+    } else if (hs === "tied"){
       [-1, 1].forEach(function(s){ var roll = mesh(root, cap(0.04, 0.08), hm, s*0.165, 1.2, -0.03); roll.rotation.x = Math.PI/2; });
       mesh(root, cap(0.045, 0.1), hm, 0, 1.1, -0.17);
       mesh(root, sph(0.035, 8, 6), mat("#1c1917", 0.6), 0, 1.17, -0.19);
+    } else if (hs === "long"){
+      var back = mesh(root, cap(0.15, 0.22), hm, 0, 1.06, -0.09); back.scale.set(1.15, 1, 0.55);
+      [-1, 1].forEach(function(s){ var side = mesh(root, cap(0.05, 0.2), hm, s*0.15, 1.12, -0.01); side.scale.set(1, 1, 1.2); });
+    } else if (hs === "bun"){
+      mesh(root, sph(0.09, 14, 10), hm, 0, 1.36, -0.15);
+      if (p.ornament) mesh(root, sph(0.035, 8, 6), mat(p.ornament, 0.4), 0.08, 1.4, -0.1);
     }
   }
-  if (p.hat){
-    var hatM = mat(p.hat, 0.9);
-    if (hatStyle === "qing"){
+
+  var hstyle = p.hatStyle || hatStyle;
+  if (p.hat && hstyle !== "none"){
+    var hatM = mat(p.hat, 0.9), hatTop = 1.43;
+    if (hstyle === "qing"){
       mesh(root, new THREE.ConeGeometry(0.26, 0.17, 20), hatM, 0, 1.47, 0);
       var fr = mesh(root, new THREE.ConeGeometry(0.2, 0.12, 20, 1, true), mat("#b91c1c", 0.9), 0, 1.5, 0); fr.material.side = THREE.DoubleSide;
-      mesh(root, sph(0.035, 10, 8), mat("#dc2626", 0.4), 0, 1.58, 0);
-    } else if (hatStyle === "cap"){
+      mesh(root, sph(0.035, 10, 8), mat(p.trim || "#dc2626", 0.4), 0, 1.58, 0); hatTop = 1.5;
+    } else if (hstyle === "skull"){
+      var sk = mesh(root, new THREE.SphereGeometry(0.185, 18, 10, 0, Math.PI*2, 0, Math.PI*0.45), hatM, 0, 1.29, 0); sk.scale.set(1, 0.9, 1);
+      mesh(root, sph(0.03, 8, 6), mat("#b91c1c", 0.5), 0, 1.47, 0); hatTop = 1.45;
+    } else if (hstyle === "cap"){
       var bon = mesh(root, new THREE.SphereGeometry(0.2, 18, 10, 0, Math.PI*2, 0, Math.PI*0.55), hatM, 0, 1.28, -0.01); bon.scale.set(1, 0.95, 1);
       var ruf = mesh(root, new THREE.TorusGeometry(0.17, 0.025, 6, 20), hatM, 0, 1.33, 0.02); ruf.rotation.x = Math.PI/2 + 0.3;
+      hatTop = 1.42;
+    } else if (hstyle === "wide"){
+      mesh(root, cyl(0.36, 0.36, 0.025, 28), hatM, 0, 1.39, 0);
+      mesh(root, cyl(0.15, 0.17, 0.16, 20), hatM, 0, 1.47, 0);
+      if (p.hatBand) mesh(root, cyl(0.172, 0.172, 0.05, 20), mat(p.hatBand, 0.6), 0, 1.42, 0);
+      hatTop = 1.55;
     } else {
+      if (p.hatTrim){ var tg = mesh(root, getTricorn(), mat(p.hatTrim, 0.35), 0, 1.395, 0); tg.scale.set(1.07, 1, 1.07); }
       mesh(root, getTricorn(), hatM, 0, 1.4, 0);
       var crown = mesh(root, new THREE.SphereGeometry(0.15, 16, 10, 0, Math.PI*2, 0, Math.PI/2), hatM, 0, 1.43, 0); crown.scale.set(1, 0.7, 1);
+    }
+    if (p.feather){
+      var f = mesh(root, cap(0.025, 0.34), mat(p.feather, 0.9), -0.17, hatTop + 0.1, -0.06); f.rotation.z = 0.75; f.rotation.x = -0.3; f.scale.set(1, 1, 2.2);
     }
   }
   return { root: root, legL: legL, legR: legR, armL: armL, armR: armR, phase: 0 };
@@ -851,6 +924,202 @@ function hatStyleFor(npc, theme){
   if (npc.id === "baker") return "cap";
   if (theme === "court") return "qing";
   return "tricorn";
+}
+
+/* ---------- the player's traveler ---------- */
+var STYLES = {
+  everyday: { label:"Everyday", blurb:"Plain and practical. Blends in anywhere.",
+    west:{ coat:"#7c5a3a", vest:"#e9dfc8", breeches:"#5b4636", hat:"#4a3a2a", gown:"#8a6f52", gownHat:"#f3eee2", gownHatStyle:"cap", apron:true },
+    qing:{ robe:"#4a5a7a", hat:"#1c1917", hatStyle:"skull" } },
+  wealthy: { label:"Wealthy", blurb:"Velvet, silk, gold buttons and a walking cane.",
+    west:{ coat:"#4c1d95", vest:"#f2d38a", breeches:"#2e1065", hat:"#1c1917", hatTrim:"#d4af37", trim:"#d4af37", cane:true, feather:"#f5f5f4", gown:"#0f766e", gownHat:"#e7d3a1", gownHatStyle:"wide", hatBand:"#0f766e", silk:true },
+    qing:{ robe:"#b7791f", trim:"#f5d77a", hat:"#1c1917", hatStyle:"qing", silk:true, cane:true } },
+  outgoing: { label:"Outgoing", blurb:"Bright colors and a big feather. Hard to miss.",
+    west:{ coat:"#dc2626", vest:"#facc15", breeches:"#1e3a8a", hat:"#1e3a8a", feather:"#22c55e", neck:"#2563eb", gown:"#f59e0b", gownHat:"#fde68a", gownHatStyle:"wide", hatBand:"#dc2626" },
+    qing:{ robe:"#be123c", trim:"#facc15", hat:"#1c1917", hatStyle:"qing", ornament:"#facc15" } },
+  reserved: { label:"Reserved", blurb:"Dark, simple and quiet. Watches more than talks.",
+    west:{ coat:"#374151", vest:"#4b5563", breeches:"#1f2937", hat:"#111827", hatStyle:"wide", neck:"#f5f5f4", gown:"#4b5563", gownHat:"#9ca3af", gownHatStyle:"cap" },
+    qing:{ robe:"#1f2937", hat:"#1c1917", hatStyle:"skull" } }
+};
+var GENDERS = [
+  { v:"woman", label:"Woman", defaults:{ build:"curvy", cut:"gown", hairStyle:"bun" } },
+  { v:"man", label:"Man", defaults:{ build:"straight", cut:"coat", hairStyle:"tied" } },
+  { v:"nonbinary", label:"Nonbinary", defaults:{ build:"straight", cut:"long", hairStyle:"long" } }
+];
+var CHOICES = {
+  build: [["straight","Straight"],["curvy","Curvy"],["broad","Broad"]],
+  cut: [["coat","Coat and breeches"],["gown","Gown"],["long","Long coat and trousers"]],
+  hairStyle: [["tied","Tied back"],["long","Long"],["bun","Bun"],["cropped","Short"]],
+  address: [["auto","Match my gender"],["sir","Sir"],["madam","Madam"],["friend","Friend"]]
+};
+var SKINS = ["#f3d2b8", "#e3b08f", "#c68a62", "#a86b43", "#7d4b2b", "#563220"];
+var HAIRS = ["#1c1917", "#4a3728", "#8b4a26", "#d9b26a", "#9ca3af", "#f2ede3"];
+
+var character = loadCharacter();
+function loadCharacter(){
+  try { var c = JSON.parse(localStorage.getItem("timewalk-traveler") || "null"); if (c && c.style) return c; } catch(e){}
+  return null;
+}
+function saveCharacter(){ try { localStorage.setItem("timewalk-traveler", JSON.stringify(character)); } catch(e){} }
+function defaultCharacter(){ return { gender:"nonbinary", build:"straight", cut:"long", hairStyle:"long", style:"everyday", skin:"#c68a62", hairColor:"#4a3728", address:"auto" }; }
+
+function addressWord(lang){
+  var c = character || defaultCharacter();
+  var a = c.address === "auto" ? (c.gender === "woman" ? "madam" : c.gender === "man" ? "sir" : "friend") : c.address;
+  if (lang === "fr") return { sir:"monsieur", madam:"madame", friend:"mon ami" }[a];
+  return a;
+}
+
+function playerProps(region, c, styleKey){
+  c = c || character || defaultCharacter();
+  var st = STYLES[styleKey || c.style], qing = region === "qing";
+  var p = { skin:c.skin, hair:c.hairColor, hairStyle:c.hairStyle, build:c.build };
+  if (qing){
+    var v = st.qing;
+    p.cut = "robe"; p.coat = v.robe; p.trim = v.trim; p.silk = v.silk; p.cane = v.cane;
+    if (c.cut === "gown"){ p.hat = null; p.hairStyle = c.hairStyle === "cropped" ? "cropped" : "bun"; p.ornament = v.ornament || v.trim || "#dc2626"; }
+    else { p.hat = v.hat; p.hatStyle = v.hatStyle; }
+    return p;
+  }
+  var w = st.west;
+  p.cut = c.cut; p.trim = w.trim; p.cane = w.cane; p.neck = w.neck; p.silk = w.silk;
+  if (c.cut === "gown"){
+    p.coat = w.gown; p.vest = w.trim ? "#f2d38a" : shade(w.gown, 0.15); p.apron = w.apron;
+    p.hat = w.gownHat; p.hatStyle = w.gownHatStyle; p.hatBand = w.hatBand; p.feather = w.feather;
+  } else {
+    p.coat = w.coat; p.vest = w.vest; p.breeches = w.breeches;
+    p.hat = w.hat; p.hatStyle = w.hatStyle || "tricorn"; p.hatTrim = w.hatTrim; p.feather = w.feather;
+  }
+  return p;
+}
+function regionFor(theme){ return theme === "court" ? "qing" : "west"; }
+
+function rebuildPlayer(){
+  if (!scene3 || !state.player) return;
+  var rot = playerRig ? playerRig.root.rotation.y : Math.PI;
+  if (playerRig) scene3.remove(playerRig.root);
+  playerRig = buildPerson(playerProps(regionFor(state.scene.theme)));
+  playerRig.root.position.set(state.player.px + 0.5, 0, state.player.py + 0.5);
+  playerRig.root.rotation.y = rot;
+  scene3.add(playerRig.root);
+}
+
+/* ---------- character creator ---------- */
+var pv = null;
+function makePreview(canvas){
+  var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+  r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+  r.shadowMap.enabled = true;
+  var sc = new THREE.Scene();
+  sc.add(new THREE.HemisphereLight("#fff4e0", "#4a3f35", 1.1));
+  var sun = new THREE.DirectionalLight("#ffe9c7", 2.4); sun.position.set(2, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(512, 512);
+  sc.add(sun);
+  var disc = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.8, 0.06, 40), tmat("cobble", "#a8a29e", 1.5, 1.5)); disc.position.y = -0.03; disc.receiveShadow = true; sc.add(disc);
+  var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(0, 1.9, 3.4); cam.lookAt(0, 0.8, 0);
+  return { r: r, sc: sc, cam: cam, rig: null, spin: 0.5, raf: 0, region: "west" };
+}
+function setPreviewPerson(props){
+  if (pv.rig) pv.sc.remove(pv.rig.root);
+  pv.rig = buildPerson(props); pv.rig.root.rotation.y = pv.spin; pv.sc.add(pv.rig.root);
+}
+function renderPreview(w, h){
+  pv.r.setSize(w, h, false); pv.cam.aspect = w / h; pv.cam.updateProjectionMatrix();
+  pv.r.render(pv.sc, pv.cam);
+}
+function makeThumbs(){
+  var imgs = ui.querySelectorAll("[data-thumb]");
+  var keep = pv.rig, keepSpin = pv.spin;
+  imgs.forEach(function(img){
+    var k = img.getAttribute("data-thumb");
+    pv.spin = 0.45; setPreviewPerson(playerProps(pv.region, character, k));
+    renderPreview(150, 180);
+    img.src = pv.r.domElement.toDataURL("image/png");
+  });
+  pv.spin = keepSpin; setPreviewPerson(playerProps(pv.region));
+}
+function chipRow(key, opts){
+  return '<div class="crow">' + opts.map(function(o){ return '<button class="chip'+(character[key] === o[0] ? ' on' : '')+'" data-k="'+key+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("") + '</div>';
+}
+function swatchRow(key, list){
+  return '<div class="crow">' + list.map(function(c){ return '<button class="sw'+(character[key] === c ? ' on' : '')+'" style="background:'+c+'" data-k="'+key+'" data-v="'+c+'" aria-label="Color '+c+'"></button>'; }).join("") + '</div>';
+}
+
+function openCreator(first){
+  if (!character) character = defaultCharacter();
+  stopPreview();
+  state.overlay = true;
+  var html = '<div class="overlay creator">'+(first ? '' : '<button class="close" data-x="1">Done</button>')+
+    '<h2>'+(first ? 'Create your traveler' : 'Your traveler')+'</h2>'+
+    '<p class="sub">Every choice here is separate, so mix them however you like.</p>'+
+    '<div class="pbox"><canvas id="pcv"></canvas><div class="ptog"><span>See it in</span>'+
+      '<button class="chip'+(pvRegion() === "west" ? ' on' : '')+'" data-region="west">1776 America and Europe</button>'+
+      '<button class="chip'+(pvRegion() === "qing" ? ' on' : '')+'" data-region="qing">Qing China</button></div></div>'+
+    '<h4>Style</h4><p class="hint2">Your style changes to fit wherever and whenever you travel.</p><div class="sgrid">'+
+    Object.keys(STYLES).map(function(k){ var s = STYLES[k]; return '<button class="scard'+(character.style === k ? ' on' : '')+'" data-k="style" data-v="'+k+'"><img data-thumb="'+k+'" alt=""><b>'+s.label+'</b><small>'+s.blurb+'</small></button>'; }).join("")+
+    '</div>'+
+    '<h4>Gender</h4>'+chipRow("gender", GENDERS.map(function(g){ return [g.v, g.label]; }))+
+    '<p class="hint2">Sets a starting body, outfit and hair. Change any of them below.</p>'+
+    '<h4>How people address you</h4>'+chipRow("address", CHOICES.address)+
+    '<h4>Body</h4>'+chipRow("build", CHOICES.build)+
+    '<h4>Outfit</h4>'+chipRow("cut", CHOICES.cut)+
+    '<h4>Skin tone</h4>'+swatchRow("skin", SKINS)+
+    '<h4>Hair</h4>'+chipRow("hairStyle", CHOICES.hairStyle)+swatchRow("hairColor", HAIRS)+
+    '<button class="go" data-done="1" style="margin-top:14px">'+(first ? 'Start exploring' : 'Done')+'</button></div>';
+  ui.innerHTML = html;
+  hint.style.display = "none";
+  pv = makePreview(document.getElementById("pcv"));
+  pv.region = pvRegion();
+  setPreviewPerson(playerProps(pv.region));
+  makeThumbs();
+  var drag = null, pc = document.getElementById("pcv");
+  pc.addEventListener("pointerdown", function(e){ drag = { x:e.clientX, s:pv.spin }; });
+  pc.addEventListener("pointermove", function(e){ if (drag){ pv.spin = drag.s + (e.clientX - drag.x) * 0.02; } });
+  window.addEventListener("pointerup", function(){ drag = null; });
+  (function spin(){
+    if (!pv) return;
+    if (!drag) pv.spin += 0.008;
+    if (pv.rig) pv.rig.root.rotation.y = pv.spin;
+    var w = Math.min(pc.parentNode.clientWidth, 300);
+    renderPreview(w, Math.round(w * 1.05));
+    pv.raf = requestAnimationFrame(spin);
+  })();
+
+  ui.querySelectorAll("[data-k]").forEach(function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
+      character[k] = v;
+      if (k === "gender"){ var g = GENDERS.filter(function(x){ return x.v === v; })[0]; Object.assign(character, g.defaults); }
+      saveCharacter(); refreshCreator(k !== "style");
+    };
+  });
+  ui.querySelectorAll("[data-region]").forEach(function(b){
+    b.onclick = function(){ pv.region = b.getAttribute("data-region"); pvRegionPick = pv.region; refreshCreator(true); };
+  });
+  var x = ui.querySelector("[data-x]"); if (x) x.onclick = finishCreator;
+  ui.querySelector("[data-done]").onclick = finishCreator;
+  shown();
+}
+var pvRegionPick = null;
+function pvRegion(){ return pvRegionPick || (state.scene && !state.inWorld ? regionFor(state.scene.theme) : "west"); }
+function refreshCreator(thumbs){
+  ui.querySelectorAll("[data-k]").forEach(function(b){ b.classList.toggle("on", character[b.getAttribute("data-k")] === b.getAttribute("data-v")); });
+  ui.querySelectorAll("[data-region]").forEach(function(b){ b.classList.toggle("on", pv.region === b.getAttribute("data-region")); });
+  setPreviewPerson(playerProps(pv.region));
+  if (thumbs) makeThumbs();
+  rebuildPlayer();
+}
+function stopPreview(){
+  if (!pv) return;
+  cancelAnimationFrame(pv.raf);
+  try { pv.r.dispose(); pv.r.forceContextLoss(); } catch(e){}
+  pv = null;
+}
+function finishCreator(){
+  saveCharacter(); stopPreview(); pvRegionPick = null;
+  rebuildPlayer();
+  closeUI();
+  if (state.inWorld) pickPanel();
 }
 
 /* ---------- scene ---------- */
@@ -893,7 +1162,7 @@ function buildScene(){
     rig.npc = n; scene3.add(rig.root); npcRigs.push(rig);
   });
 
-  playerRig = buildPerson({ coat:"#0f766e", hair:"#4a3728", hat:null });
+  playerRig = buildPerson(playerProps(regionFor(s.theme)));
   playerRig.root.position.set(state.player.x + 0.5, 0, state.player.y + 0.5);
   playerRig.root.rotation.y = Math.PI;
   scene3.add(playerRig.root);
@@ -1264,6 +1533,7 @@ document.addEventListener("keydown", function(e){
 
 
 document.getElementById("btnTravel").onclick = function(){ if (state.inWorld) return; selected = state.sceneId; showWorld(); };
+document.getElementById("btnYou").onclick = function(){ if (ui.querySelector(".creator")) finishCreator(); else openCreator(false); };
 document.getElementById("btnJournal").onclick = function(){ if (state.overlay && ui.querySelector(".overlay h2") && /journal/.test(ui.querySelector(".overlay h2").textContent)) closeUI(); else openJournal(); };
 
 drawTimeline();

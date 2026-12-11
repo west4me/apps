@@ -51,7 +51,10 @@ Scenes, characters and dialogue live in the `SCENES` object near the top of the 
 Each answer carries a tag (`fact`, `debated`, `legend`, `hindsight`) and a source line.
 The journal is kept in the visitor's browser (localStorage).
 Scenes are drawn in low-poly 3D with three.js (`timewalk/three.module.min.js`, r170, MIT license),
-built from each scene's tile map. The world map is baked into the page as an SVG path.
+built from each scene's tile map.
+The traveler creator ("You" button) saves gender, address, body, outfit, skin, hair and style
+preset in the visitor's browser (`timewalk-traveler`). Style presets live in `STYLES`, with a `west`
+and a `qing` look for each. The world map is baked into the page as an SVG path.
 
 ## Deploys
 
