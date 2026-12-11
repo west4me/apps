@@ -78,6 +78,9 @@
   .crow{display:flex;flex-wrap:wrap;gap:6px}
   .chip.on{background:#b45309;border-color:#d97706;color:#fff}
   .sw{width:34px;height:34px;border-radius:50%;border:2px solid #57504a;padding:0}
+  .sw.pick{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)}
+  .sw.pick span{color:#fff;font:bold 18px system-ui,sans-serif;text-shadow:0 0 3px #000}
+  .sw.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
   .sw.on{border-color:#fff;box-shadow:0 0 0 2px #d97706}
   .pbox{display:flex;flex-direction:column;align-items:center;background:#2e2a26;border-radius:10px;padding:8px;margin-top:6px}
   #pcv{width:100%;max-width:300px;height:auto;touch-action:pan-y}
@@ -956,6 +959,7 @@ var CHOICES = {
   address: [["auto","Match my gender"],["sir","Sir"],["madam","Madam"],["friend","Friend"]]
 };
 var SKINS = ["#f3d2b8", "#e3b08f", "#c68a62", "#a86b43", "#7d4b2b", "#563220"];
+var FANTASY_SKINS = ["#7bc67b", "#5fa8d3", "#9b7fd4", "#e58bb8", "#f2c94c", "#9aa5b1"];
 var HAIRS = ["#1c1917", "#4a3728", "#8b4a26", "#d9b26a", "#9ca3af", "#f2ede3"];
 
 var character = loadCharacter();
@@ -1041,6 +1045,11 @@ function makeThumbs(){
   });
   pv.spin = keepSpin; setPreviewPerson(playerProps(pv.region));
 }
+function customSkinSwatch(){
+  var c = character.skin, custom = SKINS.indexOf(c) < 0 && FANTASY_SKINS.indexOf(c) < 0;
+  return '<label class="sw pick'+(custom ? ' on' : '')+'" id="skinPick" title="Pick any color" style="'+(custom ? 'background:'+c : '')+'">'+
+    '<span aria-hidden="true">+</span><input type="color" id="skinInput" value="'+c+'" aria-label="Pick any skin color"></label>';
+}
 function chipRow(key, opts){
   return '<div class="crow">' + opts.map(function(o){ return '<button class="chip'+(character[key] === o[0] ? ' on' : '')+'" data-k="'+key+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("") + '</div>';
 }
@@ -1067,6 +1076,7 @@ function openCreator(first){
     '<h4>Body</h4>'+chipRow("build", CHOICES.build)+
     '<h4>Outfit</h4>'+chipRow("cut", CHOICES.cut)+
     '<h4>Skin tone</h4>'+swatchRow("skin", SKINS)+
+    '<p class="hint2" style="margin-top:8px">Or something less ordinary:</p>'+swatchRow("skin", FANTASY_SKINS).replace('</div>', customSkinSwatch() + '</div>')+
     '<h4>Hair</h4>'+chipRow("hairStyle", CHOICES.hairStyle)+swatchRow("hairColor", HAIRS)+
     '<button class="go" data-done="1" style="margin-top:14px">'+(first ? 'Start exploring' : 'Done')+'</button></div>';
   ui.innerHTML = html;
@@ -1096,6 +1106,9 @@ function openCreator(first){
       saveCharacter(); refreshCreator(k !== "style");
     };
   });
+  var si = document.getElementById("skinInput");
+  si.addEventListener("input", function(){ character.skin = si.value; setPreviewPerson(playerProps(pv.region)); markCustomSkin(); });
+  si.addEventListener("change", function(){ character.skin = si.value; saveCharacter(); refreshCreator(true); markCustomSkin(); });
   ui.querySelectorAll("[data-region]").forEach(function(b){
     b.onclick = function(){ pv.region = b.getAttribute("data-region"); pvRegionPick = pv.region; refreshCreator(true); };
   });
@@ -1105,10 +1118,16 @@ function openCreator(first){
 }
 var pvRegionPick = null;
 function pvRegion(){ return pvRegionPick || (state.scene && !state.inWorld ? regionFor(state.scene.theme) : "west"); }
+function markCustomSkin(){
+  var pk = document.getElementById("skinPick"); if (!pk) return;
+  var custom = SKINS.indexOf(character.skin) < 0 && FANTASY_SKINS.indexOf(character.skin) < 0;
+  pk.classList.toggle("on", custom); pk.style.background = custom ? character.skin : "";
+}
 function refreshCreator(thumbs){
   ui.querySelectorAll("[data-k]").forEach(function(b){ b.classList.toggle("on", character[b.getAttribute("data-k")] === b.getAttribute("data-v")); });
   ui.querySelectorAll("[data-region]").forEach(function(b){ b.classList.toggle("on", pv.region === b.getAttribute("data-region")); });
   setPreviewPerson(playerProps(pv.region));
+  markCustomSkin();
   if (thumbs) makeThumbs();
   rebuildPlayer();
 }
