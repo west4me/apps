@@ -50,6 +50,8 @@ website), one line, nothing else.
 Scenes, characters and dialogue live in the `SCENES` object near the top of the script.
 Each answer carries a tag (`fact`, `debated`, `legend`, `hindsight`) and a source line.
 The journal is kept in the visitor's browser (localStorage).
+Scenes are drawn in low-poly 3D with three.js (`timewalk/three.module.min.js`, r170, MIT license),
+built from each scene's tile map. The world map is baked into the page as an SVG path.
 
 ## Deploys
 
