@@ -74,13 +74,17 @@
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .chip{background:#2e2a26;border:1px solid #57504a;color:#f5f0e6;border-radius:16px;padding:6px 12px;font-size:14px}
   .creator h4{margin:14px 0 6px;font-size:15px;color:#f5f0e6}
-  .creator .hint2{margin:-2px 0 6px;font-size:13px;color:#a8a29e}
-  .crow{display:flex;flex-wrap:wrap;gap:6px}
+  .creator .sec{margin-top:18px}
+  .creator .sec h4{margin:0 0 4px}
+  .creator .hint2{margin:0 0 8px;font-size:13px;line-height:1.45;color:#a8a29e}
+  .creator .sub2{margin:10px 0 6px}
+  .crow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .crow + .crow{margin-top:10px}
   .chip.on{background:#b45309;border-color:#d97706;color:#fff}
-  .sw{width:34px;height:34px;border-radius:50%;border:2px solid #57504a;padding:0}
-  .sw.pick{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)}
-  .sw.pick span{color:#fff;font:bold 18px system-ui,sans-serif;text-shadow:0 0 3px #000}
-  .sw.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+  .sw{flex:0 0 36px;width:36px;height:36px;margin:0;padding:0;box-sizing:border-box;border-radius:50%;border:2px solid #57504a;display:inline-flex;align-items:center;justify-content:center;line-height:0;vertical-align:middle;cursor:pointer}
+  .sw.pick{position:relative;overflow:hidden;background:conic-gradient(#ef4444,#f59e0b,#eab308,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ec4899,#ef4444)}
+  .sw.pick span{color:#fff;font:bold 18px/1 system-ui,sans-serif;text-shadow:0 0 3px #000;pointer-events:none}
+  .sw.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;border:0;padding:0}
   .sw.on{border-color:#fff;box-shadow:0 0 0 2px #d97706}
   .pbox{display:flex;flex-direction:column;align-items:center;background:#2e2a26;border-radius:10px;padding:8px;margin-top:6px}
   #pcv{width:100%;max-width:300px;height:auto;touch-action:pan-y}
@@ -828,7 +832,7 @@ function mandarinBadge(){
 
 function buildPerson(p){
   var root = new THREE.Group(), skin = p.skin || "#e3b08f", o = p.outfit || "suit";
-  var bw = p.build === "broad" ? 1.12 : 1, curvy = p.build === "curvy";
+  var bw = 1, curvy = false;
   var skinM = mat(skin, 0.7), coat = p.coat || "#6b4a2e", coatM = mat(coat, p.silk ? 0.45 : 0.8);
   var west = o === "suit" || o === "long" || o === "gown" || o === "jacket";
   var womens = o === "gown" || o === "jacket";
@@ -964,7 +968,7 @@ function buildPerson(p){
   var head = add(sph(0.17, 20, 16), skinM, 0, 1.25, 0); head.scale.set(1, 1.1, 1);
   add(sph(0.03, 8, 6), mat(shade(skin, -0.06), 0.7), 0, 1.235, 0.175);
   var mouth = add(geo(0.06, 0.012, 0.01), mat(shade(skin, -0.22), 0.6), 0, 1.185, 0.163); mouth.rotation.x = -0.3;
-  var hairHex = p.powder ? "#e9e5dc" : (p.hairColor || "#4a3728");
+  var hairHex = p.powder ? "#" + new THREE.Color(p.hairColor || "#4a3728").lerp(new THREE.Color("#efece6"), 0.72).getHexString() : (p.hairColor || "#4a3728");
   [-1, 1].forEach(function(s){
     var wh = add(sph(0.03, 10, 8), mat("#f8f5ee", 0.4), s * 0.062, 1.275, 0.148); wh.scale.set(1, 0.85, 0.6);
     add(sph(0.018, 8, 6), mat("#1c1917", 0.2), s * 0.062, 1.275, 0.163);
@@ -998,6 +1002,15 @@ function buildPerson(p){
     var crown = add(new THREE.SphereGeometry(0.184, 20, 8, 0, Math.PI * 2, 0, Math.PI * 0.18), hm, 0, 1.27, -0.04); crown.scale.set(1.02, 1.08, 1.04);
     for (var q = 0; q < 11; q++) add(sph(0.032 - q * 0.0012, 8, 6), hm, (q % 2 ? 0.012 : -0.012), 1.1 - q * 0.05, -0.19 - q * 0.007);
     add(cyl(0.012, 0.02, 0.1, 6), mat("#141414", 0.6), 0, 0.52, -0.27);
+  } else if (hs === "braid"){
+    capHair();
+    for (var bq = 0; bq < 9; bq++) add(sph(0.034 - bq * 0.0015, 8, 6), hm, (bq % 2 ? 0.012 : -0.012), 1.12 - bq * 0.05, -0.185 - bq * 0.008);
+    add(cyl(0.012, 0.02, 0.08, 6), mat("#b91c1c", 0.6), 0, 0.66, -0.26);
+  } else if (hs === "hanTop"){
+    capHair();
+    add(sph(0.075, 12, 10), hm, 0, 1.47, -0.04);
+    var pin2 = add(cyl(0.007, 0.007, 0.22, 6), mat("#d4af37", 0.3), 0, 1.48, -0.04); pin2.rotation.z = Math.PI / 2;
+    if (p.flower) add(sph(0.032, 8, 6), mat(p.flower, 0.6), 0.08, 1.5, 0.0);
   } else if (hs === "hanBun"){
     capHair();
     add(sph(0.08, 12, 10), hm, 0, 1.17, -0.17);
@@ -1025,6 +1038,11 @@ function buildPerson(p){
     add(cyl(0.15, 0.17, 0.15, 22), mat(hc, 0.85), 0, 1.47, 0);
     if (p.hatBand){ add(cyl(0.173, 0.173, 0.05, 22), mat(p.hatBand, 0.6), 0, 1.42, 0); var bw2 = add(sph(0.05, 10, 8), mat(p.hatBand, 0.6), 0.12, 1.42, -0.12); bw2.scale.set(1, 0.6, 1.5); }
     if (p.feather){ var f2 = add(cap(0.028, 0.34), mat(p.feather, 0.9), -0.2, 1.55, -0.08); f2.rotation.z = 0.9; f2.rotation.x = -0.2; f2.scale.set(1, 1, 2.2); }
+  } else if (ht2 === "mob" && hs === "pouf"){
+    var tc = add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(hc, 0.9), 0, 1.55, -0.03); tc.scale.set(1.15, 0.8, 1.2);
+    var tr2 = add(new THREE.TorusGeometry(0.22, 0.026, 6, 24), mat(hc, 0.9), 0, 1.55, -0.03); tr2.rotation.x = Math.PI / 2;
+  } else if (ht2 === "bonnet" && hs === "pouf"){
+    var tb = add(new THREE.SphereGeometry(0.22, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(hc, 0.9), 0, 1.5, -0.05); tb.scale.set(1.1, 0.9, 1.15); tb.rotation.x = -0.3;
   } else if (ht2 === "mob"){
     var bon = add(new THREE.SphereGeometry(0.2, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(hc, 0.9), 0, 1.29, -0.02); bon.scale.set(1.04, 1.05, 1.05); bon.rotation.x = -0.55;
     var ruf = add(new THREE.TorusGeometry(0.2, 0.024, 6, 24), mat(hc, 0.9), 0, 1.3, -0.02); ruf.rotation.x = Math.PI / 2 - 0.55;
@@ -1087,12 +1105,11 @@ var STYLES = {
            woman:{ outfit:"aoqun", coat:"#5a5f66", trim:"#1c1917", skirt:"#1f2328" } } }
 };
 var GENDERS = [
-  { v:"woman", label:"Woman", defaults:{ build:"curvy", cut:"gown", hairStyle:"bun" } },
-  { v:"man", label:"Man", defaults:{ build:"straight", cut:"coat", hairStyle:"tied" } },
-  { v:"nonbinary", label:"Nonbinary", defaults:{ build:"straight", cut:"long", hairStyle:"long" } }
+  { v:"woman", label:"Woman", defaults:{ cut:"gown", hairStyle:"bun" } },
+  { v:"man", label:"Man", defaults:{ cut:"coat", hairStyle:"tied" } },
+  { v:"nonbinary", label:"Nonbinary", defaults:{ cut:"long", hairStyle:"long" } }
 ];
 var CHOICES = {
-  build: [["straight","Straight"],["curvy","Curvy"],["broad","Broad"]],
   cut: [["coat","Coat and breeches"],["gown","Gown"],["long","Long coat and trousers"]],
   hairStyle: [["tied","Tied back"],["long","Long and loose"],["bun","Dressed high"],["cropped","Short"]],
   address: [["auto","Match my gender"],["sir","Sir"],["madam","Madam"],["friend","Friend"]]
@@ -1118,11 +1135,11 @@ function addressWord(lang){
 
 function playerProps(region, c, styleKey){
   c = c || character || defaultCharacter();
-  var st = STYLES[styleKey || c.style], p = { skin:c.skin, build:c.build, hairColor:c.hairColor }, look;
+  var st = STYLES[styleKey || c.style], p = { skin:c.skin, hairColor:c.hairColor }, look;
   if (region === "qing"){
     if (c.cut === "gown"){
       look = st.qing.woman; Object.assign(p, look);
-      p.hair = look.outfit === "manchuRobe" ? "manchu" : "hanBun";
+      p.hair = { tied:"hanBun", long:"braid", bun:"manchu", cropped:"hanTop" }[c.hairStyle] || "hanBun";
     } else {
       look = st.qing.man; Object.assign(p, look);
       p.hair = "qingQueue";
@@ -1132,10 +1149,8 @@ function playerProps(region, c, styleKey){
   if (c.cut === "gown"){ look = st.west.gown; Object.assign(p, look); }
   else { look = st.west.suit; Object.assign(p, look); p.outfit = c.cut === "long" ? "long" : "suit"; }
   p.hair = { tied:"queue18", long:"long", bun:"pouf", cropped:"cropped" }[c.hairStyle] || "queue18";
-  if (p.hair === "pouf" && (p.hat === "mob" || p.hat === "bonnet")) p.hair = "cropped";
-  else if (p.hair === "pouf"){ p.hat = null; p.plume = look.plume || (look.feather || null); }
-  else p.plume = null;
-  if (p.hat === "mob" && p.hair === "long") p.hair = "cropped";
+  p.plume = null;
+  if (p.hair === "pouf" && (p.hat === "tricorn" || p.hat === "wide")){ p.hat = null; p.plume = look.plume || look.feather || null; }
   return p;
 }
 function regionFor(theme){ return theme === "court" ? "qing" : "west"; }
@@ -1189,6 +1204,7 @@ function customSkinSwatch(){
   return '<label class="sw pick'+(custom ? ' on' : '')+'" id="skinPick" title="Pick any color" style="'+(custom ? 'background:'+c : '')+'">'+
     '<span aria-hidden="true">+</span><input type="color" id="skinInput" value="'+c+'" aria-label="Pick any skin color"></label>';
 }
+function sec(title, hint, body){ return '<div class="sec"><h4>'+title+'</h4>'+(hint ? '<p class="hint2">'+hint+'</p>' : '')+body+'</div>'; }
 function chipRow(key, opts){
   return '<div class="crow">' + opts.map(function(o){ return '<button class="chip'+(character[key] === o[0] ? ' on' : '')+'" data-k="'+key+'" data-v="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("") + '</div>';
 }
@@ -1206,19 +1222,14 @@ function openCreator(first){
     '<div class="pbox"><canvas id="pcv"></canvas><div class="ptog"><span>See it in</span>'+
       '<button class="chip'+(pvRegion() === "west" ? ' on' : '')+'" data-region="west">1776 America and Europe</button>'+
       '<button class="chip'+(pvRegion() === "qing" ? ' on' : '')+'" data-region="qing">Qing China</button></div></div>'+
-    '<h4>Style</h4><p class="hint2">Your style changes to fit wherever and whenever you travel.</p><div class="sgrid">'+
-    Object.keys(STYLES).map(function(k){ var s = STYLES[k]; return '<button class="scard'+(character.style === k ? ' on' : '')+'" data-k="style" data-v="'+k+'"><img data-thumb="'+k+'" alt=""><b>'+s.label+'</b><small data-blurb="'+k+'">'+(pvRegion() === "qing" ? s.blurbQing : s.blurb)+'</small></button>'; }).join("")+
-    '</div>'+
-    '<h4>Gender</h4>'+chipRow("gender", GENDERS.map(function(g){ return [g.v, g.label]; }))+
-    '<p class="hint2">Sets a starting body, outfit and hair. Change any of them below.</p>'+
-    '<h4>How people address you</h4>'+chipRow("address", CHOICES.address)+
-    '<h4>Body</h4>'+chipRow("build", CHOICES.build)+
-    '<h4>Outfit</h4>'+chipRow("cut", CHOICES.cut)+
-    '<h4>Skin tone</h4>'+swatchRow("skin", SKINS)+
-    '<p class="hint2" style="margin-top:8px">Or something less ordinary:</p>'+swatchRow("skin", FANTASY_SKINS).replace('</div>', customSkinSwatch() + '</div>')+
-    '<h4>Hair</h4>'+chipRow("hairStyle", CHOICES.hairStyle)+swatchRow("hairColor", HAIRS)+
-    '<p class="hint2" style="margin-top:8px">The Wealthy style powders your hair, as the fashion was in 1776. In Qing China the law required men to shave the forehead and wear a long braid, so anyone in a coat gets that look there. Women wore their hair up.</p>'+
-    '<button class="go" data-done="1" style="margin-top:14px">'+(first ? 'Start exploring' : 'Done')+'</button></div>';
+    sec("Style", "Your style changes to fit wherever and whenever you travel.", '<div class="sgrid">'+
+    Object.keys(STYLES).map(function(k){ var s = STYLES[k]; return '<button class="scard'+(character.style === k ? ' on' : '')+'" data-k="style" data-v="'+k+'"><img data-thumb="'+k+'" alt=""><b>'+s.label+'</b><small data-blurb="'+k+'">'+(pvRegion() === "qing" ? s.blurbQing : s.blurb)+'</small></button>'; }).join("")+'</div>')+
+    sec("Gender", "Sets a starting outfit and hair. You can change either one below.", chipRow("gender", GENDERS.map(function(g){ return [g.v, g.label]; })))+
+    sec("How people address you", null, chipRow("address", CHOICES.address))+
+    sec("Outfit", null, chipRow("cut", CHOICES.cut))+
+    sec("Skin", null, swatchRow("skin", SKINS)+'<p class="hint2 sub2">Or something less ordinary:</p>'+swatchRow("skin", FANTASY_SKINS).replace(/<\/div>$/, customSkinSwatch() + '</div>'))+
+    sec("Hair", "Wealthy styles powder your hair, as the fashion was in 1776. In Qing China the law required men to shave the forehead and wear a long braid, so a coat means that look there.", chipRow("hairStyle", CHOICES.hairStyle)+swatchRow("hairColor", HAIRS))+
+    '<button class="go" data-done="1" style="margin-top:20px">'+(first ? 'Start exploring' : 'Done')+'</button></div>';
   ui.innerHTML = html;
   hint.style.display = "none";
   pv = makePreview(document.getElementById("pcv"));
@@ -1243,6 +1254,7 @@ function openCreator(first){
       var k = b.getAttribute("data-k"), v = b.getAttribute("data-v");
       character[k] = v;
       if (k === "gender"){ var g = GENDERS.filter(function(x){ return x.v === v; })[0]; Object.assign(character, g.defaults); }
+      if (k === "hairStyle" && pv && pv.region === "qing" && character.cut !== "gown"){ pv.region = "west"; pvRegionPick = "west"; }
       saveCharacter(); refreshCreator(k !== "style");
     };
   });
@@ -1674,7 +1686,6 @@ document.addEventListener("keydown", function(e){
   if (e.key === "ArrowRight"){ e.preventDefault(); rotateCam(1); return; }
   if (e.key === "ArrowUp"){ e.preventDefault(); zoomCam(-1); return; }
   if (e.key === "ArrowDown"){ e.preventDefault(); zoomCam(1); return; }
-  if (state.moving) return;
   var k = e.key.toLowerCase();
   var mv = { w:[0,-1], s:[0,1], a:[-1,0], d:[1,0] }[k];
   var pl = state.player;
@@ -1683,12 +1694,18 @@ document.addEventListener("keydown", function(e){
     var vx = -mv[1] * fx + mv[0] * rx, vz = -mv[1] * fz + mv[0] * rz;
     var gx = 0, gz = 0;
     if (Math.abs(vx) > Math.abs(vz)) gx = vx > 0 ? 1 : -1; else gz = vz > 0 ? 1 : -1;
-    var nx = pl.x + gx, ny = pl.y + gz, n = npcAt(nx, ny);
-    if (n){ facePlayerTo(n); talkTo(n); } else if (walkable(nx, ny)) state.path = [[nx, ny]];
+    var from = state.path.length ? state.path[state.path.length - 1] : (state.moving || [pl.x, pl.y]);
+    if (state.path.length >= 2) return;
+    var nx = from[0] + gx, ny = from[1] + gz, n = npcAt(nx, ny);
+    if (n){
+      if (state.moving || state.path.length) state.pendingTalk = n;
+      else { facePlayerTo(n); talkTo(n); }
+    } else if (walkable(nx, ny)){ state.path.push([nx, ny]); state.pendingTalk = null; }
     return;
   }
   if (e.key === " " || e.key === "Enter"){
     e.preventDefault();
+    if (state.moving) return;
     var near = state.scene.npcs.filter(function(n){ return Math.abs(n.x - pl.x) + Math.abs(n.y - pl.y) === 1; })[0];
     if (near){ facePlayerTo(near); talkTo(near); }
   }
