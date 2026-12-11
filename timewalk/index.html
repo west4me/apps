@@ -229,7 +229,7 @@ var SCENES = {
   },
 
   paris: {
-    name: "Rue Saint-Honoré",
+    name: "Parvis Notre-Dame",
     where: "Paris, France",
     date: "Early July 1776",
     blurb: "Six hours ahead of Philadelphia. France is quietly deciding whether to help Britain's rebels.",
@@ -449,7 +449,7 @@ function loadScene(id){
   document.getElementById("placeDate").textContent = s.date;
   closeUI();
   var credit = "";
-  if (wd.extra.source === "data") credit = " Streets and buildings traced from OpenHistoricalMap (" + wd.extra.counts.streets + " streets, " + wd.extra.counts.buildings + " buildings dated to " + GEO[id].year + (wd.extra.counts.filled ? "; " + wd.extra.counts.filled + " more filled in by period style rules" : "") + ")" + (wd.extra.landmarks.length ? ", " + wd.extra.landmarks.length + " landmarks from Wikidata" : "") + ".";
+  if (wd.extra.source === "data") credit = " Streets and buildings traced from OpenHistoricalMap (" + wd.extra.counts.streets + " streets, " + wd.extra.counts.buildings + " buildings dated to " + GEO[id].year + (wd.extra.counts.filled ? "; " + wd.extra.counts.filled + " more filled in by period style rules" : "") + ")" + (wd.extra.landmarks.length ? ", " + wd.extra.landmarks.length + " named landmarks" : "") + ".";
   else if (GEO[id]) credit = " Plausible reconstruction: the map records for this city weren't reachable or too thin, so the streets are generated.";
   hint.textContent = s.blurb + credit;
   buildScene();
@@ -1778,10 +1778,10 @@ function talkWalker(w){
 }
 
 /* ---------- real map data: OpenHistoricalMap streets and buildings, Wikidata landmarks ---------- */
+/* Only cities whose 1776 records are good enough are listed. Checked Dec 2026:
+   Paris, Île de la Cité: hundreds of dated buildings and streets. Plymouth: none. Beijing: 20th-century only. */
 var GEO = {
-  paris:    { lat: 48.8615, lon: 2.3375, year: 1776, tileM: 4, w: 120, h: 90, floors: [3, 5] },
-  plymouth: { lat: 50.3672, lon: -4.1365, year: 1776, tileM: 4, w: 110, h: 80, floors: [2, 3] },
-  beijing:  { lat: 39.9160, lon: 116.3905, year: 1776, tileM: 4, w: 120, h: 90, floors: [1, 1] }
+  paris: { lat: 48.85327, lon: 2.34884, year: 1776, tileM: 4, w: 120, h: 90, floors: [3, 5], baked: "data/paris-1776.json" }
 };
 var OHM_URL = "https://overpass-api.openhistoricalmap.org/api/interpreter";
 var WD_URL = "https://query.wikidata.org/sparql";
@@ -1798,12 +1798,17 @@ function yearOf(v){
 }
 function existedIn(tags, year){
   var s = yearOf(tags.start_date), e = yearOf(tags.end_date);
+  if (s == null && (tags.highway || tags.building)) return false; /* undated streets and buildings are usually modern */
   return (s == null || s <= year) && (e == null || e >= year);
 }
 
 function fetchGeo(id){
   var g = GEO[id]; if (!g) return Promise.resolve(null);
   if (window.__twGeoFixture) return Promise.resolve(window.__twGeoFixture[id] || null);
+  if (g.baked) return fetch(g.baked).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function(){ return fetchGeoLive(id, g); });
+  return fetchGeoLive(id, g);
+}
+function fetchGeoLive(id, g){
   var key = "timewalk-geo-v1-" + id + "-" + g.year;
   try { var c = JSON.parse(localStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 14 * 864e5) return Promise.resolve(c.d); } catch(e){}
   var b = geoBox(g), bb = b.s + "," + b.w + "," + b.n + "," + b.e;
@@ -1835,7 +1840,30 @@ function generateFromGeo(id, cfg, S, geo){
     var t = e.tags || {};
     if (!existedIn(t, year)) return;
     if (e.type === "way" && e.geometry) ways.push({ t: t, pts: e.geometry.map(function(p){ return [px(p.lon), py(p.lat)]; }) });
-    if (e.type === "relation" && e.members) e.members.forEach(function(m){ if (m.role !== "inner" && m.geometry) ways.push({ t: { natural: "water" }, pts: m.geometry.map(function(p){ return [px(p.lon), py(p.lat)]; }) }); });
+    if (e.type === "relation" && e.members){
+      /* outer rings can come in pieces: join them into closed rings before filling */
+      var rings = { outer: [], inner: [] };
+      ["outer", "inner"].forEach(function(role){
+        var segs = e.members.filter(function(m){ return (m.role === "inner") === (role === "inner") && m.geometry && m.geometry.length > 1; })
+          .map(function(m){ return m.geometry.map(function(p){ return [px(p.lon), py(p.lat)]; }); });
+        while (segs.length){
+          var ring = segs.shift(), grew = true;
+          while (grew && (ring[0][0] !== ring[ring.length - 1][0] || ring[0][1] !== ring[ring.length - 1][1])){
+            grew = false;
+            for (var si = 0; si < segs.length; si++){
+              var sg = segs[si], end = ring[ring.length - 1], eq = function(a, b){ return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6; };
+              if (eq(sg[0], end)){ ring = ring.concat(sg.slice(1)); }
+              else if (eq(sg[sg.length - 1], end)){ ring = ring.concat(sg.slice().reverse().slice(1)); }
+              else continue;
+              segs.splice(si, 1); grew = true; break;
+            }
+          }
+          rings[role].push(ring);
+        }
+      });
+      rings.outer.forEach(function(r){ ways.push({ t: { natural: "water" }, pts: r }); });
+      rings.inner.forEach(function(r){ ways.push({ t: { island: true }, pts: r }); });
+    }
   });
 
   function inPoly(x, y, pts){
@@ -1865,13 +1893,17 @@ function generateFromGeo(id, cfg, S, geo){
       }
     }
   }
-  var nStreets = 0, nBuild = 0;
+  var nStreets = 0, nBuild = 0, hasWaterArea = false, riverLines = [];
+  ways.sort(function(a, b){ return (a.t.waterway === "river") - (b.t.waterway === "river"); });
   ways.forEach(function(w){
     var t = w.t;
-    if (t.natural === "water" || t.waterway === "riverbank") polyCells(w.pts).forEach(function(c){ set(c[0], c[1], "~"); });
-    else if (t.waterway === "river") stroke(w.pts, 18, "~");
+    var closed = w.pts.length > 3 && Math.abs(w.pts[0][0] - w.pts[w.pts.length - 1][0]) < 1e-6 && Math.abs(w.pts[0][1] - w.pts[w.pts.length - 1][1]) < 1e-6;
+    if ((t.natural === "water" || t.waterway === "riverbank") && !t.island){ if (closed){ polyCells(w.pts).forEach(function(c){ set(c[0], c[1], "~"); }); hasWaterArea = true; } }
+    else if (t.waterway === "river"){ if (!hasWaterArea) riverLines.push(w.pts); }
     else if (t.waterway === "canal" || t.waterway === "stream") stroke(w.pts, 3, "~");
   });
+  if (!hasWaterArea) riverLines.forEach(function(pts){ stroke(pts, 18, "~"); });
+  ways.forEach(function(w){ if (w.t.island) polyCells(w.pts).forEach(function(c){ set(c[0], c[1], "U"); }); });
   ways.forEach(function(w){
     var t = w.t; if (!t.highway) return;
     var wdth = /primary|secondary|trunk/.test(t.highway) ? 3 : /tertiary|residential|unclassified|living_street|road/.test(t.highway) ? 2 : 1;
@@ -1895,6 +1927,10 @@ function generateFromGeo(id, cfg, S, geo){
         if (m) m.y1 = yy; else rects.push({ x0: rn[0], x1: rn[1], y0: yy, y1: yy });
       });
     });
+    if (t.name && rects.length){
+      var big = rects.reduce(function(a, r){ return (r.x1 - r.x0) * (r.y1 - r.y0) > (a.x1 - a.x0) * (a.y1 - a.y0) ? r : a; });
+      w.lm = { name: t["name:en"] || t.name, tags: t, rect: big };
+    }
     var levels = parseInt(t["building:levels"], 10);
     var floors = levels > 0 ? Math.min(7, levels) : G.floors[0] + Math.floor(R() * (G.floors[1] - G.floors[0] + 1));
     rects.forEach(function(r){
@@ -1908,6 +1944,7 @@ function generateFromGeo(id, cfg, S, geo){
         if (ok(tx, ty) && (g[ty][tx] === "p" || g[ty][tx] === "q")){ b.facing = ns[k][0]; break; }
       }
       buildings.push(b);
+      if (w.lm && w.lm.rect === r) w.lm.b = b;
     });
     nBuild++;
   });
@@ -1920,7 +1957,9 @@ function generateFromGeo(id, cfg, S, geo){
   buildings = buildings.filter(function(b){ return b.x + b.w < sx - 2 || b.x > sx + 17 || b.y + b.h < sy - 2 || b.y > sy + 13; });
   for (var yy2 = sy - 2; yy2 < sy + 14; yy2++) for (var xx2 = sx - 2; xx2 < sx + 18; xx2++){
     var inS = xx2 >= sx && xx2 < sx + 16 && yy2 >= sy && yy2 < sy + 12;
-    set(xx2, yy2, inS ? S.map[yy2 - sy][xx2 - sx] : (g[yy2] && g[yy2][xx2] === "~" ? "q" : "p"));
+    var sc = inS ? S.map[yy2 - sy][xx2 - sx] : null;
+    if (sc === "~") sc = "p"; /* the hand-made scene's canal gives way to the real river */
+    set(xx2, yy2, inS ? sc : (g[yy2] && g[yy2][xx2] === "~" ? "q" : "p"));
   }
   var seen = {}, q = [], prev = {};
   for (var xr = sx - 2; xr < sx + 18; xr++){ q.push([xr, sy - 3]); q.push([xr, sy + 14]); }
@@ -1941,9 +1980,21 @@ function generateFromGeo(id, cfg, S, geo){
   extra.counts.filled = buildings.length - before;
   for (var y8 = 0; y8 < H; y8++) for (var x8 = 0; x8 < W; x8++) if (g[y8][x8] === "U") g[y8][x8] = R() < 0.12 ? "t" : "g";
 
+  /* named buildings in the map records become landmarks */
+  var used = {};
+  ways.forEach(function(w){
+    if (!w.lm || !w.lm.b || used[w.lm.name] || buildings.indexOf(w.lm.b) < 0) return;
+    used[w.lm.name] = 1;
+    var t = w.lm.tags, b = w.lm.b, s0 = yearOf(t.start_date), e0 = yearOf(t.end_date);
+    var kind = t.amenity === "place_of_worship" || t.building === "church" ? "A church" : t.amenity === "social_facility" ? "A charitable institution" : t.building && t.building !== "yes" ? "A " + t.building.replace(/_/g, " ") : "A building";
+    var fact = kind + " recorded here from " + (s0 < 0 ? (-s0) + " BCE" : s0) + (e0 != null ? " until " + e0 + ", so in " + year + " it had " + (e0 - year) + " year" + (e0 - year === 1 ? "" : "s") + " left" : ", and still standing today") + ".";
+    b.lmName = w.lm.name;
+    extra.landmarks.push({ name: w.lm.name, x: b.x + b.w / 2, y: b.y + b.h / 2, h: b.floors * 1.15 + 1.6, b: b, fact: fact,
+      src: "OpenHistoricalMap" + (t.wikipedia ? " · Wikipedia: " + t.wikipedia.replace(/^\w+:/, "") : "") });
+  });
+
   /* Wikidata landmarks that existed that year */
   var rows = (geo.wd && geo.wd.results && geo.wd.results.bindings) || [];
-  var used = {};
   rows.forEach(function(r){
     var m = r.coord && r.coord.value.match(/Point\(([-\d.]+) ([-\d.]+)\)/); if (!m) return;
     var lx = px(parseFloat(m[1])), lyy = py(parseFloat(m[2]));
