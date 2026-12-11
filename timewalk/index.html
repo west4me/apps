@@ -1594,6 +1594,13 @@ function buildWorld(s, th){
   }
 
   wd.buildings.forEach(function(b){
+    if (b.church){
+      var cg = buildChurch(b.church);
+      var clm = (wd.extra.landmarks || []).filter(function(l){ return l.b === b; })[0];
+      if (clm) cg.traverse(function(o){ if (o.isMesh){ o.userData.landmark = clm; npcPick.push(o); } });
+      scene3.add(cg); occluders.push({ g: cg, x0: b.x, x1: b.x + b.w, z0: b.y, z1: b.y + b.h, a: 1 });
+      return;
+    }
     var g = new THREE.Group(), FH = 1.15, Hb = b.hutong ? 1.9 : b.floors * FH + 0.2;
     var cx = b.x + b.w / 2, cz = b.y + b.h / 2;
     var fac = b.facade || cfg.facade;
@@ -1781,7 +1788,7 @@ function talkWalker(w){
 /* Only cities whose 1776 records are good enough are listed. Checked Dec 2026:
    Paris, Île de la Cité: hundreds of dated buildings and streets. Plymouth: none. Beijing: 20th-century only. */
 var GEO = {
-  paris: { lat: 48.85327, lon: 2.34884, year: 1776, tileM: 4, w: 120, h: 90, floors: [3, 5], baked: "data/paris-1776.json" }
+  paris: { lat: 48.85316, lon: 2.34835, year: 1776, tileM: 4, w: 120, h: 90, floors: [3, 5], baked: "data/paris-1776.json" }
 };
 var OHM_URL = "https://overpass-api.openhistoricalmap.org/api/interpreter";
 var WD_URL = "https://query.wikidata.org/sparql";
@@ -1920,6 +1927,27 @@ function generateFromGeo(id, cfg, S, geo){
     var t = w.t; if (!t.building || w.pts.length < 4) return;
     var cells = polyCells(w.pts).filter(function(c){ return g[c[1]][c[0]] === "U"; });
     if (!cells.length) return;
+    var isChurch = (t.amenity === "place_of_worship" || /^(church|cathedral|chapel)$/.test(t.building)) && cells.length >= 9;
+    if (isChurch){
+      /* churches get a real church model, aligned to the footprint's long axis */
+      var P = w.pts.slice(0, w.pts.length - 1), mx = 0, my = 0;
+      P.forEach(function(q){ mx += q[0]; my += q[1]; }); mx /= P.length; my /= P.length;
+      var sxx = 0, syy = 0, sxy = 0;
+      P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; });
+      var an = 0.5 * Math.atan2(2 * sxy, sxx - syy), ax = Math.cos(an), ay = Math.sin(an);
+      if (ax < 0){ ax = -ax; ay = -ay; } /* churches face west, altar to the east */
+      var a0 = 1e9, a1 = -1e9, p0 = 1e9, p1 = -1e9;
+      P.forEach(function(q){ var dx = q[0] - mx, dy = q[1] - my, u = dx * ax + dy * ay, v = -dx * ay + dy * ax; a0 = Math.min(a0, u); a1 = Math.max(a1, u); p0 = Math.min(p0, v); p1 = Math.max(p1, v); });
+      var ccx = mx + ax * (a0 + a1) / 2 - ay * (p0 + p1) / 2, ccz = my + ay * (a0 + a1) / 2 + ax * (p0 + p1) / 2;
+      var bx0 = W, by0 = H, bx1 = 0, by1 = 0;
+      cells.forEach(function(c){ g[c[1]][c[0]] = "H"; bx0 = Math.min(bx0, c[0]); by0 = Math.min(by0, c[1]); bx1 = Math.max(bx1, c[0]); by1 = Math.max(by1, c[1]); });
+      var len = a1 - a0, wid = p1 - p0;
+      var cb = { x: bx0, y: by0, w: bx1 - bx0 + 1, h: by1 - by0 + 1, floors: 3, tone: 0.5, name: t.name || "church",
+        church: { cx: ccx + 0.5, cz: ccz + 0.5, len: len, wid: wid, ang: Math.atan2(ay, ax), big: len >= 18 }, cells: cells };
+      buildings.push(cb); nBuild++;
+      if (t.name){ w.lm = { name: t["name:en"] || t.name, tags: t, bs: [cb] }; }
+      return;
+    }
     var byRow = {};
     cells.forEach(function(c){ (byRow[c[1]] = byRow[c[1]] || []).push(c[0]); });
     var rects = [];
@@ -1959,7 +1987,7 @@ function generateFromGeo(id, cfg, S, geo){
 
   /* the hand-made scene goes in the middle, with a street around it joined to the network */
   var sx = Math.floor(W / 2 - 8), sy = Math.floor(H / 2 - 6);
-  buildings = buildings.filter(function(b){ return b.x + b.w < sx - 2 || b.x > sx + 17 || b.y + b.h < sy - 2 || b.y > sy + 13; });
+  buildings = buildings.filter(function(b){ return b.church || b.x + b.w < sx - 2 || b.x > sx + 17 || b.y + b.h < sy - 2 || b.y > sy + 13; });
   for (var yy2 = sy - 2; yy2 < sy + 14; yy2++) for (var xx2 = sx - 2; xx2 < sx + 18; xx2++){
     var inS = xx2 >= sx && xx2 < sx + 16 && yy2 >= sy && yy2 < sy + 12;
     var sc = inS ? S.map[yy2 - sy][xx2 - sx] : null;
@@ -1977,7 +2005,7 @@ function generateFromGeo(id, cfg, S, geo){
     if ((ch === "p" || ch === "q") && !(c[0] >= sx - 3 && c[0] <= sx + 18 && c[1] >= sy - 3 && c[1] <= sy + 14)){ hit = c; break; }
     [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){ var nx = c[0] + d[0], ny = c[1] + d[1], k = ny * W + nx; if (ok(nx, ny) && !seen[k] && g[ny][nx] !== "~"){ seen[k] = 1; prev[k] = c[1] * W + c[0]; q.push([nx, ny]); } });
   }
-  if (hit){ var k2 = hit[1] * W + hit[0]; while (k2 !== -1 && k2 != null){ var hx = k2 % W, hy = Math.floor(k2 / W); if (g[hy][hx] !== "p" && g[hy][hx] !== "q"){ g[hy][hx] = "p"; buildings = buildings.filter(function(b){ return !(hx >= b.x && hx < b.x + b.w && hy >= b.y && hy < b.y + b.h); }); } k2 = prev[k2]; } }
+  if (hit){ var k2 = hit[1] * W + hit[0]; while (k2 !== -1 && k2 != null){ var hx = k2 % W, hy = Math.floor(k2 / W); if (g[hy][hx] !== "p" && g[hy][hx] !== "q"){ g[hy][hx] = "p"; buildings = buildings.filter(function(b){ return b.church || !(hx >= b.x && hx < b.x + b.w && hy >= b.y && hy < b.y + b.h); }); } k2 = prev[k2]; } }
   for (var by = 0; by < H; by++) for (var bx = 0; bx < W; bx++) if (g[by][bx] === "H" && !buildings.some(function(b){ return bx >= b.x && bx < b.x + b.w && by >= b.y && by < b.y + b.h; })) g[by][bx] = "U";
 
   var before = buildings.length;
@@ -1997,7 +2025,7 @@ function generateFromGeo(id, cfg, S, geo){
     var kind = t.amenity === "place_of_worship" || t.building === "church" ? "A church" : t.amenity === "social_facility" ? "A charitable institution" : t.building && t.building !== "yes" ? "A " + t.building.replace(/_/g, " ") : "A building";
     var fact = kind + " recorded here from " + (s0 < 0 ? (-s0) + " BCE" : s0) + (e0 != null ? " until " + e0 + ", so in " + year + " it had " + (e0 - year) + " year" + (e0 - year === 1 ? "" : "s") + " left" : ", and still standing today") + ".";
     b.lmName = w.lm.name;
-    extra.landmarks.push({ name: w.lm.name, x: b.x + b.w / 2, y: b.y + b.h / 2, h: b.floors * 1.15 + 1.6, b: b, fact: fact,
+    extra.landmarks.push({ name: w.lm.name, x: b.church ? b.church.cx : b.x + b.w / 2, y: b.church ? b.church.cz : b.y + b.h / 2, h: b.church ? (b.church.big ? 25 : 12) : b.floors * 1.15 + 1.6, b: b, fact: fact,
       src: "OpenHistoricalMap" + (t.wikipedia ? " · Wikipedia: " + t.wikipedia.replace(/^\w+:/, "") : "") });
   });
 
@@ -2027,7 +2055,9 @@ function generateFromGeo(id, cfg, S, geo){
 function joinStreets(g, W, H, buildings, ox, oy){
   function pass(ch){ return ch === "U" || ch === "g" || ch === "t" || !!WALK[ch]; }
   var opened = 0, owner = new Int32Array(W * H).fill(-1);
-  function own(){ owner.fill(-1); buildings.forEach(function(bd, bi){ for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (xx >= 0 && yy >= 0 && xx < W && yy < H) owner[yy * W + xx] = bi; }); }
+  function own(){ owner.fill(-1); buildings.forEach(function(bd, bi){
+    if (bd.cells){ bd.cells.forEach(function(c){ owner[c[1] * W + c[0]] = bi; }); return; }
+    for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (xx >= 0 && yy >= 0 && xx < W && yy < H) owner[yy * W + xx] = bi; }); }
   own();
   for (var it = 0; it < 400; it++){
     var comp = new Uint8Array(W * H), q = [[ox, oy]], qi = 0; comp[oy * W + ox] = 1;
@@ -2055,6 +2085,7 @@ function joinStreets(g, W, H, buildings, ox, oy){
       if (g[cy][cx] === "H"){
         for (var bi = buildings.length - 1; bi >= 0; bi--){
           var bd = buildings[bi];
+          if (bd.cells) continue; /* modelled churches keep their footprint */
           if (cx >= bd.x && cx < bd.x + bd.w && cy >= bd.y && cy < bd.y + bd.h){
             for (var yy = bd.y; yy < bd.y + bd.h; yy++) for (var xx = bd.x; xx < bd.x + bd.w; xx++) if (g[yy][xx] === "H") g[yy][xx] = "U";
             buildings.splice(bi, 1); opened++;
@@ -2066,6 +2097,88 @@ function joinStreets(g, W, H, buildings, ox, oy){
     own();
   }
   return opened;
+}
+
+
+/* ---------- churches: built from the footprint, Gothic cathedral when it's big ----------
+   Notre-Dame in 1776: twin flat-topped west towers (69 m), west rose, three portals, lead roofs,
+   flying buttresses, transept roses, and the medieval spire over the crossing (taken down 1786-92). */
+function buildChurch(c){
+  var root = new THREE.Group(), g = new THREE.Group(); root.add(g);
+  root.position.set(c.cx, 0, c.cz); root.rotation.y = -c.ang;
+  var stone = tmat("stoneBlocks", "#d9d0bc", 2, 2), stoneDk = tmat("stoneBlocks", "#bfb59f", 2, 2);
+  var lead = tmat("roof", "#5f6873", 1, 1), glass = mat("#24345e", 0.25), dark = mat("#2a2420", 0.9);
+  var M = 3.2; /* metres per height unit */
+  var L = Math.max(4, c.len), Wd = Math.max(3, c.wid), x0 = -L / 2, x1 = L / 2;
+  function slit(x, y, z, w, hgt, alongX){ box(g, alongX ? w : 0.06, hgt, alongX ? 0.06 : w, glass, x, y, z, { noCast: true }); }
+  function rose(x, y, z, r, faceX){
+    var d = mesh(g, cyl(r, r, 0.08, 24), glass, x, y, z); d.rotation[faceX ? "z" : "x"] = Math.PI / 2;
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.09, 6, 28), mat("#cfc5ae"));
+    ring.position.set(x, y, z); if (faceX) ring.rotation.y = Math.PI / 2; g.add(ring);
+    for (var i = 0; i < 6; i++){ var sp = box(g, 0.05, r * 1.9, 0.05, mat("#cfc5ae"), x, y, z, { noCast: true }); if (faceX) sp.rotation.x = i * Math.PI / 6; else sp.rotation.z = i * Math.PI / 6; }
+  }
+  if (c.big){
+    var nw = Wd * 0.36, aw = Wd * 0.8, wallH = 33 / M, aisleH = 15 / M, ridge = 3.4;
+    var towerD = Math.min(5, L * 0.16), fw = Math.min(Wd, nw + 2 * Math.min(4.5, Wd * 0.36)), tw = (fw - nw) / 2;
+    var apseR = aw / 2, xe = x1 - apseR, xs = x0 + towerD;
+    /* west front: central block + two towers */
+    var fx = x0 + towerD / 2;
+    box(g, towerD, 43 / M, fw, stone, fx, 43 / M / 2, 0);
+    [-1, 1].forEach(function(s){
+      var tz = s * (nw / 2 + tw / 2);
+      box(g, towerD, 69 / M - 43 / M, tw, stone, fx, 43 / M + (69 / M - 43 / M) / 2, tz);
+      box(g, towerD + 0.25, 0.3, tw + 0.25, stoneDk, fx, 69 / M + 0.1, tz); /* parapet */
+      slit(x0 - 0.02, 43 / M + 3.6, tz - tw * 0.18, 0.35, 4.2, false); slit(x0 - 0.02, 43 / M + 3.6, tz + tw * 0.18, 0.35, 4.2, false);
+      box(g, 0.1, 0.25, tw + 0.1, stoneDk, x0 - 0.05, 43 / M, tz, { noCast: true });
+    });
+    rose(x0 - 0.05, 30 / M, 0, Math.min(1.6, nw * 0.4), true);
+    box(g, 0.12, 0.35, fw + 0.1, stoneDk, x0 - 0.06, 20 / M, 0, { noCast: true }); /* gallery of kings */
+    [-1, 0, 1].forEach(function(k){ var pw = k ? 1.0 : 1.3; box(g, 0.08, 2.4, pw, dark, x0 - 0.04, 1.2, k * fw * 0.3, { noCast: true }); });
+    /* nave, aisles, lead roof */
+    var nl = xe - xs, nx = (xs + xe) / 2;
+    box(g, nl, wallH, nw, stone, nx, wallH / 2, 0);
+    mesh(g, roofPrism(nw + 0.4, ridge, nl + 0.2), lead, nx, wallH, 0);
+    [-1, 1].forEach(function(s){
+      var az = s * (nw / 2 + (aw - nw) / 4);
+      box(g, nl, aisleH, (aw - nw) / 2, stoneDk, nx, aisleH / 2, az);
+      var lean = box(g, nl, 0.15, (aw - nw) / 2 + 0.2, lead, nx, aisleH + 0.35, az, { noCast: true }); lean.rotation.x = s * 0.25;
+      for (var bx = xs + 1; bx < xe - 0.5; bx += 1.8){
+        slit(bx, wallH - 1.8, s * (nw / 2 + 0.02), 0.4, 2.4, true);
+        slit(bx, aisleH / 2 + 0.3, s * (aw / 2 + 0.02), 0.4, 2.2, true);
+        box(g, 0.35, aisleH + 1.2, 0.5, stoneDk, bx + 0.9, (aisleH + 1.2) / 2, s * (aw / 2 + 0.1)); /* buttress pier */
+        var fly = box(g, 0.25, 0.25, (aw - nw) / 2 + 0.6, stone, bx + 0.9, (aisleH + wallH) / 2 + 0.4, s * (nw / 2 + (aw - nw) / 4 + 0.1));
+        fly.rotation.x = s * Math.atan2(wallH - aisleH - 1.2, (aw - nw) / 2 + 0.6) * 0.9; /* flying buttress */
+      }
+    });
+    /* transept with roses on both ends */
+    var tx = xs + nl * 0.55, tl = Math.max(aw, Wd * 0.98);
+    box(g, 2.6, wallH, tl, stone, tx, wallH / 2, 0);
+    var tr = mesh(g, roofPrism(2.9, ridge, tl), lead, tx, wallH, 0); tr.rotation.y = Math.PI / 2;
+    [-1, 1].forEach(function(s){ rose(tx, wallH * 0.62, s * (tl / 2 + 0.05), 1.05, false); });
+    /* apse and its half-cone roof */
+    var ap = mesh(g, new THREE.CylinderGeometry(nw / 2, nw / 2, wallH, 16, 1, false, 0, Math.PI), stone, xe, wallH / 2, 0);
+    var amb = mesh(g, new THREE.CylinderGeometry(apseR, apseR, aisleH, 18, 1, false, 0, Math.PI), stoneDk, xe, aisleH / 2, 0);
+    mesh(g, new THREE.ConeGeometry(nw / 2 + 0.2, ridge, 16, 1, false, 0, Math.PI), lead, xe, wallH + ridge / 2, 0);
+    mesh(g, new THREE.ConeGeometry(apseR + 0.2, 1.2, 18, 1, false, 0, Math.PI), lead, xe, aisleH + 0.6, 0);
+    ap.material.side = amb.material.side = THREE.DoubleSide;
+    /* medieval crossing spire, still standing in 1776 */
+    var sh = 78 / M - wallH - ridge + 1;
+    mesh(g, cyl(0.55, 0.65, 1.4, 8), lead, tx, wallH + ridge + 0.4, 0);
+    mesh(g, cone(0.6, sh, 8), lead, tx, wallH + ridge + 1.1 + sh / 2, 0);
+  } else {
+    /* parish church: nave, apse, bell tower with a spire at the west end */
+    var cw = Math.min(Wd * 0.85, 4), wh = 3.6, tD = Math.min(2.2, cw * 0.7), ar = cw / 2, ce = x1 - ar;
+    box(g, ce - (x0 + tD), wh, cw, stone, (x0 + tD + ce) / 2, wh / 2, 0);
+    mesh(g, roofPrism(cw + 0.3, Math.min(2.2, cw * 0.55), ce - x0 - tD + 0.1), lead, (x0 + tD + ce) / 2, wh, 0);
+    var ap2 = mesh(g, new THREE.CylinderGeometry(ar, ar, wh, 14, 1, false, 0, Math.PI), stone, ce, wh / 2, 0); ap2.material.side = THREE.DoubleSide;
+    mesh(g, new THREE.ConeGeometry(ar + 0.15, 1.4, 14, 1, false, 0, Math.PI), lead, ce, wh + 0.7, 0);
+    box(g, tD, 7.5, tD, stone, x0 + tD / 2, 3.75, 0);
+    mesh(g, cone(tD * 0.72, 3.4, 4), lead, x0 + tD / 2, 7.5 + 1.7, 0).rotation.y = Math.PI / 4;
+    slit(x0 - 0.02, 6, 0, 0.4, 1.2, false);
+    box(g, 0.08, 1.7, 0.8, dark, x0 - 0.03, 0.85, 0, { noCast: true });
+    for (var wx = x0 + tD + 0.8; wx < ce - 0.3; wx += 1.4){ slit(wx, wh * 0.6, cw / 2 + 0.02, 0.35, 1.6, true); slit(wx, wh * 0.6, -cw / 2 - 0.02, 0.35, 1.6, true); }
+  }
+  return root;
 }
 
 /* ---------- shared: buildings line every street ---------- */
@@ -2740,7 +2853,7 @@ cv.addEventListener("pointermove", function(e){
   var dx = e.clientX - down.x;
   if (Math.abs(dx) > 8 || Math.abs(e.clientY - down.y) > 8) down.moved = true;
   var dy = e.clientY - down.y;
-  if (down.moved && Math.abs(dx) > Math.abs(dy)){ camYawGoal = down.yaw - dx * (state.fp ? 0.008 : 0.012); camYaw = camYawGoal; state.autoFace = false; }
+  if (down.moved && Math.abs(dx) > Math.abs(dy)){ camYawGoal = down.yaw + dx * (state.fp ? -0.008 : 0.012); camYaw = camYawGoal; state.autoFace = false; }
   else if (down.moved && state.fp){ fpPitch = Math.max(-0.9, Math.min(0.7, down.pitch - dy * 0.006)); }
 });
 cv.addEventListener("pointerup", function(e){ if (down && !down.moved && !pinch) pick(e); down = null; });
