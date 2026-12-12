@@ -1,6 +1,9 @@
 name: Live browser checks
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/browser-check.yml'
 
 permissions:
   contents: read
