@@ -23,19 +23,19 @@ for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},
  await page.locator('#setupForm button').click();
  await page.locator('#factors button').filter({hasText:/^2$/}).click();
  await page.locator('#draw').click();
- await page.waitForFunction(()=>document.querySelector('#equation').textContent==='2 × 6');
+ await page.waitForFunction(()=>document.querySelector('#equation').getAttribute('aria-label')==='2 × 6');
  await page.locator('#answer').fill('12');await page.locator('#check').click();
  assert.equal(await page.locator('#pending').textContent(),'1');
  assert(await page.locator('#check').isDisabled());
- await page.screenshot({path:'browser-results/'+name+'-game.png',fullPage:true});
+ await page.locator('#feedback').waitFor({state:'hidden'}); assert(await page.evaluate(()=>{const r=document.querySelector('#check').getBoundingClientRect();return r.bottom<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+1}),'Game does not fit viewport'); await page.screenshot({path:'browser-results/'+name+'-game.png',fullPage:true,animations:'disabled'});
  await page.locator('#bank').click();assert.equal(await page.locator('#total1').textContent(),'1');
  await page.reload();assert.equal(await page.locator('#total1').textContent(),'1');
  await page.evaluate(()=>{Math.random=()=>0});
  await page.locator('#factors button').filter({hasText:/^2$/}).click();await page.locator('#draw').click();
- await page.locator('#monster').waitFor({state:'visible'});
+ await page.locator('#shock').waitFor({state:'visible'});
  assert.equal(await page.locator('#pending').textContent(),'0');
  await page.screenshot({path:'browser-results/'+name+'-monster.png',fullPage:true});
- assert(await page.locator('#monster').evaluate(img=>img.complete&&img.naturalWidth>0),'Obor artwork missing');
+ assert(await page.locator('#shock img').evaluate(img=>img.complete&&img.naturalWidth>0),'Obor artwork missing');
  }
  assert.equal(errors.length,0,errors.join('; '));
  results.push({name,pass:true,errors});
