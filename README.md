@@ -81,3 +81,7 @@ Coverage check (Dec 2026): Paris inner city has ~700 buildings and ~170 streets 
 
 #### How Paris buildings are drawn
 Every house is built from its own recorded footprint (no more square blocks). Facades follow the period rules: after the 1607 and 1667 Paris edicts timber fronts were plastered over, so they're lime plaster in buff and grey, with a shop or carriage arch at street level, three or four floors of small-paned casement windows (some with iron rails), then a hipped roof of flat clay tile or slate with dormers and plastered chimney stacks. Large lots and the Chapitre de Notre-Dame are drawn as stone hôtels with slate mansard roofs. Special models: Notre-Dame, parish churches (found by tag or by name: Église…, Chapelle…, Saint…), the Petit Châtelet (a gate with lodgings over the passage and two round flanking towers, demolished 1782), and Boffrand's Hôpital des Enfants-Trouvés (1746–48), with a pedimented centre bay. Individual facades aren't in any record, so their details come from these rules, not from drawings of each house.
+
+## Deployment Test
+
+`deployment-test/index.html` is a standalone mobile-friendly deployment smoke test with build identifier, browser clock and click counter. No dependencies, server code or stored data.
