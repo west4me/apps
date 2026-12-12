@@ -1,0 +1,48 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const base='https://williamcunningham.me/apps/';
+await fs.mkdir('browser-results',{recursive:true});
+const browser=await chromium.launch();
+const results=[];
+try {
+for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},mobile:{width:390,height:844}})){
+ const context=await browser.newContext({viewport});
+ for(const path of ['', 'como-eats/', 'subaru-finder/', 'timewalk/', 'deployment-test/', 'obor-2/']){
+ const page=await context.newPage();const errors=[];const name=device+'-'+(path.replace('/','')||'apps');
+ page.on('pageerror',e=>errors.push(e.message));
+ try{
+ const response=await page.goto(base+path+'?qa='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+ assert(response?.ok(),'HTTP '+response?.status());
+ await page.locator('body').waitFor({state:'visible'});
+ await page.evaluate(()=>document.fonts.ready);
+ await page.screenshot({path:'browser-results/'+name+'.png',fullPage:true,timeout:30000});
+ if(path==='obor-2/'){
+ await page.evaluate(()=>{localStorage.removeItem('obor-v2-game');});await page.reload();
+ await page.evaluate(()=>{Math.random=()=>0.5});
+ await page.locator('#setupForm button').click();
+ await page.locator('#factors button').filter({hasText:/^2$/}).click();
+ await page.locator('#draw').click();
+ await page.waitForFunction(()=>document.querySelector('#equation').textContent==='2 × 6');
+ await page.locator('#answer').fill('12');await page.locator('#check').click();
+ assert.equal(await page.locator('#pending').textContent(),'1');
+ assert(await page.locator('#check').isDisabled());
+ await page.screenshot({path:'browser-results/'+name+'-game.png',fullPage:true});
+ await page.locator('#bank').click();assert.equal(await page.locator('#total1').textContent(),'1');
+ await page.reload();assert.equal(await page.locator('#total1').textContent(),'1');
+ await page.evaluate(()=>{Math.random=()=>0});
+ await page.locator('#factors button').filter({hasText:/^2$/}).click();await page.locator('#draw').click();
+ await page.locator('#monster').waitFor({state:'visible'});
+ assert.equal(await page.locator('#pending').textContent(),'0');
+ await page.screenshot({path:'browser-results/'+name+'-monster.png',fullPage:true});
+ assert(await page.locator('#monster').evaluate(img=>img.complete&&img.naturalWidth>0),'Obor artwork missing');
+ }
+ assert.equal(errors.length,0,errors.join('; '));
+ results.push({name,pass:true,errors});
+ }catch(e){results.push({name,pass:false,error:String(e),errors});await page.screenshot({path:'browser-results/'+name+'-failure.png',fullPage:true,timeout:10000}).catch(()=>{});}
+ finally{await page.close();}
+ }
+ await context.close();
+}
+}finally{await browser.close();await fs.writeFile('browser-results/results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));}
+if(results.some(r=>!r.pass))process.exitCode=1;
