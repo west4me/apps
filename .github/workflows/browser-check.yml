@@ -1,8 +1,7 @@
 name: Live browser checks
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
+
 permissions:
   contents: read
 concurrency:
