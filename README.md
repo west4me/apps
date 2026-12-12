@@ -85,3 +85,7 @@ Every house is built from its own recorded footprint (no more square blocks). Fa
 ## Deployment Test
 
 `deployment-test/index.html` is a standalone mobile-friendly deployment smoke test with build identifier, browser clock and click counter. No dependencies, server code or stored data.
+
+## Obor 2.0
+
+`obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Two teams choose factors, reveal random multiplicands, earn and bank points, or lose unbanked points on an incorrect answer or Obor (3/16 probability). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies.
