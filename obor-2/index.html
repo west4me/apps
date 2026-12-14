@@ -39,7 +39,7 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:clamp(24px,1.5e
 #draw strong{font-size:clamp(22px,4vh,42px)}#draw small{font-size:clamp(12px,2vh,22px);font-weight:400}
 .mysterycards{display:block;position:relative;width:clamp(76px,19vh,180px);height:clamp(80px,21vh,190px);flex-shrink:1;min-height:45px;animation:cardfloat 2.5s ease-in-out infinite}
 .mysterycards i{position:absolute;inset:5% 16%;border-radius:10px;background:#285c66;border:2px solid #9adce7;transform:rotate(-14deg)}
-.mysterycards i:nth-child(2){transform:rotate(14deg);background:#50b3c9}
+.mysterycards i:nth-child(2){transform:rotate(14deg);background:#367d89}
 .mysterycards i:last-child{transform:none;background:#285c66;color:#fff5d5;display:grid;place-items:center;font:900 clamp(40px,10vh,100px) Lato,system-ui,sans-serif;box-shadow:0 5px #204c55;border:2px solid #fff5d5}
 #draw:active .mysterycards{transform:scale(.92)}@keyframes cardfloat{50%{transform:translateY(-5px) rotate(3deg)}}
 #feedback{overflow:hidden;gap:10px;padding:18px;align-content:center;justify-items:center;font-size:clamp(22px,5vw,60px)}
@@ -474,6 +474,10 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
 #game .controls .keys .utilitykey svg{width:2.1em;height:2.1em;flex:none}
 #game[data-phase="solve"] #check{font-size:clamp(15px,2.8vh,30px)}
 #game[data-phase="solve"] #check svg path{stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+
+/* One background for the whole play area: the light blue behind the scoreboard. */
+#game .mathline,#game .controls{background:transparent}
+#game .equation{color:#e8f6f8}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
