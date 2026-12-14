@@ -223,8 +223,27 @@ dialog :focus-visible{outline:3px solid #9adce7;outline-offset:2px}
 #editTeams #newMatch,#exitTour{color:white;background:transparent;text-decoration:underline}
 #walkthrough{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden}
 #walkthrough::backdrop{background:transparent}
-#spotlight{position:absolute;box-shadow:0 0 0 150vmax #092428c9,inset 0 0 0 3px #ffe3a1;border-radius:8px}
-#tourPanel{position:absolute;left:50%;transform:translateX(-50%);max-height:calc(100% - 16px);overflow:auto;text-align:left}
+#spotlight{position:absolute;pointer-events:none;box-shadow:0 0 0 150vmax #092428c9,inset 0 0 0 3px #ffe3a1;border-radius:8px}
+#tourPanel{position:absolute;left:50%;transform:translate(-50%,-50%);overflow:auto;text-align:left}
+body:has(#walkthrough[open]) #game nav{padding-block:10px}
+@media(max-height:540px){
+ body:has(#walkthrough[open]) #game nav{padding-block:8px}
+}
+#groupsOfFour{display:block;width:100%;height:clamp(66px,11dvh,124px);margin:0 auto 16px}
+#tourPanel.compact{padding:10px 16px;width:min(94vw,680px)}
+#tourPanel.compact #stepText{font-size:16px;margin:4px 0 10px}
+#tourPanel.compact #stepTitle{font-size:20px}
+#tourPanel.compact #groupsOfFour{height:56px;margin-bottom:8px}
+#tourPanel.compact button{min-height:36px;padding:5px 10px}
+@media(max-height:500px) and (orientation:landscape){
+ #tourPanel.compact{padding:6px 12px;width:96vw}
+ #tourPanel.compact #stepText{font-size:14px;margin:3px 0 6px}
+ #tourPanel.compact #stepTitle{font-size:17px}
+ #tourPanel.compact .tourBar{font-size:13px}
+ #tourPanel.compact button{min-height:32px;font-size:14px}
+ #tourPanel.compact [aria-live]:has(#groupsOfFour:not([hidden])){display:grid;grid-template-columns:1fr 32%;column-gap:12px;align-items:center}
+ #tourPanel.compact #groupsOfFour{grid-area:1/2/3/3;height:auto;max-height:56px;margin:0}
+}
 .tourBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:#a4e1eb}
 #exitTour{padding:4px}
 #stepText{margin:10px 0 18px;font-size:clamp(16px,2.3dvh,24px);line-height:1.35}
@@ -256,6 +275,19 @@ dialog :focus-visible{outline:3px solid #9adce7;outline-offset:2px}
   <div class="tourBar"><span id="progress"></span><button id="exitTour">Exit tour</button></div>
   <div aria-live="polite" aria-atomic="true">
    <h2 id="stepTitle"></h2><p id="stepText"></p>
+   <svg id="groupsOfFour" hidden viewBox="0 0 320 78" role="img" aria-label="Three groups of four dots. Four plus four plus four.">
+    <defs>
+     <g id="fourDots">
+      <rect x="2" y="2" width="74" height="74" rx="12" fill="#285c66" stroke="#9adce7" stroke-width="2"/>
+      <g fill="#ffe3a1">
+       <circle cx="24" cy="24" r="9"/><circle cx="54" cy="24" r="9"/>
+       <circle cx="24" cy="54" r="9"/><circle cx="54" cy="54" r="9"/>
+      </g>
+     </g>
+    </defs>
+    <use href="#fourDots"/><use href="#fourDots" x="121"/><use href="#fourDots" x="242"/>
+    <path d="M90 39h19m-9.5-9.5v19M211 39h19m-9.5-9.5v19" stroke="white" stroke-width="4" stroke-linecap="round"/>
+   </svg>
   </div>
   <div class="dialogActions">
    <button id="prevStep">Back</button>
@@ -432,13 +464,13 @@ const steps=[
  ['#factors','Choose a times table','Pick one number for the whole game. Let’s choose 3. Both teams will practice the threes.',{}],
  ['#equation','The first number stays','The 3 stays on the left for both teams. The question mark hides a new number each time.',chosen],
  ['#draw','Draw a card','Tap the mystery cards to reveal the second number. Watch out! Obor can be hiding here.',chosen],
- ['.mathline','Solve the problem','We drew a 4. What is 3 × 4? Think of three groups of four.',problem],
+ ['.mathline','Solve the problem','What is 3 × 4? Count the dots in three groups of four.',problem],
  ['#keys','Enter your answer','Tap 1 and then 2 to enter 12. Delete removes one digit. Clear lets you start again.',answered],
  ['#check','Check your work','Tap Check answer when you’re ready. A wrong answer costs your turn points and passes play to the other team.',answered],
  ['.scores .score:nth-child(2)','Earn a turn point','3 × 4 = 12. Correct! The Foxes earn one turn point. It isn’t safe yet.',earned],
  ['#safe','Save your points','Choose Save to add the turn point to your team’s score. The Foxes would have 4 safe points and the Owls would play next.',earned],
  ['#again','Risk another draw','Choose One more to keep playing. You can earn another point, but all your turn points are at risk.',earned],
- ['.identity','Watch out for Obor','Obor appears on about 3 out of 16 draws. If he appears, he eats your turn points. Your saved score stays safe.',earned],
+ ['.identity','Watch out for Obor','If Obor appears, he eats your turn points and the other team plays next. Your saved points are safe.',earned],
  ['#score1','Switch teams','Obor ate the Foxes’ turn point. Now the Owls draw a new number. They still practice the threes.',{a:3,turn:1,monster:true}],
  ['.scores','Win the game','Reach the winning score by saving points. With No limit, the teacher decides when to stop. Finish to leave practice.',{a:3,turn:1}]
 ];
@@ -447,12 +479,21 @@ function positionStep(){
  if(!guide.open)return;
  const target=$('game').querySelector(steps[stepIndex][0]);
  const r=target.getBoundingClientRect(),panel=$('tourPanel');
- const height=guide.clientHeight;
- const above=r.top>height-r.bottom;
- Object.assign($('spotlight').style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
- panel.style.maxHeight=Math.max(90,(above?r.top:height-r.bottom)-16)+'px';
- panel.style.top=above?'8px':'auto';
- panel.style.bottom=above?'auto':'8px';
+ const height=guide.clientHeight,width=guide.clientWidth;
+ const gap=height<500?6:Math.min(16,Math.max(9,height*.015));
+ const left=Math.max(3,r.left-gap),right=Math.min(width-3,r.right+gap);
+ // Keep the frame clear of the neighboring prompts on the equation strip.
+ const vertical=target.closest('.mathline')?5:gap;
+ const top=Math.max(2,r.top-vertical),bottom=Math.min(height-2,r.bottom+vertical);
+ Object.assign($('spotlight').style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+ // Center the explanation in the larger clear area, outside the gold frame.
+ const above=top>height-bottom;
+ const space=above?top:height-bottom;
+ const available=space-2*gap;
+ panel.style.maxHeight=available+'px';
+ panel.style.top=(above?space/2:bottom+space/2)+'px';
+ panel.classList.remove('compact');
+ if(panel.scrollHeight>panel.clientHeight)panel.classList.add('compact');
 }
 function showStep(index){
  if(index<0)return;
@@ -463,11 +504,16 @@ function showStep(index){
  $('progress').textContent='Practice · '+(index+1)+' of '+steps.length;
  $('stepTitle').textContent=title;
  $('stepText').textContent=body;
+ $('groupsOfFour').toggleAttribute('hidden',steps[index][0]!=='.mathline');
  $('prevStep').disabled=index===0;
  $('nextStep').textContent=index===steps.length-1?'Finish':'Next';
  $('tourPanel').scrollTop=0;
  positionStep();
- setTimeout(positionStep,410);
+ // The reveal controls move briefly as a new example appears.
+ const current=stepIndex;
+ Promise.allSettled($('game').getAnimations({subtree:true})
+   .filter(a=>a.effect.getTiming().iterations!==Infinity).map(a=>a.finished))
+   .then(()=>{if(current===stepIndex)positionStep()});
 }
 function beginTour(){
  if(!canOpenMenu())return;
