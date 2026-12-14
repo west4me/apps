@@ -479,6 +479,12 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
 #game .mathline{background:#285c66;margin:0 2vw;border-radius:14px;box-shadow:0 6px 0 #204c55}
 #game .controls{margin:10px 2vw 0;background:#367d89;border-radius:14px;box-shadow:0 6px 0 #204c55}
 #game .equation{color:#e8f6f8}
+
+/* Mystery number reveal: rolling numbers, then a confetti burst. */
+#game .mathline{position:relative;overflow:visible}
+#game .tile.rolling .face{color:#ffe3a1;animation:none}
+.revealBurst{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
+.revealBurst i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -1158,15 +1164,58 @@ $('setupForm').onsubmit=e=>{e.preventDefault();const names=[$('team1').value.tri
 $('draw').onclick=()=>{if(busy||!s||s.pending||s.a===null||s.b!==null)return;lastCorrect=null;
  if(s.monster)s.message=s.names[s.turn]+', reveal the mystery number!';
  s.monster=false;busy=true;$('draw').disabled=true;$('bank').disabled=true;const tile=$('equation').lastElementChild;
- // Swap faces edge-on, keeping the complete reveal close to the original 650 ms.
- const half=reducedMotion.matches?0:335;
- timer=setTimeout(()=>{busy=false;reveal()},half);
- if(half)motion($('draw'),{opacity:[1,0]},half);
- if(half)motion(tile,[
-  {transform:'rotateY(0)'},
-  {transform:'rotateY(-14deg) scale(1.04)',offset:.45},
-  {transform:'rotateY(90deg)'}
- ],half,0,'forwards')};
+ if(reducedMotion.matches){busy=false;reveal();return}
+ // Drumroll: the card stack shakes while the ? spins through numbers, slowing down before it lands.
+ motion($('draw').querySelector('.mysterycards'),[
+  {transform:'rotate(0)'},{transform:'rotate(-7deg) scale(1.05)'},{transform:'rotate(6deg) scale(1.08)'},
+  {transform:'rotate(-4deg) scale(1.05)'},{transform:'rotate(0) scale(.6)',opacity:0}
+ ],520,0,'forwards');
+ const face=tile.querySelector('.face');
+ tile.classList.add('rolling');
+ const ticks=[55,55,60,65,75,85,100,120,145,175];
+ let last=-1;
+ const roll=()=>{
+   if(!ticks.length){
+     tile.classList.remove('rolling');
+     busy=false;reveal();celebrateReveal();return;
+   }
+   let n;do{n=Math.floor(Math.random()*(s.range+1))}while(n===last&&s.range>0);last=n;
+   face.textContent=n;
+   motion(face,{transform:['translateY(-22%)','translateY(0)'],opacity:[.3,1]},Math.min(ticks[0],110));
+   timer=setTimeout(roll,ticks.shift());
+ };
+ roll();
+};
+// Land the mystery number with a pop, a flash of color and a burst of confetti from behind it.
+function celebrateReveal(){
+ const line=document.querySelector('#game .mathline'),tile=$('equation').lastElementChild;
+ if(!line||!tile||reducedMotion.matches)return;
+ const back=tile.querySelector('.back');
+ motion(back,[
+  {transform:'rotateY(180deg) scale(.4)',color:'#ffe3a1'},
+  {transform:'rotateY(180deg) scale(1.45)',color:'#ffe3a1',offset:.45},
+  {transform:'rotateY(180deg) scale(.92)',offset:.75},
+  {transform:'rotateY(180deg) scale(1)',color:'#e8f6f8'}
+ ],620,260,'backwards');
+ motion(line,[{boxShadow:'0 6px 0 #204c55,0 0 0 0 #ffe3a180'},{boxShadow:'0 6px 0 #204c55,0 0 0 14px #ffe3a100'}],700,300);
+ const box=line.getBoundingClientRect(),r=tile.getBoundingClientRect();
+ const burst=document.createElement('div');burst.className='revealBurst';burst.setAttribute('aria-hidden','true');
+ burst.style.left=(r.left+r.width/2-box.left)+'px';burst.style.top=(r.top+r.height/2-box.top)+'px';
+ const colors=['#ffe3a1','#fff5d5','#65cf39','#9adce7','#e4a62d'];
+ const reach=Math.min(box.height*1.6,200);
+ for(let i=0;i<22;i++){
+   const p=document.createElement('i'),a=i/22*Math.PI*2+Math.random()*.3,d=reach*(.6+Math.random()*.5);
+   p.style.background=colors[i%colors.length];
+   burst.append(p);
+   motion(p,[
+    {transform:'translate(0,0) rotate(0) scale(.4)',opacity:1},
+    {transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) rotate('+(i*67)+'deg) scale(1)',opacity:1,offset:.7},
+    {transform:'translate('+Math.cos(a)*d*1.1+'px,'+(Math.sin(a)*d*1.1+18)+'px) rotate('+(i*90)+'deg) scale(.6)',opacity:0}
+   ],760,280,'backwards');
+ }
+ line.append(burst);
+ setTimeout(()=>burst.remove(),1200);
+}
 $('bank').onclick=bankTurn;
 function bankTurn(){
  if(busy||!s||s.winner!==null||s.b!==null)return;
