@@ -88,4 +88,4 @@ Every house is built from its own recorded footprint (no more square blocks). Fa
 
 ## Obor 2.0
 
-`obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Two teams choose factors, reveal random multiplicands, earn and bank points, or lose unbanked points on an incorrect answer or Obor (3/16 probability). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies.
+`obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Both teams practice one shared factor for the whole game, draw random second numbers, earn and bank points, or lose unbanked points on an incorrect answer or Obor (3/16 probability). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies.
