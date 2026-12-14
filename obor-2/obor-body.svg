@@ -10,7 +10,9 @@
 @keyframes tilt{0%,45%,100%{transform:rotate(0)}18%{transform:rotate(-5deg)}}
 @keyframes blink{0%,60%,64%,100%{transform:scaleY(1)}62%{transform:scaleY(.04)}}
 @keyframes wag{50%{transform:rotate(12deg)}}
+#prize:target ~ g #wave,#prize:target ~ #head{animation:none}
 </style>
+<g id="prize"/>
 <ellipse cx="430" cy="866" rx="295" ry="28" fill="#103b42" opacity=".25"/>
 <g id="tail">
  <path fill="#d6d6b6" d="M87 680L28 618 79 610 123 568 139 654Z"/>

@@ -34,7 +34,7 @@ for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},
  await page.locator('#answer').fill('12');await page.locator('#check').click();
  assert.equal(await page.locator('#pending').textContent(),'1');
  assert(await page.locator('#check').isDisabled());
- await page.locator('#feedback.celebrate.arrived').waitFor({state:'visible'}); const motion=await page.evaluate(()=>{const f=document.querySelector('#feedback');return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,star:getComputedStyle(f.querySelector('.feedbackart')).animationName,particles:f.querySelectorAll('.confetti').length,animations:f.getAnimations({subtree:true}).map(a=>({state:a.playState,name:a.animationName}))}});console.log('Victory motion',JSON.stringify(motion));assert.equal(motion.reduced,false);assert.equal(motion.star,'starArrival');assert.equal(motion.particles,24);assert(motion.animations.some(a=>a.name==='burst'&&a.state==='running'),'Confetti not running');await page.waitForTimeout(1400);await page.screenshot({path:'browser-results/'+name+'-victory.png'}); assert(await page.evaluate(()=>{const r=document.querySelector('#decision').getBoundingClientRect();return r.bottom<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+1}),'Game does not fit viewport'); assert(await page.locator('.identity img').evaluate(img=>img.complete&&img.naturalWidth>0),'Persistent mascot missing'); await page.screenshot({path:'browser-results/'+name+'-game.png',fullPage:true,animations:'disabled'});
+ await page.locator('#feedback.celebrate.arrived').waitFor({state:'visible'}); const motion=await page.evaluate(()=>{const f=document.querySelector('#feedback');return {reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,star:getComputedStyle(f.querySelector('.feedbackart > svg')).animationName,particles:f.querySelectorAll('.confetti').length,animations:f.getAnimations({subtree:true}).map(a=>({state:a.playState,name:a.animationName}))}});console.log('Victory motion',JSON.stringify(motion));assert.equal(motion.reduced,false);assert.equal(motion.star,'starArrival');assert.equal(motion.particles,24);assert(motion.animations.some(a=>a.name==='burst'&&a.state==='running'),'Confetti not running');await page.waitForTimeout(1400);await page.screenshot({path:'browser-results/'+name+'-victory.png'}); assert(await page.evaluate(()=>{const r=document.querySelector('#decision').getBoundingClientRect();return r.bottom<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+1}),'Game does not fit viewport'); assert(await page.locator('.identity img').evaluate(img=>img.complete&&img.naturalWidth>0),'Persistent mascot missing'); await page.screenshot({path:'browser-results/'+name+'-game.png',fullPage:true,animations:'disabled'});
  await page.locator('.winchoices button').first().click();await page.locator('#feedback').waitFor({state:'hidden'});assert.equal(await page.locator('#total1').textContent(),'1');
  await page.reload();assert.equal(await page.locator('#total1').textContent(),'1');
  const expectPracticeFactor=async()=>{
@@ -51,8 +51,11 @@ for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},
  await expectPracticeFactor();
  await page.evaluate(()=>{Math.random=()=>0});
  await page.locator('#draw').click();
+ await page.locator('#answer').fill('0');
+ await page.locator('#check').click();
+ await page.locator('.winchoices button').last().click();
  await page.locator('#shock').waitFor({state:'visible'});
- assert.equal(await page.locator('#lost').textContent(),'Team 2 lost the turn. No points lost.');
+ assert.equal(await page.locator('#lost').textContent(),'Team 2 lost 1 turn point.');
  assert.equal(await page.locator('#nextTeam').textContent(),'Team 1, you’re up!');
  assert.equal(await page.locator('#pending').textContent(),'0');
  await page.screenshot({path:'browser-results/'+name+'-monster.png',fullPage:true});
