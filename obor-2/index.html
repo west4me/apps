@@ -526,6 +526,18 @@ main:has(#setup:not([hidden])){height:auto;max-height:none;overflow:visible}
 #setup{justify-content:safe center;overflow:visible;min-height:auto;max-width:none}
 @media(max-height:620px){#setup .mascot{height:clamp(60px,13dvh,120px)}#setup p{display:none}}
 main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #setupTour{text-decoration:none;font-weight:700;min-height:0;padding:2px 4px}
+
+/* Wrong answer: a friendly lesson screen. */
+#feedback.bummer{cursor:pointer}
+#feedback.bummer .missart{animation:none;width:clamp(70px,16vh,170px)}
+#feedback.bummer strong{color:#ffe3a1}
+#feedback.bummer .feedbackmath b{color:#fff5d5}
+.skipcount{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,1vh,12px);max-width:min(94vw,1000px)}
+.skipcount span{min-width:1.9em;padding:.12em .4em .22em;border-radius:10px;background:#367d89;box-shadow:inset 0 -4px #204c55;color:#e8f6f8;font-weight:700;font-size:clamp(18px,3.6vh,42px);text-align:center;line-height:1.2}
+.skipcount span.hit{background:#fff5d5;color:#285c66;box-shadow:inset 0 -4px #d6d6b6}
+.countby{font-size:clamp(14px,2.2vh,26px);font-weight:700;color:#fff5d5;margin-bottom:-4px}
+.skipcount.rule{font-size:clamp(18px,3.2vh,36px);color:#e8f6f8;font-weight:700}
+#feedback.bummer small{font-size:clamp(16px,2.6vh,30px);color:#e8f6f8}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -584,7 +596,7 @@ main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #s
  About
 </button>
 </nav></section>
-<details class="panel"><summary>How to play</summary><p>Pick one number for both teams. Keep that number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. The first draw of each turn is safe from Obor. He can appear only when you choose One more. No timer, no student accounts.</p></details><footer><button id="setupTour">Tour</button> · <a href="about.html">About</a> · <a href="../">All apps</a> · <a href="/obor/">Original Obor</a> · Created by William Cunningham</footer></main>
+<details class="panel"><summary>How to play</summary><p>Pick one number for both teams. Keep that number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. The first draw of each turn is safe from Obor. He can appear only when you choose One more. No timer, no student accounts.</p></details><footer><button id="setupTour">Tour</button> · <a href="about.html">About</a></footer></main>
 <section id="saveScene" hidden role="status" aria-atomic="true">
  <div id="saveArt"></div>
  <h2 id="saveTitle"></h2>
@@ -1131,15 +1143,56 @@ buttons[1].onclick=()=>leave(false);
 fb.append(choices);
  startCelebration(fb,art,scene);
  }else{lastCorrect=null;$('game').inert=true;
+ const hold=buildMiss(fb,a,b,lostPoints);
  fb.hidden=false;
  motion(fb,{opacity:[0,1]},220);
  busy=true;
- timer=setTimeout(()=>{
-   busy=false;
-   render();
-   closeScene(fb);
- },2040);
+ let closed=false;
+ const finish=()=>{if(closed||!fb.classList.contains('bummer')||fb.hidden){fb.onclick=null;return}closed=true;clearTimeout(timer);fb.onclick=null;busy=false;render();closeScene(fb)};
+ timer=setTimeout(finish,hold);
+ // A tap moves on once the answer has been shown.
+ setTimeout(()=>{if(!closed)fb.onclick=finish},Math.min(hold,1400));
  save()}}
+// A wrong answer becomes a quick, friendly lesson: show the right answer and count up to it.
+function buildMiss(fb,a,b,lost){
+ const cheers=['Good try!','So close!','Nice effort!','Almost had it!'];
+ fb.replaceChildren();
+ const art=document.createElement('div');art.className='feedbackart missart';
+ art.innerHTML='<svg viewBox="0 0 100 100" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'
+  +'<g class="rays" stroke="#fff5d5" stroke-width="5"><path d="M50 4v9M18 16l6 7M82 16l-6 7M6 46h9M94 46h-9"/></g>'
+  +'<path d="M50 20a25 25 0 0 0-15 45c3 3 5 6 5 11h20c0-5 2-8 5-11a25 25 0 0 0-15-45Z" fill="#ffe3a1" stroke="#3d2323" stroke-width="3.5"/>'
+  +'<path d="M43 52l7 8 7-8" fill="none" stroke="#e4a62d" stroke-width="3.5"/>'
+  +'<rect x="39" y="76" width="22" height="9" rx="3" fill="#e4a62d" stroke="#3d2323" stroke-width="3.5"/>'
+  +'<rect x="42" y="85" width="16" height="7" rx="3" fill="#e4a62d" stroke="#3d2323" stroke-width="3.5"/></svg>';
+ const title=document.createElement('strong');title.textContent=cheers[Math.floor(Math.random()*cheers.length)];
+ const eq=document.createElement('div');eq.className='feedbackmath';eq.append(a+' × '+b+' = ');
+ const product=document.createElement('b');product.textContent=a*b;eq.append(product);
+ const lesson=document.createElement('div');lesson.className='skipcount';lesson.setAttribute('aria-hidden','true');
+ const big=Math.max(a,b),small=Math.min(a,b);
+ let steps=0;
+ if(small===0){lesson.classList.add('rule');lesson.textContent='Any number times 0 is 0.'}
+ else if(small===1){lesson.classList.add('rule');lesson.textContent='Any number times 1 is that number.'}
+ else{for(let i=1;i<=small;i++){const c=document.createElement('span');c.textContent=big*i;if(i===small)c.className='hit';lesson.append(c)}steps=small}
+ const note=document.createElement('small');
+ note.textContent=(lost?'Turn points go back to 0. ':'')+s.names[s.turn]+', you’re up!';
+ const countBy=document.createElement('div');countBy.className='countby';countBy.textContent=steps?'Count by '+big+'s':'';
+ fb.append(art,title,eq,countBy,lesson,note);
+ if(!steps)countBy.remove();
+ else motion(countBy,{opacity:[0,1]},300,850,'backwards');
+ if(reducedMotion.matches)return 3200;
+ motion(art,[{transform:'scale(.3) rotate(-20deg)',opacity:0},{transform:'scale(1.12) rotate(6deg)',opacity:1,offset:.6},{transform:'none',opacity:1}],520,0,'backwards');
+ motion(art.querySelector('.rays'),[{opacity:0},{opacity:1},{opacity:.4},{opacity:1}],900,350,'backwards');
+ motion(title,{opacity:[0,1],transform:['translateY(12px)','none']},300,200,'backwards');
+ motion(eq,{opacity:[0,1]},300,450,'backwards');
+ motion(product,[{transform:'scale(.4)',opacity:0},{transform:'scale(1.3)',opacity:1,offset:.6},{transform:'none',opacity:1}],420,650,'backwards');
+ const start=1000,gap=steps>8?150:200;
+ [...lesson.children].forEach((c,i)=>motion(c,[{transform:'translateY(14px) scale(.6)',opacity:0},{transform:'translateY(-4px) scale(1.08)',opacity:1,offset:.7},{transform:'none',opacity:1}],320,start+i*gap,'backwards'));
+ if(!steps)motion(lesson,{opacity:[0,1]},400,start,'backwards');
+ const last=lesson.querySelector('.hit');
+ if(last)motion(last,{transform:['scale(1)','scale(1.18)','scale(1)']},380,start+(steps-1)*gap+320);
+ motion(note,{opacity:[0,1]},300,start+steps*gap+300,'backwards');
+ return start+steps*gap+2300;
+}
 let lastCorrect=null;
 function render(){
  renderBoard(s,lastCorrect);
