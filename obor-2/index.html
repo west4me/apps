@@ -189,7 +189,18 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:clamp(24px,1.5e
 #shock .heist{position:relative;align-self:stretch;width:min(100%,1100px);min-height:0;
   display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,60px)}
 #shock .thief{position:relative;flex:none;height:min(100%,44vw);aspect-ratio:1;transform-origin:50% 95%}
-#shock .thief img{display:block;width:100%;height:100%;transform-origin:50% 95%;
+#shock .rig{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
+#shock .rig g{transform-box:view-box}
+#shock .rig .body{transform-origin:455px 866px}
+#shock .rig .legL{transform-origin:330px 672px}
+#shock .rig .legR{transform-origin:527px 668px}
+#shock .rig .armL{transform-origin:292px 408px}
+#shock .rig .armR{transform-origin:562px 430px}
+#shock .rig .tail{transform-origin:320px 620px}
+#shock .rig .head{transform-origin:452px 430px}
+#shock .rig .eyes{transform-box:fill-box;transform-origin:50% 50%}
+#shock .rig .dust{opacity:0;transform-origin:420px 860px}
+#shock .rig{
   filter:drop-shadow(0 0 .5dvh #fff) drop-shadow(0 0 .5dvh #fff) drop-shadow(0 1.2dvh 0 #3d232340)}
 #shock .chomp,#shock .taunt{position:absolute;opacity:0;pointer-events:none;white-space:nowrap}
 #shock .chomp{left:-4%;top:18%;font:900 clamp(22px,5.5dvh,60px) Lato,'Arial Black',system-ui;color:#d62828;
@@ -513,7 +524,25 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
  <div id="drawTrack" aria-hidden="true"></div>
  <p id="drawCall" role="status"></p>
 </div>
-<div id="shock" hidden data-step="alarm"><div class="rays" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div><strong class="oborTitle">OBOR!</strong><div class="heist" aria-hidden="true"><div class="thief"><img src="obor-body.svg?v=steal1" alt=""><span class="chomp">CHOMP!</span><span class="taunt">Mine!</span></div><div class="loot"><span class="lootName"></span><span class="lootLabel">Turn points</span><span class="lootNumber"></span><div class="coins"></div></div></div><p id="lost" aria-live="assertive"></p><p id="nextTeam" aria-live="polite"></p><small class="skipHint">Tap anywhere to skip</small></div><div id="feedback" hidden></div><dialog id="teamEditor" aria-labelledby="editTitle">
+<div id="shock" hidden data-step="alarm"><div class="rays" aria-hidden="true"></div><div class="flash" aria-hidden="true"></div><strong class="oborTitle">OBOR!</strong><div class="heist" aria-hidden="true"><div class="thief"><svg class="rig" viewBox="-60 -40 1030 950" aria-hidden="true">
+<ellipse class="shadow" cx="455" cy="866" rx="295" ry="28" fill="#3d2323" opacity=".28"/>
+<g class="dust" fill="#fff"><circle cx="190" cy="860" r="34"/><circle cx="140" cy="842" r="24"/><circle cx="700" cy="860" r="30"/></g>
+<g class="body">
+ <g class="tail"><path fill="#d6d6b6" d="M87 680L28 618 79 610 123 568 139 654Z"/> <path fill="#3d2323" d="M355 567Q172 747 96 619Q72 783 343 755Z"/></g>
+ <g class="legL"><path fill="#3d2323" d="M251 662L243 777Q158 786 164 845Q178 881 383 858L411 672Z"/><path fill="#d6d6b6" d="M192 857l26-34 12 40 24-35 12 38"/></g>
+ <g class="legR"><path fill="#3d2323" d="M603 662L618 777Q704 784 701 844Q675 879 483 859L450 666Z"/><path fill="#d6d6b6" d="M592 865l17-38 20 35 19-42 17 36"/></g>
+ <g class="armL"><path fill="#3d2323" d="M276 390Q135 422 128 604Q122 697 210 669Q252 651 245 578L301 515Z"/><path fill="#d6d6b6" d="M138 654l3 38 23-26 11 34 16-34"/></g>
+ <g class="armR" fill="#3d2323"><path d="M546 410Q659 526 742 405L730 355Q720 308 752 309Q770 307 778 343L793 291Q804 262 828 276Q847 289 826 343L858 316Q892 294 900 329Q904 347 861 392Q828 584 643 589L562 530Z"/> <path fill="#774139" d="M772 382Q810 340 844 380Q843 428 790 424Z"/></g>
+ <g class="torso"><path fill="#4c2828" d="M273 343L581 328Q705 536 616 741Q433 822 230 735Q170 541 273 343Z"/> <path fill="#713d35" d="M281 451Q432 412 576 448Q632 537 580 702Q435 760 281 702Q227 552 281 451Z"/> <path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/></g>
+ <g class="head"><g transform="translate(35 16)">
+  <g class="horns"><path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z" /> <path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z" /></g>
+  <path class="mouth" fill="#1f0d0d" d="M150 282Q405 262 660 282Q640 380 405 384Q170 380 150 282Z"/>
+  <g class="upper"><path class="obor-head-top" fill="#3D2323" d="M135.2,283.7c0,0-7.5-185.8,22.4-201.8S620,30.6,644.6,75.5c24.6,44.8-18.2,208.2-18.2,208.2H135.2z"/><polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 "/> <path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 "/></g>
+  <g class="jaw"><path class="obor-head-bottom" fill="#4C2828" d="M169.4,423.6c0,0,242.4,45.9,430.3,0c9.6-1.1,79-132.4,75.8-144.2c-3.2-11.7-541.4-6.4-564.9,0 C87.2,285.8,169.4,423.6,169.4,423.6z"/></g>
+  <g class="eyes"><g class="whites"><ellipse class="obor-head-eye-left" fill="#D6D6B6" cx="254.1" cy="157.2" rx="60.1" ry="45.3"/> <circle class="obor-head-eye-right" fill="#D6D6B6" cx="565.5" cy="154" r="42.2"/></g><g class="pupils"><circle class="obor-head-iris" fill="#514F18" cx="244.9" cy="157.1" r="16.7"/> <circle class="obor-head-iris" fill="#514F18" cx="566.1" cy="154.5" r="14.1"/></g></g>
+ </g></g>
+</g>
+</svg><span class="chomp">CHOMP!</span><span class="taunt">Mine!</span></div><div class="loot"><span class="lootName"></span><span class="lootLabel">Turn points</span><span class="lootNumber"></span><div class="coins"></div></div></div><p id="lost" aria-live="assertive"></p><p id="nextTeam" aria-live="polite"></p><small class="skipHint">Tap anywhere to skip</small></div><div id="feedback" hidden></div><dialog id="teamEditor" aria-labelledby="editTitle">
  <form id="editTeams">
   <h2 id="editTitle">Settings</h2>
   <label>Team 1 name<input id="editOne" maxlength="32" required autocomplete="off"></label>
@@ -603,7 +632,7 @@ function showObor(){
 function playHeist(team,lost,nextName,preview=false){
  busy=true;
  const run=++heist,shock=$('shock'),q=sel=>shock.querySelector(sel);
- const thief=q('.thief'),body=q('.thief img'),loot=q('.loot'),number=q('.lootNumber'),coinRow=q('.coins');
+ const thief=q('.thief'),rig=q('.thief .rig'),loot=q('.loot'),number=q('.lootNumber'),coinRow=q('.coins');
  const stolenText=lost
    ? 'Obor stole '+lost+' '+(lost===1?'point':'points')+' from '+team+'!'
    : 'Obor stole '+team+'’s turn!';
@@ -664,6 +693,53 @@ function playHeist(team,lost,nextName,preview=false){
    return;
  }
  q('.taunt').style.opacity='';
+ // Obor is rigged from his own artwork: legs, arms, tail, jaw and eyes move separately.
+ const part=c=>thief.querySelector('.'+c);
+ const [legL,legR,armL,armR,tail,head,jaw,upper,eyes,pupils,dust]=
+   ['legL','legR','armL','armR','tail','head','jaw','upper','eyes','pupils','dust'].map(part);
+ let gait=[];
+ const stopGait=()=>{gait.forEach(a=>a.cancel());gait=[]};
+ // One stride: each leg kicks forward and lifts, arms pump opposite, body bounces.
+ function runCycle(stride,lean){
+   stopGait();
+   const loop={duration:stride,iterations:Infinity,fill:'none',easing:'linear'};
+   const leg=[
+     {transform:'rotate(30deg)'},
+     {transform:'translateY(-55px) rotate(4deg)',offset:.25},
+     {transform:'rotate(-30deg)',offset:.5},
+     {transform:'translateY(-10px) rotate(0deg)',offset:.75},
+     {transform:'rotate(30deg)'}
+   ];
+   const arm=[{transform:'rotate(-50deg)'},{transform:'rotate(45deg)',offset:.5},{transform:'rotate(-50deg)'}];
+   gait=[
+     play(legL,leg,stride,loop),
+     play(legR,leg,stride,{...loop,iterationStart:.5}),
+     play(armL,arm,stride,loop),
+     play(armR,arm,stride,{...loop,iterationStart:.5}),
+     play(rig.querySelector('.body'),[
+       {transform:`translateY(0) rotate(${lean}deg)`},
+       {transform:`translateY(-48px) rotate(${lean+2}deg)`,offset:.25},
+       {transform:`translateY(0) rotate(${lean}deg)`,offset:.5},
+       {transform:`translateY(-48px) rotate(${lean+2}deg)`,offset:.75},
+       {transform:`translateY(0) rotate(${lean}deg)`}
+     ],stride,loop),
+     play(tail,{transform:['rotate(-22deg)','rotate(18deg)','rotate(-22deg)']},stride/2,loop),
+     play(head,{transform:['rotate(-4deg)','rotate(5deg)','rotate(-4deg)']},stride/2,loop),
+     play(jaw,{transform:['translateY(18px)','translateY(30px)','translateY(18px)']},stride/2,loop),
+     play(pupils,{transform:['translateX(16px)','translateX(16px)']},stride,loop)
+   ].filter(Boolean);
+ }
+ function puff(){
+   play(dust,[{opacity:.95,transform:'translateY(0) scale(.5)'},{opacity:0,transform:'translate(-40px,-50px) scale(1.6)'}],520,{fill:'none',easing:'ease-out'});
+ }
+ // Open the mouth wide as a coin arrives, then snap it shut.
+ function chomp(ms){
+   play(jaw,[{transform:'translateY(0)'},{transform:'translateY(95px) rotate(3deg)',offset:.7},{transform:'translateY(105px) rotate(3deg)',offset:.85},{transform:'translateY(0)'}],ms,{fill:'none',easing:'ease-in-out'});
+   play(upper,[{transform:'translateY(0)'},{transform:'translateY(-22px)',offset:.7},{transform:'translateY(-24px)',offset:.85},{transform:'translateY(0)'}],ms,{fill:'none',easing:'ease-in-out'});
+   play(head,[{transform:'rotate(0)'},{transform:'rotate(9deg)',offset:.75},{transform:'rotate(-3deg)',offset:.9},{transform:'rotate(0)'}],ms,{fill:'none'});
+ }
+ // Idle blink for the whole scene.
+ play(eyes,[{transform:'scaleY(1)'},{transform:'scaleY(1)',offset:.9},{transform:'scaleY(.08)',offset:.94},{transform:'scaleY(1)'}],2400,{iterations:Infinity,fill:'none',easing:'linear'});
  (async()=>{
    // Two short alarm flashes (well under three per second).
    play(q('.flash'),[
@@ -676,32 +752,43 @@ function playHeist(team,lost,nextName,preview=false){
      {transform:'rotate(-4deg) scale(1)',opacity:1}
    ],520,{delay:120});
    play(loot,[{transform:'scale(.6)',opacity:0},{transform:'scale(1.06)',opacity:1,offset:.7},{transform:'none',opacity:1}],420,{delay:300});
-   play(thief,{transform:['translateX(-120vw)','translateX(-120vw)']},1);
+   play(thief,{transform:['translateX(-80vw)','translateX(-80vw)']},1);
    await wait(850);if(!alive())return;
-   // Obor dashes in, bouncing, and skids to a stop beside the tile.
+   // Obor sprints in from the left.
    shock.dataset.step='steal';
-   play(thief,[
-     {transform:'translateX(-120vw) rotate(-12deg)'},
-     {transform:'translateX(5vw) rotate(9deg)',offset:.78},
-     {transform:'translateX(-1vw) rotate(-3deg)',offset:.9},
-     {transform:'none'}
-   ],1600,{easing:'cubic-bezier(.25,.6,.35,1)'});
-   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},220,{iterations:6,fill:'none',easing:'ease-out'});
-   await wait(1650);if(!alive())return;
-   const beat=coins.length>4?380:520;
+   runCycle(300,9);
+   play(thief,[{transform:'translateX(-80vw)'},{transform:'translateX(0)'}],1700,{easing:'cubic-bezier(.25,.35,.5,1)'});
+   await wait(1550);if(!alive())return;
+   // Skid to a stop in a cloud of dust.
+   stopGait();
+   puff();
+   play(rig.querySelector('.body'),[{transform:'rotate(-14deg)'},{transform:'rotate(5deg)',offset:.6},{transform:'rotate(0)'}],420,{fill:'none'});
+   play(legL,[{transform:'rotate(-24deg)'},{transform:'rotate(0)'}],420,{fill:'none'});
+   play(legR,[{transform:'rotate(22deg)'},{transform:'rotate(0)'}],420,{fill:'none'});
+   play(armL,[{transform:'rotate(40deg)'},{transform:'rotate(0)'}],420,{fill:'none'});
+   play(armR,[{transform:'rotate(-40deg)'},{transform:'rotate(0)'}],420,{fill:'none'});
+   await wait(450);if(!alive())return;
+   // Spot the loot: eyes slide to the coins, a sly lean and a hungry rub.
+   play(pupils,[{transform:'translateX(0)'},{transform:'translateX(22px) translateY(4px)'}],260);
+   play(head,[{transform:'rotate(0)'},{transform:'rotate(7deg)'}],300,{fill:'none'});
+   play(armR,[{transform:'rotate(0)'},{transform:'rotate(-25deg)'},{transform:'rotate(8deg)'},{transform:'rotate(-25deg)'},{transform:'rotate(0)'}],560,{fill:'none'});
+   await wait(600);if(!alive())return;
+   const beat=coins.length>4?440:620;
    for(let i=coins.length-1;i>=0;i--){
-     const coin=coins[i],from=coin.getBoundingClientRect(),to=body.getBoundingClientRect();
-     const dx=to.left+to.width*.47-(from.left+from.width/2),dy=to.top+to.height*.34-(from.top+from.height/2);
+     const coin=coins[i],from=coin.getBoundingClientRect(),to=rig.getBoundingClientRect();
+     const dx=to.left+to.width*.485-(from.left+from.width/2),dy=to.top+to.height*.4-(from.top+from.height/2);
+     const fly=beat*.62;
+     chomp(fly+120);
      play(coin,[
        {transform:'none'},
        {transform:`translate(${dx*.55}px,${dy*.55-to.height*.22}px) scale(1.15) rotate(-200deg)`,offset:.55},
-       {transform:`translate(${dx}px,${dy}px) scale(.25) rotate(-400deg)`,opacity:.4}
-     ],beat*.62,{easing:'cubic-bezier(.4,0,.6,1)'});
-     await wait(beat*.62);if(!alive())return;
+       {transform:`translate(${dx}px,${dy}px) scale(.3) rotate(-400deg)`,opacity:.5}
+     ],fly,{easing:'cubic-bezier(.4,0,.6,1)'});
+     await wait(fly);if(!alive())return;
      coin.style.visibility='hidden';
      const before=Number(number.textContent),after=i?Math.round(lost*i/coins.length):0;
      number.textContent=after;
-     play(body,[{transform:'none'},{transform:'scale(1.12,.84)'},{transform:'scale(.95,1.08)'},{transform:'none'}],240,{fill:'none'});
+     play(rig.querySelector('.body'),[{transform:'none'},{transform:'scale(1.08,.9)'},{transform:'scale(.97,1.05)'},{transform:'none'}],260,{fill:'none'});
      play(q('.chomp'),[{opacity:0,transform:'rotate(-14deg) scale(.4)'},{opacity:1,transform:'rotate(-10deg) scale(1.15)',offset:.35},{opacity:0,transform:'rotate(-14deg) scale(1)'}],beat*.9);
      const minus=document.createElement('span');
      minus.className='minus';
@@ -713,21 +800,36 @@ function playHeist(team,lost,nextName,preview=false){
    }
    number.classList.add('gone');
    number.textContent='0';
-   // Goofy victory wiggle and taunt.
+   // Belly laugh: jaw flaps, two hops, a wave and a pat on the belly.
+   play(pupils,[{transform:'translateX(22px) translateY(4px)'},{transform:'translateX(0)'}],200);
    play(q('.taunt'),[{opacity:0,transform:'scale(.3) rotate(-10deg)'},{opacity:1,transform:'scale(1.15) rotate(6deg)',offset:.6},{opacity:1,transform:'rotate(4deg)'}],380);
-   play(thief,{transform:['rotate(0)','rotate(-9deg)','rotate(9deg)','rotate(-9deg)','rotate(9deg)','rotate(0)']},760,{fill:'none',easing:'ease-in-out'});
+   play(jaw,{transform:['translateY(0)','translateY(70px)','translateY(10px)']},190,{iterations:6,fill:'none',direction:'alternate'});
+   play(upper,{transform:['translateY(0)','translateY(-14px)','translateY(0)']},190,{iterations:6,fill:'none',direction:'alternate'});
+   play(rig.querySelector('.body'),[
+     {transform:'translateY(0)'},{transform:'translateY(-110px) rotate(-4deg)',offset:.25},{transform:'translateY(0)',offset:.5},
+     {transform:'translateY(-80px) rotate(4deg)',offset:.75},{transform:'translateY(0)'}
+   ],1000,{fill:'none',easing:'ease-in-out'});
+   play(legL,[{transform:'rotate(0)'},{transform:'rotate(-20deg)',offset:.25},{transform:'rotate(0)',offset:.5},{transform:'rotate(-16deg)',offset:.75},{transform:'rotate(0)'}],1000,{fill:'none'});
+   play(legR,[{transform:'rotate(0)'},{transform:'rotate(20deg)',offset:.25},{transform:'rotate(0)',offset:.5},{transform:'rotate(16deg)',offset:.75},{transform:'rotate(0)'}],1000,{fill:'none'});
+   play(armR,{transform:['rotate(0)','rotate(-34deg)','rotate(14deg)','rotate(-34deg)','rotate(14deg)','rotate(0)']},1000,{fill:'none',easing:'ease-in-out'});
+   play(armL,{transform:['rotate(0)','rotate(-30deg)','rotate(-18deg)','rotate(-30deg)','rotate(-18deg)','rotate(0)']},1000,{fill:'none'});
+   play(tail,{transform:['rotate(0)','rotate(24deg)','rotate(-16deg)','rotate(24deg)','rotate(0)']},800,{fill:'none'});
    $('lost').textContent=stolenText;
    shock.dataset.step='gone';
    play($('lost'),[{transform:'scale(.7)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none',opacity:1}],380,{delay:150});
-   await wait(1000);if(!alive())return;
-   // Off he runs with the loot.
-   play(thief,[{transform:'none'},{transform:'translateX(3vw) rotate(10deg)',offset:.2},{transform:'translateX(-125vw) rotate(-14deg)'}],1500,{easing:'cubic-bezier(.45,0,.75,.55)'});
-   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},220,{iterations:7,fill:'none',easing:'ease-out'});
+   await wait(1150);if(!alive())return;
+   // Turn around, wink back over the shoulder, and dash off with the loot.
+   play(rig,[{transform:'scaleX(1)'},{transform:'scaleX(-1)'}],180,{easing:'ease-in-out'});
+   play(q('.taunt'),{opacity:[1,0]},200);
+   puff();
+   await wait(200);if(!alive())return;
+   runCycle(260,9);
+   play(thief,[{transform:'translateX(0)'},{transform:'translateX(-85vw)'}],1500,{easing:'cubic-bezier(.4,0,.75,.75)'});
    await wait(1200);if(!alive())return;
    $('nextTeam').textContent=nextText;
    shock.dataset.step='next';
    play($('nextTeam'),[{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],420);
-   timer=setTimeout(finish,1500);
+   timer=setTimeout(()=>{stopGait();finish()},1500);
  })();
 }
 // The first draw always gives the team a problem. Decide extra draws once,
