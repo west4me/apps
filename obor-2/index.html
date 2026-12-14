@@ -685,9 +685,9 @@ function playHeist(team,lost,nextName,preview=false){
      {transform:'translateX(5vw) rotate(9deg)',offset:.78},
      {transform:'translateX(-1vw) rotate(-3deg)',offset:.9},
      {transform:'none'}
-   ],820);
-   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},170,{iterations:4,fill:'none',easing:'ease-out'});
-   await wait(860);if(!alive())return;
+   ],1600,{easing:'cubic-bezier(.25,.6,.35,1)'});
+   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},220,{iterations:6,fill:'none',easing:'ease-out'});
+   await wait(1650);if(!alive())return;
    const beat=coins.length>4?380:520;
    for(let i=coins.length-1;i>=0;i--){
      const coin=coins[i],from=coin.getBoundingClientRect(),to=body.getBoundingClientRect();
@@ -721,9 +721,9 @@ function playHeist(team,lost,nextName,preview=false){
    play($('lost'),[{transform:'scale(.7)',opacity:0},{transform:'scale(1.05)',opacity:1,offset:.7},{transform:'none',opacity:1}],380,{delay:150});
    await wait(1000);if(!alive())return;
    // Off he runs with the loot.
-   play(thief,[{transform:'none'},{transform:'translateX(3vw) rotate(10deg)',offset:.2},{transform:'translateX(-125vw) rotate(-14deg)'}],700,{easing:'cubic-bezier(.5,0,.9,.6)'});
-   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},160,{iterations:4,fill:'none',easing:'ease-out'});
-   await wait(550);if(!alive())return;
+   play(thief,[{transform:'none'},{transform:'translateX(3vw) rotate(10deg)',offset:.2},{transform:'translateX(-125vw) rotate(-14deg)'}],1500,{easing:'cubic-bezier(.45,0,.75,.55)'});
+   play(body,{transform:['translateY(0)','translateY(-7%)','translateY(0)']},220,{iterations:7,fill:'none',easing:'ease-out'});
+   await wait(1200);if(!alive())return;
    $('nextTeam').textContent=nextText;
    shock.dataset.step='next';
    play($('nextTeam'),[{transform:'translateY(14px)',opacity:0},{transform:'none',opacity:1}],420);
