@@ -52,10 +52,13 @@ for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},
  await page.evaluate(()=>{Math.random=()=>0});
  await page.locator('#draw').click();
  await page.locator('#shock').waitFor({state:'visible'});
+ assert.equal(await page.locator('#lost').textContent(),'Team 2 lost the turn. No points lost.');
+ assert.equal(await page.locator('#nextTeam').textContent(),'Team 1, you’re up!');
  assert.equal(await page.locator('#pending').textContent(),'0');
  await page.screenshot({path:'browser-results/'+name+'-monster.png',fullPage:true});
  assert(await page.locator('#shock img').evaluate(img=>img.complete&&img.naturalWidth>0),'Obor artwork missing');
  await expectPracticeFactor();
+ assert.equal(await page.locator('#stepheading').textContent(),'Team 1, you’re up!');
  }
  assert.equal(errors.length,0,errors.join('; '));
  results.push({name,pass:true,errors});
