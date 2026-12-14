@@ -333,9 +333,56 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
  #drawTrack.landed .lit{animation:pickCard .35s ease-out}
 }
 @keyframes pickCard{50%{transform:scale(1.07)}}
+/* Leave the turn arrows centered, including on the celebration board. */
+.turnline{position:relative}
+.turnline .goalLabel,#game .turnline .goalLabel{
+ position:absolute;right:3%;top:50%;transform:translateY(-50%);
+ font:700 clamp(12px,min(3.4vw,2.5dvh),26px)/1.1 Lato,system-ui,sans-serif;
+ color:#ffe3a1;white-space:nowrap
+}
+.winboard .turnline .goalLabel{font-size:clamp(12px,min(3.2vw,2.2dvh),22px)}
+/* Two half-columns per tile allow a shorter row to sit exactly in the middle. */
+#game .controls #factors{
+ width:min(100%,135dvh,1400px);align-self:center;
+ grid-template-columns:repeat(var(--tracks),minmax(0,1fr));
+ gap:clamp(6px,1.3dvh,16px) clamp(4px,1.1vw,18px);
+}
+#game .controls #factors button{
+ grid-column:span 2;line-height:1;font-size:clamp(22px,min(7.8vw,5.8dvh),68px);
+ box-shadow:inset 0 -5px #204c55;border-radius:clamp(7px,1.3dvh,15px);
+ font-variant-numeric:tabular-nums
+}
+#game .controls #factors button:active{box-shadow:none;transform:translateY(2px)}
+#game .controls #factors button:focus-visible{outline-offset:-4px}
+@media(hover:hover){#game .controls #factors button:hover{background:#204c55;color:#ffe3a1}}
+#saveScene{
+ position:fixed;inset:0;z-index:21;display:grid;place-content:center;justify-items:center;
+ background:#285c66;color:white;padding:3dvh 4vw;gap:clamp(6px,1.8dvh,24px);
+ text-align:center;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr);
+}
+#saveScene h2,#saveScene p{margin:0;line-height:1.15}
+#saveTitle{font-size:clamp(24px,min(6vw,6dvh),76px);color:#ffe3a1}
+#saveAmount,#saveProgress{font-size:clamp(16px,min(5vw,3.5dvh),42px)}
+#saveArt svg{width:min(32vw,23dvh);display:block;overflow:visible}
+#saveMath{display:flex;align-items:center;justify-content:center;gap:.35em;line-height:1.1;
+ font-size:min(10vw,9dvh,112px);font-variant-numeric:tabular-nums}
+#deposit{color:#ffe3a1}
+#newScore{padding:.08em .32em;background:#333;border-radius:8px;color:#e4a62d}
+#saveNext{margin-top:1dvh;font-size:clamp(19px,min(5.4vw,4.3dvh),54px);font-weight:700;color:#ffe3a1}
+@media(max-height:500px){
+ #saveScene{gap:5px}
+ /* The status line already prompts the team to choose a table. */
+ #game[data-phase="choose"] .stepheading{display:none}
+ #game[data-phase="choose"] .controls{padding-block:3px}
+ #game[data-phase="choose"] #factors{row-gap:4px}
+ #saveArt svg{width:17dvh}
+ #saveTitle,#saveNext{font-size:5dvh}
+}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
-<section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span></div><button id="bank">End Turn</button></div><div class="boardlegs" aria-hidden="true">
+<section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
+ <span class="goalLabel" id="goalLabel"></span>
+</div><button id="bank">End Turn</button></div><div class="boardlegs" aria-hidden="true">
  <svg viewBox="0 0 400 42" preserveAspectRatio="none"><path fill="#51463e" d="M65 0h13v34H65zM322 0h13v34h-13z"/></svg>
 </div></div><div id="status" role="status" aria-live="polite"></div><div class="mathline"><div id="equation" class="equation"></div><span>=</span><input class="answer" id="answer" form="answerForm" aria-label="Your answer" inputmode="none" autocomplete="off" maxlength="3" pattern="[0-9]{1,3}"></div><img id="monster" src="/obor/img/obor.svg" alt="Obor" hidden><div class="controls"><div class="stepheading" id="stepheading"></div><div class="factorarea"><button id="pick" aria-label="Choose multiplier"><svg viewBox="0 0 90 90" width="90" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 5H85V85H5ZM32 5V85M58 5V85M5 32H85M5 58H85"/></svg><span class="actionlabel">Choose a number</span></button><div id="factors" class="factors" hidden></div><button id="draw" class="primary" hidden>Flip the card!</button></div><form id="answerForm"><div id="keys" class="keys" hidden></div><button id="check" aria-label="Check answer"><svg viewBox="0 0 100 80" width="100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 36L38 66L94 8"/></svg><span class="actionlabel">Check answer</span></button></form><div id="decision" hidden><button id="safe">
  <svg viewBox="0 0 100 84" aria-hidden="true" stroke-linejoin="round">
@@ -360,6 +407,14 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
  <span><strong>One more!</strong><small></small></span>
 </button></div></div><nav><div class="identity"><img src="/obor/img/obor.svg" alt="Obor"><div>*Obor</div></div><button id="settings"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3h8l1 6 5 3 6-2 4 7-5 4v6l5 4-4 7-6-2-5 3-1 6h-8l-1-6-5-3-6 2-4-7 5-4v-6l-5-4 4-7 6 2 5-3z"/><circle cx="24" cy="24" r="8"/></svg> Settings</button><button id="tour"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l13-5 14 5 13-5v35l-13 5-14-5-13 5zM17 4v35M31 9v35M24 17l5 5m0-5-5 5M9 29l4-4m7 5 4-3"/></svg> Tour</button><button id="about"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M21 22h3v12m-4 0h8"/><circle cx="24" cy="14" r="1.5" fill="currentColor"/></svg> About</button></nav></section>
 <details class="panel"><summary>How to play</summary><p>Choose one times table for both teams. Keep the first number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. The first draw of each turn is safe from Obor. He can appear only when you choose One more. No timer, no student accounts.</p></details><footer><button id="setupTour">Tour</button> · <a href="about.html">About</a> · <a href="../">All apps</a> · <a href="/obor/">Original Obor</a> · Created by William Cunningham</footer></main>
+<section id="saveScene" hidden role="status" aria-atomic="true">
+ <div id="saveArt"></div>
+ <h2 id="saveTitle"></h2>
+ <p id="saveAmount"></p>
+ <div id="saveMath"><span id="oldScore"></span><span id="deposit"></span><span>=</span><strong id="newScore"></strong></div>
+ <p id="saveProgress"></p>
+ <p id="saveNext"></p>
+</section>
 <div id="drawScene" hidden>
  <h2 id="drawStakes"></h2>
  <div id="drawTrack" aria-hidden="true"></div>
@@ -428,16 +483,8 @@ function closeScene(scene,after){
  if(!fade){finish();return}
  fade.onfinish=fade.oncancel=finish;
 }
-function pass(bank,message){const lost=s.pending;if(bank){s.scores[s.turn]+=lost;if(lost){const from=$('pending').getBoundingClientRect(),to=$('total'+s.turn).getBoundingClientRect();const token=document.createElement('div');token.textContent='+'+lost;Object.assign(token.style,{position:'fixed',left:from.left+'px',top:from.top+'px',color:'#ffe3a1',fontSize:'32px',fontWeight:'bold',zIndex:15,pointerEvents:'none'});document.body.append(token);const dx=to.left-from.left+(to.width-from.width)/2;
- const dy=to.top-from.top+(to.height-from.height)/2;
- const flight=motion(token,[
-  {transform:'translate(0,0)',opacity:1},
-  {transform:'translate('+dx*.48+'px,'+(dy*.5-18)+'px) scale(1.12)',offset:.46,opacity:1},
-  {transform:'translate('+dx+'px,'+dy+'px) scale(.78)',opacity:0}
- ],600);
- if(flight)flight.onfinish=flight.oncancel=()=>token.remove();else token.remove();
- settle($('total'+s.turn),420);
- }}
+function pass(bank,message){
+ if(bank)s.scores[s.turn]+=s.pending;
  // Both teams practice s.a for the entire game. Only the mystery number changes.
  s.pending=0;s.b=null;s.answer='';if(bank&&s.goal&&s.scores[s.turn]>=s.goal){s.winner=s.turn;s.message=s.names[s.turn]+' wins!';return} s.turn=1-s.turn;s.message=message+' '+s.names[s.turn]+' is up!'}
 function showObor(){
@@ -593,7 +640,6 @@ function submit(){if(busy||!s||s.winner!==null||s.b===null||!/^\d{1,3}$/.test(s.
  lastCorrect=null;
  if(bank){
    bankTurn();
-   closeScene(fb);
  }else{
    extraDraw();
  }
@@ -604,13 +650,14 @@ fb.append(choices);
  startCelebration(fb,art,scene);
  }else{lastCorrect=null;$('game').inert=true;
  fb.hidden=false;
+ motion(fb,{opacity:[0,1]},220);
  busy=true;
  timer=setTimeout(()=>{
    busy=false;
    render();
    closeScene(fb);
  },2040);
- render()}}
+ save()}}
 let lastCorrect=null;
 function render(){
  renderBoard(s,lastCorrect);
@@ -619,15 +666,18 @@ function render(){
 // The guided example uses its own state and never calls save().
 function renderBoard(s,lastCorrect){
  const prior=$('game').dataset.phase;
- $('setup').hidden=!!s;$('game').hidden=!s;if(!s)return;const done=s.winner!==null;for(let i=0;i<2;i++){$('name'+i).textContent=s.names[i];$('total'+i).textContent=s.scores[i];$('score'+i).classList.toggle('active',s.turn===i)}$('pending').textContent=s.pending;const choosing=s.a===null, solving=s.b!==null; $('status').textContent=done||busy?s.message:solving?'Solve the problem to earn 1 point.':s.pending?('Save '+s.pending+' '+(s.pending===1?'point':'points')+' or risk '+(s.pending===1?'it':'them')+' for another point.'):choosing?s.names[s.turn]+', choose a number for both teams.':s.monster?'Reveal the mystery number.':s.names[s.turn]+', reveal the mystery number!';$('bank').textContent=s.pending?'Save '+s.pending+' '+(s.pending===1?'point':'points')+' · End turn':'End turn';$('draw').innerHTML='<span class="mysterycards" aria-hidden="true"><i></i><i></i><i>?</i></span><strong>Draw a number</strong><small>Your first draw is safe from Obor.</small>';$('pick').setAttribute('aria-label','Choose a number');$('game').dataset.phase=busy||done?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('leftArrow').style.color=s.turn===0?'#65cf39':'white';$('rightArrow').style.color=s.turn===1?'#65cf39':'white';$('keys').hidden=s.b===null;$('draw').hidden=s.a===null||s.b!==null;const phase=done?'done':busy?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('game').dataset.phase=phase;
+ if(s)$('goalLabel').textContent=s.goal?'Goal: '+s.goal:'No limit';
+ $('setup').hidden=!!s;$('game').hidden=!s;if(!s){delete $('game').dataset.phase;return}const done=s.winner!==null;for(let i=0;i<2;i++){$('name'+i).textContent=s.names[i];$('total'+i).textContent=s.scores[i];$('score'+i).classList.toggle('active',s.turn===i)}$('pending').textContent=s.pending;const choosing=s.a===null, solving=s.b!==null; $('status').textContent=done||busy?s.message:solving?'Solve the problem to earn 1 point.':s.pending?('Save '+s.pending+' '+(s.pending===1?'point':'points')+' or risk '+(s.pending===1?'it':'them')+' for another point.'):choosing?s.names[s.turn]+', pick one table for both teams.':s.monster?'Reveal the mystery number.':s.names[s.turn]+', reveal the mystery number!';$('bank').textContent=s.pending?'Save '+s.pending+' '+(s.pending===1?'point':'points')+' · End turn':'End turn';$('draw').innerHTML='<span class="mysterycards" aria-hidden="true"><i></i><i></i><i>?</i></span><strong>Draw a number</strong><small>Your first draw is safe from Obor.</small>';$('pick').setAttribute('aria-label','Choose a number');$('game').dataset.phase=busy||done?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('leftArrow').style.color=s.turn===0?'#65cf39':'white';$('rightArrow').style.color=s.turn===1?'#65cf39':'white';$('keys').hidden=s.b===null;$('draw').hidden=s.a===null||s.b!==null;const phase=done?'done':busy?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('game').dataset.phase=phase;
  if(phase!==prior){
-   const panel={choose:'factors',reveal:'draw',solve:'answerForm'}[phase];
+   if(!prior)motion($('game'),{opacity:[0,1]},270);
+   else motion($('stepheading'),{opacity:[0,1]},240);
+   const panel={choose:'factors',reveal:'draw',solve:'answerForm',risk:'decision'}[phase];
    if(panel)motion($(panel),{opacity:[.35,1],transform:['translateY(7px)','translateY(0)']},230);
    if(phase==='choose'||phase==='reveal')settle($(s.turn===0?'leftArrow':'rightArrow'));
  }
  const handoff=phase==='reveal'&&s.monster;
  $('game').toggleAttribute('data-handoff',handoff);
- $('stepheading').textContent=handoff?s.names[s.turn]+', you’re up!':({choose:'Choose a number',reveal:'Reveal the mystery number',solve:'Enter your answer',risk:lastCorrect?'You got it! +1 point':'What will you do?',waiting:'',done:'Game over'})[phase];$('factors').hidden=phase!=='choose';$('pick').hidden=true;$('draw').hidden=phase!=='reveal';$('decision').hidden=phase!=='risk';const points=s.pending+' '+(s.pending===1?'point':'points');
+ $('stepheading').textContent=handoff?s.names[s.turn]+', you’re up!':({choose:'Choose a times table',reveal:'Reveal the mystery number',solve:'Enter your answer',risk:lastCorrect?'You got it! +1 point':'What will you do?',waiting:'',done:'Game over'})[phase];$('factors').hidden=phase!=='choose';$('pick').hidden=true;$('draw').hidden=phase!=='reveal';$('decision').hidden=phase!=='risk';const points=s.pending+' '+(s.pending===1?'point':'points');
  $('safe').querySelector('strong').textContent='Save '+points;
  $('safe').querySelector('small').textContent='Keep the points and end your turn.';
  $('again').querySelector('small').textContent='You could earn 1 more point or lose '+points+'.';
@@ -642,7 +692,33 @@ function renderBoard(s,lastCorrect){
    const start=which==='draw'?90:0;
    motion(tile,{transform:['rotateY('+start+'deg)','rotateY(180deg)']},which==='draw'?315:390);
  }
- if(which==='draw'){if(value===null)front.textContent='?';tile.onclick=()=>{if(!$('draw').disabled&&$('game').dataset.phase==='reveal')$('draw').click()}}else tile.onclick=()=>{};}$('factors').replaceChildren();if(choosing)for(let i=0;i<=s.range;i++){const b=document.createElement('button');b.textContent=i;b.disabled=busy||done||s.b!==null;b.classList.toggle('selected',s.a===i);b.onclick=()=>{if(s.a!==null)return;s.a=i;$('factors').hidden=true;s.monster=false;s.message=s.names[s.turn]+': reveal a number when ready.';render()};$('factors').append(b)}$('draw').disabled=busy||done||s.a===null||s.b!==null;$('bank').disabled=busy||done||s.b!==null;$('answer').disabled=busy||done||s.b===null;$('answer').value=shown?String(shown.a*shown.b):s.answer;$('check').disabled=busy||done||s.b===null||!/^\d{1,3}$/.test(s.answer);for(const b of $('keys').children)b.disabled=busy||done||s.b===null;}
+ if(which==='draw'){if(value===null)front.textContent='?';tile.onclick=()=>{if(!$('draw').disabled&&$('game').dataset.phase==='reveal')$('draw').click()}}else tile.onclick=()=>{};}const grid=$('factors');
+ grid.replaceChildren();
+ if(choosing){
+   const rows={5:[3,3],10:[4,3,4],12:[4,5,4]}[s.range];
+   const width=Math.max(...rows);
+   grid.style.setProperty('--tracks',2*width);
+   let number=0;
+   rows.forEach((count,row)=>{
+     for(let col=0;col<count;col++){
+       const value=number++,b=document.createElement('button');
+       b.textContent=value;
+       b.disabled=busy||done;
+       b.style.gridRow=row+1;
+       b.style.gridColumn=(1+width-count+2*col)+' / span 2';
+       b.onclick=()=>{
+         if(s.a!==null||busy)return;
+         s.a=value;
+         s.monster=false;
+         s.message=s.names[s.turn]+': reveal a number when ready.';
+         render();
+         $('draw').focus({preventScroll:true});
+       };
+       grid.append(b);
+     }
+   });
+ }
+ $('draw').disabled=busy||done||s.a===null||s.b!==null;$('bank').disabled=busy||done||s.b!==null;$('answer').disabled=busy||done||s.b===null;$('answer').value=shown?String(shown.a*shown.b):s.answer;$('check').disabled=busy||done||s.b===null||!/^\d{1,3}$/.test(s.answer);for(const b of $('keys').children)b.disabled=busy||done||s.b===null;}
 $('setupForm').onsubmit=e=>{e.preventDefault();const names=[$('team1').value.trim()||'Team 1',$('team2').value.trim()||'Team 2'];const turn=Math.random()<.5?0:1;s={version:1,names,scores:[0,0],turn,pending:0,a:null,b:null,answer:'',range:Number($('range').value),goal:Number($('goal').value),winner:null,monster:false,message:names[turn]+' goes first!'};render()};
 $('draw').onclick=()=>{if(busy||!s||s.pending||s.a===null||s.b!==null)return;lastCorrect=null;
  if(s.monster)s.message=s.names[s.turn]+', reveal the mystery number!';
@@ -650,13 +726,67 @@ $('draw').onclick=()=>{if(busy||!s||s.pending||s.a===null||s.b!==null)return;las
  // Swap faces edge-on, keeping the complete reveal close to the original 650 ms.
  const half=reducedMotion.matches?0:335;
  timer=setTimeout(()=>{busy=false;reveal()},half);
+ if(half)motion($('draw'),{opacity:[1,0]},half);
  if(half)motion(tile,[
   {transform:'rotateY(0)'},
   {transform:'rotateY(-14deg) scale(1.04)',offset:.45},
   {transform:'rotateY(90deg)'}
  ],half,0,'forwards')};
 $('bank').onclick=bankTurn;
-function bankTurn(){if(busy||!s||s.winner!==null||s.b!==null)return;lastCorrect=null;s.monster=false;pass(true,'Points banked!');render()};$('answerForm').onsubmit=e=>{e.preventDefault();submit()};$('answer').oninput=e=>{s.answer=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=s.answer;$('check').disabled=!s.answer;save()};for(const k of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Clear'||k==='⌫'){b.classList.add('utilitykey');b.setAttribute('aria-label',k==='Clear'?'Clear':'Backspace');b.innerHTML=k==='Clear'?'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 16h24M18 16V10h12v6M15 16l2 23h14l2-23M22 22v11M26 22v11"/></svg><span>Clear</span>':'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24l13-13h25v26H18ZM24 19l10 10m0-10L24 29"/></svg><span>Delete</span>';}b.onclick=()=>{if(!s||s.b===null)return;s.answer=k==='Clear'?'':k==='⌫'?s.answer.slice(0,-1):(s.answer+k).slice(0,3);
+function bankTurn(){
+ if(busy||!s||s.winner!==null||s.b!==null)return;
+ lastCorrect=null;
+ s.monster=false;
+ const team=s.turn,earned=s.pending,old=s.scores[team];
+ pass(true,'Points banked!');
+ if(!earned){render();return}
+ // Commit once, before animating. Reloading cannot duplicate a deposit.
+ save();
+ busy=true;
+ const scene=$('saveScene'),fb=$('feedback'),won=s.winner!==null;
+ $('game').inert=true;
+ const coins=$('safe').querySelector('svg').cloneNode(true);
+ $('saveArt').replaceChildren(coins);
+ $('saveTitle').textContent='Smart save, '+s.names[team]+'!';
+ $('saveAmount').textContent=earned+(earned===1?' point is safe!':' points are safe!');
+ $('oldScore').textContent=old;
+ $('deposit').textContent='+ '+earned;
+ $('newScore').textContent=s.scores[team];
+ const left=s.goal-s.scores[team];
+ $('saveProgress').textContent=won?'Goal reached!':s.goal
+   ?left+' more to win · Goal: '+s.goal
+   :'No score limit';
+ $('saveNext').textContent=won?s.message:s.names[s.turn]+', you’re up!';
+ scene.hidden=false;
+ const enter=motion(scene,{opacity:[0,1]},220);
+ const clearPrevious=()=>{
+   fb.hidden=true;
+   fb.classList.remove('leaving','arrived');
+ };
+ if(enter)enter.onfinish=enter.oncancel=clearPrevious;
+ else clearPrevious();
+ // Land each layer of the stack, then reveal the total and the handoff.
+ const layers=coins.querySelectorAll('g > *');
+ layers.forEach((part,i)=>motion(part,[
+  {opacity:0,transform:'translateY(-22px)'},
+  {opacity:1,transform:'translateY(1px)',offset:.83},
+  {opacity:1,transform:'none'}
+ ],310,140+Math.floor(i/2)*135,'backwards'));
+ coins.querySelectorAll(':scope > circle,:scope > path').forEach(part=>
+   motion(part,{opacity:[0,1]},220,620,'backwards'));
+ for(const [id,delay] of [['deposit',420],['newScore',820],['saveProgress',1100],['saveNext',1550]]){
+   motion($(id),{opacity:[0,1],transform:['translateY(9px)','translateY(0)']},300,delay,'backwards');
+ }
+ settle($('newScore'),1100);
+ timer=setTimeout(()=>{
+   busy=false;
+   render();
+   closeScene(scene,()=>{
+     settle($('total'+team));
+     if(!won)$('draw').focus({preventScroll:true});
+   });
+ },won?3600:3100);
+};$('answerForm').onsubmit=e=>{e.preventDefault();submit()};$('answer').oninput=e=>{s.answer=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=s.answer;$('check').disabled=!s.answer;save()};for(const k of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Clear'||k==='⌫'){b.classList.add('utilitykey');b.setAttribute('aria-label',k==='Clear'?'Clear':'Backspace');b.innerHTML=k==='Clear'?'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 16h24M18 16V10h12v6M15 16l2 23h14l2-23M22 22v11M26 22v11"/></svg><span>Clear</span>':'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24l13-13h25v26H18ZM24 19l10 10m0-10L24 29"/></svg><span>Delete</span>';}b.onclick=()=>{if(!s||s.b===null)return;s.answer=k==='Clear'?'':k==='⌫'?s.answer.slice(0,-1):(s.answer+k).slice(0,3);
  // Match physical typing without restarting the card animations.
  $('answer').value=s.answer;$('check').disabled=!s.answer;save()};$('keys').append(b)}
 $('safe').onclick=()=>$('bank').click();$('again').onclick=extraDraw;$('pick').onclick=()=>{if(!s||busy||s.a!==null||s.b!==null)return;$('factors').hidden=false;$('pick').hidden=true};
@@ -700,7 +830,7 @@ const earned={a:3,pending:1};
 const steps=[
  ['.scores','Two teams, one table','Follow the Foxes and Owls through a practice turn. Your own game stays safe while you look around.',{}],
  ['.turnline','Whose turn is it?','The green arrow points to the team playing now. It points left, so the Foxes go first.',{}],
- ['#score0','Points you keep','The Foxes have saved 3 points. Those points are safe, even if Obor appears.',{}],
+ ['#score0','Points you keep','The Foxes have saved 3 points. Those points are safe. The goal on this board is 10.',{}],
  ['#factors','Choose a times table','Pick one number for the whole game. Let’s choose 3. Both teams will practice the threes.',{}],
  ['#equation','The first number stays','The 3 stays on the left for both teams. The question mark hides a new number each time.',chosen],
  ['#draw','Draw a card','Tap the cards to reveal the second number. The first draw of every turn is safe from Obor.',chosen],
@@ -712,7 +842,7 @@ const steps=[
  ['#again','Risk another draw','Choose One more and follow the light. It could land on a number or Obor. A wrong answer also costs your turn points.',earned],
  ['.identity','Watch out for Obor','If Obor appears, he eats your turn points and the other team plays next. Your saved points are safe.',earned],
  ['#score1','Switch teams','Obor ate the Foxes’ turn point. Now the Owls draw a new number. They still practice the threes.',{a:3,turn:1,monster:true}],
- ['.scores','Win the game','Reach the winning score by saving points. With No limit, the teacher decides when to stop. Finish to leave practice.',{a:3,turn:1}]
+ ['.goalLabel','Win the game','Save enough points to reach the goal. With No limit, the teacher decides when to stop. Finish to leave practice.',{a:3,turn:1}]
 ];
 let stepIndex=0;
 function positionStep(){
