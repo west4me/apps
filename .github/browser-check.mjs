@@ -24,6 +24,13 @@ for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},
  await page.locator('#factors button').filter({hasText:/^2$/}).click();
  await page.locator('#draw').click();
  await page.waitForFunction(()=>document.querySelector('#equation').getAttribute('aria-label')==='2 × 6');
+ assert(await page.locator('#game .scoreboard').evaluate(board=>{
+   const bounds=board.getBoundingClientRect();
+   return ['.scores','.turnline','#bank'].every(selector=>{
+     const row=board.querySelector(selector).getBoundingClientRect();
+     return Math.abs(row.width-bounds.width)<1 && row.bottom<=bounds.bottom+1;
+   });
+ }),'Scoreboard rows must span the board without clipping');
  await page.locator('#answer').fill('12');await page.locator('#check').click();
  assert.equal(await page.locator('#pending').textContent(),'1');
  assert(await page.locator('#check').isDisabled());
