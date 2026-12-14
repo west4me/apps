@@ -52,20 +52,20 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:1.2em;height:1.
 @keyframes slump{0%{transform:translateY(-18px)}100%{transform:translateY(5px) rotate(-9deg)}}
 
 #game[data-phase="risk"] .stepheading{color:#ffe3a1}#game[data-phase="risk"] .answer{background:#c0edf3;color:#285c66;opacity:1}#game[data-phase="risk"] .scoreboard #pending{color:#ffe3a1}
-#feedback.celebrate{background:#50b3c9;pointer-events:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,.55fr) auto auto auto minmax(0,1.25fr);place-content:stretch;align-items:center;justify-items:center;gap:clamp(3px,1vh,12px);padding: max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));font-weight:400;animation:none}
+#feedback.celebrate{background:#50b3c9;pointer-events:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,.85fr) auto auto minmax(0,1.25fr);place-content:stretch;align-items:center;justify-items:center;gap:clamp(3px,1vh,12px);padding: max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));font-weight:400;animation:none}
 .winboard{width:min(100%,850px);height:100%;min-height:0;z-index:2}.winboard .boardtop{height:100%;box-sizing:border-box}.winboard .scoreboard{justify-content:space-evenly}.winboard .score:nth-child(2) .number{color:#ffe3a1;display:block}.winboard .turnline{font-size:clamp(18px,3.5vh,38px)}
 #feedback.celebrate .feedbackart{height:100%;width:auto;max-width:25vw;min-height:0;z-index:1}#feedback.celebrate .feedbackart svg{height:100%;width:100%}#feedback.celebrate strong{font-size:clamp(25px,5vh,58px);line-height:1.05}#feedback.celebrate .feedbackmath{font-size:clamp(20px,3.5vh,42px)}#feedback.celebrate>small{font-size:clamp(18px,3vh,34px);color:#fff5d5}
 .winchoices{display:grid;grid-template-columns:1fr 1fr;width:100%;height:100%;min-height:0;z-index:3}.winchoices button{border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;color:#fff;background:#367d89;min-height:0;cursor:pointer}.winchoices button:first-child{background:#333;color:#ffe3a1}.winchoices button svg,.winchoices button img{width:clamp(36px,10vh,100px);max-height:38%;object-fit:contain}.winchoices button span{display:flex;flex-direction:column;gap:4px}.winchoices button strong{font-size:clamp(16px,3vh,32px)!important;color:inherit!important}.winchoices button small{font-size:clamp(12px,2vh,20px)!important;color:inherit}.winchoices button:active{filter:brightness(.85)}#feedback.celebrate .confetti{z-index:2}
 
 /* Victory choreography: enter, celebrate, then offer the decision. */
-#feedback.celebrate{grid-template-rows:minmax(0,1.15fr) minmax(0,.55fr) auto auto auto minmax(0,1.25fr)}
+#feedback.celebrate{grid-template-rows:minmax(0,1.15fr) minmax(0,.85fr) auto auto minmax(0,1.25fr)}
 #feedback.celebrate.arrived{opacity:1;transform:none}
 #feedback.celebrate.leaving .winchoices button{opacity:1}
 #feedback.celebrate .winboard,#feedback.celebrate .feedbackart,#feedback.celebrate>strong,#feedback.celebrate>.feedbackmath,#feedback.celebrate>small,#feedback.celebrate .winchoices{opacity:0;animation:none;transform:translateY(14px)}
 #feedback.celebrate.arrived .winboard{animation:boardArrival .42s ease-out both}
 
 #feedback.celebrate.arrived>strong{animation:sceneRise .45s .48s both}
-#feedback.celebrate.arrived>.feedbackmath{animation:sceneRise .45s .58s both}
+#feedback.celebrate.arrived>.feedbackmath{animation:sceneRise .32s .05s both}
 #feedback.celebrate.arrived>small{animation:sceneRise .45s .68s both}
 #feedback.celebrate.arrived .winchoices{animation:sceneRise .5s .78s both}
 #feedback.celebrate .confetti{animation:none;opacity:0}
@@ -79,7 +79,7 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:1.2em;height:1.
 @keyframes boardArrival{from{opacity:.84;transform:translateY(-5px)}to{opacity:1;transform:none}}
 @keyframes sceneRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes starArrival{from{opacity:0;transform:scale(.68)}70%{opacity:1;transform:scale(1.06)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#feedback.celebrate:not(.fullMotion),#feedback.celebrate.arrived:not(.fullMotion) *{transform:none!important;opacity:1}#feedback.celebrate:not(.fullMotion) .confetti{display:none}}
+@media(prefers-reduced-motion:reduce){#feedback.celebrate:not(.fullMotion),#feedback.celebrate.arrived:not(.fullMotion) *{animation:none!important;opacity:1}#feedback.celebrate:not(.fullMotion) .confetti{display:none}}
 /* Size the three scoreboard rows from the available board height.
    Wide windows can have very little vertical space below the browser toolbar. */
 #game .scoreboard{
@@ -256,12 +256,30 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
 }
 #feedback.bummer{animation:none}
 #feedback .feedbackart{position:relative}
-/* Obor stands still while the star settles above his hand. */
-#feedback.celebrate .feedbackart{width:auto;max-width:none;aspect-ratio:1.6;align-self:center}
+@media(max-height:540px){
+ .winboard .boardtop{padding-top:0}
+ .winboard .boardlegs{height:3dvh}
+ .winboard .scoreboard .scores{padding:2px 5px}
+ .winboard .scoreboard .score{font-size:3.6dvh;padding:0;line-height:1.1}
+ .winboard .scoreboard .number{font-size:6dvh;line-height:1.05}
+ .winboard .turnline{font-size:4dvh;padding:0}
+}
+/* Leave headroom for the airborne tuck. Keep the solved fact on its own line. */
+#feedback.celebrate>.feedbackmath{
+ font-size:min(13vw,10.5dvh,136px);line-height:1.08;
+ font-weight:900;white-space:nowrap;color:#fff;text-shadow:0 .035em #285c66
+}
+#feedback.celebrate>.feedbackmath b{display:inline-block;color:#ffe3a1;font-weight:inherit}
+#feedback.celebrate>strong{font-size:min(5.6vw,4dvh,46px);color:#fff5d5}
+#feedback.celebrate>strong small{font:inherit;color:#fff5d5}
+#feedback.celebrate .feedbackart .cheer svg{display:block;overflow:visible}
+#feedback.celebrate .cheer{width:75%;height:75%;left:4%;pointer-events:none}
+
+#feedback.celebrate .feedbackart{width:auto;max-width:none;height:min(100%,29vw);aspect-ratio:1.35;align-self:center}
 #feedback.celebrate.arrived .feedbackart{opacity:1;transform:none;animation:none}
 .cheer{position:absolute;height:100%;width:auto;left:0;bottom:0}
-#feedback.celebrate .feedbackart>svg{position:absolute;left:52%;bottom:27%;width:46%;height:74%;transform-origin:50% 90%}
-#feedback.celebrate.arrived .feedbackart>svg{animation:starArrival .55s .2s both}
+#feedback.celebrate .feedbackart>svg{position:absolute;left:58%;bottom:22%;width:40%;height:54%;transform-origin:50% 90%}
+#feedback.celebrate.arrived .feedbackart>svg{animation:starArrival .48s 1.65s both}
 @media(prefers-reduced-motion:no-preference){
  #game[data-phase="reveal"] .identity img{animation:peek 2.8s ease-in-out infinite}
 }
@@ -602,23 +620,101 @@ function extraDraw(){
  else beginChase();
 }
 // Start each round from a fresh animation state, even on consecutive wins.
+// Positions in the original 910-unit artwork. The floor stays at y=866.
+// Time, center x/y, roll, vertical stretch, leg split, tuck, head tilt, tail.
+const routine=[
+ [0,-2650,450,0,1,8,0,-6,16],
+ [180,-2390,500,12,.88,20,0,6,5],
+ [340,-2130,393,74,1,46,0,10,-10],
+ [490,-1840,310,133,1,56,0,5,-16],
+ [610,-1570,300,180,1,62,0,0,-8],
+ [730,-1300,310,227,1,56,0,-6,5],
+ [880,-1020,393,286,1,46,0,-9,14],
+ [1030,-820,498,360,.88,8,0,-5,24],
+ [1110,-730,535,360,.80,2,0,8,5],
+ [1220,-580,375,380,1.05,0,.12,12,-15],
+ [1340,-395,190,448,.91,8,.85,15,-28],
+ [1460,-205,135,546,.84,0,1,10,-32],
+ [1580,-20,190,647,.91,5,.8,2,-20],
+ [1700,180,375,705,1.04,10,.1,-8,10],
+ [1770,300,450,720,1,0,0,-5,18],
+ [1860,390,534,720,.80,0,0,8,25],
+ [1980,430,430,720,1.05,0,0,-6,-8],
+ [2140,430,450,720,1,0,0,-3,0]
+];
+function tumble(friend,still){
+ const find=sel=>friend.querySelector(sel);
+ const body=find('.body'),shade=find('.shade'),face=find('.face'),tail=find('.tail');
+ const feet=friend.querySelectorAll('.foot'),arms=friend.querySelectorAll('.arm');
+ const palms=[find('.palm'),find('.palm').cloneNode(true)];
+ palms[0].after(palms[1]);
+ const transform=(node,value)=>node.setAttribute('transform',value);
+ const end=routine.at(-1)[0];
+ // Shorten the approach on narrow screens so both hand plants stay in view.
+ const bounds=friend.getBoundingClientRect();
+ const travel=Math.min(1,(bounds.left+bounds.width/2-.85*bounds.height)/(2.2*bounds.height));
+ const center=430-2000*travel;
+ function pose(ms){
+   const i=routine.findIndex(row=>row[0]>=ms);
+   const a=routine[Math.max(0,i-1)],b=routine[i];
+   const t=(ms-a[0])/(b[0]-a[0]||1);
+   const [,stageX,y,roll,stretch,split,tuck,nod,wag]=a.map((v,j)=>v+(b[j]-v)*t);
+   const x=430+(stageX-430)*travel;
+   const angle=roll*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+   const width=1+(1-stretch)*.44;
+   transform(body,`translate(${x} ${y}) rotate(${roll}) scale(${width} ${stretch}) translate(-430 -450)`);
+   transform(face,`translate(0 ${62*tuck}) rotate(${nod} 430 390)`);
+   transform(tail,`rotate(${wag} 320 620)`);
+   shade.setAttribute('cx',x);
+   shade.setAttribute('rx',Math.min(330,120+y*.44));
+   shade.setAttribute('opacity',.06+y*.00042);
+   friend.style.opacity=Math.min(1,ms/160);
+   // Map the shoulder to stage coordinates so a supporting palm can stay fixed.
+   const ease=(start,stop)=>{
+     const u=Math.max(0,Math.min(1,(ms-start)/(stop-start)));
+     return u*u*(3-2*u);
+   };
+   for(let j=0;j<2;j++){
+     const side=j?1:-1;
+     transform(feet[j],`translate(${-side*55*tuck} ${-165*tuck}) rotate(${-side*split} ${430+side*110} 666)`);
+     const sx=x+side*184*width*c-22*s,sy=y+side*184*width*s+22*c;
+     const reach=ease(130,360)*(1-ease(865,1050));
+     const lift=ease(1100,1230)*(1-ease(1230,1350))+ease(1580,1710)*(1-ease(1710,1820));
+     const salute=j?ease(1790,2010):0;
+     const dx=side*(154+reach*88-75*tuck+60*lift+40*salute);
+     const dy=180-440*reach-365*lift-315*salute;
+     const plant=j?ease(218,355)*(1-ease(638,790)):ease(424,584)*(1-ease(860,1030));
+     const px=(sx+dx*c-dy*s)*(1-plant)+(center-side*340)*plant;
+     const py=Math.min(793,(sy+dx*s+dy*c)*(1-plant)+793*plant);
+     const bend=95*(1-plant);
+     arms[j].setAttribute('d',`M${sx} ${sy} Q${(sx+px)/2+side*bend*c-bend*s} ${(sy+py)/2+side*bend*s+bend*c} ${px} ${py}`);
+     transform(palms[j],`translate(${px} ${py}) rotate(${(roll+side*20)*(1-plant)+(180-side*6)*plant}) scale(1 ${1-.44*plant})`);
+   }
+ }
+ if(still){pose(end);return}
+ pose(0);
+ const start=performance.now();
+ function frame(now){
+   if(!friend.isConnected||friend.closest('[hidden]'))return;
+   const elapsed=Math.min(end,Math.max(0,now-start));
+   pose(elapsed);
+   if(elapsed<end)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+}
 function startCelebration(fb,art,scene){
  // Explicit opt-in applies only to correct answers and only for this URL.
  const full=new URLSearchParams(location.search).get('celebration')==='full';
  fb.classList.toggle('fullMotion',full);
  $('game').inert=true;
- {
-   const friend=document.createElement('img');
-   friend.className='cheer';
-   friend.src='obor-body.svg#prize';
-   friend.alt='';
-   art.prepend(friend);
- }
+ const check=art.querySelector('path+path');
+ const friend=$('acrobat').content.firstElementChild.cloneNode(true);
+ art.append(friend);
  fb.hidden=false;
  fb.classList.remove('arrived','leaving');
  void fb.offsetWidth;
  fb.classList.add('arrived');
- const check=art.querySelector('path+path');
+ tumble(friend,reducedMotion.matches&&!full);
  const points=scene.querySelector('.score:nth-child(2) .number');
  if(reducedMotion.matches&&!full){
    // Keep the scene stationary. Fade in the award without moving or flashing it.
@@ -630,10 +726,21 @@ function startCelebration(fb,art,scene){
  motion(check,[
   {strokeDasharray:'52',strokeDashoffset:'52'},
   {strokeDasharray:'52',strokeDashoffset:'0'}
- ],290,440,'backwards');
+ ],290,1810,'backwards');
  settle(points,360);
+ settle(fb.querySelector('.feedbackmath b'),350);
 }
-function submit(){if(busy||!s||s.winner!==null||s.b===null||!/^\d{1,3}$/.test(s.answer))return;const a=s.a,b=s.b,lostPoints=s.pending,correct=Number(s.answer)===a*b;s.monster=false;if(correct){lastCorrect={a,b};s.pending++;s.b=null;s.answer='';s.message='Correct! '+a+' × '+b+' = '+a*b+'. Bank your points or risk another draw.'}else{pass(false,'Not quite. '+a+' × '+b+' = '+a*b+'. '+s.pending+' turn points lost.')} const fb=$('feedback');fb.className=correct?'celebrate':'bummer';fb.replaceChildren();const art=document.createElement('div');art.className='feedbackart';art.innerHTML=correct?'<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#e4a62d" d="M50 3l14 30 33 5-24 23 6 33-29-16-29 16 6-33L3 38l33-5z"/><path d="M34 48l11 11 20-21" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#e4a62d"/><circle cx="35" cy="39" r="5" fill="#333"/><circle cx="65" cy="39" r="5" fill="#333"/><path d="M30 68Q50 48 70 68" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/></svg>';fb.append(art);const title=document.createElement('strong');title.textContent=correct?'You got it!':'Oh, so close!';fb.append(title);const equation=document.createElement('div');equation.className='feedbackmath';equation.textContent=a+' × '+b+' = '+a*b;fb.append(equation);const detail=document.createElement('small');detail.textContent=correct?'+1 point!':(lostPoints?lostPoints+' '+(lostPoints===1?'point':'points')+' lost. ':'')+'Next team’s turn.';fb.append(detail);if(correct){for(let i=0;i<24;i++){const p=document.createElement('i');p.className='confetti';p.style.setProperty('--x',Math.cos(i*2.399)* (110+i%4*45)+'px');p.style.setProperty('--y',Math.sin(i*2.399)*(110+i%4*45)+'px');p.style.setProperty('--r',i*47+'deg');p.style.background=['#e4a62d','#fff5d5','#50b3c9','#65cf39'][i%4];fb.append(p)}}if(correct){busy=false;render();const scene=document.createElement('div');scene.className='winboard';const board=$('game').querySelector('.boardtop').cloneNode(true);board.querySelector('#bank').remove();board.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));scene.append(board);fb.prepend(scene);const choices=$('decision').cloneNode(true);choices.removeAttribute('id');choices.className='winchoices';choices.hidden=false;const buttons=choices.querySelectorAll('button');buttons.forEach(el=>el.removeAttribute('id'));const leave=bank=>{
+function submit(){if(busy||!s||s.winner!==null||s.b===null||!/^\d{1,3}$/.test(s.answer))return;const a=s.a,b=s.b,lostPoints=s.pending,correct=Number(s.answer)===a*b;s.monster=false;if(correct){lastCorrect={a,b};s.pending++;s.b=null;s.answer='';s.message='Correct! '+a+' × '+b+' = '+a*b+'. Bank your points or risk another draw.'}else{pass(false,'Not quite. '+a+' × '+b+' = '+a*b+'. '+s.pending+' turn points lost.')} const fb=$('feedback');fb.className=correct?'celebrate':'bummer';fb.replaceChildren();const art=document.createElement('div');art.className='feedbackart';art.innerHTML=correct?'<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#e4a62d" d="M50 3l14 30 33 5-24 23 6 33-29-16-29 16 6-33L3 38l33-5z"/><path d="M34 48l11 11 20-21" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>':'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#e4a62d"/><circle cx="35" cy="39" r="5" fill="#333"/><circle cx="65" cy="39" r="5" fill="#333"/><path d="M30 68Q50 48 70 68" fill="none" stroke="#333" stroke-width="5" stroke-linecap="round"/></svg>';fb.append(art);const title=document.createElement('strong');title.textContent=correct?'You got it!':'Oh, so close!';fb.append(title);const equation=document.createElement('div');equation.className='feedbackmath';equation.textContent=a+' × '+b+' = '+a*b;fb.append(equation);const detail=document.createElement('small');detail.textContent=correct?'+1 point!':(lostPoints?lostPoints+' '+(lostPoints===1?'point':'points')+' lost. ':'')+'Next team’s turn.';fb.append(detail);
+if(correct){
+ equation.textContent=a+' × '+b+' = ';
+ const product=document.createElement('b');
+ product.textContent=a*b;
+ equation.append(product);
+ detail.textContent=' · +1 point!';
+ title.append(detail);
+ fb.append(title);
+}
+if(correct){for(let i=0;i<24;i++){const p=document.createElement('i');p.className='confetti';p.style.setProperty('--x',Math.cos(i*2.399)* (110+i%4*45)+'px');p.style.setProperty('--y',Math.sin(i*2.399)*(110+i%4*45)+'px');p.style.setProperty('--r',i*47+'deg');p.style.background=['#e4a62d','#fff5d5','#50b3c9','#65cf39'][i%4];fb.append(p)}}if(correct){busy=false;render();const scene=document.createElement('div');scene.className='winboard';const board=$('game').querySelector('.boardtop').cloneNode(true);board.querySelector('#bank').remove();board.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));scene.append(board);fb.prepend(scene);const choices=$('decision').cloneNode(true);choices.removeAttribute('id');choices.className='winchoices';choices.hidden=false;const buttons=choices.querySelectorAll('button');buttons.forEach(el=>el.removeAttribute('id'));const leave=bank=>{
  if(fb.classList.contains('leaving'))return;
  fb.classList.add('leaving');
  buttons.forEach(b=>b.disabled=true);
@@ -916,4 +1023,25 @@ for(const link of document.querySelectorAll('a[href="about.html"]')){
 $('about').onclick=()=>{if(canOpenMenu())location.assign('about.html'+location.search)};
 $('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
 if(s?.drawResult!=null)extraDraw();
-</script></body></html>
+</script><template id="acrobat">
+ <div class="cheer" aria-hidden="true">
+  <svg viewBox="0 0 910 910" fill="#3d2323">
+   <ellipse class="shade" cy="866" ry="34" fill="#103b42"/>
+   <g class="body">
+    <use class="tail" href="obor-body.svg?v=acro1#tail"/>
+    <g class="foot"><use href="obor-body.svg?v=acro1#leftLeg"/><use fill="#d6d6b6" href="obor-body.svg?v=acro1#leftClaws"/></g>
+    <g class="foot"><use href="obor-body.svg?v=acro1#rightLeg"/><use fill="#d6d6b6" href="obor-body.svg?v=acro1#rightClaws"/></g>
+    <use href="obor-body.svg?v=acro1#torso"/>
+    <use class="face" href="obor-body.svg?v=acro1#head"/>
+   </g>
+   <g stroke="#3d2323" stroke-width="112" fill="none" stroke-linecap="round">
+    <path class="arm"/><path class="arm"/>
+   </g>
+   <g class="palm">
+    <circle r="72"/><ellipse rx="43" ry="37" fill="#774139"/>
+    <path stroke="#3d2323" stroke-width="42" stroke-linecap="round" d="M-46 -36l-24 -40M0 -54v-50M46 -36l24 -40"/>
+   </g>
+  </svg>
+ </div>
+</template>
+</body></html>
