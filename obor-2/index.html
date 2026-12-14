@@ -262,6 +262,10 @@ dialog :focus-visible{outline:3px solid #9adce7;outline-offset:2px}
 #editTeams{display:grid;gap:18px;grid-template-columns:1fr;text-align:left}
 #editTeams label{display:grid;min-width:0;margin:0;gap:6px;font-size:18px;color:white}
 #editTeams input{min-width:0;width:100%;border:none;border-radius:6px;background:#e4f6f8;color:#333;padding:12px;font:inherit}
+#editTeams .previewRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:14px;border-radius:8px;background:#ffffff14;color:white}
+#editTeams .previewRow label{grid-column:1/-1;font-weight:700}
+#editTeams .previewRow select{min-width:0;min-height:44px;border:0;border-radius:6px;background:#e4f6f8;color:#333;padding:8px;font:inherit}
+#editTeams .previewRow small{grid-column:1/-1;color:#d9eef1}
 #editTeams #newMatch,#exitTour{color:white;background:transparent;text-decoration:underline}
 #walkthrough{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden}
 #walkthrough::backdrop{background:transparent}
@@ -518,6 +522,12 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
    <button type="button" id="cancelEdit">Cancel</button>
    <button class="goldAction">Save names</button>
   </div>
+  <div class="previewRow">
+   <label for="previewPoints">Test the Obor steal</label>
+   <select id="previewPoints" aria-describedby="previewNote"><option value="1">1 point</option><option value="3" selected>3 points</option><option value="5">5 points</option><option value="8">8 points</option></select>
+   <button type="button" id="previewHeist">Watch it</button>
+   <small id="previewNote">Preview only. Scores and turns stay the same.</small>
+  </div>
   <button type="button" id="newMatch">New game</button>
  </form>
 </dialog>
@@ -580,20 +590,24 @@ function pass(bank,message){
 // runs off with the loot. The game state is saved before any of it plays.
 let heist=0;
 function showObor(){
- const team=s.names[s.turn],lost=s.pending,teamIndex=s.turn;
+ const team=s.names[s.turn],lost=s.pending;
  const result=lost
    ? team+' lost '+lost+' turn '+(lost===1?'point.':'points.')
    : team+' lost the turn. No points lost.';
  s.monster=true;
  pass(false,result);
  save();
+ playHeist(team,lost,s.names[s.turn]);
+}
+// A preview passes preview=true: it plays the same scene and changes no scores.
+function playHeist(team,lost,nextName,preview=false){
  busy=true;
  const run=++heist,shock=$('shock'),q=sel=>shock.querySelector(sel);
  const thief=q('.thief'),body=q('.thief img'),loot=q('.loot'),number=q('.lootNumber'),coinRow=q('.coins');
  const stolenText=lost
    ? 'Obor stole '+lost+' '+(lost===1?'point':'points')+' from '+team+'!'
    : 'Obor stole '+team+'’s turn!';
- const nextText=s.names[s.turn]+', you’re up!';
+ const nextText=nextName+', you’re up!';
  shock.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName)a.cancel()});
  shock.querySelectorAll('.minus').forEach(n=>n.remove());
  q('.lootName').textContent=team;
@@ -625,8 +639,9 @@ function showObor(){
    $('lost').textContent=stolenText;
    $('nextTeam').textContent=nextText;
    busy=false;
-   render();
+   if(!preview)render();
    closeScene(shock,()=>{
+     if(preview){$('settings').focus({preventScroll:true});return}
      settle($('name'+s.turn));
      $('draw').focus({preventScroll:true});
    });
@@ -1109,6 +1124,12 @@ $('editTeams').onsubmit=e=>{
  render();
 };
 $('cancelEdit').onclick=()=>editor.close();
+$('previewHeist').onclick=()=>{
+ editor.close();
+ if(!s||!canOpenMenu())return;
+ const team=s.winner??s.turn;
+ playHeist(s.names[team],Number($('previewPoints').value),s.names[1-team],true);
+};
 $('newMatch').onclick=()=>{
  $('reset').click();
  if(!s)editor.close();
