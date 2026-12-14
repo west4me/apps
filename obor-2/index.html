@@ -492,8 +492,42 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
  #game .controls .keys .utilitykey{flex-direction:column;justify-content:center;gap:0;padding:2px 4px 5px;font-size:min(3.8vw,2.2vh,17px)}
  #game .controls .keys .utilitykey svg{width:auto;height:min(1.6em,45%);aspect-ratio:1}
 }
+
+/* Start screen: same light blue, teal panels and keys as the game, sized to fit one screen. */
+main:has(#setup:not([hidden])){min-height:100dvh;display:flex;flex-direction:column;max-width:760px;padding:max(10px,env(safe-area-inset-top)) clamp(12px,3vw,24px) max(8px,env(safe-area-inset-bottom))}
+main:has(#setup:not([hidden]))>header{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;padding:0;flex-wrap:nowrap}
+main:has(#setup:not([hidden]))>header h1{font-size:clamp(24px,3.6dvh,38px);margin:0;white-space:nowrap}
+main:has(#setup:not([hidden])) #reset{display:none}
+.noFullscreen #full{display:none}
+main:has(#setup:not([hidden])) header .actions button{background:#367d89;color:white;border:0;border-radius:10px;box-shadow:inset 0 -4px #204c55;font-size:15px;font-weight:700;min-height:40px;padding:4px 14px 8px}
+#setup{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(2px,.8dvh,10px);margin:0;padding:clamp(4px,1dvh,12px) 0;width:100%;overflow:visible}
+#setup .mascot{width:auto;height:clamp(80px,19dvh,230px);max-height:none;margin:0;filter:drop-shadow(0 6px 0 #367d89)}
+#setup .tagline{font-size:clamp(11px,1.6dvh,16px);letter-spacing:2px;color:#fff5d5;margin-top:4px}
+#setup h2{font-size:clamp(26px,4.4dvh,50px);line-height:1.05;margin:0}
+#setup p{font-size:clamp(14px,1.9dvh,20px);line-height:1.3;margin:0 auto 4px;max-width:30em;color:#e8f6f8}
+#setup form{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.4dvh,14px) 12px;background:#367d89;border-radius:14px;box-shadow:0 6px 0 #204c55;padding:clamp(12px,2dvh,20px);text-align:left;margin-top:clamp(4px,1dvh,12px)}
+#setup label{margin:0;font-weight:700;font-size:clamp(13px,1.7dvh,17px);color:#e8f6f8;min-width:0}
+#setup input,#setup select{display:block;width:100%;margin-top:4px;min-height:44px;padding:8px 10px;border:0;border-radius:8px;background:#e4f6f8;color:#333;font-size:16px;font-weight:700}
+#setup form button{grid-column:1/-1;margin-top:2px;min-height:clamp(50px,7dvh,76px);background:#285c66;color:#fff5d5;border:0;border-radius:12px;box-shadow:inset 0 -5px #204c55;font-size:clamp(20px,3.2dvh,32px);font-weight:900}
+main:has(#setup:not([hidden]))>details{border:0;padding:0;margin:clamp(6px,1.4dvh,14px) 0 0;text-align:center;font-size:15px}
+main:has(#setup:not([hidden]))>details summary{display:inline-block;cursor:pointer;font-weight:700;color:#fff5d5;padding:6px 10px}
+main:has(#setup:not([hidden]))>details p{text-align:left;background:#367d89;border-radius:12px;padding:12px 14px;margin:4px 0 0;line-height:1.4}
+main:has(#setup:not([hidden]))>footer{text-align:center;font-size:13px;color:#e8f6f8;padding:4px 0 0;line-height:1.8}
+main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer button{color:white}
+@media(min-width:900px) and (min-height:760px){
+ main:has(#setup:not([hidden])){max-width:min(980px,92vw)}
+ #setup input,#setup select{font-size:clamp(16px,2.3dvh,28px);min-height:clamp(44px,6dvh,76px);padding-inline:14px}
+ #setup label{font-size:clamp(14px,2dvh,24px)}
+ main:has(#setup:not([hidden])) header .actions button{font-size:clamp(15px,1.8dvh,22px);min-height:clamp(40px,5dvh,60px)}
+ main:has(#setup:not([hidden]))>details,main:has(#setup:not([hidden]))>footer{font-size:clamp(13px,1.6dvh,20px)}
+}
+@media(max-width:330px){#setup form{grid-template-columns:1fr}}
+main:has(#setup:not([hidden])){height:auto;max-height:none;overflow:visible}
+#setup{justify-content:safe center;overflow:visible;min-height:auto;max-width:none}
+@media(max-height:620px){#setup .mascot{height:clamp(60px,13dvh,120px)}#setup p{display:none}}
+main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #setupTour{text-decoration:none;font-weight:700;min-height:0;padding:2px 4px}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
-<section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
+<section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
  <span class="goalLabel" id="goalLabel"></span>
 </div><button id="bank">End Turn</button></div><div class="boardlegs" aria-hidden="true">
@@ -1412,7 +1446,8 @@ for(const link of document.querySelectorAll('a[href="about.html"]')){
 }
 
 $('about').onclick=()=>{if(canOpenMenu())location.assign('about.html'+location.search)};
-$('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
+$('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};if(!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))document.documentElement.classList.add('noFullscreen');
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
 if(s?.drawResult!=null)extraDraw();
 </script><template id="acrobat">
  <div class="cheer" aria-hidden="true">
