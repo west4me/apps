@@ -198,11 +198,72 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:1.2em;height:1.
   #shock #nextTeam{font-size:clamp(18px,5dvh,26px)}
   #shock p{font-size:16px}
 }
+/* Footer and in-game help */
+#game nav button{min-height:44px;touch-action:manipulation}
+@media(max-width:520px){
+ #game nav{padding:2px 4px;gap:2px}
+ #game nav button{flex-direction:column;justify-content:center;gap:2px;font-size:13px;min-width:54px}
+ #game nav .identity{gap:3px}
+}
+@media(max-width:355px){#game nav .identity div{display:none}}
+@media(max-height:500px){#game nav button{min-height:36px}}
+#setupTour{background:none;border:none;box-shadow:none;color:inherit;text-decoration:underline;font:inherit;padding:4px;min-height:36px}
+dialog{color:white;border:none;font-family:inherit}
+dialog h2{margin:0;font:700 clamp(22px,3.5dvh,36px)/1.16 Lato,system-ui,sans-serif;color:#ffe3a1}
+dialog button{background:#367d89;color:white;border:0;border-radius:7px;box-shadow:none;min-height:44px;font-size:clamp(16px,2.2dvh,24px);padding:8px 12px}
+dialog button.goldAction{background:#ffe3a1;color:#333}
+dialog :focus-visible{outline:3px solid #9adce7;outline-offset:2px}
+.dialogActions{display:flex;gap:12px}
+.dialogActions button{flex:1}
+#teamEditor,#tourPanel{width:min(94vw,540px);padding:clamp(16px,3vw,28px);border-radius:10px;background:#333}
+#teamEditor::backdrop{background:#10282acc}
+#editTeams{display:grid;gap:18px;grid-template-columns:1fr;text-align:left}
+#editTeams label{display:grid;min-width:0;margin:0;gap:6px;font-size:18px;color:white}
+#editTeams input{min-width:0;width:100%;border:none;border-radius:6px;background:#e4f6f8;color:#333;padding:12px;font:inherit}
+#editTeams #newMatch,#exitTour{color:white;background:transparent;text-decoration:underline}
+#walkthrough{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;background:transparent;overflow:hidden}
+#walkthrough::backdrop{background:transparent}
+#spotlight{position:absolute;box-shadow:0 0 0 150vmax #092428c9,inset 0 0 0 3px #ffe3a1;border-radius:8px}
+#tourPanel{position:absolute;left:50%;transform:translateX(-50%);max-height:calc(100% - 16px);overflow:auto;text-align:left}
+.tourBar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:#a4e1eb}
+#exitTour{padding:4px}
+#stepText{margin:10px 0 18px;font-size:clamp(16px,2.3dvh,24px);line-height:1.35}
+@media(max-height:540px){
+ #tourPanel{padding:8px 14px;width:min(96vw,760px)}
+ #stepText{font-size:15px;margin:4px 0 8px}
+ #tourPanel h2{font-size:18px}
+ #tourPanel button{min-height:36px;padding:4px}
+}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="/obor/img/obor.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
-<section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span></div><button id="bank">End Turn</button></div><svg class="boardlegs" viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><g fill="#51463e"><path d="M65 0h13v34H65zM322 0h13v34h-13z"/></g><g fill="#477e60"><path d="M45 38l-7-13 15 8-2-17 12 15 9-12 2 15 15-9-5 13zM302 38l-7-13 15 8-2-17 12 15 9-12 2 15 15-9-5 13z"/></g></svg></div><div id="status" role="status" aria-live="polite"></div><div class="mathline"><div id="equation" class="equation"></div><span>=</span><input class="answer" id="answer" form="answerForm" aria-label="Your answer" inputmode="none" autocomplete="off" maxlength="3" pattern="[0-9]{1,3}"></div><img id="monster" src="/obor/img/obor.svg" alt="Obor" hidden><div class="controls"><div class="stepheading" id="stepheading"></div><div class="factorarea"><button id="pick" aria-label="Choose multiplier"><svg viewBox="0 0 90 90" width="90" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 5H85V85H5ZM32 5V85M58 5V85M5 32H85M5 58H85"/></svg><span class="actionlabel">Choose a number</span></button><div id="factors" class="factors" hidden></div><button id="draw" class="primary" hidden>Flip the card!</button></div><form id="answerForm"><div id="keys" class="keys" hidden></div><button id="check" aria-label="Check answer"><svg viewBox="0 0 100 80" width="100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 36L38 66L94 8"/></svg><span class="actionlabel">Check answer</span></button></form><div id="decision" hidden><button id="safe"></button><button id="again"></button></div></div><nav><div class="identity"><img src="/obor/img/obor.svg" alt="Obor"><div>*Obor</div></div><button id="settings"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3h8l1 6 5 3 6-2 4 7-5 4v6l5 4-4 7-6-2-5 3-1 6h-8l-1-6-5-3-6 2-4-7 5-4v-6l-5-4 4-7 6 2 5-3z"/><circle cx="24" cy="24" r="8"/></svg> Settings</button><button id="tour"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l13-5 14 5 13-5v35l-13 5-14-5-13 5zM17 4v35M31 9v35M24 17l5 5m0-5-5 5M9 29l4-4m7 5 4-3"/></svg> Tour</button></nav></section>
-<details class="panel"><summary>How to play</summary><p>Choose one times table for both teams. Keep the first number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. Obor appears on 3 of every 16 draws on average. No timer, no student accounts.</p></details><footer><a href="../">All apps</a> · <a href="/obor/">Original Obor</a> · Created by William Cunningham</footer></main>
-<div id="shock" hidden><img src="/obor/img/obor.svg" alt=""><strong>OBOR!</strong><p id="lost"></p><p id="nextTeam"></p></div><div id="feedback" hidden></div><script>
+<section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span></div><button id="bank">End Turn</button></div><svg class="boardlegs" viewBox="0 0 400 42" preserveAspectRatio="none" aria-hidden="true"><g fill="#51463e"><path d="M65 0h13v34H65zM322 0h13v34h-13z"/></g><g fill="#477e60"><path d="M45 38l-7-13 15 8-2-17 12 15 9-12 2 15 15-9-5 13zM302 38l-7-13 15 8-2-17 12 15 9-12 2 15 15-9-5 13z"/></g></svg></div><div id="status" role="status" aria-live="polite"></div><div class="mathline"><div id="equation" class="equation"></div><span>=</span><input class="answer" id="answer" form="answerForm" aria-label="Your answer" inputmode="none" autocomplete="off" maxlength="3" pattern="[0-9]{1,3}"></div><img id="monster" src="/obor/img/obor.svg" alt="Obor" hidden><div class="controls"><div class="stepheading" id="stepheading"></div><div class="factorarea"><button id="pick" aria-label="Choose multiplier"><svg viewBox="0 0 90 90" width="90" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 5H85V85H5ZM32 5V85M58 5V85M5 32H85M5 58H85"/></svg><span class="actionlabel">Choose a number</span></button><div id="factors" class="factors" hidden></div><button id="draw" class="primary" hidden>Flip the card!</button></div><form id="answerForm"><div id="keys" class="keys" hidden></div><button id="check" aria-label="Check answer"><svg viewBox="0 0 100 80" width="100" fill="none" stroke="currentColor" stroke-width="3"><path d="M8 36L38 66L94 8"/></svg><span class="actionlabel">Check answer</span></button></form><div id="decision" hidden><button id="safe"></button><button id="again"></button></div></div><nav><div class="identity"><img src="/obor/img/obor.svg" alt="Obor"><div>*Obor</div></div><button id="settings"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 3h8l1 6 5 3 6-2 4 7-5 4v6l5 4-4 7-6-2-5 3-1 6h-8l-1-6-5-3-6 2-4-7 5-4v-6l-5-4 4-7 6 2 5-3z"/><circle cx="24" cy="24" r="8"/></svg> Settings</button><button id="tour"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l13-5 14 5 13-5v35l-13 5-14-5-13 5zM17 4v35M31 9v35M24 17l5 5m0-5-5 5M9 29l4-4m7 5 4-3"/></svg> Tour</button><button id="about"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="20"/><path d="M21 22h3v12m-4 0h8"/><circle cx="24" cy="14" r="1.5" fill="currentColor"/></svg> About</button></nav></section>
+<details class="panel"><summary>How to play</summary><p>Choose one times table for both teams. Keep the first number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. Obor appears on 3 of every 16 draws on average. No timer, no student accounts.</p></details><footer><button id="setupTour">Tour</button> · <a href="about.html">About</a> · <a href="../">All apps</a> · <a href="/obor/">Original Obor</a> · Created by William Cunningham</footer></main>
+<div id="shock" hidden><img src="/obor/img/obor.svg" alt=""><strong>OBOR!</strong><p id="lost"></p><p id="nextTeam"></p></div><div id="feedback" hidden></div><dialog id="teamEditor" aria-labelledby="editTitle">
+ <form id="editTeams">
+  <h2 id="editTitle">Settings</h2>
+  <label>Team 1 name<input id="editOne" maxlength="32" required autocomplete="off"></label>
+  <label>Team 2 name<input id="editTwo" maxlength="32" required autocomplete="off"></label>
+  <div class="dialogActions">
+   <button type="button" id="cancelEdit">Cancel</button>
+   <button class="goldAction">Save names</button>
+  </div>
+  <button type="button" id="newMatch">New game</button>
+ </form>
+</dialog>
+<dialog id="walkthrough" aria-labelledby="stepTitle" aria-describedby="stepText">
+ <div id="spotlight" aria-hidden="true"></div>
+ <section id="tourPanel">
+  <div class="tourBar"><span id="progress"></span><button id="exitTour">Exit tour</button></div>
+  <div aria-live="polite" aria-atomic="true">
+   <h2 id="stepTitle"></h2><p id="stepText"></p>
+  </div>
+  <div class="dialogActions">
+   <button id="prevStep">Back</button>
+   <button class="goldAction" id="nextStep">Next</button>
+  </div>
+ </section>
+</dialog>
+<script>
 'use strict';
 const $=id=>document.getElementById(id), KEY='obor-v2-game';
 let busy=false, timer=0;let s=null;try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.version===1&&Array.isArray(saved.names)&&saved.names.length===2)s=saved}catch(e){}
@@ -286,6 +347,11 @@ function submit(){if(busy||!s||s.winner!==null||s.b===null||!/^\d{1,3}$/.test(s.
  }else{lastCorrect=null;$('feedback').hidden=false;fadeAtEnd(fb,2300);busy=true;timer=setTimeout(()=>{$('feedback').hidden=true;busy=false;render()},2300);render()}}
 let lastCorrect=null;
 function render(){
+ renderBoard(s,lastCorrect);
+ if(s)save();
+}
+// The guided example uses its own state and never calls save().
+function renderBoard(s,lastCorrect){
  const prior=$('game').dataset.phase;
  $('setup').hidden=!!s;$('game').hidden=!s;if(!s)return;const done=s.winner!==null;for(let i=0;i<2;i++){$('name'+i).textContent=s.names[i];$('total'+i).textContent=s.scores[i];$('score'+i).classList.toggle('active',s.turn===i)}$('pending').textContent=s.pending;const choosing=s.a===null, solving=s.b!==null; $('status').textContent=done||busy?s.message:solving?'Solve the problem to earn 1 point.':s.pending?('Save '+s.pending+' '+(s.pending===1?'point':'points')+' or risk '+(s.pending===1?'it':'them')+' for another point.'):choosing?s.names[s.turn]+', choose a number for both teams.':s.monster?'Reveal the mystery number.':s.names[s.turn]+', reveal the mystery number!';$('bank').textContent=s.pending?'Save '+s.pending+' '+(s.pending===1?'point':'points')+' · End turn':'End turn';$('draw').innerHTML='<span class="mysterycards" aria-hidden="true"><i></i><i></i><i>?</i></span><strong>What’s hiding?</strong><small>Tap to reveal your number. Watch out for Obor!</small>';$('pick').setAttribute('aria-label','Choose a number');$('game').dataset.phase=busy||done?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('leftArrow').style.color=s.turn===0?'#65cf39':'white';$('rightArrow').style.color=s.turn===1?'#65cf39':'white';$('keys').hidden=s.b===null;$('draw').hidden=s.a===null||s.b!==null;const phase=done?'done':busy?'waiting':solving?'solve':choosing?'choose':s.pending?'risk':'reveal';$('game').dataset.phase=phase;
  if(phase!==prior){
@@ -306,7 +372,7 @@ function render(){
    const start=which==='draw'?90:0;
    motion(tile,{transform:['rotateY('+start+'deg)','rotateY(180deg)']},which==='draw'?315:390);
  }
- if(which==='draw'){if(value===null)front.textContent='?';tile.onclick=()=>{if(!$('draw').disabled&&$('game').dataset.phase==='reveal')$('draw').click()}}else tile.onclick=()=>{};}$('factors').replaceChildren();if(choosing)for(let i=0;i<=s.range;i++){const b=document.createElement('button');b.textContent=i;b.disabled=busy||done||s.b!==null;b.classList.toggle('selected',s.a===i);b.onclick=()=>{if(s.a!==null)return;s.a=i;$('factors').hidden=true;s.monster=false;s.message=s.names[s.turn]+': reveal a number when ready.';render()};$('factors').append(b)}$('draw').disabled=busy||done||s.a===null||s.b!==null;$('bank').disabled=busy||done||s.b!==null;$('answer').disabled=busy||done||s.b===null;$('answer').value=shown?String(shown.a*shown.b):s.answer;$('check').disabled=busy||done||s.b===null||!/^\d{1,3}$/.test(s.answer);for(const b of $('keys').children)b.disabled=busy||done||s.b===null;save()}
+ if(which==='draw'){if(value===null)front.textContent='?';tile.onclick=()=>{if(!$('draw').disabled&&$('game').dataset.phase==='reveal')$('draw').click()}}else tile.onclick=()=>{};}$('factors').replaceChildren();if(choosing)for(let i=0;i<=s.range;i++){const b=document.createElement('button');b.textContent=i;b.disabled=busy||done||s.b!==null;b.classList.toggle('selected',s.a===i);b.onclick=()=>{if(s.a!==null)return;s.a=i;$('factors').hidden=true;s.monster=false;s.message=s.names[s.turn]+': reveal a number when ready.';render()};$('factors').append(b)}$('draw').disabled=busy||done||s.a===null||s.b!==null;$('bank').disabled=busy||done||s.b!==null;$('answer').disabled=busy||done||s.b===null;$('answer').value=shown?String(shown.a*shown.b):s.answer;$('check').disabled=busy||done||s.b===null||!/^\d{1,3}$/.test(s.answer);for(const b of $('keys').children)b.disabled=busy||done||s.b===null;}
 $('setupForm').onsubmit=e=>{e.preventDefault();const names=[$('team1').value.trim()||'Team 1',$('team2').value.trim()||'Team 2'];const turn=Math.random()<.5?0:1;s={version:1,names,scores:[0,0],turn,pending:0,a:null,b:null,answer:'',range:Number($('range').value),goal:Number($('goal').value),winner:null,monster:false,message:names[turn]+' goes first!'};render()};
 $('draw').onclick=()=>{if(busy||!s||s.a===null||s.b!==null)return;lastCorrect=null;
  if(s.monster)s.message=s.names[s.turn]+', reveal the mystery number!';
@@ -321,5 +387,116 @@ $('draw').onclick=()=>{if(busy||!s||s.a===null||s.b!==null)return;lastCorrect=nu
  ],half,0,'forwards')};$('bank').onclick=()=>{if(busy||!s||s.winner!==null||s.b!==null)return;lastCorrect=null;s.monster=false;pass(true,'Points banked!');render()};$('answerForm').onsubmit=e=>{e.preventDefault();submit()};$('answer').oninput=e=>{s.answer=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=s.answer;$('check').disabled=!s.answer;save()};for(const k of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Clear'||k==='⌫'){b.classList.add('utilitykey');b.setAttribute('aria-label',k==='Clear'?'Clear':'Backspace');b.innerHTML=k==='Clear'?'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 16h24M18 16V10h12v6M15 16l2 23h14l2-23M22 22v11M26 22v11"/></svg><span>Clear</span>':'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24l13-13h25v26H18ZM24 19l10 10m0-10L24 29"/></svg><span>Delete</span>';}b.onclick=()=>{if(!s||s.b===null)return;s.answer=k==='Clear'?'':k==='⌫'?s.answer.slice(0,-1):(s.answer+k).slice(0,3);
  // Match physical typing without restarting the card animations.
  $('answer').value=s.answer;$('check').disabled=!s.answer;save()};$('keys').append(b)}
-$('safe').onclick=()=>$('bank').click();$('again').onclick=()=>$('draw').click();$('pick').onclick=()=>{if(!s||busy||s.a!==null||s.b!==null)return;$('factors').hidden=false;$('pick').hidden=true};$('settings').onclick=()=>{$('reset').click()};$('tour').onclick=()=>{alert('Pick one number for both teams to practice all game. Tap the mystery cards to reveal a number. Solve the equation and tap the check mark. End Turn to bank your points before Obor appears!')};$('reset').onclick=()=>{if(s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
+$('safe').onclick=()=>$('bank').click();$('again').onclick=()=>$('draw').click();$('pick').onclick=()=>{if(!s||busy||s.a!==null||s.b!==null)return;$('factors').hidden=false;$('pick').hidden=true};
+// A name change leaves the current question and all scores in place.
+const editor=$('teamEditor'),fields=[$('editOne'),$('editTwo')];
+function canOpenMenu(){
+ return !busy && $('feedback').hidden && $('shock').hidden;
+}
+$('settings').onclick=()=>{
+ if(!s||!canOpenMenu())return;
+ fields.forEach((input,i)=>{input.value=s.names[i];input.setCustomValidity('')});
+ editor.showModal();
+};
+fields.forEach(input=>input.oninput=()=>input.setCustomValidity(''));
+$('editTeams').onsubmit=e=>{
+ e.preventDefault();
+ const names=fields.map(input=>input.value.trim());
+ const blank=names.indexOf('');
+ if(blank!==-1){
+   fields[blank].setCustomValidity('Enter a team name.');
+   fields[blank].reportValidity();
+   return;
+ }
+ s.names=names;
+ if(s.winner!==null)s.message=names[s.winner]+' wins!';
+ else s.message=names[s.turn]+' is up!';
+ editor.close();
+ render();
+};
+$('cancelEdit').onclick=()=>editor.close();
+$('newMatch').onclick=()=>{
+ $('reset').click();
+ if(!s)editor.close();
+};
+
+const guide=$('walkthrough');
+const example={names:['Foxes','Owls'],scores:[3,1],turn:0,pending:0,a:null,b:null,
+ answer:'',range:12,goal:10,winner:null,monster:false,message:''};
+const chosen={a:3},problem={a:3,b:4},answered={...problem,answer:'12'};
+const earned={a:3,pending:1};
+const steps=[
+ ['.scores','Two teams, one table','Follow the Foxes and Owls through a practice turn. Your own game stays safe while you look around.',{}],
+ ['.turnline','Whose turn is it?','The green arrow points to the team playing now. It points left, so the Foxes go first.',{}],
+ ['#score0','Points you keep','The Foxes have saved 3 points. Those points are safe, even if Obor appears.',{}],
+ ['#factors','Choose a times table','Pick one number for the whole game. Let’s choose 3. Both teams will practice the threes.',{}],
+ ['#equation','The first number stays','The 3 stays on the left for both teams. The question mark hides a new number each time.',chosen],
+ ['#draw','Draw a card','Tap the mystery cards to reveal the second number. Watch out! Obor can be hiding here.',chosen],
+ ['.mathline','Solve the problem','We drew a 4. What is 3 × 4? Think of three groups of four.',problem],
+ ['#keys','Enter your answer','Tap 1 and then 2 to enter 12. Delete removes one digit. Clear lets you start again.',answered],
+ ['#check','Check your work','Tap Check answer when you’re ready. A wrong answer costs your turn points and passes play to the other team.',answered],
+ ['.scores .score:nth-child(2)','Earn a turn point','3 × 4 = 12. Correct! The Foxes earn one turn point. It isn’t safe yet.',earned],
+ ['#safe','Save your points','Choose Save to add the turn point to your team’s score. The Foxes would have 4 safe points and the Owls would play next.',earned],
+ ['#again','Risk another draw','Choose One more to keep playing. You can earn another point, but all your turn points are at risk.',earned],
+ ['.identity','Watch out for Obor','Obor appears on about 3 out of 16 draws. If he appears, he eats your turn points. Your saved score stays safe.',earned],
+ ['#score1','Switch teams','Obor ate the Foxes’ turn point. Now the Owls draw a new number. They still practice the threes.',{a:3,turn:1,monster:true}],
+ ['.scores','Win the game','Reach the winning score by saving points. With No limit, the teacher decides when to stop. Finish to leave practice.',{a:3,turn:1}]
+];
+let stepIndex=0;
+function positionStep(){
+ if(!guide.open)return;
+ const target=$('game').querySelector(steps[stepIndex][0]);
+ const r=target.getBoundingClientRect(),panel=$('tourPanel');
+ const height=guide.clientHeight;
+ const above=r.top>height-r.bottom;
+ Object.assign($('spotlight').style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ panel.style.maxHeight=Math.max(90,(above?r.top:height-r.bottom)-16)+'px';
+ panel.style.top=above?'8px':'auto';
+ panel.style.bottom=above?'auto':'8px';
+}
+function showStep(index){
+ if(index<0)return;
+ if(index>=steps.length){guide.close();return}
+ stepIndex=index;
+ const [,title,body,state]=steps[index];
+ renderBoard({...example,...state},state===earned?problem:null);
+ $('progress').textContent='Practice · '+(index+1)+' of '+steps.length;
+ $('stepTitle').textContent=title;
+ $('stepText').textContent=body;
+ $('prevStep').disabled=index===0;
+ $('nextStep').textContent=index===steps.length-1?'Finish':'Next';
+ $('tourPanel').scrollTop=0;
+ positionStep();
+ setTimeout(positionStep,410);
+}
+function beginTour(){
+ if(!canOpenMenu())return;
+ guide.showModal();
+ showStep(0);
+ $('nextStep').focus();
+}
+$('tour').onclick=$('setupTour').onclick=beginTour;
+$('prevStep').onclick=()=>showStep(stepIndex-1);
+$('nextStep').onclick=()=>showStep(stepIndex+1);
+$('exitTour').onclick=()=>guide.close();
+guide.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();
+  showStep(stepIndex+(e.key==='ArrowRight'?1:-1));
+ }
+};
+guide.onclose=()=>{
+ renderBoard(s,lastCorrect);
+ (s?$('tour'):$('setupTour')).focus({preventScroll:true});
+};
+window.addEventListener('resize',positionStep);
+// Recheck after the board's entrance and card animations have settled.
+$('game').addEventListener('animationend',positionStep);
+new ResizeObserver(positionStep).observe($('game'));
+for(const link of document.querySelectorAll('a[href="about.html"]')){
+ link.href='about.html'+location.search;
+}
+
+$('about').onclick=()=>{if(canOpenMenu())location.assign('about.html'+location.search)};
+$('reset').onclick=()=>{if(s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
 </script></body></html>
