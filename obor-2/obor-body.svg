@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 910 910" role="img" aria-label="Obor waving">
+<style>
+@media(prefers-reduced-motion:no-preference){
+ #wave{transform-origin:616px 485px;animation:wave 4.4s ease-in-out infinite}
+ #head{transform-origin:442px 404px;animation:tilt 4.4s ease-in-out infinite}
+ #Layer_5,#Layer_6{transform-origin:50% 156px;animation:blink 4.4s infinite}
+ #tail{transform-origin:320px 620px;animation:wag 2.2s ease-in-out infinite}
+}
+@keyframes wave{0%,40%,100%{transform:rotate(0)}10%,26%{transform:rotate(-16deg)}18%,34%{transform:rotate(10deg)}}
+@keyframes tilt{0%,45%,100%{transform:rotate(0)}18%{transform:rotate(-5deg)}}
+@keyframes blink{0%,60%,64%,100%{transform:scaleY(1)}62%{transform:scaleY(.04)}}
+@keyframes wag{50%{transform:rotate(12deg)}}
+</style>
+<ellipse cx="430" cy="866" rx="295" ry="28" fill="#103b42" opacity=".25"/>
+<g id="tail">
+ <path fill="#d6d6b6" d="M87 680L28 618 79 610 123 568 139 654Z"/>
+ <path fill="#3d2323" d="M355 567Q172 747 96 619Q72 783 343 755Z"/>
+</g>
+<g fill="#3d2323">
+ <path d="M251 662L243 777Q158 786 164 845Q178 881 383 858L411 672Z"/>
+ <path d="M603 662L618 777Q704 784 701 844Q675 879 483 859L450 666Z"/>
+ <path d="M276 390Q135 422 128 604Q122 697 210 669Q252 651 245 578L301 515Z"/>
+ <g id="wave">
+  <path d="M546 410Q659 526 742 405L730 355Q720 308 752 309Q770 307 778 343L793 291Q804 262 828 276Q847 289 826 343L858 316Q892 294 900 329Q904 347 861 392Q828 584 643 589L562 530Z"/>
+  <path fill="#774139" d="M772 382Q810 340 844 380Q843 428 790 424Z"/>
+ </g>
+</g>
+<path fill="#4c2828" d="M273 343L581 328Q705 536 616 741Q433 822 230 735Q170 541 273 343Z"/>
+<path fill="#713d35" d="M281 451Q432 412 576 448Q632 537 580 702Q435 760 281 702Q227 552 281 451Z"/>
+<path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/>
+<g fill="#d6d6b6">
+ <path d="M192 857l26-34 12 40 24-35 12 38M592 865l17-38 20 35 19-42 17 36"/>
+ <path d="M138 654l3 38 23-26 11 34 16-34"/>
+</g>
+<g id="head"><g transform="translate(35 16)"><g id="Layer_3">
+	<path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z"
+		/>
+	<path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z"
+		/>
+</g>
+<g id="Layer_2">
+	<path class="obor-head-top" fill="#3D2323" d="M135.2,283.7c0,0-7.5-185.8,22.4-201.8S620,30.6,644.6,75.5c24.6,44.8-18.2,208.2-18.2,208.2H135.2z"/>
+</g>
+<g id="Layer_4">
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 	"/>
+	<path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 	"/>
+</g>
+<g id="Layer_1">
+	<path class="obor-head-bottom" fill="#4C2828" d="M169.4,423.6c0,0,242.4,45.9,430.3,0c9.6-1.1,79-132.4,75.8-144.2c-3.2-11.7-541.4-6.4-564.9,0
+		C87.2,285.8,169.4,423.6,169.4,423.6z"/>
+</g>
+<g id="Layer_5">
+	<ellipse id="lid" class="obor-head-eye-left" fill="#D6D6B6" cx="254.1" cy="157.2" rx="60.1" ry="45.3"/>
+	<circle class="obor-head-eye-right" fill="#D6D6B6" cx="565.5" cy="154" r="42.2"/>
+</g>
+<g id="Layer_6">
+	<circle id="eye" class="obor-head-iris" fill="#514F18" cx="244.9" cy="157.1" r="16.7"/>
+	<circle class="obor-head-iris" fill="#514F18" cx="566.1" cy="154.5" r="14.1"/>
+</g>
+</g></g></svg>
