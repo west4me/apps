@@ -484,7 +484,7 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
 #game .mathline{position:relative;overflow:visible}
 #game .tile.rolling .face{color:#ffe3a1;animation:none}
 .revealBurst{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
-.revealBurst i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px}
+.revealBurst i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px;opacity:0}
 
 #game .controls{margin-bottom:12px}
 #game nav{padding:4px 3vw 8px}
@@ -1253,10 +1253,10 @@ function celebrateReveal(){
     {transform:'translate(0,0) rotate(0) scale(.4)',opacity:1},
     {transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) rotate('+(i*67)+'deg) scale(1)',opacity:1,offset:.7},
     {transform:'translate('+Math.cos(a)*d*1.1+'px,'+(Math.sin(a)*d*1.1+18)+'px) rotate('+(i*90)+'deg) scale(.6)',opacity:0}
-   ],760);
+   ],760,0,'forwards');
  }
  line.append(burst);
- setTimeout(()=>burst.remove(),1200);
+ setTimeout(()=>burst.remove(),900);
 }
 $('bank').onclick=bankTurn;
 function bankTurn(){
