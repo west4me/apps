@@ -485,6 +485,13 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
 #game .tile.rolling .face{color:#ffe3a1;animation:none}
 .revealBurst{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
 .revealBurst i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:3px}
+
+#game .controls{margin-bottom:12px}
+#game nav{padding:4px 3vw 8px}
+@media(max-width:600px){
+ #game .controls .keys .utilitykey{flex-direction:column;gap:2px;font-size:min(3.8vw,2.4vh,18px)}
+ #game .controls .keys .utilitykey svg{width:1.9em;height:1.9em}
+}
 </style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit (teacher decides)</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -1190,14 +1197,15 @@ $('draw').onclick=()=>{if(busy||!s||s.pending||s.a===null||s.b!==null)return;las
 function celebrateReveal(){
  const line=document.querySelector('#game .mathline'),tile=$('equation').lastElementChild;
  if(!line||!tile||reducedMotion.matches)return;
+ // The number lands once, at full size, as the confetti fires. No flip and no second bounce.
+ tile.getAnimations().forEach(a=>a.cancel());
  const back=tile.querySelector('.back');
  motion(back,[
-  {transform:'rotateY(180deg) scale(.4)',color:'#ffe3a1'},
-  {transform:'rotateY(180deg) scale(1.45)',color:'#ffe3a1',offset:.45},
-  {transform:'rotateY(180deg) scale(.92)',offset:.75},
+  {transform:'rotateY(180deg) scale(1.2)',color:'#ffe3a1'},
+  {transform:'rotateY(180deg) scale(1)',color:'#ffe3a1',offset:.3},
   {transform:'rotateY(180deg) scale(1)',color:'#e8f6f8'}
- ],620,260,'backwards');
- motion(line,[{boxShadow:'0 6px 0 #204c55,0 0 0 0 #ffe3a180'},{boxShadow:'0 6px 0 #204c55,0 0 0 14px #ffe3a100'}],700,300);
+ ],700);
+ motion(line,[{boxShadow:'0 6px 0 #204c55,0 0 0 0 #ffe3a180'},{boxShadow:'0 6px 0 #204c55,0 0 0 14px #ffe3a100'}],700);
  const box=line.getBoundingClientRect(),r=tile.getBoundingClientRect();
  const burst=document.createElement('div');burst.className='revealBurst';burst.setAttribute('aria-hidden','true');
  burst.style.left=(r.left+r.width/2-box.left)+'px';burst.style.top=(r.top+r.height/2-box.top)+'px';
@@ -1211,7 +1219,7 @@ function celebrateReveal(){
     {transform:'translate(0,0) rotate(0) scale(.4)',opacity:1},
     {transform:'translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px) rotate('+(i*67)+'deg) scale(1)',opacity:1,offset:.7},
     {transform:'translate('+Math.cos(a)*d*1.1+'px,'+(Math.sin(a)*d*1.1+18)+'px) rotate('+(i*90)+'deg) scale(.6)',opacity:0}
-   ],760,280,'backwards');
+   ],760);
  }
  line.append(burst);
  setTimeout(()=>burst.remove(),1200);
