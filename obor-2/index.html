@@ -199,6 +199,7 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:clamp(24px,1.5e
 #shock .rig .tail{transform-origin:320px 620px}
 #shock .rig .head{transform-origin:452px 430px}
 #shock .rig .eyes{transform-box:fill-box;transform-origin:50% 50%}
+#shock .rig .lid{transform-box:fill-box;transform-origin:20% 100%}
 #shock .rig .dust{opacity:0;transform-origin:420px 860px}
 #shock .rig{
   filter:drop-shadow(0 0 .5dvh #fff) drop-shadow(0 0 .5dvh #fff) drop-shadow(0 1.2dvh 0 #3d232340)}
@@ -535,11 +536,9 @@ body:has(#walkthrough[open]) #game nav{padding-block:10px}
  <g class="armR" fill="#3d2323"><path d="M546 410Q659 526 742 405L730 355Q720 308 752 309Q770 307 778 343L793 291Q804 262 828 276Q847 289 826 343L858 316Q892 294 900 329Q904 347 861 392Q828 584 643 589L562 530Z"/> <path fill="#774139" d="M772 382Q810 340 844 380Q843 428 790 424Z"/></g>
  <g class="torso"><path fill="#4c2828" d="M273 343L581 328Q705 536 616 741Q433 822 230 735Q170 541 273 343Z"/> <path fill="#713d35" d="M281 451Q432 412 576 448Q632 537 580 702Q435 760 281 702Q227 552 281 451Z"/> <path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/></g>
  <g class="head"><g transform="translate(35 16)">
-  <g class="horns"><path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z" /> <path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z" /></g>
-  <path class="mouth" fill="#1f0d0d" d="M150 282Q405 262 660 282Q640 380 405 384Q170 380 150 282Z"/>
-  <g class="upper"><path class="obor-head-top" fill="#3D2323" d="M135.2,283.7c0,0-7.5-185.8,22.4-201.8S620,30.6,644.6,75.5c24.6,44.8-18.2,208.2-18.2,208.2H135.2z"/><polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 "/> <path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 "/></g>
+  <g class="mouth"><path fill="#5e1a20" d="M138 292C130 180 228 132 405 132C588 132 626 180 620 292Z"/><ellipse cx="392" cy="222" rx="118" ry="40" fill="#2e0b0f"/><path fill="#e8676b" d="M250 292Q262 246 335 250Q375 252 405 268Q435 252 475 250Q548 246 560 292Z"/><path d="M405 268V292" stroke="#b8434a" stroke-width="6"/></g>
+  <g class="lid"><g class="horns"><path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z" /> <path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z" /></g><g class="upper"><path class="obor-head-top" fill="#3D2323" d="M135.2,283.7c0,0-7.5-185.8,22.4-201.8S620,30.6,644.6,75.5c24.6,44.8-18.2,208.2-18.2,208.2H135.2z"/><polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 "/> <path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 "/> <polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 "/></g><g class="eyes"><g class="whites"><ellipse class="obor-head-eye-left" fill="#D6D6B6" cx="254.1" cy="157.2" rx="60.1" ry="45.3"/> <circle class="obor-head-eye-right" fill="#D6D6B6" cx="565.5" cy="154" r="42.2"/></g><g class="pupils"><circle class="obor-head-iris" fill="#514F18" cx="244.9" cy="157.1" r="16.7"/> <circle class="obor-head-iris" fill="#514F18" cx="566.1" cy="154.5" r="14.1"/></g></g></g>
   <g class="jaw"><path class="obor-head-bottom" fill="#4C2828" d="M169.4,423.6c0,0,242.4,45.9,430.3,0c9.6-1.1,79-132.4,75.8-144.2c-3.2-11.7-541.4-6.4-564.9,0 C87.2,285.8,169.4,423.6,169.4,423.6z"/></g>
-  <g class="eyes"><g class="whites"><ellipse class="obor-head-eye-left" fill="#D6D6B6" cx="254.1" cy="157.2" rx="60.1" ry="45.3"/> <circle class="obor-head-eye-right" fill="#D6D6B6" cx="565.5" cy="154" r="42.2"/></g><g class="pupils"><circle class="obor-head-iris" fill="#514F18" cx="244.9" cy="157.1" r="16.7"/> <circle class="obor-head-iris" fill="#514F18" cx="566.1" cy="154.5" r="14.1"/></g></g>
  </g></g>
 </g>
 </svg><span class="chomp">CHOMP!</span><span class="taunt">Mine!</span></div><div class="loot"><span class="lootName"></span><span class="lootLabel">Turn points</span><span class="lootNumber"></span><div class="coins"></div></div></div><p id="lost" aria-live="assertive"></p><p id="nextTeam" aria-live="polite"></p><small class="skipHint">Tap anywhere to skip</small></div><div id="feedback" hidden></div><dialog id="teamEditor" aria-labelledby="editTitle">
@@ -695,8 +694,8 @@ function playHeist(team,lost,nextName,preview=false){
  q('.taunt').style.opacity='';
  // Obor is rigged from his own artwork: legs, arms, tail, jaw and eyes move separately.
  const part=c=>thief.querySelector('.'+c);
- const [legL,legR,armL,armR,tail,head,jaw,upper,eyes,pupils,dust]=
-   ['legL','legR','armL','armR','tail','head','jaw','upper','eyes','pupils','dust'].map(part);
+ const [legL,legR,armL,armR,tail,head,jaw,lid,eyes,pupils,dust]=
+   ['legL','legR','armL','armR','tail','head','jaw','lid','eyes','pupils','dust'].map(part);
  let gait=[];
  const stopGait=()=>{gait.forEach(a=>a.cancel());gait=[]};
  // One stride: each leg kicks forward and lifts, arms pump opposite, body bounces.
@@ -725,7 +724,7 @@ function playHeist(team,lost,nextName,preview=false){
      ],stride,loop),
      play(tail,{transform:['rotate(-22deg)','rotate(18deg)','rotate(-22deg)']},stride/2,loop),
      play(head,{transform:['rotate(-4deg)','rotate(5deg)','rotate(-4deg)']},stride/2,loop),
-     play(jaw,{transform:['translateY(18px)','translateY(30px)','translateY(18px)']},stride/2,loop),
+     play(lid,{transform:['translateY(-16px)','translateY(-34px)','translateY(-16px)']},stride/2,loop),
      play(pupils,{transform:['translateX(16px)','translateX(16px)']},stride,loop)
    ].filter(Boolean);
  }
@@ -734,8 +733,9 @@ function playHeist(team,lost,nextName,preview=false){
  }
  // Open the mouth wide as a coin arrives, then snap it shut.
  function chomp(ms){
-   play(jaw,[{transform:'translateY(0)'},{transform:'translateY(95px) rotate(3deg)',offset:.7},{transform:'translateY(105px) rotate(3deg)',offset:.85},{transform:'translateY(0)'}],ms,{fill:'none',easing:'ease-in-out'});
-   play(upper,[{transform:'translateY(0)'},{transform:'translateY(-22px)',offset:.7},{transform:'translateY(-24px)',offset:.85},{transform:'translateY(0)'}],ms,{fill:'none',easing:'ease-in-out'});
+   // The top of his head flips up like a lid, then slams down on the coin.
+   play(lid,[{transform:'translateY(0) rotate(0)'},{transform:'translateY(-92px) rotate(-7deg)',offset:.65},{transform:'translateY(-98px) rotate(-8deg)',offset:.82},{transform:'translateY(4px) rotate(1deg)',offset:.93},{transform:'translateY(0) rotate(0)'}],ms,{fill:'none',easing:'ease-in-out'});
+   play(jaw,[{transform:'translateY(0)'},{transform:'translateY(10px)',offset:.65},{transform:'translateY(12px)',offset:.82},{transform:'translateY(0)'}],ms,{fill:'none',easing:'ease-in-out'});
    play(head,[{transform:'rotate(0)'},{transform:'rotate(9deg)',offset:.75},{transform:'rotate(-3deg)',offset:.9},{transform:'rotate(0)'}],ms,{fill:'none'});
  }
  // Idle blink for the whole scene.
@@ -803,8 +803,7 @@ function playHeist(team,lost,nextName,preview=false){
    // Belly laugh: jaw flaps, two hops, a wave and a pat on the belly.
    play(pupils,[{transform:'translateX(22px) translateY(4px)'},{transform:'translateX(0)'}],200);
    play(q('.taunt'),[{opacity:0,transform:'scale(.3) rotate(-10deg)'},{opacity:1,transform:'scale(1.15) rotate(6deg)',offset:.6},{opacity:1,transform:'rotate(4deg)'}],380);
-   play(jaw,{transform:['translateY(0)','translateY(70px)','translateY(10px)']},190,{iterations:6,fill:'none',direction:'alternate'});
-   play(upper,{transform:['translateY(0)','translateY(-14px)','translateY(0)']},190,{iterations:6,fill:'none',direction:'alternate'});
+   play(lid,{transform:['translateY(0) rotate(0)','translateY(-70px) rotate(-5deg)','translateY(-10px) rotate(0)']},190,{iterations:6,fill:'none',direction:'alternate'});
    play(rig.querySelector('.body'),[
      {transform:'translateY(0)'},{transform:'translateY(-110px) rotate(-4deg)',offset:.25},{transform:'translateY(0)',offset:.5},
      {transform:'translateY(-80px) rotate(4deg)',offset:.75},{transform:'translateY(0)'}
