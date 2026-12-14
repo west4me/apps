@@ -13,6 +13,12 @@ const BRANCH      = 'main';
 const SECRET_FILE = '.apps-deploy-secret';   // in the hosting account's home folder
 const LOG_FILE    = 'deploy.log';            // in the home folder; rewritten on each deploy
 
+// Retired apps: these folders (inside apps/) are deleted from the server on every deploy,
+// because a deploy only adds files. Code for each is kept on an archive/<name> branch.
+const RETIRED_PATHS = ['subaru-finder'];
+// Files in the hosting account's home folder that belonged to retired apps.
+const RETIRED_HOME_FILES = ['marketcheck-key.txt', '.marketcheck-key'];
+
 if (!defined('DEPLOY_ZIP_URL')) define('DEPLOY_ZIP_URL', 'https://codeload.github.com/' . REPO . '/zip/refs/heads/' . BRANCH);
 if (!defined('DEPLOY_HOME')) define('DEPLOY_HOME', preg_replace('#/public_html(/.*)?$#', '', __DIR__));
 if (!defined('DEPLOY_TARGET')) define('DEPLOY_TARGET', __DIR__);
@@ -78,6 +84,35 @@ function install_zip(string $zipPath, string $target): int
     return $written;
 }
 
+/** Recursively deletes a file or folder. Does not follow symlinks. */
+function remove_tree(string $path): void
+{
+    if (is_link($path) || is_file($path)) { @unlink($path); return; }
+    if (!is_dir($path)) return;
+    foreach (scandir($path) ?: [] as $item) {
+        if ($item === '.' || $item === '..') continue;
+        remove_tree($path . '/' . $item);
+    }
+    @rmdir($path);
+}
+
+/** Deletes retired app folders and their home-folder files. Returns what was removed. */
+function remove_retired(string $target, string $home): array
+{
+    $removed = [];
+    foreach (RETIRED_PATHS as $rel) {
+        if ($rel === '' || strpos($rel, '..') !== false || !preg_match('#^[A-Za-z0-9._-]+$#', $rel)) continue;
+        $path = $target . '/' . $rel;
+        if (file_exists($path) || is_link($path)) { remove_tree($path); $removed[] = $rel; }
+    }
+    foreach (RETIRED_HOME_FILES as $name) {
+        if (!preg_match('#^\.?[A-Za-z0-9_-]+(\.[A-Za-z0-9]+)?$#', $name)) continue;
+        $path = $home . '/' . $name;
+        if (is_file($path)) { @unlink($path); $removed[] = '~/' . $name; }
+    }
+    return $removed;
+}
+
 if (defined('DEPLOY_LIB_ONLY')) return;
 
 // ---- Request handling ----
@@ -113,8 +148,10 @@ try {
     if (file_put_contents($tmpZip, $data) === false) throw new RuntimeException('Could not save the download');
     $count = install_zip($tmpZip, DEPLOY_TARGET);
     @unlink($tmpZip);
-    write_log("deployed $commit (webhook) " . date('D M j g:i:s A T Y') . " - $count files\n");
-    respond(200, "Deployed $commit ($count files).");
+    $removed = remove_retired(DEPLOY_TARGET, DEPLOY_HOME);
+    $note = $removed ? ' - removed ' . implode(', ', $removed) : '';
+    write_log("deployed $commit (webhook) " . date('D M j g:i:s A T Y') . " - $count files$note\n");
+    respond(200, "Deployed $commit ($count files)$note.");
 } catch (Throwable $e) {
     @unlink($tmpZip);
     write_log("FAILED $commit (webhook) " . date('D M j g:i:s A T Y') . ': ' . $e->getMessage() . "\n");
