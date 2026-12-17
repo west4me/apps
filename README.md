@@ -83,3 +83,8 @@ Every house is built from its own recorded footprint (no more square blocks). Fa
 ## Obor 2.0
 
 `obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Both teams practice one shared factor for the whole game, draw random second numbers, earn and bank points, or lose unbanked points on an incorrect answer or Obor (safe first draw each turn, then a 3/16 chance per extra draw). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies.
+
+## Just Breathe (ambient)
+
+`ambient/` is an exact copy of the page at `williamcunningham.me/ambient/` (index.html, style.css, script.js, favicon.svg), copied Dec 2026.
+The audio files are about 1 GB and several are over GitHub's 100 MB file limit, so they are not in this repo: the copy's `<source>` tags point at the originals in `/ambient/` on the same server. Saved mixes use the same browser storage on both pages.
