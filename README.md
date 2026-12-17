@@ -86,5 +86,23 @@ Every house is built from its own recorded footprint (no more square blocks). Fa
 
 ## Just Breathe (ambient)
 
-`ambient/` is an exact copy of the page at `williamcunningham.me/ambient/` (index.html, style.css, script.js, favicon.svg), copied Dec 2026.
-The audio files are about 1 GB and several are over GitHub's 100 MB file limit, so they are not in this repo: the copy's `<source>` tags point at the originals in `/ambient/` on the same server. Saved mixes use the same browser storage on both pages.
+`ambient/` is the Apps version of [Just Breathe](https://williamcunningham.me/apps/ambient/). It uses the original recordings under `/ambient/` on the same server and shares saved sound mixes with the original page.
+
+Choose **Focus** to start the murmuration. Open **Landscape** to change scenes, set the height of the flock for each image, or switch the birds off. Tap the scene or move the pointer to reveal the controls. Escape closes the picker or returns to the mixer. The play button controls the birds independently of the audio. With reduced motion enabled the flock starts paused.
+
+The motion uses a deforming 3D flock with individual wingbeats, rendered by Three.js r170 from `timewalk/three.module.min.js` with a Canvas 2D fallback. Three.js loads only when needed. The app keeps one resized custom photo in IndexedDB on the device and stores scene preferences in localStorage. **Remove photo** clears that saved image.
+
+<details>
+<summary>Built-in landscape assets and image generation prompts</summary>
+
+These backgrounds were made with OpenAI's built-in image generator and encoded as WebP. The birds are rendered live.
+
+**[Marsh at dusk](ambient/scenes/reedwater.webp)**
+
+Use case: photorealistic-natural. Create a 16:9 wide, high-resolution 2048x1152 full bleed photograph as a background plate for a wildlife scene. A still, wide reed marsh on a winter evening, with one glimmering winding channel of placid water curving away into the distance through dark, sharply detailed golden reed beds, narrow silhouettes of a few bare old willows on the distant bank to the left. An expansive, luminous sky is the actual subject. The entire top 76 percent of the picture is EMPTY SKY from edge to edge, the far bank at the bottom quarter. Low lens at eye level. Sunset just after the sun dipped below the horizon, rose-gold and soft apricot light reflected on the water, a few fine drifting wisps of pink cloud near the distant horizon, fading upward into clean pale dusty blue, muted natural warm cinema film tones. Intimate, understated, real nature photography, great detail in the reeds in the lower corners, a clearly readable still landscape in a center crop. No visible sun, no birds or other animals whatsoever, no people, buildings, boats, artificial light, lettering, frames, or watermarks. Absolutely clear, vast mostly featureless luminous sky. No HDR, no digital painting, no lens flare.
+
+**[Mountain mist](ambient/scenes/blue-ridge.webp)**
+
+Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x1152 natural landscape photograph. Fresh early blue hour above a misty Pacific Northwest mountain valley seen from a high viewpoint, successive overlapping blue ridges fading to distant snow-touched jagged peaks of the Cascades, layers of white fog between hills, dark individual pointed fir tree silhouettes on the nearest hillside at bottom right. Breathtaking big sky composition: 76% of the picture is open, pale misty luminous powder blue sky, very subtle high white filaments of cirrus feathers at left above the mountains, cooler bluish slate at the top of the frame. Faint touch of warm light on one distant peak. The highest distant peak is only just above the bottom quarter of the frame. Mountains are low along the bottom edge. Wide-open unobstructed sky the full width of the picture. A calm, restrained, lightly textured film photograph taken with a 50mm lens. Everything is real, quiet, and incredibly detailed. No birds or other animals anywhere, no people, no artificial light, no roads, no letters or logos, no borders, no garish color or HDR, no stylization.
+
+</details>

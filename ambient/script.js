@@ -324,21 +324,6 @@ function toggleAllSounds() {
 
 toggleButton.addEventListener('click', toggleAllSounds);
 
-const focusButton = document.getElementById('focusMode');
-const exitFocusButton = document.getElementById('exitFocusMode');
-function setFocusMode(enabled) {
-    document.body.classList.toggle('focus-mode', enabled);
-    focusButton.setAttribute('aria-pressed', String(enabled));
-    exitFocusButton.hidden = !enabled;
-    (enabled ? exitFocusButton : focusButton).focus();
-}
-focusButton.addEventListener('click', () => setFocusMode(true));
-exitFocusButton.addEventListener('click', () => setFocusMode(false));
-document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && document.body.classList.contains('focus-mode')) {
-        setFocusMode(false);
-    }
-});
 document.addEventListener('keydown', event => {
     if (event.code === 'Space' && event.ctrlKey && !event.repeat && !document.querySelector('dialog[open]')) {
         event.preventDefault();
