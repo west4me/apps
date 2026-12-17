@@ -10,6 +10,13 @@ let breathingTimer;
 let storage;
 let statusFadeTimer;
 let statusClearTimer;
+let masterLevel = 1;
+let audioContext;
+let masterGain;
+const audioGains = new WeakMap();
+const FADE_MS = 650;
+const masterVolume = document.getElementById('masterVolume');
+const masterPercent = document.getElementById('masterPercent');
 
 function notify(message, temporary = false) {
     clearTimeout(statusFadeTimer);
@@ -87,17 +94,82 @@ function updateTrack(track) {
     track.output.classList.toggle('visually-hidden', !track.error);
     const percent = Math.round(track.level * 100);
     track.playButton.setAttribute('aria-pressed', String(track.level > 0 && !mixPaused && !track.error));
-    track.playButton.title = track.level > 0 && !mixPaused && !track.error ? `Stop ${track.name}` : `Play ${track.name}`;
+    track.playButton.title = track.name;
     track.slider.setAttribute('aria-valuetext', `${percent} percent`);
     track.output.textContent = track.error || (track.level === 0 ? 'Off' :
         `${mixPaused ? 'Paused' : !track.playing ? 'Loading' : 'Playing'} · ${percent}%`);
     syncControls();
 }
 
+// Use a Web Audio gain graph when supported (including iOS, where media.volume
+// is not writable). Keep the streaming media elements and existing loop crossfade.
+function prepareAudio(track) {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return Promise.resolve();
+    if (!audioContext) {
+        audioContext = new Context();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = masterLevel;
+        masterGain.connect(audioContext.destination);
+    }
+    for (const media of [track.current, track.spare]) {
+        if (audioGains.has(media)) continue;
+        const gain = audioContext.createGain();
+        gain.gain.value = 0;
+        gain.connect(masterGain);
+        audioContext.createMediaElementSource(media).connect(gain);
+        audioGains.set(media, gain);
+        media.volume = 1;
+    }
+    setVolumes(track);
+    return audioContext.state !== 'running' ? audioContext.resume() : Promise.resolve();
+}
+
+function setMediaGain(media, value) {
+    const gain = audioGains.get(media);
+    if (gain) {
+        const now = audioContext.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(value, now, 0.012);
+    } else {
+        media.volume = value * masterLevel;
+    }
+}
+
 function setVolumes(track) {
-    const volume = track.level;
-    track.current.volume = volume * (1 - track.fade);
-    track.spare.volume = volume * track.fade;
+    setMediaGain(track.current, track.gain * (1 - track.fade));
+    setMediaGain(track.spare, track.gain * track.fade);
+}
+
+function setMasterVolume(value) {
+    masterLevel = Math.max(0, Math.min(1, Number(value)));
+    masterVolume.value = masterLevel;
+    masterPercent.textContent = Math.round(masterLevel * 100) + '%';
+    masterVolume.setAttribute('aria-valuetext', masterPercent.textContent);
+    if (masterGain) {
+        const now = audioContext.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(masterLevel, now, 0.025);
+    }
+    tracks.forEach(setVolumes);
+}
+
+function rampTrack(track, target, done, duration = FADE_MS) {
+    track.ramp = { from: track.gain, target, start: performance.now(), duration, done };
+    if (track.gain === target) {
+        track.ramp = null;
+        setVolumes(track);
+        if (done) done();
+    }
+}
+
+masterVolume.addEventListener('input', () => setMasterVolume(masterVolume.value));
+masterVolume.addEventListener('change', () => writeStorage('justBreatheMasterVolume', String(masterLevel)));
+const savedMaster = readStorage('justBreatheMasterVolume');
+if (savedMaster !== null && savedMaster.trim() !== '' && Number.isFinite(Number(savedMaster))) {
+    setMasterVolume(savedMaster);
+} else {
+    setMasterVolume(1);
 }
 
 function failTrack(track, error) {
@@ -105,6 +177,9 @@ function failTrack(track, error) {
     track.token++;
     track.current.pause();
     track.playing = false;
+    track.pending = false;
+    track.gain = 0;
+    track.ramp = null;
     cancelFade(track);
     track.error = 'Unavailable - adjust slider to retry';
     setVolumes(track);
@@ -122,28 +197,45 @@ function cancelFade(track) {
 }
 
 function pauseTrack(track) {
-    track.token++;
-    track.current.pause();
-    cancelFade(track);
+    const token = ++track.token;
+    track.pending = false;
     track.playing = false;
+    if (track.fading && track.fadeStart === null) cancelFade(track);
+    rampTrack(track, 0, () => {
+        if (token !== track.token) return;
+        track.current.pause();
+        cancelFade(track);
+    });
     updateTrack(track);
 }
 
 async function playTrack(track) {
     const token = ++track.token;
     let timeout;
+    track.pending = true;
+    if (track.fading && track.fadeStart === null) cancelFade(track);
+    track.ramp = null;
     track.error = '';
     updateTrack(track);
     try {
         if (track.current.error) track.current.load();
+        let ready;
+        try {
+            ready = prepareAudio(track);
+        } catch (error) {
+            console.warn('Web Audio unavailable; using media volume.', error);
+            ready = Promise.resolve();
+        }
         await Promise.race([
-            track.current.play(),
+            Promise.all([track.current.play(), ready]),
             new Promise((resolve, reject) => {
                 timeout = setTimeout(() => reject(new Error('Audio did not start within 20 seconds.')), 20000);
             })
         ]);
         if (token !== track.token || mixPaused || track.level === 0) return;
+        track.pending = false;
         track.playing = true;
+        rampTrack(track, track.level);
         updateTrack(track);
     } catch (error) {
         if (token !== track.token) return;
@@ -159,9 +251,10 @@ function adjustVolume(audioId, value) {
     if (track.level > 0) track.lastLevel = track.level;
     track.slider.value = value;
     track.error = '';
-    setVolumes(track);
     if (track.level === 0) pauseTrack(track);
-    else if (!mixPaused && !track.playing) void playTrack(track);
+    else if (!mixPaused && !track.playing && !track.pending) void playTrack(track);
+    else if (!mixPaused && track.playing) rampTrack(track, track.level, null, 120);
+    if (mixPaused && ![...tracks.values()].some(item => item.level > 0)) mixPaused = false;
     updateTrack(track);
 }
 
@@ -181,6 +274,11 @@ document.querySelectorAll('.sound audio').forEach(audio => {
     playButton.setAttribute('aria-label', `Toggle ${names[audio.id]}`);
     card.insertBefore(playButton, icon);
     playButton.append(icon);
+    const caption = document.createElement('span');
+    caption.className = 'sound-name';
+    caption.textContent = names[audio.id];
+    caption.setAttribute('aria-hidden', 'true');
+    playButton.append(caption);
     label.remove();
     const output = document.createElement('span');
     output.className = 'track-state visually-hidden';
@@ -194,7 +292,7 @@ document.querySelectorAll('.sound audio').forEach(audio => {
     spare.loop = true;
     const track = {
         name: names[audio.id], card, slider, output, playButton, current: audio, spare,
-        level: 0, lastLevel: 0.5, fade: 0, fading: false, crossfadeAvailable: true, playing: false, token: 0, fadeToken: 0, error: ''
+        level: 0, lastLevel: 0.5, gain: 0, ramp: null, pending: false, fade: 0, fading: false, crossfadeAvailable: true, playing: false, token: 0, fadeToken: 0, error: ''
     };
     for (const media of [audio, spare]) {
         media.volume = 0;
@@ -225,6 +323,22 @@ function toggleAllSounds() {
 }
 
 toggleButton.addEventListener('click', toggleAllSounds);
+
+const focusButton = document.getElementById('focusMode');
+const exitFocusButton = document.getElementById('exitFocusMode');
+function setFocusMode(enabled) {
+    document.body.classList.toggle('focus-mode', enabled);
+    focusButton.setAttribute('aria-pressed', String(enabled));
+    exitFocusButton.hidden = !enabled;
+    (enabled ? exitFocusButton : focusButton).focus();
+}
+focusButton.addEventListener('click', () => setFocusMode(true));
+exitFocusButton.addEventListener('click', () => setFocusMode(false));
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('focus-mode')) {
+        setFocusMode(false);
+    }
+});
 document.addEventListener('keydown', event => {
     if (event.code === 'Space' && event.ctrlKey && !event.repeat && !document.querySelector('dialog[open]')) {
         event.preventDefault();
@@ -238,7 +352,7 @@ async function startFade(track) {
     track.fading = true;
     track.fade = 0;
     track.spare.currentTime = 0;
-    track.spare.volume = 0;
+    setMediaGain(track.spare, 0);
     try {
         await track.spare.play();
         if (token !== track.token || fadeToken !== track.fadeToken) return;
@@ -255,7 +369,17 @@ async function startFade(track) {
 // Two streaming players overlap at the seam; recordings are not decoded into large memory buffers.
 setInterval(() => {
     tracks.forEach(track => {
-        if (!track.crossfadeAvailable || mixPaused || !track.playing || track.level === 0) return;
+        if (track.ramp) {
+            const ramp = track.ramp;
+            const progress = Math.min(1, (performance.now() - ramp.start) / ramp.duration);
+            track.gain = ramp.from + (ramp.target - ramp.from) * progress;
+            setVolumes(track);
+            if (progress === 1) {
+                track.ramp = null;
+                if (ramp.done) ramp.done();
+            }
+        }
+        if (!track.crossfadeAvailable) return;
         const audio = track.current;
         if (track.fading) {
             if (track.fadeStart === null) return;
@@ -269,7 +393,7 @@ setInterval(() => {
                 track.fading = false;
                 setVolumes(track);
             }
-        } else if (Number.isFinite(audio.duration) && audio.duration > 2 && !audio.paused) {
+        } else if (!mixPaused && track.playing && track.level > 0 && Number.isFinite(audio.duration) && audio.duration > 2 && !audio.paused) {
             const overlap = Math.min(1.5, audio.duration / 4);
             const remaining = audio.duration - audio.currentTime;
             if (remaining > 0 && remaining <= overlap) {
@@ -371,16 +495,9 @@ function loadCombo(key) {
         notify('This saved mix contains invalid or unavailable sounds. Your current mix has not changed.');
         return;
     }
-    tracks.forEach(track => {
-        pauseTrack(track);
-        track.level = 0;
-        track.slider.value = 0;
-        track.error = '';
-        setVolumes(track);
-        updateTrack(track);
-    });
     mixPaused = false;
-    settings.forEach(setting => adjustVolume(setting.id, setting.volume));
+    const levels = new Map(settings.map(setting => [setting.id, setting.volume]));
+    tracks.forEach((track, id) => adjustVolume(id, levels.get(id) || 0));
     sidebar.close();
     notify(`Loaded "${key.slice('soundCombo_'.length)}".`, true);
 }
