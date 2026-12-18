@@ -1139,14 +1139,25 @@ function extraDraw(){
  const result=s.drawResult??chooseDraw();
  s.drawResult=result;
  save();
+ runChase({range:s.range,pending:s.pending,a:s.a,result,landed:scene=>{
+   delete s.drawResult;
+   busy=false;
+   reveal(result);
+   if(result==='obor')scene.hidden=true;
+   else closeScene(scene,()=>$('answer').focus({preventScroll:true}));
+ }});
+}
+// The One more card chase: a light runs around six numbers and two Obors and lands on the result.
+// Used by the real game and by the tour's pretend game.
+function runChase({range,pending,a,result,landed,hold=600}){
  const scene=$('drawScene'),track=$('drawTrack'),call=$('drawCall');
  $('game').inert=true;
- $('drawStakes').textContent=s.pending+(s.pending===1?' point':' points')+' at risk';
+ $('drawStakes').textContent=pending+(pending===1?' point':' points')+' at risk';
  call.textContent='A number or Obor?';
  track.classList.remove('landed');
  track.replaceChildren();
  // Six different numbers and two Obors. The actual result is always present.
- const numbers=Array.from({length:s.range+1},(_,i)=>i).filter(n=>n!==result);
+ const numbers=Array.from({length:range+1},(_,i)=>i).filter(n=>n!==result);
  const take=list=>list.splice(Math.floor(Math.random()*list.length),1)[0];
  const faces=[];
  if(result!=='obor')faces.push(result);
@@ -1189,14 +1200,8 @@ function extraDraw(){
    }
    cards[winner].classList.add('lit');
    track.classList.add('landed');
-   call.textContent=result==='obor'?'Obor!':s.a+' × '+result+' = ?';
-   timer=setTimeout(()=>{
-     delete s.drawResult;
-     busy=false;
-     reveal(result);
-     if(result==='obor')scene.hidden=true;
-     else closeScene(scene,()=>$('answer').focus({preventScroll:true}));
-   },600);
+   call.textContent=result==='obor'?'Obor!':a+' × '+result+' = ?';
+   timer=setTimeout(()=>landed(scene),hold);
  }
  function beginChase(){
    $('feedback').hidden=true;
@@ -1633,8 +1638,8 @@ const steps=[
  ['#safe svg&#safe span','Save or risk it?','Now the Foxes decide. <b class="word">Save</b> keeps the turn point. <b class="word">One more</b> risks it for more. The Foxes play it safe and choose Save. Watch!',earned,'grumpy',null,problem],
  ['#score0','Smart save!','The Foxes went from 3 to 4 points. Saved points are safe from me forever. Now it’s the <b class="word">Owls’</b> turn.',owlsTurn,'grumpy','save'],
  ['.scores .score:nth-child(2)','The Owls’ turn','Same factor, new card. The Owls drew a 5, and 3 × 5 = 15. Correct! They earn 1 turn point.',owlsEarned,'hungry',null,owlsCorrect],
- ['#again svg&#again span','Feeling brave?','The Owls want more and choose <b class="word">One more</b>. The next card could be a number… or me! Watch!',owlsEarned,'boo',null,owlsCorrect],
- ['#score1','CHOMP!','The card landed on me, and I ate the Owls’ turn point. Yum! Their saved point is still safe. Now it’s the Foxes’ turn again.',{scores:[4,1],turn:0,a:3,monster:true},'chomp','heist'],
+ ['#again svg&#again span','Feeling brave?','The Owls want more and choose <b class="word">One more</b>. A light runs around the cards. It could stop on a number… or on me! Watch!',owlsEarned,'boo',null,owlsCorrect],
+ ['#score1','CHOMP!','The light landed on me, and I ate the Owls’ turn point. Yum! Their saved point is still safe. Now it’s the Foxes’ turn again.',{scores:[4,1],turn:0,a:3,monster:true},'chomp','chase'],
  ['.goalLabel','Win the game!','Teams keep taking turns. The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me for real?',{scores:[4,1],turn:0,a:3},'cheer']
 ];
 const moodSay={grumpy:'Hmph.',boo:'Boo!',chomp:'CHOMP!',cheer:'Go!'};
@@ -1731,25 +1736,35 @@ function positionStep(){
 let tourScene=null;
 // Play one of the game's own scenes inside the tour (above the dimmed board), then continue.
 function playTourScene(kind,after){
- const scene=$(kind==='save'?'saveScene':'shock'),home=scene.parentNode,spot=scene.nextSibling;
  const panel=$('tourPanel');
  panel.hidden=true;guide.querySelectorAll('.ring').forEach(r=>r.hidden=true);
- guide.append(scene);
+ // Each scene is borrowed into the tour (so it shows above the dimmed board) and put back afterwards.
+ const borrowed=[];
+ const borrow=id=>{const el=$(id);borrowed.push([el,el.parentNode,el.nextSibling]);guide.append(el);return el};
+ const putBack=()=>{for(const [el,home,spot] of borrowed.splice(0)){el.hidden=true;if(el.parentNode!==home)home.insertBefore(el,spot)}};
  const done=()=>{
   if(tourScene!==done)return;
   tourScene=null;
-  if(scene.parentNode!==home)home.insertBefore(scene,spot);
+  putBack();
   busy=false;$('game').inert=false;
   panel.hidden=false;
   after();
  };
+ done.putBack=putBack;
  tourScene=done;
- done.putBack=()=>{scene.hidden=true;if(scene.parentNode!==home)home.insertBefore(scene,spot)};
  if(kind==='save'){
+  const scene=borrow('saveScene');
   showSaveScene({name:'Foxes',old:3,earned:1,total:4,won:false,progress:'6 more to win · Goal: 10',next:'Owls, you’re up!'});
   timer=setTimeout(()=>closeScene(scene,done),3100);
  }else{
-  playHeist('Owls',1,'Foxes',done);
+  // One more: the chase lands on Obor, then Obor steals the turn point.
+  borrow('drawScene');borrow('shock');
+  busy=true;
+  runChase({range:12,pending:1,a:3,result:'obor',hold:1300,landed:scene=>{
+   if(tourScene!==done)return;
+   scene.hidden=true;
+   playHeist('Owls',1,'Foxes',done);
+  }});
  }
 }
 function showStep(index){
@@ -1804,7 +1819,7 @@ guide.onkeydown=e=>{
 };
 guide.oncancel=e=>{if(tourScene)e.preventDefault()};
 guide.onclose=()=>{
- if(tourScene){clearTimeout(timer);heist++;tourScene.putBack();tourScene=null;$('tourPanel').hidden=false;busy=false;$('game').inert=false}
+ if(tourScene){clearTimeout(timer);heist++;$('drawTrack').classList.remove('landed');tourScene.putBack();tourScene=null;$('tourPanel').hidden=false;busy=false;$('game').inert=false}
  renderBoard(s,lastCorrect);
  (s?$('tour'):$('setupTour')).focus({preventScroll:true});
 };
