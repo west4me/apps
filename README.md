@@ -82,7 +82,7 @@ Every house is built from its own recorded footprint (no more square blocks). Fa
 
 ## Obor 2.0
 
-`obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Both teams practice one shared factor for the whole game, draw random second numbers, earn and bank points, or lose unbanked points on an incorrect answer or Obor (safe first draw each turn, then a 3/16 chance per extra draw). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies.
+`obor-2/index.html` modernizes William Cunningham’s original classroom multiplication game at `/obor/`. Both teams practice one shared factor for the whole game, draw random second numbers, earn and bank points, or lose unbanked points on an incorrect answer or Obor (safe first draw each turn, then a 3/16 chance per extra draw). Includes configurable ranges and winning scores, touch keypad, fullscreen and local game persistence. Uses the original mascot at `/obor/img/obor.svg`; no backend or external dependencies. Installable as an app (PWA): `manifest.json`, icons, and `sw.js`, which keeps a copy of the game so the installed app opens offline (bump `VERSION` in `sw.js` to clear old copies).
 
 ## Just Breathe (ambient)
 
