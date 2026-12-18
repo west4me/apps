@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Obor 2.0</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00bcd4"><meta name="apple-mobile-web-app-title" content="Obor"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>*Obor</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00bcd4"><meta name="apple-mobile-web-app-title" content="Obor"><link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap"><style>
 *{box-sizing:border-box}body{margin:0;background:#00bcd4;color:#103b42;font:18px Lato,system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:clamp(12px,3vw,36px)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-family:Lato,system-ui,sans-serif;font-size:clamp(36px,6vw,70px);margin:0;color:#103b42}h2,p{margin:10px 0}button,input,select{font:inherit}button{border:2px solid #103b42;border-radius:12px;background:#fff;color:#103b42;min-height:54px;padding:10px 16px;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #ffb300;outline-offset:3px}.primary{background:#103b42;color:white}.panel{background:#fff;border-radius:20px;padding:clamp(14px,3vw,28px);margin:16px 0}.scores{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center}.score{background:#e7f8fa;border:3px solid transparent;border-radius:14px;padding:12px;overflow-wrap:anywhere}.active{border-color:#103b42;background:#fff4bf}.number{display:block;font-size:clamp(32px,6vw,72px);font-weight:900}.play{display:grid;grid-template-columns:1fr 1fr;gap:20px}.factors,.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys{grid-template-columns:repeat(3,1fr)}.keys button,.factors button{font-size:clamp(20px,3vw,32px);padding:6px}.selected{background:#103b42;color:white}.equation{font-size:clamp(42px,8vw,100px);font-weight:900;text-align:center;margin:12px 0}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}.status{min-height:3em;font-size:clamp(18px,2.5vw,28px);font-weight:700}.answer{width:100%;text-align:center;font-size:32px;border:2px solid #103b42;border-radius:12px;padding:10px;margin-bottom:10px}label{display:block;margin:12px 0}label input,label select{display:block;width:100%;padding:12px;border:1px solid #567;border-radius:8px}a{color:#103b42}img{width: min(100%,260px);display:block;margin:auto} [hidden]{display:none!important}@media(max-width:650px){.play{grid-template-columns:1fr}.scores{gap:4px}.score{padding:6px;font-size:14px}main{padding:10px}.panel{margin:10px 0}}
 :root{--ink:#3d2323;--paper:#fff5d5;--teal:#007e88}body{background:#00bcd4;color:var(--ink);font-family:Lato,system-ui,sans-serif;background-image:radial-gradient(#ffffff22 1.5px,transparent 1.5px);background-size:22px 22px}main{max-width:1450px}header{border-bottom:3px dashed #ffffff90;padding-bottom:12px}h1{font-family:Lato,system-ui,sans-serif;color:var(--paper);text-shadow:3px 4px var(--ink);font-size:clamp(48px,8vw,94px)}header button{background:transparent;color:var(--ink);border:2px solid var(--ink);box-shadow:none;font-size:15px}button{border:3px solid var(--ink);border-radius:8px;box-shadow:0 5px 0 var(--ink);background:var(--paper);color:var(--ink);transition:transform .12s,box-shadow .12s}button:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}.primary,.selected{background:#3d2323;color:#fff5d5}.panel{background:transparent;border-radius:0;padding:12px 0}.scores{grid-template-columns:1fr .85fr 1fr;gap:12px}.score{background:#006e78;color:#fff5d5;border:3px solid var(--ink);border-radius:8px;box-shadow:0 6px var(--ink);position:relative}.score.active{background:#ffe08a;color:var(--ink);border-color:var(--ink)}.score.active:after{content:'YOUR TURN';display:block;font-size:12px;font-weight:900;letter-spacing:2px}.number{font-family:Lato,system-ui,sans-serif;font-size:clamp(40px,7vw,94px);line-height:1.05}.score:nth-child(2){background:var(--ink);color:#ffe08a}.play{grid-template-columns:1.35fr 1fr;gap:clamp(14px,4vw,60px);align-items:start}.play h2{font-size:16px;text-transform:uppercase;letter-spacing:2px}.factors{grid-template-columns:repeat(7,1fr);gap:8px}.factors button{min-height:48px}.equation{background:var(--paper);border:4px solid var(--ink);border-radius:12px;box-shadow:0 9px var(--ink);padding:16px 5px;min-height:120px;display:flex;align-items:center;justify-content:center;font-family:Lato,system-ui,sans-serif;transform:rotate(-1deg);margin:24px 0}.equation.flip{animation:flip .55s both}@keyframes flip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}.status{background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:8px;min-height:0;margin-bottom:18px;text-align:center}.keys button{background:#fff5d5}.answer{background:#fff5d5;border:3px solid var(--ink);border-radius:8px;font-family:Lato,system-ui,sans-serif;font-size:42px}.actions button{margin-bottom:5px}#bank{background:#ffe08a}#setup{max-width:780px;margin:20px auto;text-align:center}#setup h2{font-family:Lato,system-ui,sans-serif;font-size:clamp(32px,6vw,64px)}#setup form{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left}#setup form button{grid-column:1/-1;font-size:24px}#setup label{font-weight:900}#setup input,#setup select{background:var(--paper);border:3px solid var(--ink)}.mascot{width:min(65vw,330px);filter:drop-shadow(0 7px 0 #006e78);animation:bob 3s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px) rotate(2deg)}}#monster{width:min(70vw,420px);animation:chomp .65s both;filter:drop-shadow(0 7px 0 #006e78)}@keyframes chomp{0%{transform:scale(.1) rotate(-15deg)}65%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1)}}details{border-top:2px dashed #ffffff90}footer{font-size:14px}.tagline{font-weight:900;letter-spacing:2px;text-transform:uppercase}.win{animation:win .6s alternate 4}@keyframes win{to{transform:scale(1.04);background:#ffe08a;color:var(--ink)}}@media(max-width:650px){.play{grid-template-columns:1fr;gap:12px}.factors{grid-template-columns:repeat(7,1fr);gap:5px}.factors button{min-height:44px;font-size:19px;padding:2px}.score{font-size:13px}.equation{min-height:90px;margin:15px 0}.scores{gap:6px}#setup form{grid-template-columns:1fr}header h1{font-size:48px}.keys button{min-height:48px}}@media(prefers-reduced-motion:reduce){body,main,main *,main *:before,main *:after,#shock,#shock *,#feedback:not(.fullMotion),#feedback:not(.fullMotion) *{animation:none!important;transition:none!important}}
 
@@ -498,7 +498,6 @@ main:has(#setup:not([hidden])){min-height:100dvh;display:flex;flex-direction:col
 main:has(#setup:not([hidden]))>header{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;padding:0;flex-wrap:nowrap}
 main:has(#setup:not([hidden]))>header h1{font-size:clamp(24px,3.6dvh,38px);margin:0;white-space:nowrap}
 main:has(#setup:not([hidden])) #reset{display:none}
-.noFullscreen #full{display:none}
 main:has(#setup:not([hidden])) header .actions button{background:#367d89;color:white;border:0;border-radius:10px;box-shadow:inset 0 -4px #204c55;font-size:15px;font-weight:700;min-height:40px;padding:4px 14px 8px}
 #setup{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(2px,.8dvh,10px);margin:0;padding:clamp(4px,1dvh,12px) 0;width:100%;overflow:visible}
 #setup .mascot{width:auto;height:clamp(80px,19dvh,230px);max-height:none;margin:0;filter:drop-shadow(0 6px 0 #367d89)}
@@ -538,8 +537,96 @@ main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #s
 .countby{font-size:clamp(14px,2.2vh,26px);font-weight:700;color:#fff5d5;margin-bottom:-4px}
 .skipcount.rule{font-size:clamp(18px,3.2vh,36px);color:#e8f6f8;font-weight:700}
 #feedback.bummer small{font-size:clamp(16px,2.6vh,30px);color:#e8f6f8}
-</style></head><body><main><header><h1>*Obor <small style="font-size:.35em">2.0</small></h1><div class="actions"><button id="full">Full screen</button><button id="reset">New game</button></div></header>
-<section id="setup" class="panel"><img class="mascot" src="obor-body.svg" alt="Obor"><div class="tagline">A game of multiplication &amp; nerve</div><h2>Can you outsmart Obor?</h2><p>Two teams. Multiply, earn points, and decide when to bank them. Watch out for Obor!</p><form id="setupForm"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
+/* ===== Fun start page (Dec 2026) ===== */
+@font-face{font-family:"Luckiest Guy";src:url(fonts/luckiest-guy.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:500;src:url(fonts/fredoka-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-700.woff2) format("woff2");font-display:swap}
+.identity div{font-family:"Luckiest Guy",Lato,system-ui,sans-serif;letter-spacing:1px}
+
+/* Selects: our own caret, with the same space right of it as left of the text */
+#setup select,#editTeams .previewRow select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23204c55' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px 10px;background-position:right var(--pad) center;padding-left:var(--pad);padding-right:calc(var(--pad) * 2 + 16px);cursor:pointer}
+#editTeams .previewRow select{--pad:8px}
+
+/* Drifting numbers behind the start page */
+.floaties{display:none}
+body:has(#setup:not([hidden])){background:#50b3c9;overflow-x:hidden}
+body:has(#setup:not([hidden])) .floaties{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floaties span{position:absolute;font:400 clamp(40px,9vmin,120px)/1 "Luckiest Guy",Lato,sans-serif;color:#fff5d5;opacity:.16;animation:floaty 9s ease-in-out infinite alternate}
+.floaties span:nth-child(1){left:4%;top:8%;animation-delay:-1s}
+.floaties span:nth-child(2){left:16%;top:62%;animation-delay:-4s;font-size:clamp(50px,12vmin,160px)}
+.floaties span:nth-child(3){left:84%;top:12%;animation-delay:-2s}
+.floaties span:nth-child(4){left:90%;top:58%;animation-delay:-6s;font-size:clamp(60px,14vmin,180px)}
+.floaties span:nth-child(5){left:8%;top:34%;animation-delay:-3s}
+.floaties span:nth-child(6){left:72%;top:80%;animation-delay:-7s}
+.floaties span:nth-child(7){left:28%;top:86%;animation-delay:-5s}
+.floaties span:nth-child(8){left:66%;top:4%;animation-delay:-8s}
+.floaties span:nth-child(9){left:94%;top:34%;animation-delay:-2.5s}
+.floaties span:nth-child(10){left:40%;top:2%;animation-delay:-6.5s}
+.floaties span:nth-child(11){left:2%;top:84%;animation-delay:-1.5s}
+.floaties span:nth-child(12){left:52%;top:90%;animation-delay:-4.5s}
+@keyframes floaty{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-34px) rotate(12deg)}}
+
+main:has(#setup:not([hidden])){position:relative;z-index:1;font-family:Fredoka,Lato,system-ui,sans-serif;max-width:min(1500px,94vw)}
+/* Big bouncy name */
+main:has(#setup:not([hidden]))>header{justify-content:center;padding-top:clamp(6px,2dvh,28px)}
+main:has(#setup:not([hidden]))>header .actions{display:none}
+main:has(#setup:not([hidden]))>header h1.logo{font:400 clamp(56px,min(13dvh,21vw),160px)/1 "Luckiest Guy",Lato,system-ui,sans-serif;color:#fff5d5;letter-spacing:2px;text-shadow:0 4px 0 #204c55,0 8px 0 #204c55,0 12px 0 #204c55,0 16px 18px #204c5566;display:flex;align-items:flex-start;padding-bottom:12px}
+h1.logo span{display:inline-block;animation:bounce 2.6s ease-in-out infinite}
+h1.logo span:nth-child(2){animation-delay:.12s}h1.logo span:nth-child(3){animation-delay:.24s}h1.logo span:nth-child(4){animation-delay:.36s}h1.logo span:nth-child(5){animation-delay:.48s}
+h1.logo .star{color:#e4a62d;font-size:.8em;margin-right:.1em;transform-origin:50% 38%;position:relative;top:-.04em;animation:spin 6s linear infinite;text-shadow:none;filter:drop-shadow(0 6px 0 #204c55)}
+@keyframes bounce{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-14px) rotate(-4deg)}45%{transform:translateY(2px) rotate(2deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Obor and his speech bubble */
+#setup{gap:clamp(6px,1.4dvh,16px)}
+#setup .hero{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:8px;animation:sway 3.4s ease-in-out infinite}
+#setup .mascot{height:clamp(120px,24dvh,300px);filter:drop-shadow(0 8px 0 #367d89)}
+#setup .bubble{position:relative;align-self:flex-start;margin-top:clamp(4px,2dvh,24px);background:#fff5d5;color:#3d2323;font-weight:700;font-size:clamp(18px,3dvh,34px);line-height:1.1;padding:.55em .8em;border-radius:22px;box-shadow:0 6px 0 #204c55;transform:rotate(-4deg);order:-1;max-width:11em;text-align:center;text-wrap:balance}
+#setup .bubble::after{content:"";position:absolute;right:-16px;bottom:18px;border:12px solid transparent;border-left:20px solid #fff5d5;border-right:0}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-4px)}}
+#setup .tagline{display:inline-block;background:#285c66;color:#fff5d5;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:clamp(12px,1.8dvh,20px);padding:.45em 1.1em;border-radius:999px;transform:rotate(1.5deg);box-shadow:0 4px 0 #204c55;margin:0;white-space:nowrap;max-width:100%}
+
+/* The form card */
+#setup form{--pad:clamp(12px,1.8dvh,22px);background:#fff5d5;border-radius:26px;box-shadow:0 10px 0 #204c55;padding:clamp(14px,2.6dvh,30px);gap:clamp(10px,1.8dvh,20px) clamp(10px,2vw,22px);max-width:1000px;margin:clamp(6px,1.4dvh,16px) auto 0}
+#setup label{color:#3d2323;font-weight:600;font-size:clamp(15px,2.4dvh,28px)}
+#setup input,#setup select{font-family:Fredoka,Lato,system-ui,sans-serif;font-weight:600;color:#3d2323;background-color:#fff;border:3px solid #a4e1eb;border-radius:14px;padding-block:6px;padding-inline:var(--pad);min-height:clamp(48px,7.4dvh,88px);font-size:clamp(17px,3.1dvh,36px);transition:border-color .15s,transform .15s}
+#setup select{padding-right:calc(var(--pad) * 2 + 16px)}
+#setup input:focus,#setup select:focus{border-color:#50b3c9;outline:none;transform:translateY(-2px)}
+#setup input:focus-visible,#setup select:focus-visible{outline:4px solid #ffb300;outline-offset:2px}
+#setup .teams{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:clamp(8px,1.4vw,16px)}
+#setup .vs{font:400 clamp(26px,4dvh,44px)/1 "Luckiest Guy",Lato,sans-serif;color:#fff5d5;background:#367d89;border-radius:50%;width:2.1em;height:2.1em;display:grid;place-items:center;padding-top:.18em;box-shadow:0 5px 0 #204c55;transform:rotate(-8deg);margin-bottom:clamp(0px,.4dvh,4px)}
+#setup form button{font:400 clamp(28px,4.6dvh,52px)/1 "Luckiest Guy",Lato,sans-serif;letter-spacing:1px;padding-top:.2em;min-height:clamp(60px,9dvh,100px);background:#285c66;color:#fff5d5;border-radius:18px;box-shadow:0 8px 0 #204c55;transition:transform .12s,box-shadow .12s,background .12s;margin-top:clamp(2px,.6dvh,8px)}
+#setup form button:hover{background:#367d89;transform:translateY(-2px) rotate(-.6deg);box-shadow:0 10px 0 #204c55}
+#setup form button:active{transform:translateY(6px);box-shadow:0 2px 0 #204c55}
+
+/* Tour and About as little pills */
+main:has(#setup:not([hidden]))>footer{display:flex;justify-content:center;gap:12px;padding:clamp(10px,2dvh,24px) 0 clamp(6px,1dvh,12px);font-size:clamp(15px,1.9dvh,22px)}
+main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #setupTour{font-family:Fredoka,Lato,sans-serif;font-weight:600;color:#fff5d5;background:#367d89;border-radius:999px;padding:.4em 1.1em;box-shadow:0 4px 0 #204c55;text-decoration:none;min-height:0;line-height:1.3}
+main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>footer #setupTour:hover{background:#285c66}
+
+/* Wide screens (SMART Board, laptops): Obor on the left, the card on the right */
+@media (min-width:900px) and (orientation:landscape){
+ #setup{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto;align-items:center;column-gap:clamp(20px,3vw,48px);justify-items:center}
+ #setup .hero{grid-column:1;grid-row:1}
+ #setup .tagline{grid-column:1;grid-row:2;align-self:start}
+ #setup form{grid-column:2;grid-row:1/3;margin:0;width:100%}
+ #setup .mascot{height:clamp(160px,36dvh,420px)}
+ #setup .hero{flex-direction:column;align-items:center}
+ #setup .bubble{align-self:center;order:-1;margin:0 0 14px;max-width:none;white-space:nowrap}
+ #setup .bubble::after{right:auto;left:50%;bottom:-18px;margin-left:-12px;border:12px solid transparent;border-top:20px solid #fff5d5;border-bottom:0}
+}
+@media (max-width:520px){
+ #setup .bubble{font-size:17px;max-width:8em}
+ #setup .tagline{font-size:11px;letter-spacing:1px}
+ #setup .vs{font-size:18px;margin-bottom:6px}
+ #setup form{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+ .floaties span,h1.logo span,#setup .hero{animation:none}
+}
+</style></head><body><div class="floaties" aria-hidden="true"><span>×</span><span>7</span><span>3</span><span>×</span><span>12</span><span>9</span><span>×</span><span>4</span><span>6</span><span>×</span><span>8</span><span>5</span></div><main><header><h1 class="logo" aria-label="Obor"><span class="star" aria-hidden="true">*</span><span aria-hidden="true">O</span><span aria-hidden="true">b</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span></h1><div class="actions"><button id="reset">New game</button></div></header>
+<section id="setup" class="panel"><div class="hero"><div class="bubble">Can you outsmart me?</div><img class="mascot" src="obor-body.svg" alt="Obor waving"></div><div class="tagline">A game of multiplication &amp; nerve</div><form id="setupForm"><div class="teams"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><span class="vs" aria-hidden="true">vs</span><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label></div><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
  <span class="goalLabel" id="goalLabel"></span>
 </div><button id="bank">End Turn</button></div><div class="boardlegs" aria-hidden="true">
@@ -596,7 +683,7 @@ main:has(#setup:not([hidden]))>footer a,main:has(#setup:not([hidden]))>footer #s
  About
 </button>
 </nav></section>
-<details class="panel"><summary>How to play</summary><p>Pick one number for both teams. Keep that number all game and draw a new second number for each problem. A correct answer earns one turn point. Bank your points to pass play safely, or reveal another number and risk losing them. A wrong answer or Obor costs all turn points and passes play. Banked points are safe. The first draw of each turn is safe from Obor. He can appear only when you choose One more. No timer, no student accounts.</p></details><footer><button id="setupTour">Tour</button> · <a href="about.html">About</a></footer></main>
+<footer><button id="setupTour">Take the tour</button><a href="about.html">About</a></footer></main>
 <section id="saveScene" hidden role="status" aria-atomic="true">
  <div id="saveArt"></div>
  <h2 id="saveTitle"></h2>
@@ -1499,8 +1586,8 @@ for(const link of document.querySelectorAll('a[href="about.html"]')){
 }
 
 $('about').onclick=()=>{if(canOpenMenu())location.assign('about.html'+location.search)};
-$('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};if(!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))document.documentElement.classList.add('noFullscreen');
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else alert('Full screen is not supported in this browser.')}catch(e){alert('Full screen is unavailable.')}};render();
+$('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};
+render();
 if(s?.drawResult!=null)extraDraw();
 </script><template id="acrobat">
  <div class="cheer" aria-hidden="true">

@@ -1,6 +1,6 @@
 {
-  "name": "Obor 2.0",
-  "short_name": "Obor",
+  "name": "*Obor",
+  "short_name": "*Obor",
   "description": "A two-team multiplication game of math and nerve.",
   "id": "./",
   "start_url": "./",
