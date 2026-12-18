@@ -4,46 +4,145 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About *Obor</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00bcd4"><meta name="apple-mobile-web-app-title" content="Obor">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap"><style>
-*{box-sizing:border-box}
-body{margin:0;background:#50b3c9;color:white;font:18px/1.55 Lato,system-ui,sans-serif}
-main{max-width:46rem;margin:auto;padding:clamp(16px,4vw,44px)}
-header{text-align:center}
-img{display:block;margin:24px auto 8px;width:min(42vw,200px)}
+<link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin>
+<style>
 @font-face{font-family:"Luckiest Guy";src:url(fonts/luckiest-guy.woff2) format("woff2");font-display:swap}
-h1{font:400 clamp(42px,8vw,70px)/1.1 "Luckiest Guy",Lato,system-ui,sans-serif;letter-spacing:1px;color:#fff5d5;text-shadow:0 4px 0 #204c55,0 8px 0 #204c55;margin:12px 0}
-h2{font-size:1.3em;line-height:1.2;color:#ffe3a1;margin:1.2em 0 .4em}
-h2:first-child{margin-top:0}
-p{margin:.45em 0}
-article{margin:24px 0 16px;background:#333;border-radius:10px;padding:clamp(20px,4vw,38px)}
-a{color:inherit;text-underline-offset:4px}
-#back{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;background:#285c66;border-radius:7px;text-decoration:none;font-weight:700}
-footer{display:flex;justify-content:center;gap:28px;color:#103b42;font-weight:700;flex-wrap:wrap}
+@font-face{font-family:Fredoka;font-weight:500;src:url(fonts/fredoka-500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-700.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#3d2323;--cream:#fff5d5;--teal:#285c66;--mid:#367d89;--deep:#204c55;--sky:#50b3c9;--ice:#a4e1eb;--gold:#e4a62d}
+body{margin:0;background:var(--sky);color:var(--ink);font:500 clamp(17px,1.4vw,21px)/1.5 Fredoka,system-ui,sans-serif;overflow-x:hidden}
+.fun{font-family:"Luckiest Guy",Fredoka,system-ui,sans-serif;font-weight:400;letter-spacing:1px}
+
+/* drifting numbers */
+.floaties{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.floaties span{position:absolute;font:400 clamp(40px,9vmin,120px)/1 "Luckiest Guy",sans-serif;color:var(--cream);opacity:.16;animation:floaty 9s ease-in-out infinite alternate}
+.floaties span:nth-child(1){left:4%;top:8%;animation-delay:-1s}
+.floaties span:nth-child(2){left:14%;top:58%;animation-delay:-4s;font-size:clamp(50px,12vmin,160px)}
+.floaties span:nth-child(3){left:86%;top:10%;animation-delay:-2s}
+.floaties span:nth-child(4){left:90%;top:56%;animation-delay:-6s;font-size:clamp(60px,14vmin,180px)}
+.floaties span:nth-child(5){left:6%;top:32%;animation-delay:-3s}
+.floaties span:nth-child(6){left:74%;top:82%;animation-delay:-7s}
+.floaties span:nth-child(7){left:26%;top:88%;animation-delay:-5s}
+.floaties span:nth-child(8){left:94%;top:32%;animation-delay:-2.5s}
+@keyframes floaty{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-34px) rotate(12deg)}}
+
+main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:clamp(14px,3vw,40px) clamp(14px,3vw,32px) 48px}
+#back{display:inline-flex;align-items:center;gap:8px;padding:.45em 1.1em;background:var(--mid);color:var(--cream);border-radius:999px;box-shadow:0 4px 0 var(--deep);text-decoration:none;font-weight:600;transition:transform .12s}
+#back:hover{transform:translateY(-2px) rotate(-1deg);background:var(--teal)}
+
+/* hero */
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:8px}
+.hero{display:flex;align-items:flex-end;justify-content:center;gap:6px;animation:sway 3.4s ease-in-out infinite}
+.hero img{height:clamp(130px,22vw,220px);filter:drop-shadow(0 8px 0 var(--mid))}
+.bubble{position:relative;align-self:flex-start;margin-top:14px;background:var(--cream);font-weight:700;font-size:clamp(17px,2vw,26px);line-height:1.15;padding:.55em .85em;border-radius:22px;box-shadow:0 6px 0 var(--deep);transform:rotate(-4deg);max-width:10em}
+.bubble::after{content:"";position:absolute;right:-16px;bottom:18px;border:12px solid transparent;border-left:20px solid var(--cream);border-right:0}
+@keyframes sway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg) translateY(-4px)}}
+h1{margin:6px 0 0;font-size:clamp(48px,9vw,110px);line-height:1;color:var(--cream);text-shadow:0 4px 0 var(--deep),0 8px 0 var(--deep),0 12px 0 var(--deep),0 16px 18px #204c5566}
+h1 .star{display:inline-block;color:var(--gold);text-shadow:none;filter:drop-shadow(0 6px 0 var(--deep));animation:spin 6s linear infinite;transform-origin:50% 38%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tagline{display:inline-block;background:var(--teal);color:var(--cream);font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:clamp(11px,1.2vw,16px);padding:.45em 1.1em;border-radius:999px;transform:rotate(1.5deg);box-shadow:0 4px 0 var(--deep);margin-top:14px}
+
+/* story cards */
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:clamp(16px,2.4vw,28px);margin-top:clamp(24px,4vw,44px)}
+.card{background:var(--cream);border-radius:24px;box-shadow:0 8px 0 var(--deep);padding:clamp(18px,2.4vw,30px);transform:rotate(-.6deg);transition:transform .2s}
+.card:nth-child(even){transform:rotate(.6deg)}
+.card:hover{transform:rotate(0) translateY(-3px)}
+.card h2{display:flex;align-items:center;gap:12px;margin:0 0 .4em;font-size:clamp(24px,2.6vw,34px);line-height:1.05;color:var(--teal)}
+.badge{flex:none;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--mid);color:var(--cream);font-size:.8em;padding-top:.15em;box-shadow:0 4px 0 var(--deep);transform:rotate(-8deg)}
+.card p{margin:.4em 0}
+b.word{color:var(--teal);font-weight:700;background:#e4f6f8;border-radius:8px;padding:0 .3em}
+
+/* math words */
+.section-title{text-align:center;margin:clamp(40px,6vw,70px) 0 6px;font-size:clamp(34px,5vw,64px);color:var(--cream);text-shadow:0 4px 0 var(--deep),0 8px 0 var(--deep)}
+.section-sub{text-align:center;color:var(--cream);font-weight:600;margin:0 0 clamp(18px,3vw,30px);font-size:clamp(17px,1.6vw,22px)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:clamp(14px,2vw,22px)}
+.word-card{background:var(--cream);border-radius:20px;box-shadow:0 7px 0 var(--deep);overflow:hidden;display:flex;flex-direction:column;transition:transform .15s}
+.word-card:nth-child(3n+1){transform:rotate(-1deg)}.word-card:nth-child(3n+2){transform:rotate(.8deg)}
+.word-card:hover{transform:rotate(0) scale(1.03)}
+.word-card h3{margin:0;padding:.45em .7em .3em;background:var(--teal);color:var(--cream);font-size:clamp(22px,2vw,28px);line-height:1.1}
+.word-card:nth-child(even) h3{background:var(--mid)}
+.word-card p{margin:.6em .9em .3em;line-height:1.35}
+.eg{margin:auto .9em .9em;background:#e4f6f8;border:3px solid var(--ice);border-radius:14px;padding:.4em .6em;font-weight:700;color:var(--teal);text-align:center}
+.eg svg{display:block;margin:4px auto 2px;height:52px;width:auto}
+
+/* name card */
+.name{margin-top:clamp(40px,6vw,70px);display:grid;grid-template-columns:auto 1fr;gap:clamp(14px,3vw,34px);align-items:center;transform:rotate(.4deg)}
+.name .big{font-size:clamp(60px,9vw,120px);line-height:1;color:var(--teal);text-shadow:0 5px 0 var(--ice)}
+.name .big .star{color:var(--gold);text-shadow:none}
+
+/* play button */
+.cta{display:flex;justify-content:center;margin-top:clamp(36px,5vw,60px)}
+.cta a{font:400 clamp(30px,4vw,52px)/1 "Luckiest Guy",sans-serif;letter-spacing:1px;color:var(--cream);background:var(--teal);padding:.45em 1.2em .3em;border-radius:20px;box-shadow:0 8px 0 var(--deep);text-decoration:none;transition:transform .12s,box-shadow .12s,background .12s}
+.cta a:hover{background:var(--mid);transform:translateY(-2px) rotate(-1deg);box-shadow:0 10px 0 var(--deep)}
+.cta a:active{transform:translateY(6px);box-shadow:0 2px 0 var(--deep)}
+a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
+
+@media(max-width:560px){.name{grid-template-columns:1fr;text-align:center}.bubble{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.floaties span,.hero,h1 .star{animation:none}}
 </style>
 </head>
 <body>
+<div class="floaties" aria-hidden="true"><span>×</span><span>6</span><span>8</span><span>×</span><span>11</span><span>2</span><span>×</span><span>5</span></div>
 <main>
-<a id="back" href="./"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>Back to Obor</a>
+<a id="back" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>Back to the game</a>
+
 <header>
-<img src="obor-body.svg" alt="Obor">
-<h1>About *Obor</h1>
+ <div class="hero"><div class="bubble">Hi! I’m Obor. I eat points.</div><img src="obor-body.svg" alt="Obor waving"></div>
+ <h1 class="fun" aria-label="About *Obor">About <span class="star" aria-hidden="true">*</span>Obor</h1>
+ <div class="tagline">A game of multiplication &amp; nerve</div>
 </header>
-<article>
-<h2>A monster that loves multiplication</h2>
-<p>*Obor is a game for the whole class, played together on one big screen. Two teams take on a monster who would very much like to eat their points.</p>
-<h2>Practice that feels like a game</h2>
-<p>Times tables stick through lots and lots of practice. That can feel like a chore. With Obor in the room, every problem matters, and the whole class is watching, counting along and cheering.</p>
-<h2>A little nerve</h2>
-<p>The math is only half of it. The other half is deciding when to stop. Teams talk it over, weigh the risk and make the call together. Sometimes it pays off and sometimes Obor shows up. Either way, everyone wants to play again.</p>
-<h2>Safe to get it wrong</h2>
-<p>A wrong answer costs a little, never everything. Mistakes are part of learning, and the game treats them that way.</p>
-<h2>Where the name comes from</h2>
-<p>“Obor” is the Slovak word for a giant or ogre. The star is the sign computers use for “times,” so *Obor means the multiplication monster.</p>
-<p>Gamers might know another Obor: the hill giant boss in Old School RuneScape. He lives in a locked lair deep in the Edgeville Dungeon, and you need a giant key to get in. This Obor is easier to beat. Just get the answer right.</p>
-</article>
+
+<section class="story">
+ <article class="card">
+  <h2 class="fun"><span class="badge" aria-hidden="true">×</span>A monster that loves to multiply</h2>
+  <p>*Obor is a game for the whole class, played together on one big screen. Two teams <b class="word">multiply</b> their way to points while a hungry monster waits to gobble them up.</p>
+ </article>
+ <article class="card">
+  <h2 class="fun"><span class="badge" aria-hidden="true">=</span>Practice that feels like a game</h2>
+  <p>Times tables stick through lots and lots of practice. With Obor in the room, every <b class="word">product</b> counts. The whole class watches, <b class="word">skip counts</b> along and cheers when a team gets it right.</p>
+ </article>
+ <article class="card">
+  <h2 class="fun"><span class="badge" aria-hidden="true">?</span>A little nerve</h2>
+  <p>The math is only half of it. The other half is knowing when to stop. Bank your points or push your luck? Teams talk it over and make the call together. Sometimes it pays off. Sometimes Obor shows up.</p>
+ </article>
+ <article class="card">
+  <h2 class="fun"><span class="badge" aria-hidden="true">✓</span>Safe to get it wrong</h2>
+  <p>A wrong answer costs a little, never everything. Mistakes are part of learning, and Obor knows it. Even monsters had to learn their <b class="word">times tables</b> once.</p>
+ </article>
+</section>
+
+<h2 class="section-title fun">Monster math words</h2>
+<p class="section-sub">Obor’s favorite words. Learn them and you’ll talk like a multiplication pro.</p>
+<section class="words">
+ <div class="word-card"><h3 class="fun">Multiply</h3><p>Put equal groups together the fast way.</p><div class="eg">3 × 4 means 3 groups of 4</div></div>
+ <div class="word-card"><h3 class="fun">Factor</h3><p>A number you multiply.</p><div class="eg"><u>3</u> × <u>4</u> = 12<br>3 and 4 are factors</div></div>
+ <div class="word-card"><h3 class="fun">Product</h3><p>The answer when you multiply.</p><div class="eg">3 × 4 = <u>12</u><br>12 is the product</div></div>
+ <div class="word-card"><h3 class="fun">Equal groups</h3><p>Groups that each have the same number.</p><div class="eg"><svg viewBox="0 0 150 40" aria-hidden="true"><g fill="#e4f6f8" stroke="#367d89" stroke-width="3"><rect x="2" y="2" width="44" height="36" rx="10"/><rect x="53" y="2" width="44" height="36" rx="10"/><rect x="104" y="2" width="44" height="36" rx="10"/></g><g fill="#285c66"><circle cx="16" cy="14" r="5"/><circle cx="32" cy="14" r="5"/><circle cx="16" cy="27" r="5"/><circle cx="32" cy="27" r="5"/><circle cx="67" cy="14" r="5"/><circle cx="83" cy="14" r="5"/><circle cx="67" cy="27" r="5"/><circle cx="83" cy="27" r="5"/><circle cx="118" cy="14" r="5"/><circle cx="134" cy="14" r="5"/><circle cx="118" cy="27" r="5"/><circle cx="134" cy="27" r="5"/></g></svg>3 groups of 4 = 12</div></div>
+ <div class="word-card"><h3 class="fun">Array</h3><p>Things lined up in rows and columns.</p><div class="eg"><svg viewBox="0 0 70 52" aria-hidden="true"><g fill="#285c66"><circle cx="10" cy="10" r="6"/><circle cx="27" cy="10" r="6"/><circle cx="44" cy="10" r="6"/><circle cx="61" cy="10" r="6"/><circle cx="10" cy="26" r="6"/><circle cx="27" cy="26" r="6"/><circle cx="44" cy="26" r="6"/><circle cx="61" cy="26" r="6"/><circle cx="10" cy="42" r="6"/><circle cx="27" cy="42" r="6"/><circle cx="44" cy="42" r="6"/><circle cx="61" cy="42" r="6"/></g></svg>3 rows of 4 = 12</div></div>
+ <div class="word-card"><h3 class="fun">Skip count</h3><p>Count by the same number each time.</p><div class="eg">4, 8, 12, 16, 20…</div></div>
+ <div class="word-card"><h3 class="fun">Multiple</h3><p>A number you land on when you skip count.</p><div class="eg">12 is a multiple of 4</div></div>
+ <div class="word-card"><h3 class="fun">Times table</h3><p>All the products for one factor, in order.</p><div class="eg">The 7s: 7, 14, 21, 28…</div></div>
+ <div class="word-card"><h3 class="fun">Turn-around facts</h3><p>Switch the factors and the product stays the same. Math books call it the commutative property.</p><div class="eg">3 × 4 = 4 × 3</div></div>
+ <div class="word-card"><h3 class="fun">Equation</h3><p>A math sentence with an equals sign. Both sides are worth the same.</p><div class="eg">6 × 2 = 12</div></div>
+ <div class="word-card"><h3 class="fun">Double</h3><p>Times 2 means double it: add a number to itself.</p><div class="eg">2 × 8 = 8 + 8 = 16</div></div>
+ <div class="word-card"><h3 class="fun">Zero &amp; one</h3><p>Anything times 0 is 0. Anything times 1 stays the same.</p><div class="eg">9 × 0 = 0 &nbsp;·&nbsp; 9 × 1 = 9</div></div>
+</section>
+
+<section class="card name">
+ <div class="big fun" aria-hidden="true"><span class="star">*</span>Obor</div>
+ <div>
+  <h2 class="fun">Where the name comes from</h2>
+  <p>“Obor” is the Slovak word for a giant or ogre. The star is the sign computers use for “times,” so *Obor means the multiplication monster.</p>
+  <p>Gamers might know another Obor: the hill giant boss in Old School RuneScape. He lives in a locked lair deep in the Edgeville Dungeon, and you need a giant key to get in. This Obor is easier to beat. Just get the product right.</p>
+ </div>
+</section>
+
+<div class="cta"><a id="play" href="./">Let’s play!</a></div>
 </main>
 <script>
-document.getElementById('back').href='./'+location.search;
+for(const id of ['back','play'])document.getElementById(id).href='./'+location.search;
 </script>
 <script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script></body>
 </html>
