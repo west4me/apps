@@ -711,6 +711,9 @@ main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>foo
 }
 @keyframes sayPopL{from{transform:translate(0,-60%) scale(0) rotate(-8deg)}to{transform:translate(0,-100%) scale(1) rotate(-8deg)}}
 @media(prefers-reduced-motion:reduce){.guideWrap.go,.guideWrap.go .guideSay,#spotlight{animation:none!important}}
+#tourPanel .overview{display:grid;gap:.45em;margin-top:.2em}
+#tourPanel .overview>span{display:flex;align-items:center;gap:.55em;background:#e4f6f8;border-radius:14px;padding:.35em .6em .35em .4em;font-weight:600}
+#tourPanel .overview i{flex:none;display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#285c66;color:#fff5d5;font:400 1em/1 "Luckiest Guy",sans-serif;font-style:normal;padding-top:.15em;box-shadow:0 3px 0 #204c55}
 </style></head><body><div class="floaties" aria-hidden="true"><span>×</span><span>7</span><span>3</span><span>×</span><span>12</span><span>9</span><span>×</span><span>4</span><span>6</span><span>×</span><span>8</span><span>5</span></div><main><header><h1 class="logo" aria-label="Obor"><span class="star" aria-hidden="true">*</span><span aria-hidden="true">O</span><span aria-hidden="true">b</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span></h1><div class="actions"><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><div class="hero"><div class="bubble">Can you outsmart me?</div><img class="mascot" src="obor-body.svg" alt="Obor waving"></div><div class="tagline">A game of multiplication &amp; nerve</div><form id="setupForm"><div class="teams"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><span class="vs" aria-hidden="true">vs</span><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label></div><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -1590,19 +1593,20 @@ const example={names:['Foxes','Owls'],scores:[3,1],turn:0,pending:0,a:null,b:nul
 const chosen={a:3},problem={a:3,b:4},answered={...problem,answer:'12'};
 const earned={a:3,pending:1};
 const steps=[
- [null,'Hi! I’m Obor!','I’m a monster who loves multiplication… and <em>eating points</em>. Let me show you how to beat me. It only takes a minute!',{},'wave'],
- ['.scores','Two teams','Your class splits into two teams. Today it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points are on the sides. The middle shows <b class="word">turn points</b>. More on those soon!',{},'point'],
+ [null,'Hi! I’m Obor!','I’m a monster who loves multiplication… and <em>eating points</em>. Just tap <b class="word">Next</b> and I’ll play a pretend round so you can watch how it works. Your real game stays safe.',{},'wave'],
+ [null,'How to win','<span class="overview"><span><i>1</i>Answer multiplication problems to earn points.</span><span><i>2</i>Save your points before I eat them!</span><span><i>3</i>The first team to reach the goal wins.</span></span>',{},'think'],
+ ['.scores','Two teams','Your class splits into two teams. In this pretend game, it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points are on the sides. The middle shows <b class="word">turn points</b>. More on those soon!',{},'point'],
  ['.turnline','Whose turn is it?','The green arrow points at the team that’s up. It points left, so the Foxes go first.',{},'point'],
- ['#factors','Pick a factor','Pick one number to practice for the whole game. A number you multiply is called a <b class="word">factor</b>. Let’s pick 3!',{},'think'],
- ['#draw','Draw a card','Tap the cards to get the other factor. Good news: I’m not allowed to show up on your first draw!',chosen,'point'],
- ['.mathline','Solve it!','3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
- ['#keys','Type the product','The answer is called the <b class="word">product</b>. Tap 1, then 2 to make 12.',answered,'point'],
- ['#check','Check it','Tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'point'],
+ ['#factors','Pick a factor','At the start of a game, the class picks one number to practice the whole time. A number you multiply is called a <b class="word">factor</b>. In this pretend game, the factor is 3.',{},'think'],
+ ['#draw','Draw a card','On your turn, you tap the cards to get the other factor. Good news: I’m not allowed to show up on the first draw of a turn!',chosen,'point'],
+ ['.mathline','Solve it!','The Foxes drew a 4. 3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
+ ['#keys','Type the product','The answer is called the <b class="word">product</b>. You type it on these keys. Here, the Foxes typed 12.',answered,'point'],
+ ['#check','Check it','When you’re ready, you tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'point'],
  ['.scores .score:nth-child(2)','Turn points','Correct! The Foxes earn 1 <b class="word">turn point</b>. But it isn’t safe yet… and I’m getting hungry.',earned,'hungry'],
- ['#safe','Save it','Tap <b class="word">Save</b> to put your turn points in your team’s score. Saved points are safe from me forever. Then the other team goes.',earned,'grumpy'],
- ['#again','One more?','Feeling brave? Tap <b class="word">One more</b> to draw again and earn another point. But watch out… I might pop out and gobble <em>all</em> your turn points!',earned,'boo'],
- ['#score1','Chomp!','I ate the Foxes’ turn point. Yum! Now the Owls take a turn. Same factor, new problems.',{a:3,turn:1,monster:true},'chomp'],
- ['.goalLabel','Win the game!','The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me?',{a:3,turn:1},'cheer']
+ ['#safe','Save it','Now the team decides. <b class="word">Save</b> puts the turn points in the team’s score, where they’re safe from me forever. Then the other team goes.',earned,'grumpy'],
+ ['#again','One more?','Feeling brave? <b class="word">One more</b> draws a new card to earn another point. But watch out… I might pop out and gobble <em>all</em> the turn points!',earned,'boo'],
+ ['#score1','Chomp!','In this pretend game, the Foxes chose One more and I showed up. I ate their turn point. Yum! Now it’s the Owls’ turn. Same factor, new problems.',{a:3,turn:1,monster:true},'chomp'],
+ ['.goalLabel','Win the game!','The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me for real?',{a:3,turn:1},'cheer']
 ];
 const moodSay={hungry:'Yum?',grumpy:'Hmph.',boo:'Boo!',chomp:'CHOMP!',cheer:'Go!'};
 let stepIndex=0;
