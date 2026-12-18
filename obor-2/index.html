@@ -1616,14 +1616,14 @@ const steps=[
  [null,'How to win','<span class="overview"><span><i>1</i>Answer multiplication problems to earn points.</span><span><i>2</i>Save your points before I eat them!</span><span><i>3</i>The first team to reach the goal wins.</span></span>',{},'think'],
  ['#score0|#score1','Two teams','Your class splits into two teams. In this pretend game, it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points show up in its box.',{},'point'],
  ['#leftArrow&#rightArrow','Whose turn is it?','The green arrow points at the team that’s up. It points left, so the Foxes go first.',{},'point'],
- ['#factors','Pick a factor','At the start of a game, the class picks one number to practice the whole time. A number you multiply is called a <b class="word">factor</b>. In this pretend game, the factor is 3.',{},'think'],
+ ['#factors button:nth-child(4)','Pick a factor','At the start of a game, the class picks one number to practice the whole time. A number you multiply is called a <b class="word">factor</b>. In this pretend game, the factor is 3.',{},'think'],
  ['#draw .mysterycards&#draw strong','Draw a card','On your turn, you tap the cards to reveal the other factor. Each card hides a new number!',chosen,'point'],
- ['.mathline','Solve it!','The Foxes drew a 4. 3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
- ['#keys','Type the product','The answer is called the <b class="word">product</b>. You type it on these keys. Here, the Foxes typed 12.',answered,'point'],
- ['#check','Check it','When you’re ready, you tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'grumpy'],
+ ['#equation','Solve it!','The Foxes drew a 4. 3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
+ ['#answer','Type the product','The answer is called the <b class="word">product</b>. You type it on the number keys, and it shows up here. The Foxes typed 12.',answered,'point'],
+ ['#check svg&#check .actionlabel','Check it','When you’re ready, you tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'grumpy'],
  ['.scores .score:nth-child(2)','Turn points','Correct! The Foxes earn 1 <b class="word">turn point</b>. But it isn’t safe yet… and I’m getting hungry.',earned,'hungry'],
- ['#safe','Save it','Now the team decides. <b class="word">Save</b> puts the turn points in the team’s score, where they’re safe from me forever. Then the other team goes.',earned,'grumpy'],
- ['#again','One more?','Feeling brave? <b class="word">One more</b> draws a new card to earn another point. But watch out… I might pop out and gobble <em>all</em> the turn points!',earned,'boo'],
+ ['#safe svg&#safe span','Save it','Now the team decides. <b class="word">Save</b> puts the turn points in the team’s score, where they’re safe from me forever. Then the other team goes.',earned,'grumpy'],
+ ['#again svg&#again span','One more?','Feeling brave? <b class="word">One more</b> draws a new card to earn another point. But watch out… I might pop out and gobble <em>all</em> the turn points!',earned,'boo'],
  ['#score1','Chomp!','In this pretend game, the Foxes chose One more and I showed up. I ate their turn point. Yum! Now it’s the Owls’ turn. Same factor, new problems.',{a:3,turn:1,monster:true},'chomp'],
  ['.goalLabel','Win the game!','The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me for real?',{a:3,turn:1},'cheer']
 ];
@@ -1689,7 +1689,7 @@ function positionStep(){
  const sel=steps[stepIndex][0],panel=$('tourPanel');
  const height=guide.clientHeight,width=guide.clientWidth;
  const dim=$('tourDim');dim.setAttribute('viewBox',`0 0 ${width} ${height}`);
- const rings=[$('spotlight'),$('spotlight2')];
+ const rings=[...guide.querySelectorAll('.ring')];
  panel.classList.remove('compact');
  if(!sel){
   dim.firstElementChild.setAttribute('d',`M0 0H${width}V${height}H0Z`);
@@ -1702,6 +1702,7 @@ function positionStep(){
  panel.classList.remove('intro');
  const gap=height<500?6:Math.min(16,Math.max(9,height*.015));
  const frames=sel.split('|').map(part=>frameFor(part,width,height,gap));
+ while(rings.length<frames.length){const ring=rings[0].cloneNode();ring.removeAttribute('id');rings[0].after(ring);rings.push(ring)}
  dim.firstElementChild.setAttribute('d',`M0 0H${width}V${height}H0Z`+frames.map(holePath).join(''));
  rings.forEach((ring,i)=>{
   const f=frames[i];ring.hidden=!f;if(!f)return;
@@ -1727,7 +1728,7 @@ function showStep(index){
  $('progressText').textContent='Step '+(index+1)+' of '+steps.length;
  $('stepTitle').textContent=title;
  $('stepText').innerHTML=body;
- $('groupsOfFour').toggleAttribute('hidden',steps[index][0]!=='.mathline');
+ $('groupsOfFour').toggleAttribute('hidden',steps[index][0]!=='#equation');
  $('prevStep').disabled=index===0;
  $('nextStep').textContent=index===steps.length-1?'Let’s play!':'Next';
  const wrap=$('guideWrap');wrap.className='guideWrap mood-'+mood;
