@@ -953,6 +953,7 @@ function playHeist(team,lost,nextName,preview=false){
    busy=false;
    if(!preview)render();
    closeScene(shock,()=>{
+     if(typeof preview==='function'){preview();return}
      if(preview){$('settings').focus({preventScroll:true});return}
      settle($('name'+s.turn));
      $('draw').focus({preventScroll:true});
@@ -1521,20 +1522,32 @@ function bankTurn(){
  // Commit once, before animating. Reloading cannot duplicate a deposit.
  save();
  busy=true;
- const scene=$('saveScene'),fb=$('feedback'),won=s.winner!==null;
+ const won=s.winner!==null,left=s.goal-s.scores[team];
+ const scene=showSaveScene({name:s.names[team],old,earned,total:s.scores[team],won,
+   progress:won?'Goal reached!':s.goal?left+' more to win · Goal: '+s.goal:'No score limit',
+   next:won?s.message:s.names[s.turn]+', you’re up!'});
+ timer=setTimeout(()=>{
+   busy=false;
+   render();
+   closeScene(scene,()=>{
+     settle($('total'+team));
+     if(!won)$('draw').focus({preventScroll:true});
+   });
+ },won?3600:3100);
+};
+// The "Smart save" scene. Used by a real save and by the tour's pretend game.
+function showSaveScene(o){
+ const scene=$('saveScene'),fb=$('feedback');
  $('game').inert=true;
  const coins=$('safe').querySelector('svg').cloneNode(true);
  $('saveArt').replaceChildren(coins);
- $('saveTitle').textContent='Smart save, '+s.names[team]+'!';
- $('saveAmount').textContent=earned+(earned===1?' point is safe!':' points are safe!');
- $('oldScore').textContent=old;
- $('deposit').textContent='+ '+earned;
- $('newScore').textContent=s.scores[team];
- const left=s.goal-s.scores[team];
- $('saveProgress').textContent=won?'Goal reached!':s.goal
-   ?left+' more to win · Goal: '+s.goal
-   :'No score limit';
- $('saveNext').textContent=won?s.message:s.names[s.turn]+', you’re up!';
+ $('saveTitle').textContent='Smart save, '+o.name+'!';
+ $('saveAmount').textContent=o.earned+(o.earned===1?' point is safe!':' points are safe!');
+ $('oldScore').textContent=o.old;
+ $('deposit').textContent='+ '+o.earned;
+ $('newScore').textContent=o.total;
+ $('saveProgress').textContent=o.progress;
+ $('saveNext').textContent=o.next;
  scene.hidden=false;
  const enter=motion(scene,{opacity:[0,1]},220);
  const clearPrevious=()=>{
@@ -1556,15 +1569,8 @@ function bankTurn(){
    motion($(id),{opacity:[0,1],transform:['translateY(9px)','translateY(0)']},300,delay,'backwards');
  }
  settle($('newScore'),1100);
- timer=setTimeout(()=>{
-   busy=false;
-   render();
-   closeScene(scene,()=>{
-     settle($('total'+team));
-     if(!won)$('draw').focus({preventScroll:true});
-   });
- },won?3600:3100);
-};$('answerForm').onsubmit=e=>{e.preventDefault();submit()};$('answer').oninput=e=>{s.answer=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=s.answer;$('check').disabled=!s.answer;save()};for(const k of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Clear'||k==='⌫'){b.classList.add('utilitykey');b.setAttribute('aria-label',k==='Clear'?'Clear':'Backspace');b.innerHTML=k==='Clear'?'<svg class="gameicon" viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-14 32 32)"><rect x="9" y="33" width="46" height="13" rx="3" fill="#fff5d5" stroke="#3d2323" stroke-width="3.5"/><path d="M19 37v5M27 37v5M35 37v5M43 37v5" stroke="#d6d6b6" stroke-width="2.5" fill="none"/><rect x="7" y="17" width="50" height="17" rx="6" fill="#e4a62d" stroke="#3d2323" stroke-width="3.5"/><path d="M14 23h24" stroke="#ffe3a1" stroke-width="3" fill="none"/></g><circle cx="15" cy="57" r="3.5" fill="#fff5d5"/><circle cx="24" cy="59" r="2.5" fill="#fff5d5" opacity=".8"/><circle cx="8" cy="52" r="2" fill="#fff5d5" opacity=".7"/></svg><span>Clear</span>':'<svg class="gameicon" viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M4 32 20 14h35a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H20Z" fill="#fff5d5" stroke="#3d2323" stroke-width="3.5"/><circle cx="17" cy="32" r="3.2" fill="#367d89" stroke="#3d2323" stroke-width="2"/><path d="M33 24l15 16M48 24 33 40" stroke="#3d2323" stroke-width="5.5" fill="none"/><path d="M24 19h26" stroke="#ffffff" stroke-width="2.5" opacity=".7" fill="none"/></svg><span>Backspace</span>';}b.onclick=()=>{if(!s||s.b===null)return;s.answer=k==='Clear'?'':k==='⌫'?s.answer.slice(0,-1):(s.answer+k).slice(0,3);
+ return scene;
+}$('answerForm').onsubmit=e=>{e.preventDefault();submit()};$('answer').oninput=e=>{s.answer=e.target.value.replace(/\D/g,'').slice(0,3);e.target.value=s.answer;$('check').disabled=!s.answer;save()};for(const k of ['1','2','3','4','5','6','7','8','9','Clear','0','⌫']){const b=document.createElement('button');b.type='button';b.textContent=k;if(k==='Clear'||k==='⌫'){b.classList.add('utilitykey');b.setAttribute('aria-label',k==='Clear'?'Clear':'Backspace');b.innerHTML=k==='Clear'?'<svg class="gameicon" viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><g transform="rotate(-14 32 32)"><rect x="9" y="33" width="46" height="13" rx="3" fill="#fff5d5" stroke="#3d2323" stroke-width="3.5"/><path d="M19 37v5M27 37v5M35 37v5M43 37v5" stroke="#d6d6b6" stroke-width="2.5" fill="none"/><rect x="7" y="17" width="50" height="17" rx="6" fill="#e4a62d" stroke="#3d2323" stroke-width="3.5"/><path d="M14 23h24" stroke="#ffe3a1" stroke-width="3" fill="none"/></g><circle cx="15" cy="57" r="3.5" fill="#fff5d5"/><circle cx="24" cy="59" r="2.5" fill="#fff5d5" opacity=".8"/><circle cx="8" cy="52" r="2" fill="#fff5d5" opacity=".7"/></svg><span>Clear</span>':'<svg class="gameicon" viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round"><path d="M4 32 20 14h35a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H20Z" fill="#fff5d5" stroke="#3d2323" stroke-width="3.5"/><circle cx="17" cy="32" r="3.2" fill="#367d89" stroke="#3d2323" stroke-width="2"/><path d="M33 24l15 16M48 24 33 40" stroke="#3d2323" stroke-width="5.5" fill="none"/><path d="M24 19h26" stroke="#ffffff" stroke-width="2.5" opacity=".7" fill="none"/></svg><span>Backspace</span>';}b.onclick=()=>{if(!s||s.b===null)return;s.answer=k==='Clear'?'':k==='⌫'?s.answer.slice(0,-1):(s.answer+k).slice(0,3);
  // Match physical typing without restarting the card animations.
  $('answer').value=s.answer;$('check').disabled=!s.answer;save()};$('keys').append(b)}
 $('safe').onclick=()=>$('bank').click();$('again').onclick=extraDraw;$('pick').onclick=()=>{if(!s||busy||s.a!==null||s.b!==null)return;$('factors').hidden=false;$('pick').hidden=true};
@@ -1611,6 +1617,8 @@ const example={names:['Foxes','Owls'],scores:[3,1],turn:0,pending:0,a:null,b:nul
  answer:'',range:12,goal:10,winner:null,monster:false,message:''};
 const chosen={a:3},problem={a:3,b:4},answered={...problem,answer:'12'};
 const earned={a:3,pending:1};
+const owlsTurn={scores:[4,1],turn:1,a:3},owlsEarned={...owlsTurn,pending:1},owlsCorrect={a:3,b:5};
+// [what to frame, title, words, board, Obor's mood, scene to play first, last correct answer]
 const steps=[
  [null,'Hi! I’m Obor!','I’m a monster who loves multiplication… and <em>eating points</em>. Just tap <b class="word">Next</b> and I’ll play a pretend round so you can watch how it works. Your real game stays safe.',{},'hungry'],
  [null,'How to win','<span class="overview"><span><i>1</i>Answer multiplication problems to earn points.</span><span><i>2</i>Save your points before I eat them!</span><span><i>3</i>The first team to reach the goal wins.</span></span>',{},'think'],
@@ -1621,11 +1629,13 @@ const steps=[
  ['#equation','Solve it!','The Foxes drew a 4. 3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
  ['#answer','Type the product','The answer is called the <b class="word">product</b>. You type it on the number keys, and it shows up here. The Foxes typed 12.',answered,'point'],
  ['#check svg&#check .actionlabel','Check it','When you’re ready, you tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'grumpy'],
- ['.scores .score:nth-child(2)','Turn points','Correct! The Foxes earn 1 <b class="word">turn point</b>. But it isn’t safe yet… and I’m getting hungry.',earned,'hungry'],
- ['#safe svg&#safe span','Save it','Now the team decides. <b class="word">Save</b> puts the turn points in the team’s score, where they’re safe from me forever. Then the other team goes.',earned,'grumpy'],
- ['#again svg&#again span','One more?','Feeling brave? <b class="word">One more</b> draws a new card to earn another point. But watch out… I might pop out and gobble <em>all</em> the turn points!',earned,'boo'],
- ['#score1','Chomp!','In this pretend game, the Foxes chose One more and I showed up. I ate their turn point. Yum! Now it’s the Owls’ turn. Same factor, new problems.',{a:3,turn:1,monster:true},'chomp'],
- ['.goalLabel','Win the game!','The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me for real?',{a:3,turn:1},'cheer']
+ ['.scores .score:nth-child(2)','Turn points','Correct! The Foxes earn 1 <b class="word">turn point</b>. But it isn’t safe yet… and I’m getting hungry.',earned,'hungry',null,problem],
+ ['#safe svg&#safe span','Save or risk it?','Now the Foxes decide. <b class="word">Save</b> keeps the turn point. <b class="word">One more</b> risks it for more. The Foxes play it safe and choose Save. Watch!',earned,'grumpy',null,problem],
+ ['#score0','Smart save!','The Foxes went from 3 to 4 points. Saved points are safe from me forever. Now it’s the <b class="word">Owls’</b> turn.',owlsTurn,'grumpy','save'],
+ ['.scores .score:nth-child(2)','The Owls’ turn','Same factor, new card. The Owls drew a 5, and 3 × 5 = 15. Correct! They earn 1 turn point.',owlsEarned,'hungry',null,owlsCorrect],
+ ['#again svg&#again span','Feeling brave?','The Owls want more and choose <b class="word">One more</b>. The next card could be a number… or me! Watch!',owlsEarned,'boo',null,owlsCorrect],
+ ['#score1','CHOMP!','The card landed on me, and I ate the Owls’ turn point. Yum! Their saved point is still safe. Now it’s the Foxes’ turn again.',{scores:[4,1],turn:0,a:3,monster:true},'chomp','heist'],
+ ['.goalLabel','Win the game!','Teams keep taking turns. The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me for real?',{scores:[4,1],turn:0,a:3},'cheer']
 ];
 const moodSay={grumpy:'Hmph.',boo:'Boo!',chomp:'CHOMP!',cheer:'Go!'};
 const moodArt={point:'obor-point.svg',think:'obor-think.svg',hungry:'obor-hungry.svg',grumpy:'obor-grumpy.svg',boo:'obor-boo.svg',chomp:'obor-chomp.svg',cheer:'obor-cheer.svg'};
@@ -1718,12 +1728,43 @@ function positionStep(){
  panel.classList.remove('compact');
  if(tourTooTall(panel))panel.classList.add('compact');
 }
+let tourScene=null;
+// Play one of the game's own scenes inside the tour (above the dimmed board), then continue.
+function playTourScene(kind,after){
+ const scene=$(kind==='save'?'saveScene':'shock'),home=scene.parentNode,spot=scene.nextSibling;
+ const panel=$('tourPanel');
+ panel.hidden=true;guide.querySelectorAll('.ring').forEach(r=>r.hidden=true);
+ guide.append(scene);
+ const done=()=>{
+  if(tourScene!==done)return;
+  tourScene=null;
+  if(scene.parentNode!==home)home.insertBefore(scene,spot);
+  busy=false;$('game').inert=false;
+  panel.hidden=false;
+  after();
+ };
+ tourScene=done;
+ done.putBack=()=>{scene.hidden=true;if(scene.parentNode!==home)home.insertBefore(scene,spot)};
+ if(kind==='save'){
+  showSaveScene({name:'Foxes',old:3,earned:1,total:4,won:false,progress:'6 more to win · Goal: 10',next:'Owls, you’re up!'});
+  timer=setTimeout(()=>closeScene(scene,done),3100);
+ }else{
+  playHeist('Owls',1,'Foxes',done);
+ }
+}
 function showStep(index){
- if(index<0)return;
+ if(index<0||tourScene)return;
  if(index>=steps.length){guide.close();return}
+ const forward=index>stepIndex;
  stepIndex=index;
- const [,title,body,state,mood]=steps[index];
- renderBoard({...example,...state},state===earned?problem:null);
+ const [,title,body,state,mood,scene,correct]=steps[index];
+ if(scene&&forward&&!showStep.again){
+  // Show the moment before the scene, play it, then show the result.
+  playTourScene(scene,()=>{if(guide.open&&stepIndex===index){showStep.again=true;stepIndex=index-1;showStep(index)}});
+  return;
+ }
+ showStep.again=false;
+ renderBoard({...example,...state},correct||null);
  $('progress').innerHTML=steps.map((_,i)=>'<i class="'+(i<index?'done':i===index?'now':'')+'"></i>').join('');
  $('progressText').textContent='Step '+(index+1)+' of '+steps.length;
  $('stepTitle').textContent=title;
@@ -1746,6 +1787,7 @@ function showStep(index){
 }
 function beginTour(){
  if(!canOpenMenu())return;
+ stepIndex=-1;
  guide.showModal();
  showStep(0);
  $('nextStep').focus();
@@ -1760,7 +1802,9 @@ guide.onkeydown=e=>{
   showStep(stepIndex+(e.key==='ArrowRight'?1:-1));
  }
 };
+guide.oncancel=e=>{if(tourScene)e.preventDefault()};
 guide.onclose=()=>{
+ if(tourScene){clearTimeout(timer);heist++;tourScene.putBack();tourScene=null;$('tourPanel').hidden=false;busy=false;$('game').inert=false}
  renderBoard(s,lastCorrect);
  (s?$('tour'):$('setupTour')).focus({preventScroll:true});
 };
