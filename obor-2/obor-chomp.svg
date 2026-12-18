@@ -18,33 +18,7 @@
 <path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/></g><path fill="#d6d6b6" d="M192 857l26-34 12 40 24-35 12 38"/><path fill="#d6d6b6" d="M592 865l17-38 20 35 19-42 17 36"/><g class="head"><g transform="translate(35 16)"><path fill="#3D2323" d="M138 203H628L640 300H128Z"/><path fill="#5a2a2c" d="M178 300L168 237Q166 211 196 209H586Q616 211 614 237L604 300Z"/><ellipse fill="#2a1414" cx="390" cy="263.0" rx="150" ry="33.6"/><g>
 	<path class="obor-head-bottom" fill="#4C2828" d="M169.4,423.6c0,0,242.4,45.9,430.3,0c9.6-1.1,79-132.4,75.8-144.2c-3.2-11.7-541.4-6.4-564.9,0
 		C87.2,285.8,169.4,423.6,169.4,423.6z"/>
-</g><g>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 	"/>
-	<path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 	"/>
-</g></g></g><g class="coin"><circle cx="425" cy="262" r="52" fill="#e4a62d" stroke="#9a6218" stroke-width="10"/><text x="425" y="284" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="64" fill="#fff5d5">1</text></g><g class="chomptop"><g transform="translate(35 16)"><g transform="matrix(1 0 0 -1 0 567)"><g>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 	"/>
-	<path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 	"/>
-	<polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 	"/>
-	
-</g></g><g>
+</g><g fill="#D6D6B6" stroke="#D6D6B6" stroke-width="4" stroke-linejoin="round"><path d="M228.7 285L247.8 261.2L266.9 285Z"/><path d="M276.4 285L295.5 261.2L314.6 285Z"/><path d="M324.1 285L343.2 261.2L362.4 285Z"/><path d="M371.9 285L391.0 261.2L410.1 285Z"/><path d="M419.6 285L438.8 261.2L457.9 285Z"/><path d="M467.4 285L486.5 261.2L505.6 285Z"/><path d="M515.1 285L534.2 261.2L553.4 285Z"/></g></g></g><g class="coin"><circle cx="425" cy="262" r="52" fill="#e4a62d" stroke="#9a6218" stroke-width="10"/><text x="425" y="284" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="64" fill="#fff5d5">1</text></g><g class="chomptop"><g transform="translate(35 16)"><g fill="#D6D6B6" stroke="#D6D6B6" stroke-width="4" stroke-linejoin="round"><path d="M204.8 288L223.9 326.3L243.0 288Z"/><path d="M252.5 288L271.6 314.4L290.7 288Z"/><path d="M300.3 288L319.4 314.4L338.5 288Z"/><path d="M348.0 288L367.1 314.4L386.2 288Z"/><path d="M395.8 288L414.9 314.4L434.0 288Z"/><path d="M443.5 288L462.6 314.4L481.7 288Z"/><path d="M491.3 288L510.4 314.4L529.5 288Z"/><path d="M539.0 288L558.1 326.3L577.2 288Z"/></g><g>
 	<path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z"
 		/>
 	<path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z"
