@@ -52,6 +52,9 @@ h1 .star{display:inline-block;color:var(--gold);text-shadow:none;filter:drop-sha
 .card:nth-child(even){transform:rotate(.6deg)}
 .card:hover{transform:rotate(0) translateY(-3px)}
 .card h2{display:flex;align-items:center;gap:12px;margin:0 0 .4em;font-size:clamp(24px,2.6vw,34px);line-height:1.05;color:var(--teal)}
+.card h2 .pose{flex:none;width:clamp(64px,7vw,96px);height:auto;margin:-18px 0 -10px -8px;filter:drop-shadow(0 4px 0 #a4e1eb)}
+.namePose{display:flex;flex-direction:column;align-items:center}
+.namePose img{width:clamp(120px,14vw,190px);margin-bottom:-10px}
 .badge{flex:none;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--mid);color:var(--cream);font-size:.8em;padding-top:.15em;box-shadow:0 4px 0 var(--deep);transform:rotate(-8deg)}
 .card p{margin:.4em 0}
 b.word{color:var(--teal);font-weight:700;background:#e4f6f8;border-radius:8px;padding:0 .3em}
@@ -91,26 +94,26 @@ a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
 <a id="back" href="./" aria-label="Back to the game" title="Back to the game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg></a>
 
 <header>
- <div class="hero"><div class="bubble">Hi! I’m Obor. I eat points.</div><img src="obor-body.svg" alt="Obor waving"></div>
+ <div class="hero"><div class="bubble">Hi! I’m Obor. I eat points.</div><img src="obor-hungry.svg" alt="Obor licking his lips"></div>
  <h1 class="fun" aria-label="About *Obor">About <span class="star" aria-hidden="true">*</span>Obor</h1>
  <div class="tagline">A game of multiplication &amp; nerve</div>
 </header>
 
 <section class="story">
  <article class="card">
-  <h2 class="fun"><span class="badge" aria-hidden="true">×</span>A monster that loves to multiply</h2>
+  <h2 class="fun"><img class="pose" src="obor-boo.svg" alt="">A monster that loves to multiply</h2>
   <p>*Obor is a game for the whole class, played together on one big screen. Two teams <b class="word">multiply</b> their way to points while a hungry monster waits to gobble them up.</p>
  </article>
  <article class="card">
-  <h2 class="fun"><span class="badge" aria-hidden="true">=</span>Practice that feels like a game</h2>
+  <h2 class="fun"><img class="pose" src="obor-cheer.svg" alt="">Practice that feels like a game</h2>
   <p>Times tables stick through lots and lots of practice. With Obor in the room, every <b class="word">product</b> counts. The whole class watches, <b class="word">skip counts</b> along and cheers when a team gets it right.</p>
  </article>
  <article class="card">
-  <h2 class="fun"><span class="badge" aria-hidden="true">?</span>A little nerve</h2>
+  <h2 class="fun"><img class="pose" src="obor-think.svg" alt="">A little nerve</h2>
   <p>The math is only half of it. The other half is knowing when to stop. Bank your points or push your luck? Teams talk it over and make the call together. Sometimes it pays off. Sometimes Obor shows up.</p>
  </article>
  <article class="card">
-  <h2 class="fun"><span class="badge" aria-hidden="true">✓</span>Safe to get it wrong</h2>
+  <h2 class="fun"><img class="pose" src="obor-grumpy.svg" alt="">Safe to get it wrong</h2>
   <p>A wrong answer costs a little, never everything. Mistakes are part of learning, and Obor knows it. Even monsters had to learn their <b class="word">times tables</b> once.</p>
  </article>
 </section>
@@ -133,7 +136,7 @@ a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
 </section>
 
 <section class="card name">
- <div class="big fun" aria-hidden="true"><span class="star">*</span>Obor</div>
+ <div class="namePose"><img src="obor-chomp.svg" alt="Obor chomping a point"><div class="big fun" aria-hidden="true"><span class="star">*</span>Obor</div></div>
  <div>
   <h2 class="fun">Where the name comes from</h2>
   <p>“Obor” is the Slovak word for a giant or ogre. The star is the sign computers use for “times,” so *Obor means the multiplication monster.</p>
