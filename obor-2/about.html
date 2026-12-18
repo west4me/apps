@@ -29,11 +29,13 @@ body{margin:0;background:var(--sky);color:var(--ink);font:500 clamp(17px,1.4vw,2
 @keyframes floaty{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-34px) rotate(12deg)}}
 
 main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:clamp(14px,3vw,40px) clamp(14px,3vw,32px) 48px}
-#back{display:inline-flex;align-items:center;gap:8px;padding:.45em 1.1em;background:var(--mid);color:var(--cream);border-radius:999px;box-shadow:0 4px 0 var(--deep);text-decoration:none;font-weight:600;transition:transform .12s}
-#back:hover{transform:translateY(-2px) rotate(-1deg);background:var(--teal)}
+#back{position:absolute;top:clamp(14px,3vw,36px);left:clamp(14px,3vw,32px);z-index:2;display:grid;place-items:center;width:clamp(48px,4.4vw,60px);height:clamp(48px,4.4vw,60px);border-radius:50%;background:var(--cream);color:var(--teal);box-shadow:0 5px 0 var(--deep);transform:rotate(-8deg);transition:transform .15s}
+#back svg{width:55%;height:55%}
+#back:hover{transform:rotate(0) scale(1.08)}
+#back:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
 
 /* hero */
-header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:8px}
+header{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-top:clamp(40px,4vw,8px)}
 .hero{display:flex;align-items:flex-end;justify-content:center;gap:6px;animation:sway 3.4s ease-in-out infinite}
 .hero img{height:clamp(130px,22vw,220px);filter:drop-shadow(0 8px 0 var(--mid))}
 .bubble{position:relative;align-self:flex-start;margin-top:14px;background:var(--cream);font-weight:700;font-size:clamp(17px,2vw,26px);line-height:1.15;padding:.55em .85em;border-radius:22px;box-shadow:0 6px 0 var(--deep);transform:rotate(-4deg);max-width:10em}
@@ -86,7 +88,7 @@ a:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
 <body>
 <div class="floaties" aria-hidden="true"><span>×</span><span>6</span><span>8</span><span>×</span><span>11</span><span>2</span><span>×</span><span>5</span></div>
 <main>
-<a id="back" href="./"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5l-7 7 7 7M3 12h18"/></svg>Back to the game</a>
+<a id="back" href="./" aria-label="Back to the game" title="Back to the game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16"/></svg></a>
 
 <header>
  <div class="hero"><div class="bubble">Hi! I’m Obor. I eat points.</div><img src="obor-body.svg" alt="Obor waving"></div>
