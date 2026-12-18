@@ -63,6 +63,10 @@ The traveler creator ("You" button) saves gender, address, body, outfit, skin, h
 preset in the visitor's browser (`timewalk-traveler`). Style presets live in `STYLES`, with a `west`
 and a `qing` look for each. The world map is baked into the page as an SVG path.
 
+## Get Centered
+
+`getcentered/` is an exact copy of the original game at `/getcentered/` (index.html, styles.css, script.js, favicon.svg). Drag the middle shape to center it between the other two; scores, average, high score and attempts are kept in the browser (localStorage).
+
 ## Deploys
 
 On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a signed webhook).

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Centered</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <div class="scoreContainer">
+            <div class="scoreItem" id="scoreDisplay">Score: 0</div>
+            <div class="scoreItem" id="scoreAverageDisplay">Average Score: 0</div>
+            <div class="scoreItem" id="highScoreDisplay">High Score: 0</div>
+            <div class="scoreItem attempts-wrapper">
+                <span id="attemptsDisplay">Attempts: 0</span>
+                <button id="resetAttemptsButton" class="icon-button" title="Reset Attempts">⟳</button>
+            </div>
+        </div>
+    </header>
+
+
+
+    <div class="container">
+        <div id="gameContainer" class="game-container">
+            <div id="leftShape" class="shape"></div>
+            <div id="centerShape" class="shape draggable"></div>
+            <div id="rightShape" class="shape"></div>
+        </div>
+        <button id="checkButton" disabled>Check Centering</button>
+    </div>
+    <footer>
+        <p>Can you center the middle shape between the others?</p>
+        <button id="newGameButton">New Game</button>
+    </footer>
+    <script src="script.js"></script>
+</body>
+
+</html>
