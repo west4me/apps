@@ -1617,7 +1617,7 @@ const steps=[
  ['#score0|#score1','Two teams','Your class splits into two teams. In this pretend game, it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points show up in its box.',{},'point'],
  ['#leftArrow&#rightArrow','Whose turn is it?','The green arrow points at the team that’s up. It points left, so the Foxes go first.',{},'point'],
  ['#factors','Pick a factor','At the start of a game, the class picks one number to practice the whole time. A number you multiply is called a <b class="word">factor</b>. In this pretend game, the factor is 3.',{},'think'],
- ['#draw','Draw a card','On your turn, you tap the cards to get the other factor. Good news: I’m not allowed to show up on the first draw of a turn!',chosen,'point'],
+ ['#draw .mysterycards&#draw strong','Draw a card','On your turn, you tap the cards to reveal the other factor. Each card hides a new number!',chosen,'point'],
  ['.mathline','Solve it!','The Foxes drew a 4. 3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
  ['#keys','Type the product','The answer is called the <b class="word">product</b>. You type it on these keys. Here, the Foxes typed 12.',answered,'point'],
  ['#check','Check it','When you’re ready, you tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'grumpy'],
@@ -1660,7 +1660,7 @@ function frameFor(sel,width,height,gap){
   const real=back&&back!==$('game');
   const b=real?back.getBoundingClientRect():{left:0,top:0,right:width,bottom:height};
   // A frame that spans several pieces stays snug so it doesn't reach their neighbors.
-  const pad=els.length>1?Math.min(gap,8):gap;
+  const pad=els.length>1?Math.round(gap*1.6):gap;
   left=Math.max(r.left-pad,b.left);right=Math.min(r.right+pad,b.right);
   top=Math.max(r.top-pad,b.top);bottom=Math.min(r.bottom+pad,b.bottom);
   if(els.length>1){
