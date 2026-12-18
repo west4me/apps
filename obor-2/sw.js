@@ -1,7 +1,7 @@
 // Obor 2.0 service worker: lets the installed game open and play offline.
 // Online, every file is fetched fresh from the server (so updates show up right away)
 // and the copy is saved; offline, the saved copy is used. Bump VERSION to clear old copies.
-const VERSION = 'obor2-v6';
+const VERSION = 'obor2-v7';
 const CORE = [
   './',
   'index.html',

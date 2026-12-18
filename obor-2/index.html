@@ -625,6 +625,92 @@ main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>foo
 @media (prefers-reduced-motion:reduce){
  .floaties span,h1.logo span,#setup .hero{animation:none}
 }
+/* ===== Fun tour (Dec 2026) ===== */
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#spotlight{box-shadow:0 0 0 150vmax #0b3a42d6,0 0 0 6px #fff5d5,0 0 26px 10px #fff5d5aa;border-radius:16px;transition:left .35s ease,top .35s ease,width .35s ease,height .35s ease;animation:glow 1.6s ease-in-out infinite}
+#spotlight.off{animation:none;box-shadow:0 0 0 150vmax #0b3a42d6}
+@keyframes glow{50%{box-shadow:0 0 0 150vmax #0b3a42d6,0 0 0 9px #fff5d5,0 0 40px 18px #fff5d5cc}}
+#tourPanel,#tourPanel.compact{width:min(96vw,920px);padding:0;background:none;border-radius:0;overflow:visible;display:flex;align-items:flex-end;gap:clamp(4px,1vw,14px);font-family:Fredoka,Lato,system-ui,sans-serif;color:#3d2323;transition:top .35s ease}
+#tourPanel.intro{width:min(96vw,1000px)}
+/* Obor the guide */
+.guideWrap{position:relative;flex:none;width:clamp(96px,19dvh,230px);align-self:flex-end;transform-origin:50% 100%}
+#tourPanel .guideWrap img.tourGuide{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 6px 0 #204c55)}
+#tourPanel.intro .guideWrap{width:clamp(130px,34dvh,360px)}
+#tourPanel.compact .guideWrap{width:clamp(70px,13dvh,140px)}
+.guideSay{position:absolute;left:50%;top:-4px;transform:translate(-50%,-100%) rotate(-8deg);font:400 clamp(18px,3dvh,34px)/1 "Luckiest Guy",sans-serif;letter-spacing:1px;color:#fff5d5;background:#367d89;padding:.3em .55em .15em;border-radius:14px;box-shadow:0 4px 0 #204c55;white-space:nowrap}
+.guideSay:empty{display:none}
+.mood-chomp .guideSay,.mood-boo .guideSay{background:#285c66;font-size:clamp(22px,3.8dvh,44px)}
+.guideWrap.go{animation:moodWave .7s ease-out both}
+.guideWrap.go.mood-point{animation:moodPoint 1.8s ease-in-out infinite}
+.guideWrap.go.mood-think{animation:moodThink 2.4s ease-in-out infinite}
+.guideWrap.go.mood-hungry{animation:moodHungry 1.1s ease-in-out infinite}
+.guideWrap.go.mood-grumpy{animation:moodGrumpy 1.6s ease-in-out infinite}
+.guideWrap.go.mood-boo{animation:moodBoo .9s cubic-bezier(.2,1.6,.4,1) both,moodShake .5s .9s ease-in-out 2}
+.guideWrap.go.mood-chomp{animation:moodChomp .5s ease-in-out 4}
+.guideWrap.go.mood-cheer{animation:moodCheer .9s ease-in-out infinite}
+.guideWrap.go .guideSay{animation:sayPop .45s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes moodWave{from{transform:translateY(40%) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes moodPoint{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg) translateY(-6px)}}
+@keyframes moodThink{0%,100%{transform:rotate(0)}30%{transform:rotate(4deg)}70%{transform:rotate(-3deg)}}
+@keyframes moodHungry{0%,100%{transform:scale(1)}50%{transform:scale(1.06,.94) translateY(3px)}}
+@keyframes moodGrumpy{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg) scale(.97)}}
+@keyframes moodBoo{0%{transform:scale(.3) translateY(30%);opacity:0}100%{transform:scale(1.12);opacity:1}}
+@keyframes moodShake{0%,100%{transform:scale(1.12) rotate(0)}25%{transform:scale(1.12) rotate(-6deg)}75%{transform:scale(1.12) rotate(6deg)}}
+@keyframes moodChomp{0%,100%{transform:scale(1)}40%{transform:scale(1.15,.85) translateY(6px)}70%{transform:scale(.95,1.08) translateY(-8px)}}
+@keyframes moodCheer{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-22px) rotate(-4deg)}60%{transform:translateY(-22px) rotate(4deg)}}
+@keyframes sayPop{from{transform:translate(-50%,-60%) scale(0) rotate(-8deg)}to{transform:translate(-50%,-100%) scale(1) rotate(-8deg)}}
+/* speech bubble */
+.tourBubble{position:relative;flex:1;min-width:0;background:#fff5d5;border-radius:26px;box-shadow:0 8px 0 #204c55;padding:clamp(14px,2.4dvh,30px) clamp(16px,2.4vw,34px) clamp(14px,2.2dvh,26px);margin-bottom:clamp(14px,4dvh,60px)}
+.tourBubble::before{content:"";position:absolute;left:-22px;bottom:clamp(20px,4dvh,44px);border:14px solid transparent;border-right:26px solid #fff5d5;border-left:0}
+#tourPanel .tourBar{display:flex;justify-content:flex-start;gap:6px;margin:0 44px 6px 0;color:inherit;font-size:inherit}
+#progress{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#progress i{width:12px;height:12px;border-radius:50%;background:#a4e1eb;transition:background .2s,transform .2s}
+#progress i.done{background:#50b3c9}
+#progress i.now{background:#285c66;transform:scale(1.35)}
+#tourPanel #stepTitle{font:400 clamp(26px,4.6dvh,54px)/1.05 "Luckiest Guy",Lato,sans-serif;letter-spacing:1px;color:#285c66;margin:.2em 0 .15em}
+#tourPanel #stepText{font-size:clamp(17px,2.9dvh,32px);line-height:1.3;margin:0 0 .6em;font-weight:500;color:#3d2323}
+#tourPanel #stepText em{font-style:normal;font-weight:700;color:#285c66}
+#tourPanel b.word{color:#285c66;font-weight:700;background:#e4f6f8;border-radius:8px;padding:0 .25em;white-space:nowrap}
+#tourPanel #groupsOfFour{height:clamp(56px,11dvh,120px);margin:0 0 .6em}
+#tourPanel .tourActions{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+#tourPanel #nextStep{font:400 clamp(22px,3.6dvh,40px)/1 "Luckiest Guy",Lato,sans-serif;letter-spacing:1px;min-height:0;padding:.45em 1.2em .3em;background:#285c66;color:#fff5d5;border:0;border-radius:16px;box-shadow:0 6px 0 #204c55;transition:transform .12s,box-shadow .12s,background .12s}
+#tourPanel #nextStep:hover{background:#367d89;transform:translateY(-2px) rotate(-1deg)}
+#tourPanel #nextStep:active{transform:translateY(5px);box-shadow:0 1px 0 #204c55}
+#tourPanel #prevStep,#tourPanel #exitTour{display:grid;place-items:center;padding:0;min-height:0;border:0;border-radius:50%;cursor:pointer;transition:transform .15s}
+#tourPanel #prevStep{width:clamp(44px,6dvh,64px);height:clamp(44px,6dvh,64px);background:#e4f6f8;color:#285c66;box-shadow:0 5px 0 #a4e1eb}
+#tourPanel #prevStep svg{width:55%;height:55%}
+#tourPanel #prevStep:disabled{visibility:hidden}
+#tourPanel #prevStep:hover{transform:scale(1.08) rotate(-6deg)}
+#tourPanel #exitTour{position:absolute;top:clamp(10px,1.6dvh,18px);right:clamp(10px,1.6dvh,18px);width:clamp(36px,4.6dvh,50px);height:clamp(36px,4.6dvh,50px);background:#367d89;color:#fff5d5;box-shadow:0 4px 0 #204c55;text-decoration:none}
+#tourPanel #exitTour svg{width:50%;height:50%}
+#tourPanel #exitTour:hover{transform:rotate(90deg)}
+#tourPanel button:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
+#tourPanel.intro #stepTitle{font-size:clamp(34px,7dvh,80px)}
+#tourPanel.intro #stepText{font-size:clamp(19px,3.4dvh,38px)}
+/* tight spaces */
+#tourPanel.compact .tourBubble{padding:10px 14px 10px;margin-bottom:8px;border-radius:18px}
+#tourPanel.compact #stepTitle{font-size:clamp(20px,3.4dvh,34px)}
+#tourPanel.compact #stepText{font-size:clamp(15px,2.3dvh,24px);margin-bottom:.4em}
+#tourPanel.compact #nextStep{font-size:clamp(18px,2.8dvh,28px)}
+#tourPanel.compact #prevStep{width:40px;height:40px}
+#tourPanel.compact #exitTour{width:34px;height:34px;top:8px;right:8px}
+#tourPanel.compact #progress i{width:9px;height:9px}
+#tourPanel.compact #groupsOfFour{height:48px}
+#tourPanel.compact .guideSay{font-size:16px}
+@media(max-width:560px){
+ #tourPanel,#tourPanel.compact{align-items:flex-end;gap:2px}
+ .guideWrap,#tourPanel.compact .guideWrap{width:clamp(64px,22vw,96px)}
+ #tourPanel.intro{flex-direction:column;align-items:center}
+ #tourPanel.intro .guideWrap{width:clamp(110px,40vw,170px)}
+ #tourPanel.intro .tourBubble::before{left:50%;top:-22px;bottom:auto;margin-left:-14px;border:14px solid transparent;border-bottom:24px solid #fff5d5;border-top:0}
+ .tourBubble::before{left:-16px;border-right-width:18px}
+ #tourPanel .tourBubble{margin-bottom:10px}
+ .guideSay,.mood-chomp .guideSay,.mood-boo .guideSay{left:0;font-size:15px;transform:translate(0,-100%) rotate(-8deg)}
+ .guideWrap.go .guideSay{animation:sayPopL .45s cubic-bezier(.2,1.8,.4,1) both}
+ #tourPanel.intro .guideSay{left:50%}
+}
+@keyframes sayPopL{from{transform:translate(0,-60%) scale(0) rotate(-8deg)}to{transform:translate(0,-100%) scale(1) rotate(-8deg)}}
+@media(prefers-reduced-motion:reduce){.guideWrap.go,.guideWrap.go .guideSay,#spotlight{animation:none!important}}
 </style></head><body><div class="floaties" aria-hidden="true"><span>×</span><span>7</span><span>3</span><span>×</span><span>12</span><span>9</span><span>×</span><span>4</span><span>6</span><span>×</span><span>8</span><span>5</span></div><main><header><h1 class="logo" aria-label="Obor"><span class="star" aria-hidden="true">*</span><span aria-hidden="true">O</span><span aria-hidden="true">b</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span></h1><div class="actions"><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><div class="hero"><div class="bubble">Can you outsmart me?</div><img class="mascot" src="obor-body.svg" alt="Obor waving"></div><div class="tagline">A game of multiplication &amp; nerve</div><form id="setupForm"><div class="teams"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><span class="vs" aria-hidden="true">vs</span><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label></div><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -734,26 +820,30 @@ main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>foo
 <dialog id="walkthrough" aria-labelledby="stepTitle" aria-describedby="stepText">
  <div id="spotlight" aria-hidden="true"></div>
  <section id="tourPanel">
-  <div class="tourBar"><img class="tourGuide" src="obor-body.svg" alt=""><span id="progress"></span><button id="exitTour">Exit tour</button></div>
-  <div aria-live="polite" aria-atomic="true">
-   <h2 id="stepTitle"></h2><p id="stepText"></p>
-   <svg id="groupsOfFour" hidden viewBox="0 0 320 78" role="img" aria-label="Three groups of four dots. Four plus four plus four.">
-    <defs>
-     <g id="fourDots">
-      <rect x="2" y="2" width="74" height="74" rx="12" fill="#285c66" stroke="#9adce7" stroke-width="2"/>
-      <g fill="#ffe3a1">
-       <circle cx="24" cy="24" r="9"/><circle cx="54" cy="24" r="9"/>
-       <circle cx="24" cy="54" r="9"/><circle cx="54" cy="54" r="9"/>
+  <div class="guideWrap" id="guideWrap" aria-hidden="true"><span class="guideSay" id="guideSay"></span><img class="tourGuide" src="obor-body.svg" alt=""></div>
+  <div class="tourBubble">
+   <button id="exitTour" aria-label="Exit tour" title="Exit tour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>
+   <div class="tourBar"><span id="progress" aria-hidden="true"></span><span class="visually-hidden" id="progressText"></span></div>
+   <div aria-live="polite" aria-atomic="true">
+    <h2 id="stepTitle"></h2><p id="stepText"></p>
+    <svg id="groupsOfFour" hidden viewBox="0 0 320 78" role="img" aria-label="Three groups of four dots. Four plus four plus four makes twelve.">
+     <defs>
+      <g id="fourDots">
+       <rect x="2" y="2" width="74" height="74" rx="16" fill="#e4f6f8" stroke="#367d89" stroke-width="4"/>
+       <g fill="#285c66">
+        <circle cx="24" cy="24" r="9"/><circle cx="54" cy="24" r="9"/>
+        <circle cx="24" cy="54" r="9"/><circle cx="54" cy="54" r="9"/>
+       </g>
       </g>
-     </g>
-    </defs>
-    <use href="#fourDots"/><use href="#fourDots" x="121"/><use href="#fourDots" x="242"/>
-    <path d="M90 39h19m-9.5-9.5v19M211 39h19m-9.5-9.5v19" stroke="white" stroke-width="4" stroke-linecap="round"/>
-   </svg>
-  </div>
-  <div class="dialogActions">
-   <button id="prevStep">Back</button>
-   <button class="goldAction" id="nextStep">Next</button>
+     </defs>
+     <use href="#fourDots"/><use href="#fourDots" x="121"/><use href="#fourDots" x="242"/>
+     <path d="M90 39h19m-9.5-9.5v19M211 39h19m-9.5-9.5v19" stroke="#285c66" stroke-width="5" stroke-linecap="round"/>
+    </svg>
+   </div>
+   <div class="tourActions">
+    <button id="prevStep" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-7 7 7 7M4 12h16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="nextStep">Next</button>
+   </div>
   </div>
  </section>
 </dialog>
@@ -1500,28 +1590,47 @@ const example={names:['Foxes','Owls'],scores:[3,1],turn:0,pending:0,a:null,b:nul
 const chosen={a:3},problem={a:3,b:4},answered={...problem,answer:'12'};
 const earned={a:3,pending:1};
 const steps=[
- ['.scores','Two teams, one number','Follow the Foxes and Owls through a practice turn. Your own game stays safe while you look around.',{}],
- ['.turnline','Whose turn is it?','The green arrow points to the team playing now. It points left, so the Foxes go first.',{}],
- ['#score0','Points you keep','The Foxes have saved 3 points. Those points are safe. The goal on this board is 10.',{}],
- ['#factors','Pick your number','Pick one number for the whole game. Let’s choose 3. Both teams will practice the threes.',{}],
- ['#equation','The first number stays','The 3 stays on the left for both teams. The question mark hides a new number each time.',chosen],
- ['#draw','Draw a card','Tap the cards to reveal the second number. The first draw of every turn is safe from Obor.',chosen],
- ['.mathline','Solve the problem','What is 3 × 4? Count the dots in three groups of four.',problem],
- ['#keys','Enter your answer','Tap 1 and then 2 to enter 12. Backspace removes one digit. Clear lets you start again.',answered],
- ['#check','Check your work','Tap Check answer when you’re ready. A wrong answer costs your turn points and passes play to the other team.',answered],
- ['.scores .score:nth-child(2)','Earn a turn point','3 × 4 = 12. Correct! The Foxes earn one turn point. It isn’t safe yet.',earned],
- ['#safe','Save your points','Choose Save to add the turn point to your team’s score. The Foxes would have 4 safe points and the Owls would play next.',earned],
- ['#again','Risk another draw','Choose One more and follow the light. It could land on a number or Obor. A wrong answer also costs your turn points.',earned],
- ['.identity','Watch out for Obor','If Obor appears, he eats your turn points and the other team plays next. Your saved points are safe.',earned],
- ['#score1','Switch teams','Obor ate the Foxes’ turn point. Now the Owls draw a new number. They still practice the threes.',{a:3,turn:1,monster:true}],
- ['.goalLabel','Win the game','Save enough points to reach the goal. With No limit, the teacher decides when to stop. Finish to leave practice.',{a:3,turn:1}]
+ [null,'Hi! I’m Obor!','I’m a monster who loves multiplication… and <em>eating points</em>. Let me show you how to beat me. It only takes a minute!',{},'wave'],
+ ['.scores','Two teams','Your class splits into two teams. Today it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points show up here.',{},'point'],
+ ['.turnline','Whose turn is it?','The green arrow points at the team that’s up. It points left, so the Foxes go first.',{},'point'],
+ ['#factors','Pick a factor','Pick one number to practice for the whole game. A number you multiply is called a <b class="word">factor</b>. Let’s pick 3!',{},'think'],
+ ['#draw','Draw a card','Tap the cards to get the other factor. Good news: I’m not allowed to show up on your first draw!',chosen,'point'],
+ ['.mathline','Solve it!','3 × 4 means 3 <b class="word">equal groups</b> of 4. Count them up!',problem,'think'],
+ ['#keys','Type the product','The answer is called the <b class="word">product</b>. Tap 1, then 2 to make 12.',answered,'point'],
+ ['#check','Check it','Tap <b class="word">Check answer</b>. A wrong answer loses your turn points, so take your time!',answered,'point'],
+ ['.scores .score:nth-child(2)','Turn points','Correct! The Foxes earn 1 <b class="word">turn point</b>. But it isn’t safe yet… and I’m getting hungry.',earned,'hungry'],
+ ['#safe','Save it','Tap <b class="word">Save</b> to put your turn points in your team’s score. Saved points are safe from me forever. Then the other team goes.',earned,'grumpy'],
+ ['#again','One more?','Feeling brave? Tap <b class="word">One more</b> to draw again and earn another point. But watch out… I might pop out and gobble <em>all</em> your turn points!',earned,'boo'],
+ ['#score1','Chomp!','I ate the Foxes’ turn point. Yum! Now the Owls take a turn. Same factor, new problems.',{a:3,turn:1,monster:true},'chomp'],
+ ['.goalLabel','Win the game!','The first team to reach the goal wins. With No limit, your teacher says when to stop. Ready to beat me?',{a:3,turn:1},'cheer']
 ];
+const moodSay={hungry:'Yum?',grumpy:'Hmph.',boo:'Boo!',chomp:'CHOMP!',cheer:'Go!'};
 let stepIndex=0;
+// Size check that ignores Obor's mood animations (transforms would inflate scrollHeight).
+function tourTooTall(panel){
+ const bubble=panel.querySelector('.tourBubble'),wrap=$('guideWrap');
+ const room=parseFloat(panel.style.maxHeight)||panel.clientHeight;
+ const stacked=getComputedStyle(panel).flexDirection==='column';
+ const b=bubble.offsetHeight+parseFloat(getComputedStyle(bubble).marginBottom||0);
+ const need=stacked?b+wrap.offsetHeight:Math.max(b,wrap.offsetHeight);
+ return need>room;
+}
 function positionStep(){
  if(!guide.open)return;
- const target=$('game').querySelector(steps[stepIndex][0]);
- const r=target.getBoundingClientRect(),panel=$('tourPanel');
+ const sel=steps[stepIndex][0],panel=$('tourPanel');
  const height=guide.clientHeight,width=guide.clientWidth;
+ panel.classList.remove('compact');
+ if(!sel){
+  Object.assign($('spotlight').style,{left:width/2+'px',top:height/2+'px',width:'0px',height:'0px'});
+  $('spotlight').classList.add('off');
+  panel.classList.add('intro');
+  panel.style.maxHeight=(height-16)+'px';panel.style.top=height/2+'px';
+  if(tourTooTall(panel))panel.classList.add('compact');
+  return;
+ }
+ $('spotlight').classList.remove('off');panel.classList.remove('intro');
+ const target=$('game').querySelector(sel);
+ const r=target.getBoundingClientRect();
  const gap=height<500?6:Math.min(16,Math.max(9,height*.015));
  const left=Math.max(3,r.left-gap),right=Math.min(width-3,r.right+gap);
  // Keep the frame clear of the neighboring prompts on the equation strip.
@@ -1535,20 +1644,25 @@ function positionStep(){
  panel.style.maxHeight=available+'px';
  panel.style.top=(above?space/2:bottom+space/2)+'px';
  panel.classList.remove('compact');
- if(panel.scrollHeight>panel.clientHeight)panel.classList.add('compact');
+ if(tourTooTall(panel))panel.classList.add('compact');
 }
 function showStep(index){
  if(index<0)return;
  if(index>=steps.length){guide.close();return}
  stepIndex=index;
- const [,title,body,state]=steps[index];
+ const [,title,body,state,mood]=steps[index];
  renderBoard({...example,...state},state===earned?problem:null);
- $('progress').textContent='Practice · '+(index+1)+' of '+steps.length;
+ $('progress').innerHTML=steps.map((_,i)=>'<i class="'+(i<index?'done':i===index?'now':'')+'"></i>').join('');
+ $('progressText').textContent='Step '+(index+1)+' of '+steps.length;
  $('stepTitle').textContent=title;
- $('stepText').textContent=body;
+ $('stepText').innerHTML=body;
  $('groupsOfFour').toggleAttribute('hidden',steps[index][0]!=='.mathline');
  $('prevStep').disabled=index===0;
- $('nextStep').textContent=index===steps.length-1?'Finish':'Next';
+ $('nextStep').textContent=index===steps.length-1?'Let’s play!':'Next';
+ const wrap=$('guideWrap');wrap.className='guideWrap mood-'+mood;
+ $('guideSay').textContent=moodSay[mood]||'';
+ // restart the mood animation so it plays on every step
+ void wrap.offsetWidth;wrap.classList.add('go');
  $('tourPanel').scrollTop=0;
  positionStep();
  // The reveal controls move briefly as a new example appears.
