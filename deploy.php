@@ -15,7 +15,7 @@ const LOG_FILE    = 'deploy.log';            // in the home folder; rewritten on
 
 // Retired apps: these folders (inside apps/) are deleted from the server on every deploy,
 // because a deploy only adds files. Code for each is kept on an archive/<name> branch.
-const RETIRED_PATHS = ['subaru-finder'];
+const RETIRED_PATHS = ['subaru-finder', 'deployment-test', 'obor-chalkboard'];
 // Files in the hosting account's home folder that belonged to retired apps.
 const RETIRED_HOME_FILES = ['marketcheck-key.txt', '.marketcheck-key'];
 
