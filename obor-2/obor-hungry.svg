@@ -14,7 +14,7 @@
  <path fill="#3d2323" d="M355 567Q172 747 96 619Q72 783 343 755Z"/>
 </g><g fill="#3d2323"><path d="M251 662L243 777Q158 786 164 845Q178 881 383 858L411 672Z"/><path d="M603 662L618 777Q704 784 701 844Q675 879 483 859L450 666Z"/></g><g fill="#3d2323"><path d="M276 390Q135 422 128 604Q122 697 210 669Q252 651 245 578L301 515Z"/><g transform="translate(860 0) scale(-1 1)"><path d="M276 390Q135 422 128 604Q122 697 210 669Q252 651 245 578L301 515Z"/><path fill="#d6d6b6" d="M138 654l3 38 23-26 11 34 16-34"/></g></g><path fill="#d6d6b6" d="M138 654l3 38 23-26 11 34 16-34"/><g class="torso"><path fill="#4c2828" d="M273 343L581 328Q705 536 616 741Q433 822 230 735Q170 541 273 343Z"/>
 <path fill="#713d35" d="M281 451Q432 412 576 448Q632 537 580 702Q435 760 281 702Q227 552 281 451Z"/>
-<path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/></g><path fill="#d6d6b6" d="M192 857l26-34 12 40 24-35 12 38"/><path fill="#d6d6b6" d="M592 865l17-38 20 35 19-42 17 36"/><g class="bob"><g class="head"><g transform="translate(35 16)"><path fill="#1f0f0f" d="M150 220Q390 160 640 220L640 300Q390 330 150 300Z"/><g>
+<path fill="none" stroke="#e4a62d" stroke-width="35" stroke-linecap="round" d="M371 526L488 641M486 526L371 640"/></g><path fill="#d6d6b6" d="M192 857l26-34 12 40 24-35 12 38"/><path fill="#d6d6b6" d="M592 865l17-38 20 35 19-42 17 36"/><g class="bob"><g class="head"><g transform="translate(35 16)"><path fill="#3D2323" d="M138 203H628L640 300H128Z"/><path fill="#5a2a2c" d="M178 300L168 237Q166 211 196 209H586Q616 211 614 237L604 300Z"/><ellipse fill="#2a1414" cx="390" cy="263.0" rx="150" ry="33.6"/><g>
 	<path class="obor-head-bottom" fill="#4C2828" d="M169.4,423.6c0,0,242.4,45.9,430.3,0c9.6-1.1,79-132.4,75.8-144.2c-3.2-11.7-541.4-6.4-564.9,0
 		C87.2,285.8,169.4,423.6,169.4,423.6z"/>
 </g><g>
@@ -30,7 +30,20 @@
 	<polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 	"/>
 	<polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 	"/>
 	<polygon class="obor-head-teeth" fill="#D6D6B6" points="633.7,283.7 658.6,253.5 658.6,291.7 	"/>
-</g><path class="tongue" fill="#c4606a" d="M330 282Q390 268 450 282Q462 330 430 352Q390 372 360 340Q330 316 330 282Z"/><path d="M390 290v40" stroke="#9a4049" stroke-width="8" stroke-linecap="round"/><g class="top" transform="translate(0 -80)"><g>
+</g><path class="tongue" fill="#c4606a" d="M330 282Q390 268 450 282Q462 330 430 352Q390 372 360 340Q330 316 330 282Z"/><path d="M390 290v40" stroke="#9a4049" stroke-width="8" stroke-linecap="round"/><g class="top" transform="translate(0 -80)"><g transform="matrix(1 0 0 -1 0 567)"><g>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="146.3,291.7 160.6,253.5 173.3,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="198.8,291.7 173.3,248.7 214.7,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="214.7,283.7 222.6,248.7 241.7,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="256,283.7 256,253.5 267.2,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="291,283.7 319.7,248.7 337.2,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="367.4,283.7 393.3,253.5 380.4,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="402.4,283.7 416.7,237.6 424.7,283.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="467.7,283.7 451.7,248.7 494.7,283.7 	"/>
+	<path class="obor-head-teeth" fill="#D6D6B6" d="M523.3,291.7l12.7-43c0,0,41.4,43,14.3,43C523.3,291.7,523.3,291.7,523.3,291.7z"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="575.8,283.7 587,253.5 587,291.7 	"/>
+	<polygon class="obor-head-teeth" fill="#D6D6B6" points="614,283.7 607.7,260.6 626.4,283.7 	"/>
+	
+</g></g><g>
 	<path class="obor-head-horn" fill="#D6D6B6" d="M141.8,140.4c0,0-149.7-43.6-136.9-135.4c0,1.1,0.3,60.8,149.1,84.3C152.1,93.2,141.8,140.4,141.8,140.4z"
 		/>
 	<path class="obor-head-horn" fill="#D6D6B6" d="M645.9,135.4c0,0,149.7-43.6,136.9-135.4c0,1.1-0.3,60.8-149.1,84.3C635.7,88.2,645.9,135.4,645.9,135.4z"
