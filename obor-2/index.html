@@ -1591,7 +1591,7 @@ const chosen={a:3},problem={a:3,b:4},answered={...problem,answer:'12'};
 const earned={a:3,pending:1};
 const steps=[
  [null,'Hi! I’m Obor!','I’m a monster who loves multiplication… and <em>eating points</em>. Let me show you how to beat me. It only takes a minute!',{},'wave'],
- ['.scores','Two teams','Your class splits into two teams. Today it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points show up here.',{},'point'],
+ ['.scores','Two teams','Your class splits into two teams. Today it’s the <b class="word">Foxes</b> vs. the <b class="word">Owls</b>. Each team’s saved points are on the sides. The middle shows <b class="word">turn points</b>. More on those soon!',{},'point'],
  ['.turnline','Whose turn is it?','The green arrow points at the team that’s up. It points left, so the Foxes go first.',{},'point'],
  ['#factors','Pick a factor','Pick one number to practice for the whole game. A number you multiply is called a <b class="word">factor</b>. Let’s pick 3!',{},'think'],
  ['#draw','Draw a card','Tap the cards to get the other factor. Good news: I’m not allowed to show up on your first draw!',chosen,'point'],
@@ -1632,11 +1632,24 @@ function positionStep(){
  const target=$('game').querySelector(sel);
  const r=target.getBoundingClientRect();
  const gap=height<500?6:Math.min(16,Math.max(9,height*.015));
- const left=Math.max(3,r.left-gap),right=Math.min(width-3,r.right+gap);
- // Keep the frame clear of the neighboring prompts on the equation strip.
- const vertical=target.closest('.mathline')?5:gap;
- const top=Math.max(2,r.top-vertical),bottom=Math.min(height-2,r.bottom+vertical);
- Object.assign($('spotlight').style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px'});
+ // The opening must never show page background around the thing it points at.
+ // A target with its own background is framed exactly, with its own rounding.
+ // A see-through target gets some breathing room, but only inside the panel behind it.
+ const painted=el=>{const cs=getComputedStyle(el);return cs.backgroundColor!=='rgba(0, 0, 0, 0)'||cs.backgroundImage!=='none'};
+ let left,right,top,bottom,radius;
+ if(painted(target)){
+  ({left,right,top,bottom}=r);radius=getComputedStyle(target).borderRadius;
+ }else{
+  let back=target.parentElement;
+  while(back&&back!==$('game')&&!painted(back))back=back.parentElement;
+  const b=back&&back!==$('game')?back.getBoundingClientRect():{left:0,top:0,right:width,bottom:height};
+  left=Math.max(r.left-gap,b.left);right=Math.min(r.right+gap,b.right);
+  top=Math.max(r.top-gap,b.top);bottom=Math.min(r.bottom+gap,b.bottom);
+  const touches=left===b.left||right===b.right||top===b.top||bottom===b.bottom;
+  radius=touches&&back&&back!==$('game')?getComputedStyle(back).borderRadius:'14px';
+ }
+ left=Math.max(3,left);right=Math.min(width-3,right);top=Math.max(2,top);bottom=Math.min(height-2,bottom);
+ Object.assign($('spotlight').style,{left:left+'px',top:top+'px',width:(right-left)+'px',height:(bottom-top)+'px',borderRadius:radius});
  // Center the explanation in the larger clear area, outside the gold frame.
  const above=top>height-bottom;
  const space=above?top:height-bottom;
