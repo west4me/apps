@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (drag.type === 'tilt') {
             const f = scene.frames[0];
             const now = performance.now();
-            const next = clampAngle(drag.startAngle + (p.x - drag.startX) * 0.05);
+            const next = clampAngle(drag.startAngle - (p.x - drag.startX) * 0.05);
             const dt = Math.max(1, now - drag.lastT);
             drag.v = 0.7 * drag.v + 0.3 * ((next - f.angle) / dt) * 16;
             drag.lastT = now;
