@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>On the Level</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header>
+        <h1>On the Level</h1>
+        <div class="modes" role="group" aria-label="Game mode">
+            <button id="modeSingle" class="mode" aria-pressed="true">One frame</button>
+            <button id="modeGallery" class="mode" aria-pressed="false">Gallery wall</button>
+        </div>
+    </header>
+
+    <div class="stats">
+        <div class="stat"><span class="label">Score</span><span id="scoreDisplay">0</span></div>
+        <div class="stat"><span class="label">Average</span><span id="averageDisplay">0</span></div>
+        <div class="stat"><span class="label">High score</span><span id="highDisplay">0</span></div>
+        <div class="stat"><span class="label">Attempts</span>
+            <span><span id="attemptsDisplay">0</span>
+                <button id="resetStats" class="icon-button" title="Reset stats for this mode" aria-label="Reset stats for this mode">⟳</button></span>
+        </div>
+    </div>
+
+    <main>
+        <div class="room-card">
+            <div id="roomLabel" class="room-label">Room 1 · Easy</div>
+            <svg id="room" viewBox="0 0 800 460" role="img" aria-label="A wall with a picture frame hanging on it"></svg>
+        </div>
+        <p id="hint" class="hint"></p>
+        <div class="controls">
+            <button id="tiltLeft" class="nudge" aria-label="Tilt counterclockwise a little">⟲</button>
+            <button id="checkButton" class="primary">Check level</button>
+            <button id="tiltRight" class="nudge" aria-label="Tilt clockwise a little">⟳</button>
+        </div>
+        <p id="result" class="result" aria-live="polite" aria-atomic="true"></p>
+    </main>
+
+    <footer>
+        <a href="../">More apps</a>
+        <button id="restartButton" class="link-button">Start over at Room 1</button>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
