@@ -369,9 +369,6 @@ document.addEventListener('DOMContentLoaded', function () {
         applyTransforms();
     }
 
-    document.getElementById('tiltLeft').addEventListener('click', function () { nudge(-0.2); });
-    document.getElementById('tiltRight').addEventListener('click', function () { nudge(0.2); });
-
     document.addEventListener('keydown', function (event) {
         if (event.target.closest && event.target.closest('button') && (event.key === 'Enter' || event.key === ' ')) return;
         const big = event.shiftKey ? 1 : 0.2;

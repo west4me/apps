@@ -192,17 +192,6 @@ main {
   margin-top: 0.5rem;
 }
 
-.nudge {
-  background: #fff;
-  color: #333;
-  font-size: 1.3rem;
-  padding: 6px 14px;
-}
-
-.nudge:hover {
-  background: #f0f0f0;
-}
-
 .primary {
   min-width: 10rem;
 }
