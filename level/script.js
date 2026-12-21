@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', function () {
         { sky: '#e7e1f2', land: '#6c6a9e', far: '#9a98c4', sun: '#f4b6a8' }
     ];
     const HINTS = {
-        single: 'Drag left or right anywhere on the wall to tilt the frame. Let go gently. A fast flick makes it swing and settle somewhere else.',
-        gallery: 'Drag a frame to move it, and use its ↻ handle to tilt it. Level all three, line up their tops, and space them evenly.'
+        single: 'Drag left or right on the wall to tilt the frame, or use the arrow keys. Let go gently: a fast flick makes it swing.',
+        gallery: 'Drag a frame to move it and its ↻ handle to tilt it. Level all three, line up their tops, and space them evenly.'
     };
 
     // ---------- storage (prefixed so it never collides with Get Centered on the same site) ----------
@@ -117,6 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
         selected = 0;
         drag = null;
         result.innerHTML = '';
+        result.classList.remove('is-error');
         hint.textContent = HINTS[mode];
         checkButton.textContent = 'Check level';
         render();
@@ -387,7 +388,8 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
         if (!moved) {
-            result.textContent = 'Move the frame first.';
+            result.textContent = 'Nothing to check yet. Drag the wall to tilt the frame, then check again.';
+            result.classList.add('is-error');
             return;
         }
         stopAnimation();
@@ -397,6 +399,7 @@ document.addEventListener('DOMContentLoaded', function () {
             f.vel = 0;
         }
         phase = 'reveal';
+        result.classList.remove('is-error');
         applyTransforms();
 
         const score = mode === 'single' ? scoreSingle() : scoreGallery();
