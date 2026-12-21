@@ -8,7 +8,7 @@ const results=[];
 try {
 for(const [device,viewport] of Object.entries({desktop:{width:1920,height:1080},mobile:{width:390,height:844}})){
  const context=await browser.newContext({viewport});
- for(const path of ['', 'como-eats/', 'timewalk/', 'obor-2/']){
+ for(const path of ['', 'como-eats/', 'timewalk/', 'obor-2/', 'ridgeback/']){
  const page=await context.newPage();const errors=[];const name=device+'-'+(path.replace('/','')||'apps');
  page.on('pageerror',e=>errors.push(e.message));
  try{

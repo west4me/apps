@@ -101,6 +101,9 @@
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .lung{transform:scale(1);transition-duration:3.2s}
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .word{opacity:1;transition-duration:1.4s}
 
+  /* Ridgeback MX: bike launches off the ramp */
+  .e-moto .bike{transform:translate(84px,140px) rotate(0)}
+  :is(.card:hover,.card:focus-visible,.card.live) .e-moto .bike{transform:translate(238px,96px) rotate(-14deg)}
   @media (prefers-reduced-motion:reduce){
     *,.art *{transition:none!important;animation:none!important}
     .card:hover,.card:focus-visible{transform:none}
@@ -128,6 +131,35 @@
   <p id="status" class="sr" aria-live="polite" style="position:absolute;left:-9999px"></p>
 
   <ul class="grid" id="tools">
+
+    <li data-kind="game">
+      <a class="card" href="ridgeback/">
+        <div class="art" style="background:#ef9f5a">
+          <svg class="e-moto" viewBox="0 0 320 180" aria-hidden="true">
+            <circle cx="248" cy="58" r="20" fill="#fde3ad"/>
+            <path d="M0 96 H40 L52 80 H120 L130 92 H200 L214 74 H280 L292 90 H320 V180 H0Z" fill="#c0606a"/>
+            <path d="M0 118 C60 108 120 122 180 114 S280 108 320 116 V180 H0Z" fill="#86405e"/>
+            <path d="M0 140 H110 L170 112 L170 140 H320 V180 H0Z" fill="#c8683a"/>
+            <path d="M0 160 H320 V180 H0Z" fill="#7e3519"/>
+            <g stroke="#e58f5d" stroke-width="2" stroke-dasharray="10 12"><path d="M0 150 H320"/></g>
+            <g class="bike">
+              <circle cx="-14" cy="-9" r="9" fill="#1d1320"/><circle cx="14" cy="-9" r="9" fill="#1d1320"/>
+              <path d="M-20 -20 L-4 -22 L9 -27 L12 -23 L3 -16 L-9 -15 Z" fill="#19c2b0"/>
+              <path d="M-6 -26 L0 -38" stroke="#19c2b0" stroke-width="7" stroke-linecap="round"/>
+              <path d="M0 -36 L7 -31" stroke="#19c2b0" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="3" cy="-44" r="6.5" fill="#f6ede4"/>
+              <rect x="5" y="-46" width="5" height="3.5" fill="#1d1320"/>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="new">New</span> Game · Racing</div>
+          <h2>Ridgeback MX</h2>
+          <p>Side-scrolling motocross. Switch lanes, hit the jumps, keep the engine from overheating and race three rivals, then build your own tracks.</p>
+          <div class="go">Play <span aria-hidden="true">→</span></div>
+        </div>
+      </a>
+    </li>
 
     <li data-kind="tool">
       <a class="card" href="como-eats/">
