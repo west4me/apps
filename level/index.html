@@ -10,40 +10,54 @@
 </head>
 
 <body>
-    <header>
-        <h1>On the Level</h1>
-        <div class="modes" role="group" aria-label="Game mode">
-            <button id="modeSingle" class="mode" aria-pressed="true">One frame</button>
-            <button id="modeGallery" class="mode" aria-pressed="false">Gallery wall</button>
-        </div>
-    </header>
+    <div class="page">
+        <header class="topbar">
+            <h1>On the Level</h1>
+            <div class="modes" role="group" aria-label="Game mode">
+                <button id="modeSingle" class="mode" aria-pressed="true">One frame</button>
+                <button id="modeGallery" class="mode" aria-pressed="false">Gallery wall</button>
+            </div>
+        </header>
 
-    <div class="stats">
-        <div class="stat"><span class="label">Score</span><span id="scoreDisplay">0</span></div>
-        <div class="stat"><span class="label">Average</span><span id="averageDisplay">0</span></div>
-        <div class="stat"><span class="label">High score</span><span id="highDisplay">0</span></div>
-        <div class="stat"><span class="label">Attempts</span>
-            <span><span id="attemptsDisplay">0</span>
-                <button id="resetStats" class="icon-button" title="Reset stats for this mode" aria-label="Reset stats for this mode">⟳</button></span>
-        </div>
-    </div>
+        <section class="stats" aria-label="Your stats for this mode">
+            <dl>
+                <div class="stat stat-main">
+                    <dt>Score</dt>
+                    <dd id="scoreDisplay">0</dd>
+                </div>
+                <div class="stat">
+                    <dt>Average</dt>
+                    <dd id="averageDisplay">0</dd>
+                </div>
+                <div class="stat">
+                    <dt>High score</dt>
+                    <dd id="highDisplay">0</dd>
+                </div>
+                <div class="stat">
+                    <dt>Attempts</dt>
+                    <dd id="attemptsDisplay">0</dd>
+                </div>
+            </dl>
+            <button id="resetStats" class="quiet-button">Reset stats</button>
+        </section>
 
-    <main>
-        <div class="room-card">
-            <div id="roomLabel" class="room-label">Room 1 · Easy</div>
+        <main>
+            <div class="room-head">
+                <p id="roomLabel" class="room-label">Room 1 · Easy</p>
+                <p id="hint" class="hint"></p>
+            </div>
             <svg id="room" viewBox="0 0 800 460" role="img" aria-label="A wall with a picture frame hanging on it"></svg>
-        </div>
-        <p id="hint" class="hint"></p>
-        <div class="controls">
-            <button id="checkButton" class="primary">Check level</button>
-        </div>
-        <p id="result" class="result" aria-live="polite" aria-atomic="true"></p>
-    </main>
+            <div class="actions">
+                <button id="checkButton" class="primary">Check level</button>
+                <p id="result" class="result" aria-live="polite" aria-atomic="true"></p>
+            </div>
+        </main>
 
-    <footer>
-        <a href="../">More apps</a>
-        <button id="restartButton" class="link-button">Start over at Room 1</button>
-    </footer>
+        <footer>
+            <a href="../">More apps</a>
+            <button id="restartButton" class="quiet-button">Start over at Room 1</button>
+        </footer>
+    </div>
 
     <script src="script.js"></script>
 </body>
