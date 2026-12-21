@@ -247,7 +247,7 @@ ul.tips li{margin-bottom:4px}
   <ul class="tips">
    <li>Land with the bike matching the ground. Flat ground wants it level, a downslope wants the nose down. Way off and you go down.</li>
    <li>Turbo is fast but heats the engine. At 100% it shuts off for three seconds. Ride over the teal cooler arrows to reset it.</li>
-   <li>Raised decks sit up on supports. Ride off the end of a drop-off fast and you fly.</li>
+   <li>Raised decks lift only the back two lanes. You can't switch between the deck and the ground lanes beside it, so pick your half before the ramp. Ride off the end of a drop-off fast and you fly.</li>
    <li>Mud slows you to a crawl. Hay bales knock you off unless you clear them in the air.</li>
    <li>Running into the back of a rider at speed ends badly. Landing on one ends badly for them.</li>
   </ul>
@@ -259,7 +259,7 @@ ul.tips li{margin-bottom:4px}
 {
 const $=i=>document.getElementById(i);
 const cv=$('cv');let cx=cv.getContext('2d');
-const L=80,LG=22,G=900,VH=360,BASE=205,START=4,MAXS=240,MINS=12,DECK=130;
+const L=80,LG=22,G=900,VH=360,BASE=205,START=4,MAXS=240,MINS=12,DECK=64;
 const TER={F:'Flat',K:'Kicker',L:'Launch',H:'Hill',T:'Tabletop',W:'Whoops',U:'Up ramp',N:'Down ramp',E:'Drop-off'};
 const LEN={F:1,K:2,L:3,H:4,T:4,W:2,U:3,N:3,E:1};
 const ITEM={m:'Mud',b:'Hay bale',c:'Cooler'};
@@ -345,16 +345,20 @@ function mkTrack(sl){
  for(let i=0;i<n;){const t=sl[i].t,k=LEN[t]||1;for(let j=0;j<k&&i+j<n;j++){ps[i+j]=i;bs[i+j]=b}b=endB(t,b);i+=k}
  const len=n*L,loc=x=>{let xm=x%len;if(xm<0)xm+=len;return[xm,Math.min(n-1,Math.floor(xm/L))]};
  return{tiles:sl,len,n,ps,bs,
-  h(x){const[xm,i]=loc(x),s=ps[i],t=sl[s].t;return prof(TER[t]?t:'F',(xm-s*L)/((LEN[t]||1)*L),bs[i])},
+  h(x,l=0){const[xm,i]=loc(x),s=ps[i],t=sl[s].t,u=(xm-s*L)/((LEN[t]||1)*L);
+   if(l>=1.5)return t==='U'||t==='N'||t==='E'?0:prof(TER[t]?t:'F',u,0);
+   return prof(TER[t]?t:'F',u,bs[i])},
   slot(x){return sl[loc(x)[1]]},
   deck(x){const[xm,i]=loc(x),s=ps[i],t=sl[s].t;if(bs[i]<=0)return false;if(t==='F')return true;return t==='E'&&(xm-s*L)/L<.35}};
 }
 let T=mkTrack(parse(PRESETS[0].code));
 const tileAt=x=>T.slot(x);
 const uOf=x=>(((x%L)+L)%L)/L;
-const gh=x=>T.h(x);
-const sb=x=>(gh(x)-gh(x-4))/4;
-const sf=x=>(gh(x+4)-gh(x))/4;
+/* Raised decks lift only the back half (lanes 0-1); lanes 2-3 stay on the ground in front. */
+const gh=(x,l=0)=>T.h(x,l);
+const sb=(x,l=0)=>(gh(x,l)-gh(x-4,l))/4;
+const sf=(x,l=0)=>(gh(x+4,l)-gh(x,l))/4;
+function canLane(b,t){const a=Math.round(b.lane);for(const d of[0,b.v*.25+24])if(Math.abs(gh(b.x+d,a)-gh(b.x+d,t))>8)return false;return true}
 function profilePts(sl,w,h,top){const tr=mkTrack(sl),pts=[];for(let i=0;i<sl.length;i++)for(let k=0;k<4;k++){const x=(i+k/4)*L;pts.push(((i+k/4)*w).toFixed(1)+','+(top+h-Math.min(180,tr.h(x))/180*h).toFixed(1))}pts.push((sl.length*w)+','+(top+h));return pts.join(' ')}
 
 /* ---------- riders ---------- */
@@ -362,10 +366,10 @@ let riders=[],P=null,parts=[],floats=[],state='menu',race={t:0,finishX:0,laps:1,
 function mkRider(o){return Object.assign({x:10,y:0,vy:0,v:0,lane:0,tl:0,pitch:0,air:false,crash:0,heat:0,hot:0,spin:0,pw:1,ai:false,fin:0,col:COLS[0],think:0,tb:-1,err:0,sk:.5,mud:false},o)}
 function floatText(s,b,col){if(floats.length<12)floats.push({s,x:b.x,l:b.lane,h:b.y+60,t:1.1,col:col||'#f6ede4'})}
 function puff(b,n,col){for(let i=0;i<n&&parts.length<320;i++)parts.push({x:b.x+(Math.random()-.5)*30,h:b.y+2,l:b.lane,vx:(Math.random()-.5)*120,vh:40+Math.random()*90,life:.6,max:.6,col:col||'#eab68c',s:2+Math.random()*3})}
-function crash(b){if(b.crash)return;b.crash=1.6;b.air=false;b.vy=0;b.y=gh(b.x);puff(b,14);if(b===P){floatText('Wipeout',b,'#ffb38a');sfx(1)}}
+function crash(b){if(b.crash)return;b.crash=1.6;b.air=false;b.vy=0;b.y=gh(b.x,b.lane);puff(b,14);if(b===P){floatText('Wipeout',b,'#ffb38a');sfx(1)}}
 function land(b,g){
  b.y=g;b.air=false;b.vy=0;
- const a=Math.atan(sf(b.x)),d=Math.abs(b.pitch-a);
+ const a=Math.atan(sf(b.x,b.lane)),d=Math.abs(b.pitch-a);
  puff(b,8);
  if(d>.75){crash(b);return}
  if(d>.35){b.v*=.55;if(b===P)floatText('Rough landing',b,'#ffb38a')}
@@ -373,8 +377,8 @@ function land(b,g){
  b.pitch=a;if(b===P)sfx(.45)}
 function step(b,dt,inp){
  if(b.crash>0){
-  b.crash-=dt;b.v=Math.max(0,b.v-500*dt);b.x+=b.v*dt;b.y=gh(b.x);
-  if(b.crash<=0){b.crash=0;b.y=gh(b.x);b.air=false;b.pitch=Math.atan(sb(b.x));b.v=0;b.lane=b.tl=Math.round(b.lane)}
+  b.crash-=dt;b.v=Math.max(0,b.v-500*dt);b.x+=b.v*dt;b.y=gh(b.x,b.lane);
+  if(b.crash<=0){b.crash=0;b.lane=b.tl=Math.round(b.lane);b.y=gh(b.x,b.lane);b.air=false;b.pitch=Math.atan(sb(b.x,b.lane));b.v=0}
   return}
  let gas=inp.gas,tur=inp.turbo;
  if(b.hot>0){b.hot-=dt;b.heat=Math.max(0,b.heat-33*dt);gas=tur=false;if(b.hot<=0){b.hot=0;b.heat=0}}
@@ -385,7 +389,7 @@ function step(b,dt,inp){
  const vmax=(tur?600:gas?430:0)*b.pw,px=b.x;
  b.spin+=b.v*dt/9;
  if(!b.air){
-  const s=sb(b.x);
+  const s=sb(b.x,b.lane);
   b.v-=G*Math.sin(Math.atan(s))*.35*dt;
   if(b.v<vmax)b.v=Math.min(vmax,b.v+(tur?460:300)*dt);else b.v=Math.max(vmax,b.v-(gas||tur?220:140)*dt);
   const l=Math.round(b.lane),tile=tileAt(b.x),u=uOf(b.x),hz=tile.it[l],onL=Math.abs(b.lane-l)<.4;
@@ -393,25 +397,25 @@ function step(b,dt,inp){
   if(b.mud&&b.v>170)b.v=Math.max(170,b.v-700*dt);
   if(hz==='c'&&u>FP.c[0]&&u<FP.c[1]&&onL&&b.heat>0){if(b===P&&b.heat>8)floatText('Cooled',b,'#8ff0e6');b.heat=0}
   if(b.v<0)b.v=0;
-  if(inp.up&&Math.abs(b.lane-b.tl)<.1)b.tl=Math.max(0,b.tl-1);
-  if(inp.down&&Math.abs(b.lane-b.tl)<.1)b.tl=Math.min(3,b.tl+1);
+  if(inp.up&&Math.abs(b.lane-b.tl)<.1&&b.tl>0&&canLane(b,b.tl-1))b.tl--;
+  if(inp.down&&Math.abs(b.lane-b.tl)<.1&&b.tl<3&&canLane(b,b.tl+1))b.tl++;
   const dl=b.tl-b.lane;b.lane+=Math.sign(dl)*Math.min(Math.abs(dl),6*dt);
-  const vy=b.v*s,nx=b.x+b.v*dt,g2=gh(nx),bal=b.y+vy*dt-.5*G*dt*dt;
+  const vy=b.v*s,nx=b.x+b.v*dt,g2=gh(nx,b.lane),bal=b.y+vy*dt-.5*G*dt*dt;
   b.x=nx;
   if(bal>g2+1.5&&b.v>0){b.air=true;b.mud=false;b.vy=vy-G*dt;b.y=bal;b.err=b.ai?(Math.random()-.5)*.5*(1-b.sk):0}
-  else{b.y=g2;const tp=Math.atan(sb(nx))+(inp.left?.35:0);b.pitch+=(tp-b.pitch)*Math.min(1,dt*18)}
+  else{b.y=g2;const tp=Math.atan(sb(nx,b.lane))+(inp.left?.35:0);b.pitch+=(tp-b.pitch)*Math.min(1,dt*18)}
  }else{
   b.vy-=G*dt;b.y+=b.vy*dt;b.x+=b.v*dt;
   const rot=(inp.left?2.6:0)-(inp.right?2.6:0);
   if(rot)b.pitch+=rot*dt;else b.pitch+=Math.max(-.35*dt,Math.min(.35*dt,-.05-b.pitch));
   b.pitch=Math.max(-1.6,Math.min(1.6,b.pitch));
-  const g2=gh(b.x);
+  const g2=gh(b.x,b.lane);
   if(b.y<=g2)land(b,g2);
  }
  const ctr=Math.floor(b.x/L)*L+L/2;
  if(!b.crash&&px<ctr&&b.x>=ctr){
   const it=tileAt(ctr).it;
-  for(let l=0;l<4;l++)if(it[l]==='b'&&Math.abs(b.lane-l)<.6&&b.y-gh(ctr)<20){crash(b);b.x=ctr+20;b.y=gh(b.x);break}
+  for(let l=0;l<4;l++)if(it[l]==='b'&&Math.abs(b.lane-l)<.6&&b.y-gh(ctr,l)<20){crash(b);b.x=ctr+20;b.y=gh(b.x,b.lane);break}
  }
 }
 function hazardAhead(b,l){
@@ -427,18 +431,18 @@ function aiInput(b,dt){
   b.think=.15;
   const cur=b.tl;
   if(hazardAhead(b,cur)||blocked(b,cur)){
-   const opts=[cur-1,cur+1,cur-2,cur+2,cur-3,cur+3].filter(l=>l>=0&&l<4&&!hazardAhead(b,l));
+   const opts=[cur-1,cur+1,cur-2,cur+2,cur-3,cur+3].filter(l=>l>=0&&l<4&&canLane(b,l)&&!hazardAhead(b,l));
    const pick=opts.find(l=>!blocked(b,l))??opts[0];
    if(pick!==undefined)b.tl=pick;
   }
  }
- if(b.air){const tg=Math.atan(sf(b.x+b.v*.12))+b.err;if(b.pitch>tg+.06)inp.right=true;else if(b.pitch<tg-.06)inp.left=true}
+ if(b.air){const tg=Math.atan(sf(b.x+b.v*.12,b.lane))+b.err;if(b.pitch>tg+.06)inp.right=true;else if(b.pitch<tg-.06)inp.left=true}
  return inp}
 function bumps(){
  for(const a of riders)for(const b of riders){
   if(a===b||a.crash||b.crash||Math.abs(a.lane-b.lane)>.55)continue;
   const dx=b.x-a.x;if(dx<=0||dx>34)continue;
-  const ha=a.y-gh(a.x),hb=b.y-gh(b.x);
+  const ha=a.y-gh(a.x,a.lane),hb=b.y-gh(b.x,b.lane);
   if(a.air&&a.vy<0&&ha>hb+8&&ha-hb<40){crash(b);if(a===P)floatText('Landed on '+b.name,a,'#ffd27a');continue}
   if(Math.abs(ha-hb)>18)continue;
   if(a.v>b.v){if(a===P&&a.v-b.v>260)crash(a);else{a.v=b.v*.92;a.x=b.x-34}}
@@ -464,7 +468,7 @@ const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toF
 function demo(){
  T=mkTrack(parse(curTrack().code));
  riders=[0,1,2,3].map(i=>mkRider({ai:true,x:30+i*50,lane:i,tl:i,col:COLS[i],name:'Rider '+(i+1),pw:.9+Math.random()*.08,sk:Math.random()}));
- riders.forEach(r=>r.y=gh(r.x));P=null;parts=[];floats=[];
+ riders.forEach(r=>r.y=gh(r.x,r.lane));P=null;parts=[];floats=[];
  race={t:0,finishX:0,laps:1,lapsDone:0,lapT:[]};state='menu';camX=0}
 function setPanels(which){for(const id of['setup','pauseP','results'])$(id).hidden=id!==which}
 const coarse=()=>matchMedia('(pointer:coarse)').matches;
@@ -475,7 +479,7 @@ function startRace(o){
  riders=[];parts=[];floats=[];
  P=mkRider({x:10,lane:3,tl:3,col:COLS[0],name:'You'});riders.push(P);
  if(o.mode==='race')[['#f2c230','Yellow'],['#ece6dc','White'],['#a77ae6','Violet']].forEach((a,i)=>riders.push(mkRider({ai:true,x:10,lane:i,tl:i,col:a[0],name:a[1],pw:.9+Math.random()*.07,sk:Math.random()})));
- riders.forEach(r=>{r.y=gh(r.x);r.pitch=0});
+ riders.forEach(r=>{r.y=gh(r.x,r.lane);r.pitch=0});
  camX=P.x-VW*.3;camY=0;shownCount=-1;
  state='count';
  for(const k in K)K[k]=false;for(const k in TCH)TCH[k]=false;
@@ -534,7 +538,7 @@ function stepFx(dt){
 let VW=640;
 function size(){const r=cv.getBoundingClientRect();if(!r.width||!r.height)return;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);VW=r.width/r.height*VH}
 const ro=new ResizeObserver(size);ro.observe(cv);
-const Y=(x,l,h)=>BASE+l*LG-(h===undefined?gh(x):h)+camY;
+const Y=(x,l,h)=>BASE+l*LG-(h===undefined?gh(x,l):h)+camY;
 function mesa(w){return Math.round((Math.sin(w*.0031)*30+Math.sin(w*.0077+2)*22+Math.sin(w*.0173+5)*9)/14)*14}
 function band(par,base,fn,col){cx.fillStyle=col;cx.beginPath();cx.moveTo(-2,VH);for(let sx=-2;sx<=VW+10;sx+=8)cx.lineTo(sx,base-fn(camX*par+sx));cx.lineTo(VW+10,VH);cx.closePath();cx.fill()}
 function drawBg(){
@@ -555,35 +559,44 @@ const SH=0;
 const SX=(x,l)=>x-camX-l*SH;
 const FP={m:[.1,.9],b:[.38,.62],c:[.18,.82]};
 function drawTrack(noFin){
- const top=BASE-11+camY,bot=BASE+3*LG+11+camY,x0=camX-20,x1=camX+VW+20;
- const dk=[];for(let x=x0;x<=x1;x+=4)dk.push(T.deck(x));
- if(dk.some(Boolean)){
-  for(let k=0;k<dk.length;k++)if(dk[k]){const x=x0+k*4,sx=x-camX,h=gh(x);
-   cx.fillStyle='#6f8f3e';cx.fillRect(sx,bot-h+10,4.6,top-(bot-h+10));
-   cx.fillStyle='#b65d33';cx.fillRect(sx,top,4.6,bot-top);
-  }
-  cx.fillStyle='#e7d9bf';cx.strokeStyle='#5a3a2a';cx.lineWidth=1.5;
-  for(let x=Math.floor(x0/60)*60+30;x<=x1;x+=60){const k=Math.round((x-x0)/4);if(!dk[k])continue;const sx=x-camX,yt=bot-gh(x)+10;
-   for(const [ox,yb] of[[-14,top+8],[0,bot]]){cx.fillRect(sx+ox-3,yt,6,yb-yt);cx.strokeRect(sx+ox-3,yt,6,yb-yt)}}
+ const top=BASE-11+camY,mid=BASE+1.5*LG+camY,bot=BASE+3*LG+11+camY,x0=camX-20,x1=camX+VW+20;
+ const xs=[],hu=[],hl=[];for(let x=x0;x<=x1+6;x+=6){xs.push(x);hu.push(gh(x,0));hl.push(gh(x,3))}
+ const n=xs.length,up=k=>hu[k]-hl[k]>.5,col=d=>d>.9?'#da7c4b':d<-.9?'#a9532c':'#c8683a';
+ const quad=(k,ya,yb,yc,yd)=>{const sx=xs[k]-camX;cx.beginPath();cx.moveTo(sx,ya);cx.lineTo(sx+6.6,yb);cx.lineTo(sx+6.6,yd);cx.lineTo(sx,yc);cx.closePath();cx.fill()};
+ // side wall of the raised back half, seen from the front
+ const raised=hu.some((h,k)=>up(k));
+ if(raised){
+  cx.save();cx.beginPath();
+  for(let k=0;k<n-1;k++)if(up(k)||up(k+1)){const sx=xs[k]-camX;cx.moveTo(sx,mid-hu[k]);cx.lineTo(sx+6.6,mid-hu[k+1]);cx.lineTo(sx+6.6,mid-hl[k+1]);cx.lineTo(sx,mid-hl[k]);cx.closePath()}
+  cx.fillStyle='#93431f';cx.fill();cx.clip();
+  cx.strokeStyle='#6a2b13';cx.lineWidth=2;
+  for(let j=1;j<=3;j++){cx.beginPath();for(let k=0;k<n;k++){const y=mid-hl[k]-j*16;k?cx.lineTo(xs[k]-camX,y):cx.moveTo(xs[k]-camX,y)}cx.stroke()}
+  cx.restore();
  }
- for(let x=x0;x<x1;x+=6){
-  const h0=gh(x),h1=gh(x+6),s=(h1-h0)/6;
-  cx.fillStyle=s>.15?'#da7c4b':s<-.15?'#a9532c':'#c8683a';
-  cx.beginPath();cx.moveTo(x-camX,top-h0);cx.lineTo(x-camX+6.6,top-h1);cx.lineTo(x-camX+6.6,bot-h1);cx.lineTo(x-camX,bot-h0);cx.closePath();cx.fill();
+ for(let k=0;k<n-1;k++){cx.fillStyle=col(hu[k+1]-hu[k]);quad(k,top-hu[k],top-hu[k+1],mid-hu[k],mid-hu[k+1])}
+ for(let k=0;k<n-1;k++){cx.fillStyle=col(hl[k+1]-hl[k]);quad(k,mid-hl[k],mid-hl[k+1],bot-hl[k],bot-hl[k+1])}
+ if(raised){
+  // shadow the wall casts on the front lanes, then a bright lip along the deck edge
+  cx.fillStyle='rgba(60,16,22,.28)';cx.beginPath();
+  for(let k=0;k<n-1;k++)if(up(k)||up(k+1)){const sx=xs[k]-camX;cx.moveTo(sx,mid-hl[k]);cx.lineTo(sx+6,mid-hl[k+1]);cx.lineTo(sx+6,mid-hl[k+1]+5);cx.lineTo(sx,mid-hl[k]+5);cx.closePath()}
+  cx.fill();
+  cx.strokeStyle='#e58f5d';cx.lineWidth=2;cx.beginPath();let on=false;
+  for(let k=0;k<n;k++){if(up(k)){const X=xs[k]-camX,y=mid-hu[k];on?cx.lineTo(X,y):cx.moveTo(X,y);on=true}else on=false}
+  cx.stroke();
  }
- const fy=k=>dk[k]?bot:bot-gh(x0+k*4);
  cx.fillStyle='#7e3519';cx.beginPath();cx.moveTo(x0-camX,VH);
- for(let k=0;k<dk.length;k++)cx.lineTo(x0+k*4-camX,fy(k));
- cx.lineTo(x0+(dk.length-1)*4-camX,VH);cx.closePath();cx.fill();
- cx.fillStyle='#7e3519';
- for(let k=0;k<dk.length;k++)if(dk[k]){const x=x0+k*4;cx.fillRect(x-camX,bot-gh(x),4.6,10)}
+ for(let k=0;k<n;k++)cx.lineTo(xs[k]-camX,bot-hl[k]);
+ cx.lineTo(xs[n-1]-camX,VH);cx.closePath();cx.fill();
  cx.strokeStyle='#e58f5d';cx.lineWidth=2;cx.beginPath();
- for(let k=0;k<dk.length;k++){const x=x0+k*4,y=bot-gh(x);k?cx.lineTo(x-camX,y):cx.moveTo(x-camX,y)}
+ for(let k=0;k<n;k++){const y=bot-hl[k];k?cx.lineTo(xs[k]-camX,y):cx.moveTo(xs[k]-camX,y)}
  cx.stroke();
  cx.strokeStyle='#6a2b13';cx.lineWidth=2;
- for(const o of[22,44]){cx.beginPath();for(let k=0;k<dk.length;k++){const x=x0+k*4,y=bot+o-(dk[k]?0:gh(x))*.6;k?cx.lineTo(x-camX,y):cx.moveTo(x-camX,y)}cx.stroke()}
+ for(const o of[22,44]){cx.beginPath();for(let k=0;k<n;k++){const y=bot+o-hl[k]*.6;k?cx.lineTo(xs[k]-camX,y):cx.moveTo(xs[k]-camX,y)}cx.stroke()}
  cx.strokeStyle='rgba(255,226,196,.35)';cx.lineWidth=1.5;cx.setLineDash([12,14]);cx.lineDashOffset=camX%26;
- for(let l=1;l<4;l++){cx.beginPath();for(let x=x0;x<=x1;x+=6){const y=BASE+(l-.5)*LG-gh(x)+camY;x===x0?cx.moveTo(SX(x,l-.5),y):cx.lineTo(SX(x,l-.5),y)}cx.stroke()}
+ for(let l=1;l<4;l++){cx.beginPath();let on=false;
+  for(let k=0;k<n;k++){const sp=l===2&&(up(k)||(k&&up(k-1))||(k<n-1&&up(k+1)));if(sp){on=false;continue}
+   const y=BASE+(l-.5)*LG-(l<2?hu[k]:hl[k])+camY,X=SX(xs[k],l-.5);on?cx.lineTo(X,y):cx.moveTo(X,y);on=true}
+  cx.stroke()}
  cx.setLineDash([]);
  if(!noFin)for(let k=Math.floor((camX-60)/T.len);k<=Math.floor((camX+VW+60)/T.len);k++){
   const X=k*T.len,h=gh(X);
@@ -653,7 +666,7 @@ function draw(){
  const i0=Math.floor((camX-40)/L),i1=Math.floor((camX+VW+40)/L);
  for(let i=i0;i<=i1;i++){const it=tileAt(i*L+1).it;for(let l=0;l<4;l++)if(it[l])list.push({z:l-.01,f:()=>drawItem(it[l],i*L,l)})}
  for(const r of riders){
-  if(r.air){const g=gh(r.x),sx=SX(r.x,r.lane),sy=Y(r.x,r.lane,g),k=Math.max(.3,1-(r.y-g)/200);list.push({z:r.lane-.02,f:()=>{cx.fillStyle='rgba(40,12,20,.3)';cx.beginPath();cx.ellipse(sx,sy,22*k,4*k,0,0,7);cx.fill()}})}
+  if(r.air){const g=gh(r.x,r.lane),sx=SX(r.x,r.lane),sy=Y(r.x,r.lane,g),k=Math.max(.3,1-(r.y-g)/200);list.push({z:r.lane-.02,f:()=>{cx.fillStyle='rgba(40,12,20,.3)';cx.beginPath();cx.ellipse(sx,sy,22*k,4*k,0,0,7);cx.fill()}})}
   list.push({z:r.lane,f:()=>drawRider(r)});
  }
  list.sort((a,b)=>a.z-b.z);for(const d of list)d.f();
@@ -768,8 +781,8 @@ function renderPal(){
 }
 function lanePath(g,i,l,u0=0,u1=1){
  const a=i*L+u0*L,w=(u1-u0)*L;g.beginPath();
- for(let k=0;k<=32;k++){const x=a+k/32*w,xe=Math.min(x,i*L+L-.01);g.lineTo(SX(x,l-.5),BASE+(l-.5)*LG-gh(xe))}
- for(let k=32;k>=0;k--){const x=a+k/32*w,xe=Math.min(x,i*L+L-.01);g.lineTo(SX(x,l+.5),BASE+(l+.5)*LG-gh(xe))}
+ for(let k=0;k<=32;k++){const x=a+k/32*w,xe=Math.min(x,i*L+L-.01);g.lineTo(SX(x,l-.5),BASE+(l-.5)*LG-gh(xe,l))}
+ for(let k=32;k>=0;k--){const x=a+k/32*w,xe=Math.min(x,i*L+L-.01);g.lineTo(SX(x,l+.5),BASE+(l+.5)*LG-gh(xe,l))}
  g.closePath();
 }
 function colPath(g,i,k){
@@ -793,7 +806,7 @@ function renderStrip(){
     if(i===n){g.strokeStyle='#cbb9c6';g.setLineDash([6,6]);g.lineWidth=2;slab(g,i*L,i*L+L,8);g.stroke();g.setLineDash([]);g.textAlign='center';g.font="700 26px 'Saira Condensed',sans-serif";g.fillStyle='#f6ede4';g.fillText(n>=MAXS?'Full':'+',SX(i*L+L/2,2),(ET+EB)/2+8);g.textAlign='left';g.font="700 15px 'Saira Condensed',sans-serif"}
     continue}
    const st=draft[i].t!=='-';
-   g.strokeStyle=st?'rgba(29,19,32,.6)':'rgba(29,19,32,.18)';g.lineWidth=st?1.6:1;g.setLineDash(st?[6,5]:[2,6]);const hh=edTr.h(i*L+.01);g.beginPath();g.moveTo(SX(i*L,-.5),BASE-11-hh);g.lineTo(SX(i*L,3.5),BASE+3*LG+11-hh);g.stroke();g.setLineDash([]);
+   g.strokeStyle=st?'rgba(29,19,32,.6)':'rgba(29,19,32,.18)';g.lineWidth=st?1.6:1;g.setLineDash(st?[6,5]:[2,6]);const hu=edTr.h(i*L+.01),hl=edTr.h(i*L+.01,3),ym=BASE+1.5*LG;g.beginPath();g.moveTo(SX(i*L,-.5),BASE-11-hu);g.lineTo(SX(i*L,1.5),ym-hu);g.moveTo(SX(i*L,1.5),ym-hl);g.lineTo(SX(i*L,3.5),BASE+3*LG+11-hl);g.stroke();g.setLineDash([]);
   }
   g.fillStyle='rgba(29,19,32,.22)';slab(g,0,START*L);g.fill();
   const tag=(txt,x)=>{const lx=SX(x,-.5)+4;g.fillStyle='rgba(29,19,32,.8)';g.fillRect(lx,ET+6,g.measureText(txt).width+12,21);g.fillStyle='#f6ede4';g.fillText(txt,lx+6,ET+21)};
@@ -832,10 +845,10 @@ function hit(clientX,clientY){
  const{r,sc}=edView();
  const x=ed.cam+(clientX-r.left)/sc,y=ET+(clientY-r.top)/sc;
  if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom)return null;
- const ht=xw=>xw>=0&&xw<draft.length*L?edTr.h(xw):0;
- let xw=x,f=0;for(let k=0;k<3;k++){f=(y-(BASE-ht(xw)))/LG;xw=x+clampI(f,-.5,3.5)*SH}
- const i=Math.floor(xw/L);if(i<0||i>draft.length)return null;
- return{i,row:f>=-.5&&f<3.5?Math.round(f):-1,lc:clampI(Math.round(f),0,3)};
+ const ht=(xw,l)=>xw>=0&&xw<draft.length*L?edTr.h(xw,l):0;
+ const fu=(y-(BASE-ht(x,0)))/LG,fl=(y-(BASE-ht(x,3)))/LG,gap=fu>=1.5&&fl<1.5,f=fu<1.5?fu:fl;
+ const i=Math.floor(x/L);if(i<0||i>draft.length)return null;
+ return{i,row:!gap&&f>=-.5&&f<3.5?Math.round(f):-1,lc:gap?1:clampI(Math.round(f),0,3)};
 }
 function setPiece(i,t){
  const k=LEN[t];while(draft.length<i+k)draft.push(blank());
