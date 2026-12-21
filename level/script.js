@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const sel = el('rect', {
-            x: left - 8, y: top - 8, width: f.w + 16, height: f.h + 16, rx: 6,
+            x: left - 8, y: top - 8, width: f.w + 16, height: f.h + 16, rx: 4,
             fill: 'none', stroke: '#1d9e75', 'stroke-width': 2, 'stroke-dasharray': '6 5', visibility: 'hidden'
         }, g);
 
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // bubble level (shown on reveal), sitting on the top edge of the frame
         const lw = Math.min(150, f.w * 0.7);
         const levelGroup = el('g', { visibility: 'hidden', 'pointer-events': 'none' }, g);
-        el('rect', { x: -lw / 2, y: top - 20, width: lw, height: 18, rx: 9, fill: '#c8e39b', stroke: '#3b6d11', 'stroke-width': 1.5 }, levelGroup);
+        el('rect', { x: -lw / 2, y: top - 20, width: lw, height: 18, rx: 4, fill: '#c8e39b', stroke: '#3b6d11', 'stroke-width': 1.5 }, levelGroup);
         el('line', { x1: -13, y1: top - 18, x2: -13, y2: top - 4, stroke: '#27500a', 'stroke-width': 1 }, levelGroup);
         el('line', { x1: 13, y1: top - 18, x2: 13, y2: top - 4, stroke: '#27500a', 'stroke-width': 1 }, levelGroup);
         const bubble = el('ellipse', { cx: 0, cy: top - 11, rx: 9, ry: 5, fill: '#f4fae9', stroke: '#3b6d11', 'stroke-width': 0.75 }, levelGroup);
