@@ -67,6 +67,10 @@ and a `qing` look for each. The world map is baked into the page as an SVG path.
 
 `getcentered/` is an exact copy of the original game at `/getcentered/` (index.html, styles.css, script.js, favicon.svg). Drag the middle shape to center it between the other two; scores, average, high score and attempts are kept in the browser (localStorage).
 
+## Ridgeback MX
+
+`ridgeback/index.html` is a single-file side-scrolling motocross game drawn on a canvas (no server code, no dependencies besides Google Fonts). Riders switch between four lanes, take kickers, launch ramps, hills, tabletops and whoops, and must land with the bike matched to the slope or they crash. Turbo heats the engine; at 100% it shuts off for three seconds, and cooler pads reset it. Mud slows you and hay bales knock you off unless jumped. Three tracks, race (three AI rivals) or time trial, 1 to 3 laps. Best times, the saved custom track and the sound setting live in the visitor's browser (localStorage, `ridgeback.*` keys). The track editor is a tile grid (ground row plus four lane rows) with share codes; the code format is the `PRESETS` string format near the top of the script. On phones held sideways the D-pad and Gas/Turbo sit on either side of the track view.
+
 ## Deploys
 
 On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a signed webhook).
