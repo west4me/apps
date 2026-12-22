@@ -189,17 +189,17 @@ nav button{display:flex;align-items:center;gap:6px}nav svg{width:clamp(24px,1.5e
   display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,60px)}
 #shock .thief{position:relative;flex:none;height:min(100%,44vw);aspect-ratio:1;transform-origin:50% 95%}
 #shock .rig{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
-#shock .rig g{transform-box:view-box}
-#shock .rig .body{transform-origin:455px 866px}
-#shock .rig .legL{transform-origin:330px 672px}
-#shock .rig .legR{transform-origin:527px 668px}
+:is(#shock,#victory) .rig g{transform-box:view-box}
+:is(#shock,#victory) .rig .body{transform-origin:455px 866px}
+:is(#shock,#victory) .rig .legL{transform-origin:330px 672px}
+:is(#shock,#victory) .rig .legR{transform-origin:527px 668px}
 #shock .rig .armL{transform-origin:292px 408px}
-#shock .rig .armR{transform-origin:562px 430px}
-#shock .rig .tail{transform-origin:320px 620px}
-#shock .rig .head{transform-origin:452px 430px}
-#shock .rig .eyes{transform-box:fill-box;transform-origin:50% 50%}
-#shock .rig .lid{transform-box:fill-box;transform-origin:20% 100%}
-#shock .rig .dust{opacity:0;transform-origin:420px 860px}
+:is(#shock,#victory) .rig .armR{transform-origin:562px 430px}
+:is(#shock,#victory) .rig .tail{transform-origin:320px 620px}
+:is(#shock,#victory) .rig .head{transform-origin:452px 430px}
+:is(#shock,#victory) .rig .eyes{transform-box:fill-box;transform-origin:50% 50%}
+:is(#shock,#victory) .rig .lid{transform-box:fill-box;transform-origin:20% 100%}
+:is(#shock,#victory) .rig .dust{opacity:0;transform-origin:420px 860px}
 #shock .rig{
   filter:drop-shadow(0 0 .5dvh #fff) drop-shadow(0 0 .5dvh #fff) drop-shadow(0 1.2dvh 0 #3d232340)}
 #shock .chomp,#shock .taunt{position:absolute;opacity:0;pointer-events:none;white-space:nowrap}
@@ -731,6 +731,66 @@ main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>foo
 #tourPanel .tourActions #progress{margin-right:auto;align-self:center}
 #tourPanel #stepTitle{margin-top:0;padding-right:clamp(44px,6dvh,64px)}
 #tourPanel .overview{margin-bottom:.3em}
+
+/* ===== Win scene: the score climbs, the winners fill the screen, and Obor gets bonked by their score ===== */
+/* These styles are the finished picture. The entrance is animated on top, so skipping just drops the animations. */
+#victory{position:fixed;inset:0;z-index:22;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  gap:clamp(4px,1.2dvh,14px);padding:clamp(10px,2.6dvh,30px) 3vw clamp(12px,2.6dvh,30px);
+  text-align:center;background:#50b3c9;color:#fff5d5;font-family:Fredoka,Lato,system-ui,sans-serif}
+#victory[hidden]{display:none}
+#victory .rays{position:absolute;left:50%;top:50%;width:250vmax;height:250vmax;margin:-125vmax;z-index:-1;
+  background:repeating-conic-gradient(from 0deg,#50b3c9 0 9deg,#7cc9da 9deg 18deg);animation:oborSpin 40s linear infinite}
+#victory .party{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#victory .pow{position:absolute;inset:0;z-index:4;background:#fff5d5;opacity:0;pointer-events:none}
+#victory .build{position:absolute;inset:-30px;z-index:5;background:#285c66;display:none;place-content:center;justify-items:center;gap:1dvh;padding:0 4vw}
+#victory[data-step="build"] .build{display:grid}
+#victory[data-step="build"] :is(.headline,.stage,.ending){visibility:hidden}
+#victory .buildName{font-weight:700;font-size:clamp(22px,min(6vw,6dvh),70px);line-height:1.1;overflow-wrap:anywhere}
+#victory .buildNumber,#victory .winName,#victory .winWord,#victory .crown,#victory .bonk{font-family:"Luckiest Guy",Lato,system-ui,sans-serif;font-weight:400;line-height:1}
+#victory .buildNumber{font-size:min(52dvh,52vw);padding-top:.12em;line-height:.9;text-shadow:0 .03em 0 #204c55,0 .06em 0 #204c55}
+#victory .buildGoal{font-weight:700;font-size:clamp(18px,min(5vw,4dvh),46px);color:#a4e1eb}
+#victory .headline{flex:none;max-width:100%;display:grid;justify-items:center;position:relative;z-index:2}
+#victory .winName{font-size:clamp(34px,min(12dvh,13vw),150px);white-space:nowrap;padding-top:.12em;letter-spacing:.02em;
+  text-shadow:0 .035em 0 #204c55,0 .07em 0 #204c55,0 .1em 0 #204c55}
+#victory .winName.wrap{white-space:normal;overflow-wrap:anywhere}
+#victory .winWord{display:flex;font-size:clamp(50px,min(19dvh,19vw),240px);color:#fff5d5;letter-spacing:.02em;padding-top:.08em;
+  text-shadow:0 .03em 0 #204c55,0 .06em 0 #204c55,0 .09em 0 #204c55;-webkit-text-stroke:.05em #204c55;paint-order:stroke fill}
+#victory .winWord span:nth-child(3n+2){color:#ffc23d}
+#victory .winWord span:nth-child(3n){color:#65cf39}
+#victory .winWord span{display:inline-block;animation:bounce 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+#victory .stage{flex:1;min-height:0;width:100%;container-type:size;display:flex;justify-content:center;align-items:flex-end}
+#victory .champ{position:relative;height:min(100cqh,96cqw);aspect-ratio:.86;flex:none}
+#victory .rig{position:absolute;bottom:0;left:50%;height:80%;width:auto;aspect-ratio:1030/950;transform:translateX(-47.6%);overflow:visible}
+#victory .squash{transform-origin:430px 866px}
+#victory .rig .armL{transform-origin:298px 430px}
+#victory .crown{position:absolute;left:50%;bottom:65%;margin-left:-3em;width:6em;font-size:min(38cqh,34cqw);line-height:.8;
+  text-shadow:0 .035em 0 #204c55,0 .07em 0 #204c55,0 .1em 0 #204c55}
+#victory .say{position:absolute;left:96%;top:30%;width:max-content;max-width:min(30vw,11em);padding:.5em .8em;border-radius:5px;
+  background:#fff;color:#3d2323;font-weight:700;font-size:clamp(17px,3.6dvh,42px);line-height:1.12;text-wrap:balance;box-shadow:0 .16em 0 #204c55;z-index:2}
+#victory .say::before{content:"";position:absolute;right:100%;top:50%;margin-top:-.4em;border:.4em solid transparent;border-right:.7em solid #fff;border-left:0}
+#victory .bonk{position:absolute;right:92%;top:34%;font-size:min(24cqh,20cqw);color:#d62828;opacity:0;-webkit-text-stroke:.14em #fff;paint-order:stroke fill;transform:rotate(-12deg)}
+#victory .ending{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,1.4dvh,16px) clamp(12px,2vw,28px);position:relative;z-index:5}
+#victory .finalScore{font-weight:700;font-size:clamp(18px,3.4dvh,40px);line-height:1.15;color:#103b42;overflow-wrap:anywhere}
+#victory .ending div{display:flex;gap:clamp(10px,1.4vw,20px)}
+#victory button{font:400 clamp(20px,3.6dvh,42px)/1 "Luckiest Guy",Lato,sans-serif;letter-spacing:1px;white-space:nowrap;min-height:48px;padding:.5em 1em .34em;
+  color:#fff5d5;background:#285c66;border:0;border-radius:5px;box-shadow:0 6px 0 #204c55;cursor:pointer;transition:transform .12s,box-shadow .12s,background .12s}
+#victory button+button{background:#367d89}
+@media(hover:hover){#victory button:hover{background:#204c55}}
+#victory button:active{transform:translateY(5px);box-shadow:0 1px 0 #204c55}
+#victory button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+@media(max-aspect-ratio:1/1){
+  #victory .stage{flex-direction:column;align-items:center;justify-content:center}
+  #victory{--talk:calc(5.4*clamp(17px,3.6dvh,42px))}
+  #victory .champ{height:min(100cqh - var(--talk),84cqw);margin-bottom:4.4em}
+  #victory .crown{font-size:calc(.38*min(100cqh - var(--talk),84cqw))}
+  #victory .stage{font-size:clamp(17px,3.6dvh,42px)}
+  #victory button{font-size:clamp(18px,min(5.2vw,3.6dvh),42px);padding-inline:.8em}
+  #victory .say{left:50%;top:103%;translate:-50% 0;max-width:86vw;white-space:nowrap}
+  #victory .say::before{right:auto;left:50%;top:auto;bottom:100%;margin:0 0 0 -.4em;border:.4em solid transparent;border-bottom:.6em solid #fff;border-top:0}
+  #victory .bonk{right:66%;top:6%}
+  #victory .finalScore{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#victory .rays,#victory .winWord span{animation:none}}
 </style></head><body><div class="floaties" aria-hidden="true"><span>×</span><span>7</span><span>3</span><span>×</span><span>12</span><span>9</span><span>×</span><span>4</span><span>6</span><span>×</span><span>8</span><span>5</span></div><main><header><h1 class="logo" aria-label="Obor"><span class="star" aria-hidden="true">*</span><span aria-hidden="true">O</span><span aria-hidden="true">b</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span></h1><div class="actions"><button id="reset">New game</button></div></header>
 <section id="setup" class="panel"><div class="hero"><div class="bubble">Can you outsmart me?</div><img class="mascot" src="obor-body.svg" alt="Obor waving"></div><div class="tagline">A game of multiplication &amp; nerve</div><form id="setupForm"><div class="teams"><label>Team 1<input id="team1" maxlength="32" value="Team 1" required></label><span class="vs" aria-hidden="true">vs</span><label>Team 2<input id="team2" maxlength="32" value="Team 2" required></label></div><label>Multiplication range<select id="range"><option value="12">0–12 (classic)</option><option value="10">0–10</option><option value="5">0–5</option></select></label><label>Winning score<select id="goal"><option value="0">No limit</option><option value="10">10 points</option><option value="20">20 points</option><option value="30">30 points</option></select></label><button class="primary">Let’s play!</button></form></section>
 <section id="game" hidden><div class="boardtop"><div class="scoreboard"><div class="scores"><div id="score0" class="score"><span id="name0"></span><span class="number" id="total0"></span></div><div class="score"><span>Turn Points</span><span class="number" id="pending"></span></div><div id="score1" class="score"><span id="name1"></span><span class="number" id="total1"></span></div></div><div class="turnline"><span id="leftArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 7L12 24l18 17z" fill="currentColor" stroke="none"/></svg></span> Turn <span id="rightArrow"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 7l18 17-18 17z" fill="currentColor" stroke="none"/></svg></span>
@@ -869,6 +929,16 @@ main:has(#setup:not([hidden]))>footer a:hover,main:has(#setup:not([hidden]))>foo
   </div>
  </section>
 </dialog>
+<div id="victory" hidden data-step="end" role="group" aria-label="Game won">
+ <div class="rays" aria-hidden="true"></div>
+ <div class="headline"><div class="winName"></div><div class="winWord" aria-label="Winners!"></div></div>
+ <div class="stage" aria-hidden="true"><div class="champ"><span class="crown"></span><span class="bonk">BONK!</span><span class="say"></span></div></div>
+ <div class="ending"><span class="finalScore"></span><div><button type="button" id="playAgain">Play again</button><button type="button" id="newTeams">New teams</button></div></div>
+ <canvas class="party" aria-hidden="true"></canvas>
+ <div class="build" aria-hidden="true"><span class="buildName"></span><span class="buildNumber"></span><span class="buildGoal"></span></div>
+ <div class="pow" aria-hidden="true"></div>
+ <p class="visually-hidden" id="victoryNews" role="status"></p>
+</div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), KEY='obor-v2-game';
@@ -1459,7 +1529,11 @@ function renderBoard(s,lastCorrect){
    });
  }
  $('draw').disabled=busy||done||s.a===null||s.b!==null;$('bank').disabled=busy||done||s.b!==null;$('answer').disabled=busy||done||s.b===null;$('answer').value=shown?String(shown.a*shown.b):s.answer;$('check').disabled=busy||done||s.b===null||!/^\d{1,3}$/.test(s.answer);for(const b of $('keys').children)b.disabled=busy||done||s.b===null;}
-$('setupForm').onsubmit=e=>{e.preventDefault();const names=[$('team1').value.trim()||'Team 1',$('team2').value.trim()||'Team 2'];const turn=Math.random()<.5?0:1;s={version:1,names,scores:[0,0],turn,pending:0,a:null,b:null,answer:'',range:Number($('range').value),goal:Number($('goal').value),winner:null,monster:false,message:names[turn]+' goes first!'};render()};
+$('setupForm').onsubmit=e=>{e.preventDefault();const names=[$('team1').value.trim()||'Team 1',$('team2').value.trim()||'Team 2'];s=newGame(names,Number($('range').value),Number($('goal').value));render()};
+function newGame(names,range,goal){
+ const turn=Math.random()<.5?0:1;
+ return {version:1,names,scores:[0,0],turn,pending:0,a:null,b:null,answer:'',range,goal,winner:null,monster:false,message:names[turn]+' goes first!'};
+}
 $('draw').onclick=()=>{if(busy||!s||s.pending||s.a===null||s.b!==null)return;lastCorrect=null;
  if(s.monster)s.message=s.names[s.turn]+', reveal the mystery number!';
  s.monster=false;busy=true;$('draw').disabled=true;$('bank').disabled=true;const tile=$('equation').lastElementChild;
@@ -1527,19 +1601,260 @@ function bankTurn(){
  // Commit once, before animating. Reloading cannot duplicate a deposit.
  save();
  busy=true;
- const won=s.winner!==null,left=s.goal-s.scores[team];
- const scene=showSaveScene({name:s.names[team],old,earned,total:s.scores[team],won,
-   progress:won?'Goal reached!':s.goal?left+' more to win · Goal: '+s.goal:'No score limit',
-   next:won?s.message:s.names[s.turn]+', you’re up!'});
+ if(s.winner!==null){celebrateWin(team,old);return}
+ const left=s.goal-s.scores[team];
+ const scene=showSaveScene({name:s.names[team],old,earned,total:s.scores[team],
+   progress:s.goal?left+' more to win · Goal: '+s.goal:'No score limit',
+   next:s.names[s.turn]+', you’re up!'});
  timer=setTimeout(()=>{
    busy=false;
    render();
    closeScene(scene,()=>{
      settle($('total'+team));
-     if(!won)$('draw').focus({preventScroll:true});
+     $('draw').focus({preventScroll:true});
    });
- },won?3600:3100);
-};
+ },3100);
+}
+// The winning save goes straight to the win scene. The finished board waits underneath.
+function celebrateWin(team,old){
+ busy=false;
+ playVictory({
+   team:s.names[team],other:s.names[1-team],old,total:s.scores[team],otherScore:s.scores[1-team],goal:s.goal,
+   again(){s=newGame(s.names,s.range,s.goal);render();closeVictory()},
+   fresh(){s=null;try{localStorage.removeItem(KEY)}catch(e){}render();closeVictory(()=>$('team1').focus({preventScroll:true}))},
+   close(){closeVictory(()=>$('settings').focus({preventScroll:true}))}
+ });
+ $('feedback').hidden=true;
+ $('feedback').classList.remove('leaving','arrived');
+ render();
+}
+// The win scene. Changes no scores itself: o.again, o.fresh and o.close say what happens next.
+let winRun=0;
+function playVictory(o){
+ const run=++winRun,scene=$('victory'),page=document.querySelector('main'),q=sel=>scene.querySelector(sel);
+ const still=reducedMotion.matches,name=q('.winName'),word=q('.winWord'),champ=q('.champ'),crown=q('.crown'),say=q('.say');
+ const total=String(o.total);
+ // Obor is the same jointed puppet as in the steal, with both arms up.
+ q('.rig')?.remove();
+ const rig=$('shock').querySelector('.rig').cloneNode(true);
+ rig.querySelector('.shadow').setAttribute('cx',430);
+ const squash=document.createElementNS('http://www.w3.org/2000/svg','g');squash.setAttribute('class','squash');
+ const figure=rig.querySelector('.body');
+ figure.replaceWith(squash);
+ squash.append(figure);
+ squash.querySelector('.armL').innerHTML='<g fill="#3d2323" transform="translate(860 0) scale(-1 1)">'+squash.querySelector('.armR').innerHTML+'</g>';
+ champ.prepend(rig);
+ const part=c=>rig.querySelector('.'+c),body=part('body');
+ name.textContent=o.team;
+ word.replaceChildren(...[...'WINNERS!'].map((c,i)=>{const l=document.createElement('span');l.textContent=c;l.style.setProperty('--i',i);l.setAttribute('aria-hidden','true');return l}));
+ crown.textContent=total;
+ say.textContent='You outsmarted me!';
+ q('.finalScore').textContent=o.team+' '+o.total+' · '+o.other+' '+o.otherScore;
+ q('.buildName').textContent=o.team;
+ q('.buildNumber').textContent=o.old;
+ q('.buildGoal').textContent=o.goal?'Goal: '+o.goal:'';
+ $('playAgain').textContent=o.preview?'Watch again':'Play again';
+ $('newTeams').textContent=o.preview?'Close':'New teams';
+ $('victoryNews').textContent='';
+ scene.dataset.step=still?'end':'build';
+ page.inert=true;
+ scene.hidden=false;
+ scene.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName)a.cancel()});
+ // Long team names shrink to fit on one line, then wrap if they would get too small to read.
+ name.style.fontSize='';name.classList.remove('wrap');
+ const room=scene.clientWidth*.94,wide=name.scrollWidth,base=parseFloat(getComputedStyle(name).fontSize);
+ if(wide>room){
+   const fit=Math.floor(base*room/wide);
+   name.style.fontSize=Math.max(fit,26)+'px';
+   name.classList.toggle('wrap',fit<26);
+ }
+ const alive=()=>run===winRun&&!scene.hidden;
+ let intro=!still;
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const play=(node,frames,ms,opts={})=>still?null:node.animate(frames,{duration:ms,fill:'both',easing:'cubic-bezier(.2,.72,.28,1)',...opts});
+ const party=startParty(q('.party'),alive,still);
+ function shake(size){
+   for(const el of [q('.build'),q('.headline'),q('.stage')])
+     play(el,{translate:['0 0',`${size}px ${-size}px`,`${-size}px ${size*.6}px`,`${size*.5}px ${size*.3}px`,'0 0']},340,{fill:'none',easing:'linear'});
+ }
+ // Obor can't help himself: he dances under the winning score until someone taps a button.
+ function dance(){
+   const loop={duration:900,iterations:Infinity,fill:'none',easing:'ease-in-out'};
+   play(body,{transform:['translateY(0) rotate(-3deg)','translateY(-46px) rotate(0)','translateY(0) rotate(3deg)','translateY(-46px) rotate(0)','translateY(0) rotate(-3deg)']},900,loop);
+   play(crown,{transform:['translateY(0) rotate(-3deg)','translateY(-14%) rotate(0)','translateY(0) rotate(3deg)','translateY(-14%) rotate(0)','translateY(0) rotate(-3deg)']},900,{...loop,delay:40});
+   play(part('armL'),{transform:['rotate(-8deg)','rotate(14deg)','rotate(-8deg)']},450,{...loop,duration:450});
+   play(part('armR'),{transform:['rotate(8deg)','rotate(-14deg)','rotate(8deg)']},450,{...loop,duration:450});
+   play(part('legL'),{transform:['rotate(0)','rotate(14deg)','rotate(0)','rotate(0)','rotate(0)']},900,loop);
+   play(part('legR'),{transform:['rotate(0)','rotate(0)','rotate(0)','rotate(-14deg)','rotate(0)']},900,loop);
+   play(part('tail'),{transform:['rotate(-14deg)','rotate(16deg)','rotate(-14deg)']},450,{...loop,duration:450});
+   play(part('lid'),{transform:['translateY(-8px)','translateY(-40px)','translateY(-8px)']},450,{...loop,duration:450});
+ }
+ function finale(){
+   if(!alive()||scene.dataset.step==='end'&&!intro&&!still)return;
+   // Everything already sits in its finished place, so dropping the entrance shows the final picture.
+   intro=false;
+   scene.getAnimations({subtree:true}).forEach(a=>{if(!a.animationName)a.cancel()});
+   scene.dataset.step='end';
+   scene.onclick=null;
+   say.textContent='You outsmarted me!';
+   $('victoryNews').textContent='Winners: '+o.team+'! Final score '+o.total+' to '+o.otherScore+'.';
+   dance();
+   party.keepGoing();
+   play(q('.ending'),{opacity:[0,1],translate:['0 20px','0 0']},320);
+   // A tap meant to skip should not also press a button that just appeared.
+   const ready=performance.now()+(still?0:450);
+   const leave=next=>()=>{if(performance.now()<ready||!alive())return;winRun++;next()};
+   $('playAgain').onclick=leave(o.again);
+   $('newTeams').onclick=leave(o.fresh);
+   $('playAgain').focus({preventScroll:true});
+ }
+ scene.onkeydown=e=>{if(e.key==='Escape'&&alive()){winRun++;o.close()}};
+ $('playAgain').onclick=$('newTeams').onclick=null;
+ if(still){finale();return}
+ (async()=>{
+   // 1. The score climbs to the winning number, harder with each point.
+   const number=q('.buildNumber'),gain=o.total-o.old,beats=Math.min(gain,6);
+   play(number,[{transform:'scale(.5)',opacity:0},{transform:'none',opacity:1}],300);
+   await wait(650);if(!alive())return;
+   for(let i=1;i<=beats;i++){
+     number.textContent=o.old+Math.round(gain*i/beats);
+     const push=1.12+.2*i/beats;
+     play(number,[{transform:`scale(${push})`,color:'#e4a62d'},{transform:'scale(1)',color:'#fff5d5'}],280);
+     shake(4+10*i/beats);
+     await wait(i===beats?620:beats>3?230:360);if(!alive())return;
+   }
+   play(number,[{transform:'scale(1)'},{transform:'scale(.82)',offset:.55},{transform:'scale(7)',opacity:0}],520,{easing:'ease-in'});
+   await wait(470);if(!alive())return;
+   // 2. The winners slam in and fill the whole screen.
+   scene.dataset.step='slam';
+   setTimeout(()=>{if(alive()&&intro)scene.onclick=finale},700);
+   const head=q('.headline'),box=head.getBoundingClientRect();
+   const W=scene.clientWidth,H=scene.clientHeight;
+   const big=Math.max(1,Math.min(.92*W/box.width,.8*H/box.height));
+   const drop=H/2-(box.top+box.height/2);
+   const middle=`translateY(${drop}px) scale(${big})`;
+   play(q('.pow'),{opacity:[.9,0]},420,{easing:'ease-out'});
+   play(q('.ending'),{opacity:[0,0]},1);
+   play(champ,{opacity:[0,0]},1);
+   play(head,[{transform:`translateY(${drop}px) scale(${big*2.6}) rotate(-7deg)`,opacity:0},{transform:`translateY(${drop}px) scale(${big*.92}) rotate(1.5deg)`,opacity:1,offset:.62},{transform:middle,opacity:1}],520);
+   setTimeout(()=>{if(alive()&&intro)shake(16)},300);
+   party.cannons(120);
+   await wait(750);if(!alive()||!intro)return;
+   party.firework();party.firework();
+   play(head,{transform:[middle,`translateY(${drop}px) scale(${big*1.05}) rotate(-1.5deg)`,middle]},520);
+   await wait(620);if(!alive()||!intro)return;
+   party.cannons(90);
+   await wait(500);if(!alive()||!intro)return;
+   // 3. The headline rises, and Obor sprints in for one more meal.
+   play(head,{transform:[middle,'none']},480,{easing:'cubic-bezier(.5,0,.2,1)'});
+   say.textContent='Points! Yum!';
+   play(say,{opacity:[0,0]},1);
+   play(crown,{opacity:[0,0]},1);
+   play(champ,{opacity:[1,1]},1);
+   const stride=280,loop={duration:stride,iterations:Infinity,fill:'none',easing:'linear'};
+   const leg=[{transform:'rotate(30deg)'},{transform:'translateY(-55px) rotate(4deg)',offset:.25},{transform:'rotate(-30deg)',offset:.5},{transform:'translateY(-10px) rotate(0deg)',offset:.75},{transform:'rotate(30deg)'}];
+   const gait=[
+     play(part('legL'),leg,stride,loop),
+     play(part('legR'),leg,stride,{...loop,iterationStart:.5}),
+     play(body,{transform:['translateY(0) rotate(8deg)','translateY(-44px) rotate(10deg)','translateY(0) rotate(8deg)']},stride/2,{...loop,duration:stride/2}),
+     play(part('tail'),{transform:['rotate(-22deg)','rotate(18deg)','rotate(-22deg)']},stride,loop),
+     play(part('lid'),{transform:['translateY(-16px)','translateY(-70px)','translateY(-16px)']},stride,loop)
+   ];
+   play(champ,[{transform:'translateX(-90vw)'},{transform:'none'}],1250,{easing:'cubic-bezier(.25,.35,.5,1)'});
+   await wait(1200);if(!alive()||!intro)return;
+   gait.forEach(a=>a.cancel());
+   play(body,[{transform:'rotate(-13deg)'},{transform:'rotate(4deg)',offset:.6},{transform:'none'}],380,{fill:'none'});
+   play(say,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.1)',offset:.6},{opacity:1,transform:'none'}],300);
+   play(part('lid'),{transform:['translateY(0)','translateY(-60px)','translateY(0)']},260,{iterations:3,fill:'none',easing:'ease-in-out'});
+   await wait(850);if(!alive()||!intro)return;
+   // He looks up. Too late.
+   play(part('pupils'),{transform:['none','translateY(-26px)']},160);
+   play(part('head'),{transform:['none','rotate(-7deg)']},200);
+   play(say,{opacity:[1,0]},120);
+   await wait(260);if(!alive()||!intro)return;
+   // 4. The winning score lands on his head.
+   const tall=rig.getBoundingClientRect().height,down=tall*.6;
+   play(crown,[{opacity:1,transform:`translateY(${-H}px)`,easing:'cubic-bezier(.6,0,1,.7)'},{opacity:1,transform:'none',offset:.8,easing:'linear'},{opacity:1,transform:`translateY(${down}px)`}],420,{easing:'linear'});
+   await wait(336);if(!alive()||!intro)return;
+   play(part('squash'),{transform:['none','scale(1.34,.28)']},84,{easing:'linear'});
+   play(part('dust'),[{opacity:.95,transform:'scale(.6)'},{opacity:0,transform:'translateY(-50px) scale(1.5)'}],620,{fill:'none'});
+   play(q('.bonk'),[{opacity:0,transform:'rotate(-20deg) scale(.3)'},{opacity:1,transform:'rotate(-10deg) scale(1.2)',offset:.18},{opacity:1,transform:'rotate(-12deg) scale(1)',offset:.8},{opacity:0,transform:'rotate(-12deg) scale(1)'}],1150,{easing:'linear'});
+   shake(18);
+   party.firework();
+   await wait(780);if(!alive()||!intro)return;
+   // 5. He springs back up wearing it, a little dizzy, and has to admit it.
+   part('head').getAnimations().forEach(a=>a.cancel());
+   play(part('squash'),[{transform:'scale(1.34,.28)'},{transform:'scale(.84,1.22)',offset:.45},{transform:'scale(1.07,.93)',offset:.75},{transform:'none'}],520);
+   play(crown,[{transform:`translateY(${down}px)`},{transform:`translateY(${-tall*.3}px) rotate(-8deg)`,offset:.45},{transform:`translateY(${tall*.05}px) rotate(3deg)`,offset:.75},{transform:'none'}],520);
+   play(part('pupils'),{transform:['translate(14px,0)','translate(0,14px)','translate(-14px,0)','translate(0,-14px)','translate(14px,0)']},380,{iterations:3,easing:'linear',fill:'none'});
+   await wait(700);if(!alive()||!intro)return;
+   say.textContent='You outsmarted me!';
+   play(say,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1.12)',offset:.6},{opacity:1,transform:'none'}],340);
+   await wait(650);if(!alive()||!intro)return;
+   party.cannons(110);
+   finale();
+ })();
+}
+// Confetti and fireworks on one canvas, using the game's own colors.
+function startParty(canvas,alive,still){
+ const ctx=canvas.getContext('2d'),bits=[],colors=['#e4a62d','#fff5d5','#65cf39','#d62828','#285c66','#ffe3a1'];
+ let W=0,H=0,last=0,rain=false,nextRain=0,nextBoom=0,unit=1;
+ const size=()=>{
+   const d=Math.min(devicePixelRatio||1,1.5);
+   W=canvas.clientWidth;H=canvas.clientHeight;
+   canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);
+   unit=Math.max(.7,Math.min(W,H)/720);
+ };
+ size();
+ const none={cannons(){},firework(){},keepGoing(){}};
+ if(still){ctx.clearRect(0,0,W,H);return none}
+ const rnd=(a,b)=>a+Math.random()*(b-a),add=b=>{if(bits.length<380)bits.push(b)};
+ const paper=(x,y,vx,vy)=>add({x,y,vx,vy,r:rnd(0,6.3),vr:rnd(-7,7),flip:rnd(0,6.3),w:rnd(9,17)*unit,h:rnd(13,24)*unit,c:colors[Math.random()*colors.length|0],life:9});
+ const api={
+   cannons(n){for(let i=0;i<n;i++){const left=i%2,a=rnd(.85,1.4),v=rnd(.75,1.75)*H;paper(left?-10:W+10,H*rnd(.8,1),(left?1:-1)*Math.cos(a)*v*Math.min(1.6,Math.max(.7,W/H)),-Math.sin(a)*v)}},
+   firework(){
+     const x=rnd(.1,.9)*W,y=rnd(.1,.45)*H,c=colors[[0,1,2,3][Math.random()*4|0]],v=rnd(.3,.45)*Math.min(W,H)*1.6;
+     for(let i=0;i<44;i++){const a=i/44*6.283,k=i%2?1:.6;add({x,y,vx:Math.cos(a)*v*k,vy:Math.sin(a)*v*k,dot:rnd(6,10)*unit,c:k===1?c:'#fff5d5',life:1.15})}
+   },
+   keepGoing(){rain=true}
+ };
+ const began=performance.now();
+ function frame(now){
+   if(!alive()){ctx.clearRect(0,0,W,H);return}
+   if(canvas.clientWidth!==W||canvas.clientHeight!==H)size();
+   const dt=Math.min(.04,(now-(last||now))/1000);last=now;
+   // Keep the party going for a minute, then let the board rest.
+   if(rain&&now-began<60000){
+     if(now>nextRain){nextRain=now+70;paper(rnd(0,W),-20,rnd(-40,40),rnd(60,160))}
+     if(now>nextBoom){nextBoom=now+rnd(1300,2100);api.firework()}
+   }
+   ctx.clearRect(0,0,W,H);
+   for(let i=bits.length-1;i>=0;i--){
+     const b=bits[i];
+     b.life-=dt;
+     if(b.life<=0||b.y>H+40){bits[i]=bits[bits.length-1];bits.pop();continue}
+     ctx.fillStyle=b.c;
+     if(b.dot){
+       const drag=Math.exp(-2.2*dt);b.vx*=drag;b.vy=b.vy*drag+H*.25*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+       ctx.globalAlpha=Math.min(1,b.life*2);
+       ctx.beginPath();ctx.arc(b.x,b.y,b.dot*Math.min(1,b.life+.3),0,6.3);ctx.fill();
+     }else{
+       const drag=Math.exp(-1.1*dt);b.vx*=drag;b.vy=b.vy*drag+H*.95*dt;
+       b.vy=Math.min(b.vy,H*.3);b.flip+=6*dt;b.r+=b.vr*dt*.5;b.x+=(b.vx+Math.sin(b.flip)*30)*dt;b.y+=b.vy*dt;
+       ctx.globalAlpha=1;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.r);ctx.scale(1,Math.cos(b.flip));
+       ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.restore();
+     }
+   }
+   ctx.globalAlpha=1;
+   if(bits.length||!rain||now-began<60000)requestAnimationFrame(frame);
+ }
+ requestAnimationFrame(frame);
+ return api;
+}
+function closeVictory(after){
+ document.querySelector('main').inert=false;
+ closeScene($('victory'),after);
+}
 // The "Smart save" scene. Used by a real save and by the tour's pretend game.
 function showSaveScene(o){
  const scene=$('saveScene'),fb=$('feedback');
@@ -1834,7 +2149,19 @@ for(const link of document.querySelectorAll('a[href="about.html"]')){
 $('about').onclick=()=>{if(canOpenMenu())location.assign('about.html'+location.search)};
 $('reset').onclick=()=>{if(!canOpenMenu()||s&&!confirm('Start over and clear this game?'))return;clearTimeout(timer);lastCorrect=null;busy=false;$('shock').hidden=true;$('feedback').hidden=true;s=null;try{localStorage.removeItem(KEY)}catch(e){}render()};
 render();
-if(s?.drawResult!=null)extraDraw();
+// Hidden preview: add ?win to the address to watch the win scene (?win=Name tries a team name).
+// It uses pretend teams and never touches a saved game.
+const winPreview=new URLSearchParams(location.search).get('win');
+if(winPreview!==null){
+ const show=()=>playVictory({team:winPreview.slice(0,32)||'Foxes',other:'Owls',old:17,total:20,otherScore:14,goal:20,preview:true,again:show,fresh:leave,close:leave});
+ const leave=()=>{
+   history.replaceState(null,'',location.pathname);
+   for(const link of document.querySelectorAll('a[href^="about.html"]'))link.href='about.html';
+   closeVictory();
+   if(s?.drawResult!=null)extraDraw();
+ };
+ document.fonts.load('40px "Luckiest Guy"').then(show,show);
+}else if(s?.drawResult!=null)extraDraw();
 </script><template id="acrobat">
  <div class="cheer" aria-hidden="true">
   <svg viewBox="0 0 910 910" fill="#3d2323">
