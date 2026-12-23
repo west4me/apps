@@ -123,14 +123,35 @@ function twig(c,x,y,r,seed){var q=S.rng(seed);c.beginPath();for(var i=0;i<8;i++)
 /* ---------- Water that moves ---------- */
 var F={u:0,v:0};
 function seedFoam(){foam=[];for(var i=0;i<420;i++)foam.push(newFoam({},true))}
-function newFoam(p,any){for(var i=0;i<20;i++){p.u=any?fxr()*S.U:fxr()*S.U*.9;p.v=50+fxr()*490;if(river.wet(p.u,p.v,4))break}
+function newFoam(p,any){
+  // some foam starts at a boulder's shoulders and peels off downstream, which is what marks the seams behind it
+  if(river.rocks.length&&fxr()<.045*river.rocks.length){var o=river.rocks[fxr()*river.rocks.length|0],k=fxr()<.5?-1:1,a=k*(1.3+fxr()*.9),d=o.r*1.12+4+fxr()*fxr()*16;p.u=o.u+Math.cos(a)*d;p.v=o.v+Math.sin(a)*d;
+    if(river.wet(p.u,p.v,2)){p.life=1.2+fxr()*2.4;p.age=any?fxr()*p.life:0;p.w=1;p.rock=1;return p}}
+  p.rock=0;for(var i=0;i<20;i++){p.u=any?fxr()*S.U:fxr()*S.U*.9;p.v=50+fxr()*490;if(river.wet(p.u,p.v,4))break}
   p.life=2+fxr()*5;p.age=any?fxr()*p.life:0;p.w=.8+fxr()*1.3;return p}
 function stepFoam(dt){for(var i=0;i<foam.length;i++){var p=foam[i];river.flow(p.u,p.v,F);p.u+=F.u*dt;p.v+=F.v*dt;p.age+=dt;p.fu=F.u;p.fv=F.v;
   if(p.age>p.life||p.u>S.U||!river.wet(p.u,p.v,1))newFoam(p)}}
-function drawFoam(){g.lineCap='round';
-  for(var b=0;b<3;b++){g.strokeStyle='rgba(255,255,255,'+[.13,.24,.42][b]+')';g.lineWidth=[1.2,1.5,1.9][b];g.beginPath();
-    for(var i=0;i<foam.length;i++){var p=foam[i],s=Math.hypot(p.fu||0,p.fv||0),e=Math.min(1,p.age*1.6,(p.life-p.age)*1.6),q=e<.35?0:s<34?0:s<62?1:2;
-      if(q!==b||e<.1)continue;var l=.12+s*.0042;g.moveTo(p.u,p.v);g.lineTo(p.u-p.fu*l,p.v-p.fv*l)}g.stroke()}}
+// Each line is traced back along the current, so it bends around boulders the way the water does
+function traceFoam(p){
+  var s=Math.hypot(p.fu||0,p.fv||0),span=.16+s*.0052,n=s<30?3:7,dt=span/n,u=p.u,v=p.v,q=p.q||(p.q=new Float32Array(16)),k=1;q[0]=u;q[1]=v;
+  for(var i=0;i<n;i++){river.flow(u,v,F);var mu=u-F.u*dt*.5,mv=v-F.v*dt*.5;river.flow(mu,mv,F);u-=F.u*dt;v-=F.v*dt;if(!river.wet(u,v,2.5))break;q[k*2]=u;q[k*2+1]=v;k++}
+  p.n=k;p.sp=s}
+function curve(q,k){g.moveTo(q[0],q[1]);if(k===2){g.lineTo(q[2],q[3]);return}
+  for(var i=1;i<k-1;i++){var x=(q[i*2]+q[i*2+2])/2,y=(q[i*2+1]+q[i*2+3])/2;if(i===k-2){x=q[i*2+2];y=q[i*2+3]}g.quadraticCurveTo(q[i*2],q[i*2+1],x,y)}}
+function drawFoam(){g.lineCap=g.lineJoin='round';var i,p,b;
+  for(i=0;i<foam.length;i++)traceFoam(foam[i]);
+  for(b=0;b<3;b++){
+    for(var pass=0;pass<2;pass++){ // a faint full-length tail, then a brighter front, so lines taper instead of ending square
+      g.strokeStyle='rgba(255,255,255,'+[[.08,.13],[.14,.2],[.2,.32]][b][pass]+')';g.lineWidth=[[1,1.2],[1.1,1.6],[1.2,2]][b][pass];g.beginPath();
+      for(i=0;i<foam.length;i++){p=foam[i];if(p.n<2)continue;var e=Math.min(1,p.age*1.6,(p.life-p.age)*1.6),q=e<.35?0:p.sp<34?(p.rock?1:0):p.sp<62?1:2;if(q!==b||e<.1)continue;
+        curve(p.q,pass?Math.max(2,Math.ceil(p.n*.55)):p.n)}
+      g.stroke()}}
+  drawRockWater()}
+// Water piles up in a soft crescent on the front of each boulder
+function drawRockWater(){var t=calm?0:T;river.rocks.forEach(function(o){river.flow(o.u-o.r-16,o.v,F);var push=S.clamp(F.u/60,.2,1.1),R=o.r*1.1+1,i,n=14,w=1.15,th=(2.2+o.r*.1)*(.7+.4*push);
+  g.fillStyle='rgba(255,255,255,'+(.34*push).toFixed(3)+')';g.beginPath();
+  for(i=0;i<=n;i++){var x=i/n*2-1,a=Math.PI+x*w,r=R+Math.pow(1-x*x,.8)*(th+Math.sin(t*2.2+i*1.3+o.s)*.9);i?g.lineTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97):g.moveTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97)}
+  for(i=n;i>=0;i--){a=Math.PI+(i/n*2-1)*w;g.lineTo(o.u+Math.cos(a)*(R-.5)*1.04,o.v+Math.sin(a)*(R-.5)*.97)}g.fill()})}
 function ring(u,v,r,s){rings.push({u:u,v:v,r:r||20,t:0,s:s||1})}
 function stepRings(dt){for(var i=rings.length;i--;){var r=rings[i];r.t+=dt;river.flow(r.u,r.v,F);r.u+=F.u*dt*.8;r.v+=F.v*dt*.8;if(r.t>1.7)rings.splice(i,1)}}
 function drawRings(){rings.forEach(function(r){for(var j=0;j<2;j++){var t=r.t/1.7-j*.16;if(t<=0||t>1)continue;
