@@ -64,8 +64,8 @@ a recent report. Reports can be up to an hour old, so if Open-Meteo (updated eve
 Elsewhere, Open-Meteo is used for everything.
 
 How it's built: `weather-data.mjs` turns provider data into one description of the
-sky, and `weather-scene.mjs` draws it (WebGL for the sky, two canvases for rain and
-snow). Animation stops while the tab is hidden.
+sky, and `weather-scene.mjs` draws it (WebGL for the sky, or a simpler drawing
+where WebGL is blocked, plus two canvases for rain and snow). Animation stops while the tab is hidden.
 
 ## Website background limitations
 

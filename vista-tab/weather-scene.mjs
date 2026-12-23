@@ -1,9 +1,9 @@
 // Draws the live weather behind (and a little in front of) the clock.
-//   sky    WebGL   gradient, sun/moon/stars, volumetric clouds, fog, lightning inside the clouds
+//   sky    WebGL   (or a plain canvas where WebGL is blocked) gradient, sun/moon/stars, volumetric clouds, fog, lightning inside the clouds
 //   back   canvas  rain or snow falling behind the clock, lightning bolts
 //   front  canvas  what reaches the clock: splashes, settled snow, a few near flakes, low mist
 // Everything stops while the tab is hidden, and holds one still frame with reduced motion.
-import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.0";
+import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.1";
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -228,6 +228,93 @@ function createSky(canvas) {
   };
 }
 
+/**
+ * The same sky without WebGL, for computers where it's blocked or missing.
+ * A small picture is worked out on the processor twice a second and stretched to fit.
+ */
+function createPlainSky(canvas) {
+  const ctx = canvas.getContext("2d"), W = 208, H = 117;
+  const small = document.createElement("canvas"); small.width = W; small.height = H;
+  const smallCtx = small.getContext("2d"), image = smallCtx.createImageData(W, H), px = image.data;
+  const table = new Float32Array(65536);
+  let seed = 20261223;
+  for (let i = 0; i < table.length; i++) { seed = Math.imul(seed ^ seed >>> 15, 2246822519) + 1013904223 | 0; table[i] = ((seed >>> 11) & 255) / 255; }
+  const at = (x, y, z) => table[((y + z * 239) & 255) << 8 | ((x + z * 37) & 255)];
+  const noise = (x, y, z) => {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+    let fx = x - ix, fy = y - iy, fz = z - iz;
+    fx *= fx * (3 - 2 * fx); fy *= fy * (3 - 2 * fy); fz *= fz * (3 - 2 * fz);
+    const layer = k => mix(mix(at(ix, iy, k), at(ix + 1, iy, k), fx), mix(at(ix, iy + 1, k), at(ix + 1, iy + 1, k), fx), fy);
+    return mix(layer(iz), layer(iz + 1), fz);
+  };
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const stars = Array.from({ length: 170 }, (_, i) => ({ x: (i * 0.61803) % 1, y: ((i * i * 0.137 + i * 0.317) % 1) * 0.8, size: 0.4 + (i * 0.733 % 1) ** 4 * 0.9, light: 0.25 + (i * 0.419 % 1) * 0.6 }));
+  const rgba = (color, alpha) => `rgba(${color.map(value => Math.round(clamp(value) * 255))},${alpha})`;
+
+  function density(x, y, z, h, cover, drift, fine) {
+    x += drift; y *= 1.35;
+    let n = 0.5 * noise(x, y, z) + 0.25 * noise(x * 2.03, y * 2.03, z * 2.03 + 3.1) + 0.125 * noise(x * 4.1 + 1.7, y * 4.1 + 1.7, z * 4.1 + 7.9);
+    n += fine ? 0.09 * noise(x * 8.3, y * 8.3, z * 8.3) : 0.045;
+    const shape = n * 0.78 + noise(x * 0.42 + 7, y * 0.42 + 7, z * 0.42 + 7) * 0.36;
+    const round = smooth(0, 0.14, h) * (1 - smooth(0.35, 1, h) * mix(0.42, 0.12, cover));
+    return clamp((shape - mix(0.80, 0.335, cover)) * 3.4) * round - (1 - round) * 0.16;
+  }
+  return {
+    slow: true,
+    resize() { canvas.width = Math.round(innerWidth); canvas.height = Math.round(innerHeight); },
+    draw(s, time, drift, flash) {
+      const aspect = canvas.width / canvas.height, sx = s.sun[0] * aspect, sy = s.sun[1];
+      for (let j = 0, i = 0; j < H; j++) for (let k = 0; k < W; k++, i += 4) {
+        const u = (k + 0.5) / W, v = 1 - (j + 0.5) / H, rise = v ** 0.75;
+        let r = mix(s.horizon[0], s.zenith[0], rise), g = mix(s.horizon[1], s.zenith[1], rise), b = mix(s.horizon[2], s.zenith[2], rise), alpha = s.sky;
+        const ds = Math.hypot(u * aspect - sx, v - sy), halo = (Math.exp(-ds * 3.2) * 0.42 + Math.exp(-ds * 12) * 0.75) * s.sunPower;
+        r += s.sunColor[0] * halo; g += s.sunColor[1] * halo; b += s.sunColor[2] * halo; alpha = Math.max(alpha, halo);
+        if (s.cover > 0.02) {
+          const ry = v * 0.8 + 0.17, rx = (u - 0.5) * aspect * 1.05, t0 = 1.7 / ry, dt = 1.25 / ry / 6, haze = Math.exp(-Math.max(0, t0 - 2.6) * 0.17);
+          const glow = Math.hypot(u * aspect - flash[0] * aspect, v - flash[1]), bolt = flash[2] * Math.exp(-glow * 2.6);
+          let covered = 0, lr = 0, lg = 0, lb = 0;
+          for (let n = 0, t = t0 + dt * 0.4; n < 6 && covered < 0.97; n++, t += dt) {
+            const y = ry * t, h = (y - 1.7) / 1.25, d = density(rx * t, y, t, h, s.cover, drift, true);
+            if (d <= 0.012) continue;
+            const toward = density(rx * t + (s.sun[0] - 0.5) * 0.6, y + 0.32, t + 0.15, Math.min(1, h + 0.26), s.cover, drift, false);
+            let open = clamp((d - toward) * 0.9 + 0.42 + h * 0.42 - s.dense * 0.2); open *= open * (3 - 2 * open);
+            const a = (1 - Math.exp(-d * dt * mix(3.2, 7.5, s.dense))) * haze * (1 - covered), spark = bolt * (0.45 + d * 0.9);
+            lr += (mix(s.shade[0], s.lit[0], open) + spark * 0.62) * a; lg += (mix(s.shade[1], s.lit[1], open) + spark * 0.7) * a; lb += (mix(s.shade[2], s.lit[2], open) + spark * 0.95) * a;
+            covered += a;
+          }
+          r = r * (1 - covered) + lr; g = g * (1 - covered) + lg; b = b * (1 - covered) + lb; alpha = Math.max(alpha, covered);
+        }
+        if (s.fog > 0.01) {
+          const x = u * aspect * 1.15 + drift * 0.55, y = v * 2.7, z = time * 0.018;
+          const n = 0.6 * noise(x, y, z) + 0.4 * noise(x * 2.1, y * 2.1, z + 4), bank = 1 - smooth(-0.1, 1.05, v + (n - 0.5) * 0.75);
+          const a = clamp(s.fog * (bank * 1.05 + 0.3 * n) * smooth(-0.1, 0.75, n + bank * 0.6), 0, 0.97), tone = 0.86 + 0.28 * n;
+          r = mix(r, s.fogColor[0] * tone, a); g = mix(g, s.fogColor[1] * tone, a); b = mix(b, s.fogColor[2] * tone, a); alpha = Math.max(alpha, a);
+        }
+        px[i] = r * 255; px[i + 1] = g * 255; px[i + 2] = b * 255; px[i + 3] = clamp(alpha * s.mix) * 255;
+      }
+      smallCtx.putImageData(image, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = "high"; ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
+      const w = canvas.width, h = canvas.height;
+      if (s.stars > 0.01) for (const star of stars) {
+        ctx.globalAlpha = star.light * s.stars * s.mix; ctx.fillStyle = "#dbe5ff";
+        ctx.beginPath(); ctx.arc(star.x * w, star.y * h, star.size, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (s.moon > 0.01) {
+        const x = s.sun[0] * w, y = (1 - s.sun[1]) * h, r = h * 0.034, glow = ctx.createRadialGradient(x, y, r, x, y, r * 6), power = s.moon * s.mix;
+        glow.addColorStop(0, `rgba(130,160,220,${0.2 * power})`); glow.addColorStop(1, "rgba(130,160,220,0)");
+        ctx.fillStyle = glow; ctx.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+        ctx.fillStyle = rgba(s.zenith.map(value => value * 1.5 + 0.02), power); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+        // Lit part: half a disc on the bright side, finished by the curved edge of the shadow.
+        const waxing = s.phase < 0.5, edge = Math.cos(s.phase * Math.PI * 2) * r;
+        ctx.fillStyle = `rgba(222,227,236,${power})`; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !waxing);
+        ctx.ellipse(x, y, Math.abs(edge), r, 0, Math.PI / 2, -Math.PI / 2, (edge > 0) === waxing); ctx.fill();
+      }
+    }
+  };
+}
+
 function sprite(width, height, paint) {
   const canvas = document.createElement("canvas");
   canvas.width = width; canvas.height = height;
@@ -247,7 +334,8 @@ function radial(ctx, size, stops) {
 export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surfaces }) {
   const back = backCanvas.getContext("2d"), front = frontCanvas.getContext("2d");
   let sky = null;
-  try { sky = createSky(skyCanvas); } catch (error) { console.warn("Vista sky is unavailable; using rain and snow only.", error); }
+  try { sky = createSky(skyCanvas); } catch (error) { console.warn("WebGL sky failed; using the plain sky.", error); }
+  if (!sky && !skyCanvas.getContext("webgl")) sky = createPlainSky(skyCanvas);
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
   const streak = sprite(4, 64, (ctx, w, h) => {
@@ -261,7 +349,7 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
 
   let width = 0, height = 0, ratio = 1, quality = 0.5;
   let target = null, scene = null, shapes = [];
-  let raf = 0, lastFrame = 0, lastSky = 0, time = 0, drift = 0, slowFrames = 0, skyEvery = 64;
+  let raf = 0, lastFrame = 0, lastSky = 0, time = 0, drift = 0, slowFrames = 0, skyEvery = sky?.slow ? 500 : 64;
   let rain = [], snow = [], splashes = [], ripples = [], bolt = null, flash = null, nextStrike = 4, settled = 0;
   let shapesAt = 0, mistSprite = null, mistTone = "";
 
@@ -480,7 +568,7 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
     const light = flashNow(dt);
     const active = light[2] > 0.01;
     // Clouds barely move, so 15 drawings a second is plenty (more during a lightning flash).
-    if (now - lastSky > (active ? skyEvery / 2 : skyEvery)) { sky?.draw(scene, time, drift, light); lastSky = now; }
+    if (now - lastSky > (active ? skyEvery / (sky?.slow ? 6 : 2) : skyEvery)) { sky?.draw(scene, time, drift, light); lastSky = now; }
     drawBolt(dt);
     if (scene.rain > 0.01) drawRain(dt); else rain.length = 0;
     if (splashes.length || ripples.length) drawSplashes(dt);
