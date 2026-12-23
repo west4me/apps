@@ -123,4 +123,6 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 - `art.js`: flies, insects and trout as SVG.
 - `game.js`: rendering, input, sound, the day clock and the logbook. `DAY` is the length of a day in seconds.
 
+On phones the game always plays in landscape: `layout()` turns `#stage` a quarter turn when the phone is upright (`sideways` class), and the `short` class puts the controls at the edges. Android goes full screen and locks to landscape when a day starts; iPhone has no full-screen API for pages, so `manifest.json` and the Apple meta tags let it run without the address bar from the Home Screen.
+
 Today's water is seeded from the visitor's local date and uses the real season; Random river picks both. The logbook, bests, tips seen and sound setting are in localStorage (`deaddrift.v1`). Add `?debug` to the URL to expose `window.__dd` for testing. After changing a file, bump its `?v=` number in `index.html`.

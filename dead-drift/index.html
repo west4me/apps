@@ -6,11 +6,18 @@
 <title>Dead Drift</title>
 <meta name="description" content="A dry-fly trout game. Read the current, match the hatch, and mend your line so the fly floats free.">
 <meta name="theme-color" content="#17414d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dead Drift">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="home">
+<div id="stage">
 <canvas id="cv" tabindex="0" role="application" aria-label="River seen from above. Arrow keys aim, Space casts and sets the hook, Z and X mend upstream and downstream."></canvas>
 <p id="live" class="sr" aria-live="polite"></p>
 
@@ -32,6 +39,7 @@
     <button type="button" id="bDn"><svg class="ar flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span></span></button>
   </div>
 </div>
+</div>
 
 <main id="home">
   <h1>Dead Drift</h1>
@@ -41,13 +49,14 @@
     <button type="button" id="goRandom">Random river</button>
   </div>
   <p class="fine" id="todayNote"></p>
+  <p class="fine" id="phoneNote" hidden></p>
   <p class="links"><button type="button" class="lnk" id="hHow">How to play</button><button type="button" class="lnk" id="hLog">Logbook</button><a href="../">All apps</a></p>
 </main>
 
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><button type="button" data-close>Close</button></div><div id="boxBody"></div></dialog>
 <dialog id="dHatch" aria-labelledby="tHatch"><div class="dh"><h2 id="tHatch">On the water</h2><button type="button" data-close>Close</button></div><div id="hatchBody"></div></dialog>
 <dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><h2 id="tMenu">Paused</h2><button type="button" data-close>Keep fishing</button></div>
-  <div class="menu"><button type="button" id="mSound"></button><button type="button" id="mHow">How to play</button><button type="button" id="mLog">Logbook</button><button type="button" id="mEnd">Call it a day</button></div></dialog>
+  <div class="menu"><button type="button" id="mSound"></button><button type="button" id="mFull" hidden></button><button type="button" id="mHow">How to play</button><button type="button" id="mLog">Logbook</button><button type="button" id="mEnd">Call it a day</button></div></dialog>
 <dialog id="dHow" aria-labelledby="tHow"><div class="dh"><h2 id="tHow">How to play</h2><button type="button" data-close>Close</button></div>
   <div class="prose">
     <h3>Find a fish</h3><p>Rings on the surface mean a trout just ate something. It will hold in that spot and keep eating.</p>
@@ -59,11 +68,11 @@
     <div class="keys"><h3>Keyboard</h3><p><kbd>Arrows</kbd> aim, <kbd>Space</kbd> cast, set and pull, <kbd>Z</kbd> <kbd>X</kbd> reach or mend upstream and downstream, <kbd>A</kbd> <kbd>D</kbd> walk, <kbd>F</kbd> fly box, <kbd>H</kbd> hatch.</p></div>
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2><button type="button" data-close>Close</button></div><div id="logBody"></div></dialog>
-<dialog id="dFish" aria-labelledby="fTitle"><div id="fishArt"></div><h2 id="fTitle"></h2><p id="fSub"></p><div class="acts"><button type="button" class="pri" data-close>Release it</button></div></dialog>
+<dialog id="dFish" aria-labelledby="fTitle"><div id="fishArt"></div><h2 id="fTitle"></h2><p id="fSub"></p><div class="acts rel"><button type="button" class="pri" data-close>Release it</button></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><h2 id="eTitle"></h2><p id="eSub"></p><div id="eList"></div><div class="acts"><button type="button" class="pri" id="eHome">Done</button><button type="button" id="eCopy">Copy result</button></div></dialog>
 
 <script src="sim.js?v=1"></script>
 <script src="art.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
