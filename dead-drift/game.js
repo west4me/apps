@@ -11,7 +11,7 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
   g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 /* ---------- Saved data ---------- */
-var save={log:[],best:{},daily:{},tips:{},sound:true,days:0};
+var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
@@ -378,8 +378,41 @@ function full(on){try{if(on){var p=fsOn&&fsOn.call(root,{navigationUI:'hide'});i
   else(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function goFull(){if(phone()&&!standalone&&!isFull()&&fsOn)full(true)}
 $('mFull').onclick=function(){full(!isFull());$('dMenu').close()};
-function phoneNote(){if(!phone())return;var n=$('phoneNote');n.hidden=false;
-  n.textContent='Plays sideways, so turn your phone.'+(ios&&!fsOn&&!standalone?' To hide the address bar, open the Share menu, choose Add to Home Screen, and play from the icon.':'')}
+function phoneNote(){if(!phone())return;$('phoneNote').hidden=false;$('phoneNote').textContent='Plays sideways, so turn your phone.'}
+
+/* ---------- Add to Home Screen (phones) ----------
+   Chromium on Android hands us a real install prompt. iPhones have no way for a page to add itself, so they get steps. */
+var ask=null,added=false,ua=navigator.userAgent,
+  iosNew=ios&&(+(/Version\/(\d+)/.exec(ua)||[])[1]||0)>=26,
+  iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua),
+  inApp=/FBAN|FBAV|Instagram|Reddit|Snapchat|Twitter|LinkedInApp|Pinterest|TikTok|musical_ly|GSA\//i.test(ua)||(ios&&!/Safari\//.test(ua)&&!standalone)||/; wv\)/.test(ua);
+var IC={share:'<path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/>',dots:'<g fill="#14242a" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g>',
+  vdots:'<g fill="#14242a" stroke="none"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></g>',bars:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  add:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="#17414d" stroke="none"/><ellipse cx="12" cy="14" rx="6" ry="3" stroke="#fff"/><path d="M12 14 10.5 7l3 0Z" fill="#ffd23f" stroke="#ffd23f"/>'};
+function steps(){
+  if(inApp)return[['link','Copy the link','Use the button below'],['globe','Paste it in '+(ios?'Safari':'Chrome'),'This app’s built-in browser can’t add icons'],['add','Add it from there','The steps will be waiting']];
+  if(ios){var end=[['share','Tap Share',iosOther?'In or near the address bar':iosNew?'In the menu that opens':'In Safari’s toolbar'],['add','Tap Add to Home Screen','Scroll down for it. If it’s hidden, tap View More'],['icon','Open it from the new icon','']];
+    return iosNew&&!iosOther?[['dots','Tap the three dots','Next to the address bar']].concat(end):end}
+  return[[/SamsungBrowser/.test(ua)?'bars':'vdots','Open the browser menu',''],['add',/SamsungBrowser/.test(ua)?'Tap Add page to, then Home screen':'Tap Add to Home screen','It may say Install'],['icon','Open it from the new icon','']]}
+function fillInstall(){
+  var go=$('iGo'),list=$('iSteps'),st0=added||ask?[]:steps();
+  $('iTitle').textContent=added?'It’s on your Home Screen':'Put Dead Drift on your Home Screen';
+  $('iSub').textContent=added?'Close the browser and open it from the new icon.':'It opens full screen, with no address bar in the way.'+(ios&&!inApp&&save.log.length?' The icon starts its own logbook, so fish you’ve caught here stay here.':'');
+  list.innerHTML=st0.map(function(s){return'<li><svg viewBox="-3 -3 30 30" aria-hidden="true">'+IC[s[0]]+'</svg><span>'+s[1]+(s[2]?'<small>'+s[2]+'</small>':'')+'</span></li>'}).join('');list.hidden=!st0.length;
+  $('dInstall').classList.toggle('plain',!st0.length);go.hidden=added||!(ask||inApp);go.textContent=ask?'Add to Home Screen':'Copy link'}
+function openInstall(){fillInstall();if(!$('dInstall').open){$('dInstall').showModal();$('iTitle').focus()}}
+function installNow(){if(!ask){openInstall();return}var a=ask;ask=null;offer();
+  try{a.prompt();a.userChoice.then(function(r){if(r&&r.outcome==='accepted')return;if($('dInstall').open)fillInstall()},function(){})}catch(e){if($('dInstall').open)fillInstall()}}
+function offer(){$('hInstall').hidden=!phone()||standalone||added;$('eInstall').hidden=!phone()||standalone||added||!ask}
+addEventListener('beforeinstallprompt',function(e){if(!phone())return;e.preventDefault();ask=e;offer();if($('dInstall').open)fillInstall()});
+addEventListener('appinstalled',function(){added=true;ask=null;save.noInstall=1;store();offer();if($('dInstall').open)fillInstall()});
+$('hInstall').onclick=$('eInstall').onclick=installNow;
+$('iGo').onclick=function(){if(ask){installNow();return}var b=this;function no(){b.textContent='Couldn’t copy. Use the app’s menu'}
+  if(navigator.clipboard)navigator.clipboard.writeText(location.href.split(/[?#]/)[0]).then(function(){b.textContent='Link copied'},no);else no()};
+$('iSkip').onclick=function(){$('dInstall').close()};
+$('dInstall').addEventListener('close',function(){save.noInstall=1;store()});
+offer();
 
 /* ---------- Panels ---------- */
 function openBox(){
@@ -406,7 +439,7 @@ document.querySelectorAll('dialog').forEach(function(d){
   d.addEventListener('close',function(){last=0;if(d.id==='dEnd'){goHome();return}
     if(d.id==='dFish'&&game&&!fish.some(function(f){return f.state!=='caught'}))coach('You’ve caught everything here. Try the next run.',8);
     if(game)cv.focus({preventScroll:true})});
-  if(d.id!=='dEnd'&&d.id!=='dFish')d.addEventListener('click',function(e){if(e.target===d)d.close()})});
+  if(d.id!=='dEnd'&&d.id!=='dFish'&&d.id!=='dInstall')d.addEventListener('click',function(e){if(e.target===d)d.close()})});
 $('eHome').onclick=function(){$('dEnd').close()};
 $('eCopy').onclick=function(){var b=this,big=game.caught.reduce(function(a,c){return!a||c.len>a.len?c:a},null),
   t='Dead Drift'+(game.daily?' '+game.key:'')+'\n'+game.caught.length+' fish, '+inch(total())+' inches on '+game.casts+' casts\nBest: '+inch(big.len)+' in '+A.SP[big.sp].name.toLowerCase()+'\n'+location.href.split(/[?#]/)[0];
@@ -489,7 +522,7 @@ function frame(now){
 var rz=0;function relayout(){if(ptr&&ptr.mode==='aim')aim=null;ptr=null;layout();clearTimeout(rz);rz=setTimeout(function(){scrollTo(0,0);layout()},250)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
 document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden)});
-layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();phoneNote();requestAnimationFrame(frame);
+layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();phoneNote();draw(0);if(phone()&&!standalone&&!save.noInstall)openInstall();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.load('700 16px "National Park"');
 if(/[?&]debug\b/.test(location.search))window.__dd={get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,reach:function(r){reach=r;ui()},fly:function(f){fly=f;ui()},strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui};
 })();

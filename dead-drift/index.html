@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="home">
 <div id="stage">
@@ -50,9 +50,14 @@
   </div>
   <p class="fine" id="todayNote"></p>
   <p class="fine" id="phoneNote" hidden></p>
-  <p class="links"><button type="button" class="lnk" id="hHow">How to play</button><button type="button" class="lnk" id="hLog">Logbook</button><a href="../">All apps</a></p>
+  <p class="links"><button type="button" class="lnk" id="hHow">How to play</button><button type="button" class="lnk" id="hLog">Logbook</button><button type="button" class="lnk" id="hInstall" hidden>Add to Home Screen</button><a href="../">All apps</a></p>
 </main>
 
+<dialog id="dInstall" aria-labelledby="iTitle"><div class="in">
+  <div class="itop"><img src="icon-192.png" width="84" height="84" alt=""><div><h2 id="iTitle" tabindex="-1">Put Dead Drift on your Home Screen</h2><p id="iSub"></p></div></div>
+  <ol id="iSteps"></ol>
+  <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
+</div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><button type="button" data-close>Close</button></div><div id="boxBody"></div></dialog>
 <dialog id="dHatch" aria-labelledby="tHatch"><div class="dh"><h2 id="tHatch">On the water</h2><button type="button" data-close>Close</button></div><div id="hatchBody"></div></dialog>
 <dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><h2 id="tMenu">Paused</h2><button type="button" data-close>Keep fishing</button></div>
@@ -69,10 +74,10 @@
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2><button type="button" data-close>Close</button></div><div id="logBody"></div></dialog>
 <dialog id="dFish" aria-labelledby="fTitle"><div id="fishArt"></div><h2 id="fTitle"></h2><p id="fSub"></p><div class="acts rel"><button type="button" class="pri" data-close>Release it</button></div></dialog>
-<dialog id="dEnd" aria-labelledby="eTitle"><h2 id="eTitle"></h2><p id="eSub"></p><div id="eList"></div><div class="acts"><button type="button" class="pri" id="eHome">Done</button><button type="button" id="eCopy">Copy result</button></div></dialog>
+<dialog id="dEnd" aria-labelledby="eTitle"><h2 id="eTitle"></h2><p id="eSub"></p><div id="eList"></div><div class="acts"><button type="button" class="pri" id="eHome">Done</button><button type="button" id="eCopy">Copy result</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></dialog>
 
 <script src="sim.js?v=1"></script>
 <script src="art.js?v=1"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
