@@ -6,6 +6,10 @@ var cv=$('cv'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: r
 var DAY=330,RANGE=480,NET=80;            // seconds in a fishing day, longest cast, distance to net a fish
 var KEY='deaddrift.v1';
 
+// Rounded boxes for browsers that don't have canvas roundRect
+function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
+  g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+
 /* ---------- Saved data ---------- */
 var save={log:[],best:{},daily:{},tips:{},sound:true,days:0};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
@@ -29,7 +33,7 @@ function layout(){
   // A phone held upright still plays in landscape: the whole stage is turned a quarter turn.
   side90=!!game&&phone()&&H>W;if(side90){W=innerHeight;H=innerWidth}
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  tall=H>W;short=!tall&&H<=480;
+  tall=H>W;short=!tall&&(H<=480||phone());
   var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('sideways',side90);
   rs.setProperty('--w',W+'px');rs.setProperty('--h',H+'px');
   var along=tall?H:W,across=tall?W:H;
@@ -349,6 +353,8 @@ function ptrEnd(e){if(!ptr||e.pointerId!==ptr.id)return;var m=ptr.mode;ptr=null;
 addEventListener('pointerup',function(){snd.wake()});cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
 function walk(u){ang.u=S.clamp(u,540,960);ang.v=river.near(ang.u)-16;tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 
+// Safari pinch and double-tap zoom would knock the river off screen mid-cast
+['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){if(game&&!e.target.closest('dialog'))e.preventDefault()})});
 var held={};
 document.addEventListener('keydown',function(e){
   if(!game||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key.toLowerCase(),onBtn=e.target.closest&&e.target.closest('button');
@@ -365,7 +371,7 @@ function stepKeys(dt){if(st!=='ready')return;if(held.a)walk(ang.u-130*dt);if(hel
 
 /* ---------- Full screen ---------- */
 var root=document.documentElement,fsOn=root.requestFullscreen||root.webkitRequestFullscreen,
-  standalone=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+  ios=/iPhone|iPod/.test(navigator.userAgent),standalone=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
 function isFull(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
 function lockWide(){try{if(phone()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
 function full(on){try{if(on){var p=fsOn&&fsOn.call(root,{navigationUI:'hide'});if(p&&p.then)p.then(lockWide,function(){});else lockWide()}
@@ -373,7 +379,7 @@ function full(on){try{if(on){var p=fsOn&&fsOn.call(root,{navigationUI:'hide'});i
 function goFull(){if(phone()&&!standalone&&!isFull()&&fsOn)full(true)}
 $('mFull').onclick=function(){full(!isFull());$('dMenu').close()};
 function phoneNote(){if(!phone())return;var n=$('phoneNote');n.hidden=false;
-  n.textContent='Plays sideways, so turn your phone.'+(!fsOn&&!standalone?' To hide the address bar, tap Share, then Add to Home Screen, and open it from there.':'')}
+  n.textContent='Plays sideways, so turn your phone.'+(ios&&!fsOn&&!standalone?' To hide the address bar, open the Share menu, choose Add to Home Screen, and play from the icon.':'')}
 
 /* ---------- Panels ---------- */
 function openBox(){
@@ -415,7 +421,7 @@ function drawAngler(){
   g.fillStyle='rgba(6,24,32,.3)';g.beginPath();g.ellipse(10,9,16,12,.4,0,7);g.fill();
   g.rotate(a);
   g.fillStyle='#4c5a3e';g.beginPath();g.ellipse(-1,0,8,14,0,0,7);g.fill();            // shoulders
-  g.fillStyle='#6d5c44';g.beginPath();g.roundRect(-12,-6,8,12,2);g.fill();            // pack
+  g.fillStyle='#6d5c44';g.beginPath();rbox(-12,-6,8,12,2);g.fill();            // pack
   g.strokeStyle='#4c5a3e';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(1,10);g.lineTo(13,3);g.moveTo(1,-10);g.lineTo(10,-3);g.stroke();
   g.fillStyle='#d9ad8a';g.beginPath();g.arc(14,2.5,2.8,0,7);g.fill();
   g.fillStyle='#8f7650';g.beginPath();g.arc(0,0,8.6,0,7);g.fill();g.fillStyle='#a98d62';g.beginPath();g.arc(0,0,5,0,7);g.fill(); // hat
@@ -452,7 +458,7 @@ function drawFloats(dt){
   g.setTransform(DPR,0,0,DPR,0,0);g.font='700 16px "National Park",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
   for(var i=floats.length;i--;){var f=floats[i];f.t+=dt;if(f.t>2.4){floats.splice(i,1);continue}
     var p=toS(f.u,f.v),m0=short?146:8,w=g.measureText(f.txt).width+18,x=S.clamp(p.x,w/2+m0,W-w/2-m0),y=S.clamp(p.y-34-Math.min(1,f.t*3)*10,short?64:130,short?H-30:H-170);
-    g.globalAlpha=Math.min(1,(2.4-f.t)*3);g.fillStyle=f.kind==='bad'?'#14242a':'#fff';g.beginPath();g.roundRect(x-w/2,y-14,w,28,4);g.fill();g.fillStyle=f.kind==='bad'?'#fff':'#14242a';g.fillText(f.txt,x,y+1);g.globalAlpha=1}}
+    g.globalAlpha=Math.min(1,(2.4-f.t)*3);g.fillStyle=f.kind==='bad'?'#14242a':'#fff';g.beginPath();rbox(x-w/2,y-14,w,28,4);g.fill();g.fillStyle=f.kind==='bad'?'#fff':'#14242a';g.fillText(f.txt,x,y+1);g.globalAlpha=1}}
 function light(){var t=game?game.t/DAY:.12,k=[[0,222,232,246],[.16,255,255,255],[.66,255,250,240],[.86,255,222,184],[1,176,168,210]],i=1;while(i<4&&k[i][0]<t)i++;
   var a=k[i-1],b=k[i],f=S.clamp((t-a[0])/(b[0]-a[0]),0,1),c=[1,2,3].map(function(j){return Math.round(S.lerp(a[j],b[j],f))});if(c[0]+c[1]+c[2]>=760)return;
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle='rgb('+c+')';g.fillRect(0,0,cv.width,cv.height);g.globalCompositeOperation='source-over'}
