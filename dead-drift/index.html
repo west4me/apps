@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="home">
 <div id="stage">
@@ -39,8 +39,6 @@
     <button type="button" id="bDn"><svg class="ar flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span></span></button>
   </div>
 </div>
-</div>
-
 <main id="home">
   <h1>Dead Drift</h1>
   <p class="lede">Trout are rising. Put a dry fly over them with no drag on the line, and they’ll eat it.</p>
@@ -49,13 +47,13 @@
     <button type="button" id="goRandom">Random river</button>
   </div>
   <p class="fine" id="todayNote"></p>
-  <p class="fine" id="phoneNote" hidden></p>
   <p class="links"><button type="button" class="lnk" id="hHow">How to play</button><button type="button" class="lnk" id="hLog">Logbook</button><button type="button" class="lnk" id="hInstall" hidden>Add to Home Screen</button><a href="../">All apps</a></p>
 </main>
+</div>
 
 <dialog id="dInstall" aria-labelledby="iTitle"><div class="in">
-  <div class="itop"><img src="icon-192.png" width="84" height="84" alt=""><div><h2 id="iTitle" tabindex="-1">Put Dead Drift on your Home Screen</h2><p id="iSub"></p></div></div>
-  <ol id="iSteps"></ol>
+  <div class="itop"><img src="icon-192.png" width="60" height="60" alt=""><div><h2 id="iTitle" tabindex="-1">Put Dead Drift on your Home Screen</h2><p id="iSub"></p></div></div>
+  <div class="ist"><ol id="iSteps"></ol><p id="iTip"></p></div>
   <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><button type="button" data-close>Close</button></div><div id="boxBody"></div></dialog>
@@ -78,6 +76,6 @@
 
 <script src="sim.js?v=1"></script>
 <script src="art.js?v=1"></script>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

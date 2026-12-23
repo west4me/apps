@@ -31,7 +31,7 @@ var LOOK={
 function layout(){
   DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
   // A phone held upright still plays in landscape: the whole stage is turned a quarter turn.
-  side90=!!game&&phone()&&H>W;if(side90){W=innerHeight;H=innerWidth}
+  side90=phone()&&H>W;if(side90){W=innerHeight;H=innerWidth}
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   tall=H>W;short=!tall&&(H<=480||phone());
   var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('sideways',side90);
@@ -378,40 +378,66 @@ function full(on){try{if(on){var p=fsOn&&fsOn.call(root,{navigationUI:'hide'});i
   else(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
 function goFull(){if(phone()&&!standalone&&!isFull()&&fsOn)full(true)}
 $('mFull').onclick=function(){full(!isFull());$('dMenu').close()};
-function phoneNote(){if(!phone())return;$('phoneNote').hidden=false;$('phoneNote').textContent='Plays sideways, so turn your phone.'}
-
 /* ---------- Add to Home Screen (phones) ----------
    Chromium on Android hands us a real install prompt. iPhones have no way for a page to add itself, so they get steps. */
 var ask=null,added=false,ua=navigator.userAgent,
-  iosNew=ios&&(+(/Version\/(\d+)/.exec(ua)||[])[1]||0)>=26,
-  iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua),
+  iosV=ios?+(/Version\/(\d+)/.exec(ua)||/OS (\d+)_/.exec(ua)||[])[1]||0:0,
+  iosOther=ios&&/CriOS|FxiOS|EdgiOS|OPT\/|DuckDuckGo/.test(ua),samsung=/SamsungBrowser/.test(ua),
   inApp=/FBAN|FBAV|Instagram|Reddit|Snapchat|Twitter|LinkedInApp|Pinterest|TikTok|musical_ly|GSA\//i.test(ua)||(ios&&!/Safari\//.test(ua)&&!standalone)||/; wv\)/.test(ua);
-var IC={share:'<path d="M12 15V3M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16"/>',dots:'<g fill="#14242a" stroke="none"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></g>',
-  vdots:'<g fill="#14242a" stroke="none"><circle cx="12" cy="5.5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.5" r="1.9"/></g>',bars:'<path d="M4 7h16M4 12h16M4 17h16"/>',
-  add:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 8v8M8 12h8"/>',link:'<path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.1-1.1"/>',
-  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',icon:'<rect x="3.5" y="3.5" width="17" height="17" rx="2" fill="#17414d" stroke="none"/><ellipse cx="12" cy="14" rx="6" ry="3" stroke="#fff"/><path d="M12 14 10.5 7l3 0Z" fill="#ffd23f" stroke="#ffd23f"/>'};
+// Small drawings of the buttons to look for, each with the target circled
+var PIC=(function(){
+  function hit(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" r="'+(r||13)+'" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/>'}
+  function share(x,y,s){return'<path transform="translate('+x+' '+y+') scale('+(s||.8)+')" d="M0 4V-9M-4.5 -5 0 -9.5 4.5 -5M-4-2H-7V10H7V-2H4" fill="none" stroke="#14242a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}
+  function dots(x,y,v){return[-5,0,5].map(function(d){return'<circle cx="'+(v?x:x+d)+'" cy="'+(v?y+d:y)+'" r="1.9" fill="#14242a"/>'}).join('')}
+  function ln(d,c){return'<path d="'+d+'" fill="none" stroke="'+(c||'#14242a')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}
+  function bar(x,w){return'<rect x="'+x+'" y="17" width="'+w+'" height="26" rx="5" fill="#e3e9ec"/>'}
+  function row(y,w){return ln('M14 '+y+'h'+w,'#aebbc1')}
+  var back='<circle cx="17" cy="30" r="12" fill="#e3e9ec"/>'+ln('M19 25l-5 5 5 5'),plus='<rect x="112" y="23" width="14" height="14" rx="3" fill="none" stroke="#14242a" stroke-width="2"/>'+ln('M119 27v6M116 30h6');
+  return{
+    menu27:back+bar(34,80)+hit(47,30)+ln('M42 25.5h10M42 30h10M42 34.5h10')+row(30,0)+ln('M66 30h24','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+'<circle cx="131" cy="30" r="12" fill="#e3e9ec"/>'+dots(131,30),
+    dots26:back+bar(34,80)+ln('M46 30h40','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+hit(131,30)+dots(131,30),
+    tool:ln('M20 24l-6 6 6 6M42 24l6 6-6 6','#8a999f')+hit(74,30)+share(74,30)+ln('M97 25c4-1 6 0 7 1 1-1 3-2 7-1v11c-4-1-6 0-7 1-1-1-3-2-7-1zM104 26v11','#8a999f')+'<rect x="125" y="25" width="10" height="10" rx="2" fill="none" stroke="#8a999f" stroke-width="2"/>',
+    chrome:bar(10,128)+ln('M22 30h62','#8a999f')+hit(121,30)+share(121,30),
+    list:'<rect x="6" y="6" width="136" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/>'+share(22,18,.62)+'<text x="38" y="23" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Share</text>'+row(42,96)+row(53,74),
+    more:[20,56,92].map(function(x){return'<circle cx="'+x+'" cy="25" r="11" fill="#e3e9ec"/>'+ln('M'+(x-9)+' 46h18','#aebbc1')}).join('')+hit(127,25)+ln('M121.5 22.5l5.5 5.5 5.5-5.5')+ln('M118 46h18','#aebbc1'),
+    add:row(9,84)+'<rect x="6" y="18" width="136" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/><text x="12" y="34" font-size="10.4" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add to Home Screen</text>'+plus.replace(/^/,'<g transform="translate(9 0)">')+'</g>'+row(52,70),
+    done:'<rect x="96" y="6" width="46" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/><text x="119" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add</text><rect x="10" y="9" width="18" height="18" rx="4" fill="#17414d"/>'+row(47,72)+'<rect x="112" y="39" width="28" height="16" rx="5" fill="#2fa866"/><circle cx="131" cy="47" r="6" fill="#fff"/>',
+    kebab:bar(10,104)+ln('M22 30h62','#8a999f')+hit(131,30)+dots(131,30,1),
+    bars:ln('M14 30h8M40 30h8M66 30h8M92 30h8','#aebbc1')+hit(128,30)+ln('M122 25h12M122 30h12M122 35h12'),
+    link:'<g transform="translate(74 30)">'+hit(0,0,18)+ln('M-2 3a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M2-3a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1')+'</g>',
+    globe:'<circle cx="74" cy="30" r="16" fill="none" stroke="#14242a" stroke-width="2.2"/>'+ln('M58 30h32M74 14c9 9 9 23 0 32M74 14c-9 9-9 23 0 32')}
+})();
 function steps(){
-  if(inApp)return[['link','Copy the link','Use the button below'],['globe','Paste it in '+(ios?'Safari':'Chrome'),'This app’s built-in browser can’t add icons'],['add','Add it from there','The steps will be waiting']];
-  if(ios){var end=[['share','Tap Share',iosOther?'In or near the address bar':iosNew?'In the menu that opens':'In Safari’s toolbar'],['add','Tap Add to Home Screen','Scroll down for it. If it’s hidden, tap View More'],['icon','Open it from the new icon','']];
-    return iosNew&&!iosOther?[['dots','Tap the three dots','Next to the address bar']].concat(end):end}
-  return[[/SamsungBrowser/.test(ua)?'bars':'vdots','Open the browser menu',''],['add',/SamsungBrowser/.test(ua)?'Tap Add page to, then Home screen':'Tap Add to Home screen','It may say Install'],['icon','Open it from the new icon','']]}
+  var add=['add','Tap Add to Home Screen',''],more=['more','Tap View More','Round button, far right'],done=['done','Tap Add','Leave Open as Web App on'];
+  if(inApp)return[['link','Copy the link','Yellow button below'],['globe','Open '+(ios?'Safari':'Chrome')+' and paste it','This app’s own browser can’t add icons'],['add','Add it from there','You’ll see the steps again']];
+  if(/CriOS/.test(ua))return[['chrome','Tap Share','Right end of the address bar'],more,add,done];
+  if(iosOther)return[['tool','Tap Share','In the address bar or the browser’s menu'],more,add,done];
+  if(iosV>=27)return[['menu27','Tap the three lines','Left end of the address bar'],['list','Tap Share','Near the top of the menu'],more,add,done];
+  if(iosV===26)return[['dots26','Tap the three dots','Right of the address bar'],['list','Tap Share',''],more,add,done];
+  if(ios)return[['tool','Tap Share','In the bar at the bottom'],['add','Scroll down, tap Add to Home Screen',''],['done','Tap Add','Top right corner']];
+  if(samsung)return[['bars','Tap the menu','Bottom right'],['add','Tap Add page to, then Home screen','']];
+  return[['kebab','Tap the three dots','Right of the address bar'],['add','Tap Install or Add to Home screen','Chrome calls it Install and create shortcut']]}
+function stepTip(){if(added||ask||inApp)return'';
+  if(iosOther)return'Already see Add to Home Screen? Skip View More.';
+  if(iosV>=26)return'Already see a Share button instead? Tap it, then go to step 3.';
+  return''}
 function fillInstall(){
   var go=$('iGo'),list=$('iSteps'),st0=added||ask?[]:steps();
   $('iTitle').textContent=added?'It’s on your Home Screen':'Put Dead Drift on your Home Screen';
   $('iSub').textContent=added?'Close the browser and open it from the new icon.':'It opens full screen, with no address bar in the way.'+(ios&&!inApp&&save.log.length?' The icon starts its own logbook, so fish you’ve caught here stay here.':'');
-  list.innerHTML=st0.map(function(s){return'<li><svg viewBox="-3 -3 30 30" aria-hidden="true">'+IC[s[0]]+'</svg><span>'+s[1]+(s[2]?'<small>'+s[2]+'</small>':'')+'</span></li>'}).join('');list.hidden=!st0.length;
+  list.innerHTML=st0.map(function(s,i){return'<li><svg viewBox="0 0 148 60" aria-hidden="true">'+PIC[s[0]]+'</svg><span>'+(i+1)+'. '+s[1]+(s[2]?'<small>'+s[2]+'</small>':'')+'</span></li>'}).join('');$('iTip').textContent=stepTip();list.hidden=!st0.length;
   $('dInstall').classList.toggle('plain',!st0.length);go.hidden=added||!(ask||inApp);go.textContent=ask?'Add to Home Screen':'Copy link'}
 function openInstall(){fillInstall();if(!$('dInstall').open){$('dInstall').showModal();$('iTitle').focus()}}
 function installNow(){if(!ask){openInstall();return}var a=ask;ask=null;offer();
   try{a.prompt();a.userChoice.then(function(r){if(r&&r.outcome==='accepted')return;if($('dInstall').open)fillInstall()},function(){})}catch(e){if($('dInstall').open)fillInstall()}}
 function offer(){$('hInstall').hidden=!phone()||standalone||added;$('eInstall').hidden=!phone()||standalone||added||!ask}
 addEventListener('beforeinstallprompt',function(e){if(!phone())return;e.preventDefault();ask=e;offer();if($('dInstall').open)fillInstall()});
-addEventListener('appinstalled',function(){added=true;ask=null;save.noInstall=1;store();offer();if($('dInstall').open)fillInstall()});
+addEventListener('appinstalled',function(){added=true;ask=null;save.noInstall=2;store();offer();if($('dInstall').open)fillInstall()});
 $('hInstall').onclick=$('eInstall').onclick=installNow;
 $('iGo').onclick=function(){if(ask){installNow();return}var b=this;function no(){b.textContent='Couldn’t copy. Use the app’s menu'}
   if(navigator.clipboard)navigator.clipboard.writeText(location.href.split(/[?#]/)[0]).then(function(){b.textContent='Link copied'},no);else no()};
 $('iSkip').onclick=function(){$('dInstall').close()};
-$('dInstall').addEventListener('close',function(){save.noInstall=1;store()});
+$('dInstall').addEventListener('close',function(){save.noInstall=2;store()});
 offer();
 
 /* ---------- Panels ---------- */
@@ -522,7 +548,10 @@ function frame(now){
 var rz=0;function relayout(){if(ptr&&ptr.mode==='aim')aim=null;ptr=null;layout();clearTimeout(rz);rz=setTimeout(function(){scrollTo(0,0);layout()},250)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
 document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden)});
-layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();phoneNote();draw(0);if(phone()&&!standalone&&!save.noInstall)openInstall();requestAnimationFrame(frame);
+if(standalone)root.classList.add('app');
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(cv.width!==Math.round(W*DPR)||(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H))relayout()});
+addEventListener('pageshow',function(){[60,500,1200].forEach(function(t){setTimeout(function(){if(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H)relayout()},t)})});
+layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw(0);if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.load('700 16px "National Park"');
 if(/[?&]debug\b/.test(location.search))window.__dd={get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,reach:function(r){reach=r;ui()},fly:function(f){fly=f;ui()},strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui};
 })();
