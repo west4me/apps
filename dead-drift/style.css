@@ -113,6 +113,19 @@ kbd{font:700 14px/1 "National Park",system-ui,sans-serif;border:1px solid var(--
 /* Installed on iPhone, iOS starts the page one status bar short until the page itself is as tall as the screen */
 html.app,html.app body{height:100vh}
 
+/* Phone held upright: ask for the turn, so the phone's own rotation is the only one */
+#turn{display:none;position:fixed;inset:0;z-index:5;background:#17414d;color:#fff;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}
+body.turn #turn{display:grid}
+@media (orientation:landscape){body.turn #turn{display:none}}
+#turn svg{width:min(210px,52vw);display:block;margin-bottom:14px}
+#turn .ph{transform-origin:100px 100px;animation:turnit 2.6s ease-in-out infinite}
+@keyframes turnit{0%,22%{transform:rotate(0)}58%,100%{transform:rotate(-90deg)}}
+.tt{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}.ts{font-size:18px;color:#d9e8ec}
+#bForce{margin-top:22px;background:transparent;border-color:#a9c4cb;color:#fff;min-height:48px}#bForce:hover{background:#225463}
+#turn :focus-visible{outline-color:#fff}
+body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#turn .ph{animation:none}}
+
 /* Phone held sideways: thumb controls at the edges, river in between */
 .short #hud{pointer-events:none;top:calc(8px + var(--t))}
 .short .hbtns{flex-direction:column;width:116px}

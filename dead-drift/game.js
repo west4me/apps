@@ -11,12 +11,12 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
   g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 /* ---------- Saved data ---------- */
-var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0};
+var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- State ---------- */
-var W=0,H=0,DPR=1,tall=false,short=false,side90=false,VS=1,sc=1,ox=0,oy=0;
+var W=0,H=0,DPR=1,tall=false,short=false,side90=false,turn=false,VS=1,sc=1,ox=0,oy=0;
 var game=null,river,fish=[],bugs=[],rings=[],foam=[],floats=[],still=null,season='winter',look;
 var st='home',ang={u:760,v:496},tip={u:760,v:430},line=null,aim=null,reach=0,fly='adams',cast=null,fight=null,driftT=0,T=0,idle=0;
 var mainDown=false,spawnT=0,fxr=S.rng(99),keyAim=null,passed={};
@@ -30,8 +30,10 @@ var LOOK={
 /* ---------- View ---------- */
 function layout(){
   DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-  // A phone held upright still plays in landscape: the whole stage is turned a quarter turn.
-  side90=phone()&&H>W;if(side90){W=innerHeight;H=innerWidth}
+  // An upright phone gets the "turn your phone" screen. Only if its rotation is locked do we turn the stage ourselves:
+  // doing it for everyone made the picture spin twice when the phone rotated too.
+  var up=phone()&&H>W;if(!up&&save.sideways&&phone()){save.sideways=0;store()}
+  setTurn(up&&!save.sideways);side90=up;if(side90){W=innerHeight;H=innerWidth}
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   tall=H>W;short=!tall&&(H<=480||phone());
   var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('sideways',side90);
@@ -44,6 +46,9 @@ function layout(){
   if(tall){ox=-v0*sc;oy=-u0*sc}else{ox=-u0*sc;oy=-v0*sc}
   if(river)paintStill();
 }
+function setTurn(on){
+  $('turnSub').textContent=game?'Paused until you do.':'Dead Drift plays in landscape.';
+  if(on===turn)return;turn=on;document.body.classList.toggle('turn',on);$('stage').inert=on;last=0;mainDown=false;aim=null;held={};if(game)snd.pause(on)}
 function phone(){return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600}
 function loc(e){return side90?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
 function clampView(u,along){return S.clamp(u,0,Math.max(0,S.U-along/sc))}
@@ -190,7 +195,7 @@ var snd=(function(){
     snap:function(){tone(1600,90,.12,.22,'square')},land:function(){tone(440,440,.12,.09);setTimeout(function(){tone(660,660,.2,.09)},110)},
     reel:function(dt,rate){reelT-=dt;if(reelT<0){reelT=1/rate;tone(2300,1700,.014,.05,'square')}},
     set:function(on){save.sound=on;store();if(on){init();if(ac)ac.resume()}else if(ac)ac.suspend()},
-    wake:function(){if(ac&&save.sound&&!document.hidden&&ac.state!=='running')ac.resume()},
+    wake:function(){if(ac&&!turn&&save.sound&&!document.hidden&&ac.state!=='running')ac.resume()},
     pause:function(p){if(ac)p?ac.suspend():save.sound&&ac.resume()}}
 })();
 
@@ -376,6 +381,9 @@ function isFull(){return!!(document.fullscreenElement||document.webkitFullscreen
 function lockWide(){try{if(phone()&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(function(){})}catch(e){}}
 function full(on){try{if(on){var p=fsOn&&fsOn.call(root,{navigationUI:'hide'});if(p&&p.then)p.then(lockWide,function(){});else lockWide()}
   else(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+// Rotation locked: Android can switch the screen to landscape for real, iPhones get the stage turned
+$('bForce').onclick=function(){function force(){if(turn){save.sideways=1;store();relayout()}}
+  if(fsOn&&!standalone){full(true);setTimeout(force,900)}else force()};
 function goFull(){if(phone()&&!standalone&&!isFull()&&fsOn)full(true)}
 $('mFull').onclick=function(){full(!isFull());$('dMenu').close()};
 /* ---------- Add to Home Screen (phones) ----------
@@ -540,14 +548,14 @@ function step(dt){
   if(game.t>=DAY&&st!=='fight')endDay()}
 function frame(now){
   requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;
-  if(document.querySelector('dialog[open]'))return;
+  if(turn||document.querySelector('dialog[open]'))return;
   acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60;if(document.querySelector('dialog[open]')){acc=0;break}}
   if(coachT>0){coachT-=dt;if(coachT<=0)$('coach').hidden=true}
   if(game){var c=clock();if($('clock').textContent!==c)$('clock').textContent=c}
   draw(dt)}
 var rz=0;function relayout(){if(ptr&&ptr.mode==='aim')aim=null;ptr=null;layout();clearTimeout(rz);rz=setTimeout(function(){scrollTo(0,0);layout()},250)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
-document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden)});
+document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden||(turn&&!!game))});
 if(standalone)root.classList.add('app');
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(cv.width!==Math.round(W*DPR)||(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H))relayout()});
 addEventListener('pageshow',function(){[60,500,1200].forEach(function(t){setTimeout(function(){if(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H)relayout()},t)})});

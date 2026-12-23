@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="home">
 <div id="stage">
@@ -51,6 +51,13 @@
 </main>
 </div>
 
+<div id="turn" role="status">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="ph"><rect x="65" y="34" width="70" height="132" rx="8" fill="#0d2c36" stroke="#fff" stroke-width="5"/><path d="M92 46h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+    <g fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 22A88 88 0 0 0 14 78"/><path d="M4 64l9 16 16-8"/></g></svg>
+  <p class="tt">Turn your phone sideways</p>
+  <p class="ts" id="turnSub"></p>
+  <button type="button" id="bForce">My screen won’t rotate</button>
+</div>
 <dialog id="dInstall" aria-labelledby="iTitle"><div class="in">
   <div class="itop"><img src="icon-192.png" width="60" height="60" alt=""><div><h2 id="iTitle" tabindex="-1">Put Dead Drift on your Home Screen</h2><p id="iSub"></p></div></div>
   <div class="ist"><ol id="iSteps"></ol><p id="iTip"></p></div>
@@ -76,6 +83,6 @@
 
 <script src="sim.js?v=1"></script>
 <script src="art.js?v=1"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
