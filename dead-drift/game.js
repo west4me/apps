@@ -211,8 +211,12 @@ function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function tint(L,w){if(!w)return L;var o={};for(var k in L)o[k]=L[k];o.deep=mix(L.deep,w.map(function(x){return x*.5}),.4);o.mid=mix(L.mid,w,.4);o.lite=mix(L.lite,w.map(function(x){return Math.min(255,x*1.35)}),.35);return o}
+// He wades well out from the bank: truer to the sport, and clear of the phone's own swipe area at the bottom of the screen
+var WADE=66;
+function wadeAt(u){var n=river.near(u),v=n-WADE;river.rocks.forEach(function(o){var d=Math.abs(u-o.u),k=o.r+20;if(d<k&&o.v>v-k)v=Math.max(v,o.v+Math.sqrt(k*k-d*d))});return Math.min(v,n-14)}
+function startSpot(){var best=760,far=-1;[760,710,810,660,860,610,910].some(function(u){var v=wadeAt(u),m=1e9;fish.forEach(function(f){m=Math.min(m,Math.hypot(f.u-u,f.v-v))});if(m>far){far=m;best=u}return m>95});return best}
 function openRun(seed,sea,fishSeed){season=sea;look=tint(LOOK[sea],place&&place.water);river=S.makeRiver(seed,place);fish=S.makeFish(river,fishSeed===undefined?seed:fishSeed,place);bugs=[];rings=[];floats=[];passed={};
-  ang.u=760;ang.v=river.near(760)-16;line=null;cast=null;fight=null;aim=null;keyAim=null;seedFoam();paintStill();snd.scene(sea,game?game.t/DAY:0,place?place.speed||48:48);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;aim=null;keyAim=null;seedFoam();paintStill();snd.scene(sea,game?game.t/DAY:0,place?place.speed||48:48);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 // Named rivers keep the same water every visit; the fish in it change
 function openPlace(sea){openRun(S.hash(place.id+':'+game.run),sea,(Math.random()*1e9)|0)}
 function startDay(daily,id,sea0){
@@ -372,7 +376,8 @@ function ptrEnd(e){if(!ptr||e.pointerId!==ptr.id)return;var m=ptr.mode;ptr=null;
   if(m==='aim'){var a=aim;aim=null;if(e.type==='pointerup'&&a&&st==='ready')doCast(a)}
   else if(m==='line'&&e.type==='pointerup')strike()}
 addEventListener('pointerup',function(){snd.wake()});cv.addEventListener('pointerup',ptrEnd);cv.addEventListener('pointercancel',ptrEnd);
-function walk(u){ang.u=S.clamp(u,540,960);ang.v=river.near(ang.u)-16;tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+function walk(u){ang.u=S.clamp(u,540,960);ang.v=wadeAt(ang.u);tip=S.rodTip(ang,{u:ang.u-60,v:200});
+  fish.forEach(function(f){if(f.state==='feed'&&Math.hypot(f.u-ang.u,f.v-ang.v)<48)spook(f,'Waded too close')})}
 
 // Safari pinch and double-tap zoom would knock the river off screen mid-cast
 ['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){if(game&&!e.target.closest('dialog'))e.preventDefault()})});
@@ -389,7 +394,7 @@ function drawHint(dt){
     [['rgba(8,26,32,.55)',8],['#fff',4]].forEach(function(s){g.strokeStyle=s[0];g.lineWidth=s[1];g.beginPath();
       if(tall){g.moveTo(x-9,y-k*7);g.lineTo(x,y);g.lineTo(x+9,y-k*7)}else{g.moveTo(x-k*7,y-9);g.lineTo(x,y);g.lineTo(x-k*7,y+9)}g.stroke()})}
   g.font='700 15px "National Park",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
-  var t='Drag to walk',w=g.measureText(t).width+16,tx=tall?p.x-w/2-26:p.x+68+w/2,ty=p.y;if(!tall&&tx+w/2>(short?$('bMain').offsetLeft:W)-6)tx=p.x-68-w/2;g.fillStyle='#14242a';g.beginPath();rbox(tx-w/2,ty-13,w,26,4);g.fill();g.fillStyle='#fff';g.fillText(t,tx,ty+1);g.globalAlpha=1}
+  var t='Drag to wade',w=g.measureText(t).width+16,tx=tall?p.x-w/2-26:p.x+68+w/2,ty=p.y;if(!tall&&tx+w/2>(short?$('bMain').offsetLeft:W)-6)tx=p.x-68-w/2;g.fillStyle='#14242a';g.beginPath();rbox(tx-w/2,ty-13,w,26,4);g.fill();g.fillStyle='#fff';g.fillText(t,tx,ty+1);g.globalAlpha=1}
 document.addEventListener('keydown',function(e){
   if(!game||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key.toLowerCase(),onBtn=e.target.closest&&e.target.closest('button');
   if(k===' '||k==='enter'){if(onBtn&&!(st==='fight'&&onBtn.id==='bMain'))return;if(k==='enter'&&onBtn)return;e.preventDefault();if(e.repeat)return;
@@ -533,7 +538,8 @@ $('eCopy').onclick=function(){var b=this,big=game.caught.reduce(function(a,c){re
 function drawAngler(){
   var to=st==='fight'?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),a=Math.atan2(to.v-ang.v,to.u-ang.u);
   g.save();g.translate(ang.u,ang.v);g.scale(1+(VS-1)*.6,1+(VS-1)*.6);
-  g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1.6;g.beginPath();g.ellipse(2,0,19,14,0,.4,5.4);g.stroke();
+  var wt=calm?0:T;g.lineCap='round';g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.7;g.beginPath();g.ellipse(1,0,18,14.5,0,1.75,4.53);g.stroke();
+  [-1,1].forEach(function(k){for(var j=0;j<2;j++){var y=k*(14+j*4),w=Math.sin(wt*2.4+j*2+k)*1.6;g.strokeStyle='rgba(255,255,255,'+(.34-j*.14)+')';g.beginPath();g.moveTo(3+j*9,y);g.quadraticCurveTo(20+j*8,y+k*1.5+w,38+j*13,y-k*3+w);g.stroke()}});
   g.fillStyle='rgba(6,24,32,.3)';g.beginPath();g.ellipse(10,9,16,12,.4,0,7);g.fill();
   g.rotate(a);
   g.fillStyle='#4c5a3e';g.beginPath();g.ellipse(-1,0,8,14,0,0,7);g.fill();            // shoulders
