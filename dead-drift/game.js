@@ -19,6 +19,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 var W=0,H=0,DPR=1,tall=false,short=false,side90=false,turn=false,VS=1,sc=1,ox=0,oy=0;
 var game=null,river,fish=[],bugs=[],rings=[],foam=[],floats=[],still=null,season='winter',look,place=null;
 var st='home',ang={u:760,v:496},tip={u:760,v:430},line=null,aim=null,reach=0,fly='adams',cast=null,fight=null,driftT=0,T=0,idle=0;
+var touchy=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',touchy);
 var mainDown=false,spawnT=0,fxr=S.rng(99),keyAim=null,passed={};
 
 var LOOK={
@@ -262,19 +263,22 @@ function fixTarget(p){
 function doCast(p){
   if(st!=='ready')return;p=fixTarget({u:p.u,v:p.v});var d=Math.hypot(p.u-ang.u,p.v-ang.v),e=2+d*.012;
   p.u+=(Math.random()-.5)*2*e;p.v+=(Math.random()-.5)*1.4*e;
-  cast={to:p,from:{u:tip.u,v:tip.v},t:0,d:calm?.35:.95};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');ui()}
+  cast={to:p,from:{u:tip.u,v:tip.v},t:0,d:touchy?1.15:calm?.35:.95};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');ui()}
+function upWord(){return tall?'up':'left'}
 function touchDown(){
-  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*1,Math.random);cast=null;st='drift';driftT=0;passed={};
+  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*1,Math.random);cast=null;if(touchy)reach=0;st='drift';driftT=0;passed={};
   var f=line.p[S.N];ring(f.u,f.v,9,.7);snd.plip(panOf(f.u,f.v));
   fish.forEach(function(q){if(q.state!=='feed')return;
     if(Math.hypot(q.u-f.u,q.v-f.v)<20)spook(q,'Landed on its head');
     else if(q.len>13)for(var i=4;i<S.N*.68;i++)if(Math.hypot(q.u-line.p[i].u,q.v-line.p[i].v)<11){spook(q,'Line spooked it');break}});
-  if(game.casts===1)tipOnce('mend','If the fly starts to drag, mend: it flips your line back upstream.',7);ui()}
+  if(touchy){if(game.casts<3&&!save.tips.mended)tipOnce('mendT','Swipe '+upWord()+' on the water to mend. It flips your line back upstream so the fly doesn’t drag.',8)}
+  else if(game.casts===1)tipOnce('mend','If the fly starts to drag, mend: it flips your line back upstream.',7);ui()}
 function spook(f,why){f.state='down';f.down=20+Math.random()*10;ring(f.x,f.y,26,1);snd.splash(panOf(f.x,f.y),f.len);float(f.x,f.y,why,'bad')}
 function doMend(dir){if(st!=='drift'||!line)return;if(S.mend(line,dir)){snd.swish();var f=line.p[S.N>>1];ring(f.u,f.v,12,.45)}}
 function lift(msg){if(st!=='drift')return;var f=line.p[S.N];
   fish.forEach(function(q){if(q.state==='look'){q.state='feed';spook(q,'Pulled it away')}});
-  line=null;st='ready';ui();if(msg)coach(msg,3);else if(game.casts===3&&!save.tips.drag)hint=5.5}
+  line=null;st='ready';ui();if(msg)coach(msg,3);else if(touchy&&game.casts===2&&!save.tips.reachT)tipOnce('reachT','Next cast, try a reach: swipe '+upWord()+' while the line’s still in the air.',8);
+  else if(game.casts===3&&!save.tips.drag)hint=5.5}
 function strike(){
   if(st!=='drift')return;var f=fish.filter(function(q){return q.state==='take'})[0];
   if(!f){lift();return}
@@ -299,7 +303,7 @@ function stepDrift(dt){
   if(st==='drift'&&!busy&&(driftT>17||f.u>Math.min(ang.u+330,1130)||(driftT>4&&line.drag>24&&f.u>ang.u+120)))lift();
 }
 function refuse(q,txt,why){q.refusals++;float(q.x,q.y,txt,'bad');ring(q.x,q.y,16,.5);ui();
-  if(why==='drag')tipOnce('drag','The current pulled your fly. Try a reach upstream before you cast.',8);
+  if(why==='drag')tipOnce(touchy?'dragT':'drag',touchy?'The current pulled your fly. Swipe '+upWord()+' while the line’s in the air to lay it upstream.':'The current pulled your fly. Try a reach upstream before you cast.',8);
   if(why==='fly')tipOnce('fly','That one’s picky. Tap Hatch to see what they’re eating.',8);
   if(q.refusals%3===0){q.state='down';q.down=30;setTimeout(function(){if(game)float(q.u,q.v,'It quit feeding for now')},900)}}
 function stepFight(dt){
@@ -364,14 +368,18 @@ cv.addEventListener('pointerdown',function(e){
   var w=toW(q0.x,q0.y);keyAim=null;
   if(st==='ready'){if(Math.hypot(w.u-ang.u,w.v-ang.v)<(e.pointerType==='touch'?72:44)||w.v>river.near(w.u)+4){ptr.mode='walk';ptr.du=w.u-ang.u}else{ptr.mode='aim';aim=fixTarget(pt(e))}}
   else if(st==='drift'){if(fish.some(function(q){return q.state==='take'})){strike();ptr.mode='done'}else ptr.mode='line'}
+  else if(st==='cast')ptr.mode='air';
   else if(st==='fight'){mainDown=true;ptr.mode='pull';ui()}
 });
 cv.addEventListener('pointermove',function(e){
   if(!ptr||e.pointerId!==ptr.id)return;var q=loc(e);
   if(ptr.mode==='aim')aim=fixTarget(pt(e));
   else if(ptr.mode==='walk'&&Math.abs(tall?q.y-ptr.y:q.x-ptr.x)>4){walk(toW(q.x,q.y).u-ptr.du);dragged()}
-  else if(ptr.mode==='line'){var d=tall?q.y-ptr.y:q.x-ptr.x;if(Math.abs(d)>26){doMend(d<0?-1:1);ptr.mode='done'}}
+  else if(ptr.mode==='line'||ptr.mode==='air'){var d=tall?q.y-ptr.y:q.x-ptr.x;if(Math.abs(d)>26){swipe(d<0?-1:1);ptr.mode='done'}}
 });
+function swipe(dir){
+  if(st==='cast'){reach=dir;snd.swish();float((cast.from.u+cast.to.u)/2,(cast.from.v+cast.to.v)/2,dir<0?'Reach upstream':'Reach downstream');save.tips.reachT=1;store()}
+  else if(st==='drift'){doMend(dir);if(!save.tips.mended){save.tips.mended=1;store();if(/mend/i.test($('coach').textContent))coach('')}}}
 function ptrEnd(e){if(!ptr||e.pointerId!==ptr.id)return;var m=ptr.mode;ptr=null;
   if(m==='aim'){var a=aim;aim=null;if(e.type==='pointerup'&&a&&st==='ready')doCast(a)}
   else if(m==='line'&&e.type==='pointerup')strike()}
@@ -567,7 +575,7 @@ function drawLine(t){
   if(cast){var s=Math.min(1,cast.t/cast.d),e=s<.62?0:(s-.62)/.38,c=cast.to;g.strokeStyle='#e9f58a';g.lineWidth=2.2;
     if(e===0){var ph=s/.62*2,back=Math.floor(ph)%2===0,w=ph%1,dx=c.u-t.u,dy=c.v-t.v,L=.3+.25*s,dir=back?-1:1;
       g.beginPath();g.moveTo(t.u,t.v);var x1=t.u+dx*L*dir*w,y1=t.v+dy*L*dir*w,n=18;g.bezierCurveTo(x1,y1-n,x1+dx*.05*dir,y1-n,x1-dx*L*dir*(1-w)*.8,y1+4);g.stroke()}
-    else{var ex=S.lerp(t.u,c.u,e),ey=S.lerp(t.v,c.v,e);g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(S.lerp(t.u,ex,.5),S.lerp(t.v,ey,.5)-10*(1-e),ex,ey);
+    else{var ex=S.lerp(t.u,c.u,e),ey=S.lerp(t.v,c.v,e);g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(S.lerp(t.u,ex,.5)+reach*e*Math.min(85,Math.hypot(c.u-t.u,c.v-t.v)*.28)*1.8,S.lerp(t.v,ey,.5)-10*(1-e),ex,ey);
       if(e<1)g.quadraticCurveTo(ex+(c.u-t.u)*.05,ey-16*(1-e),ex-(c.u-t.u)*.2*(1-e),ey-20*(1-e));g.stroke()}}
   if(fight){var sag=(1-S.clamp(fight.T*2.2,0,1))*46;g.strokeStyle=fight.T>.8?'#ff8d70':'#e9f58a';g.lineWidth=2.2;g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo((t.u+fight.u)/2+sag,(t.v+fight.v)/2+sag*.3,fight.u,fight.v);g.stroke()}
 }
