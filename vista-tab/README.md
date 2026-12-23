@@ -103,6 +103,10 @@ so export first. OneDrive file syncing does not back up browser extension storag
 
 ## Development and verification
 
+When releasing a new version, update the number in `manifest.json` and in the `?v=`
+links in `newtab.html`, `app.mjs` and `weather-scene.mjs`, so the web copy never mixes
+old and new files.
+
 Requires Node.js for tests only. Run `npm install`, `npm test`, and
 `npm run test:browser`. Browser tests use an isolated temporary Edge profile;
 they never connect to your normal browser profile.
