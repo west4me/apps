@@ -114,3 +114,13 @@ Use case: photorealistic-natural. Create a 16:9 wide, high-resolution 2048x1152 
 Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x1152 natural landscape photograph. Fresh early blue hour above a misty Pacific Northwest mountain valley seen from a high viewpoint, successive overlapping blue ridges fading to distant snow-touched jagged peaks of the Cascades, layers of white fog between hills, dark individual pointed fir tree silhouettes on the nearest hillside at bottom right. Breathtaking big sky composition: 76% of the picture is open, pale misty luminous powder blue sky, very subtle high white filaments of cirrus feathers at left above the mountains, cooler bluish slate at the top of the frame. Faint touch of warm light on one distant peak. The highest distant peak is only just above the bottom quarter of the frame. Mountains are low along the bottom edge. Wide-open unobstructed sky the full width of the picture. A calm, restrained, lightly textured film photograph taken with a 50mm lens. Everything is real, quiet, and incredibly detailed. No birds or other animals anywhere, no people, no artificial light, no roads, no letters or logos, no borders, no garish color or HDR, no stylization.
 
 </details>
+
+## Dead Drift
+
+`dead-drift/` is a top-down dry-fly fishing game (no server code, no dependencies; the National Park font is self-hosted in `fonts/`, OFL license).
+
+- `sim.js`: the river, line and trout, with no drawing, so it also runs in Node. `makeRiver(seed)` solves flow around banks and boulders on a 10-unit grid. The fly line is 40 linked points carried by that current; drag is how fast the line pulls the fly relative to the water under it. `judge()` decides takes and refusals (`need` is how close the fly must match, `tol` is how much drag a fish accepts; bigger trout are fussier). Flies, insects and seasonal hatches are in `FLIES`, `BUGS` and `SEASONS`.
+- `art.js`: flies, insects and trout as SVG.
+- `game.js`: rendering, input, sound, the day clock and the logbook. `DAY` is the length of a day in seconds.
+
+Today's water is seeded from the visitor's local date and uses the real season; Random river picks both. The logbook, bests, tips seen and sound setting are in localStorage (`deaddrift.v1`). Add `?debug` to the URL to expose `window.__dd` for testing. After changing a file, bump its `?v=` number in `index.html`.

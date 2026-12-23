@@ -101,6 +101,13 @@
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .lung{transform:scale(1);transition-duration:3.2s}
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .word{opacity:1;transition-duration:1.4s}
 
+  /* Dead Drift: line mends upstream, trout rises */
+  .e-drift .mended,.e-drift .rise{opacity:0}
+  .e-drift .rise{transform-origin:158px 85px;transform:scale(.3)}
+  :is(.card:hover,.card:focus-visible,.card.live) .e-drift .belly{opacity:0}
+  :is(.card:hover,.card:focus-visible,.card.live) .e-drift .mended{opacity:1}
+  :is(.card:hover,.card:focus-visible,.card.live) .e-drift .rise{opacity:1;transform:scale(1);transition-delay:.45s}
+
   /* Ridgeback MX: bike launches off the ramp */
   .e-moto .bike{transform:translate(84px,140px) rotate(0)}
   :is(.card:hover,.card:focus-visible,.card.live) .e-moto .bike{transform:translate(238px,96px) rotate(-14deg)}
@@ -131,6 +138,29 @@
   <p id="status" class="sr" aria-live="polite" style="position:absolute;left:-9999px"></p>
 
   <ul class="grid" id="tools">
+
+    <li data-kind="game">
+      <a class="card" href="dead-drift/">
+        <div class="art" style="background:#2a5f6b">
+          <svg class="e-drift" viewBox="0 0 320 180" aria-hidden="true">
+            <path d="M0 34 C80 24 150 50 220 40 S300 30 320 34 V150 C250 160 160 140 90 150 S20 156 0 150Z" fill="#1d4c59"/>
+            <path d="M0 62 C80 52 150 84 220 74 S300 62 320 66 V118 C250 128 160 108 90 116 S20 122 0 116Z" fill="#113a47"/>
+            <g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".4"><path d="M18 82h26M64 98h30M112 78h24M196 104h30M258 88h28M286 108h22M30 48h14M270 50h16M40 136h14M236 138h16"/></g>
+            <path d="M172 84 C190 74 214 73 236 82 L254 74 L250 85 L254 96 L236 88 C214 97 190 95 172 84Z" fill="#04161c" opacity=".55"/>
+            <path class="belly" d="M92 180 C132 150 250 150 206 116 S168 96 158 85" fill="none" stroke="#e9f58a" stroke-width="2.6" stroke-linecap="round"/>
+            <path class="mended" d="M92 180 C74 150 54 118 84 100 S136 92 158 85" fill="none" stroke="#e9f58a" stroke-width="2.6" stroke-linecap="round"/>
+            <g class="rise" fill="none" stroke="#fff"><ellipse cx="158" cy="85" rx="15" ry="11" stroke-width="2.4"/><ellipse cx="158" cy="85" rx="28" ry="21" stroke-width="1.6" opacity=".6"/></g>
+            <path d="M155 85 L153 73 C156 70 161 71 162 74 L160 85Z" fill="#fff"/><path d="M149 86h16" stroke="#ffd23f" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="new">New</span> Game · Fly fishing</div>
+          <h2>Dead Drift</h2>
+          <p>Dry-fly fishing for rising trout. Match the hatch, cast above the rings and mend your line so the current doesn’t drag the fly. New water every day.</p>
+          <div class="go">Play <span aria-hidden="true">→</span></div>
+        </div>
+      </a>
+    </li>
 
     <li data-kind="game">
       <a class="card" href="ridgeback/">
