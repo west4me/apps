@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vista Tab",
-  "version": "1.3.5",
+  "version": "1.3.6",
   "description": "Your links and widgets over a live webpage, image, or color background.",
   "icons": {
     "16": "icons/icon-16.png",

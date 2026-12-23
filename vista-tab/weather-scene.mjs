@@ -3,7 +3,7 @@
 //   back   canvas  rain or snow falling behind the clock, lightning bolts
 //   front  canvas  what reaches the clock: splashes, settled snow, a few near flakes, low mist
 // Everything stops while the tab is hidden, and holds one still frame with reduced motion.
-import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.5";
+import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.6";
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -126,7 +126,10 @@ void main(){
 }`;
 
 /** Colors and amounts for a weather description. Numbers only, so scenes can ease into each other. */
-export function sceneFor(weather, { strong = false, overlay = false } = {}) {
+const brightness = ([r, g, b]) => r * 0.3 + g * 0.59 + b * 0.11;
+const fromHex = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+
+export function sceneFor(weather, { strong = false, overlay = false, base = ["#212121"] } = {}) {
   const { kind, intensity, cover, sky } = weather;
   const day = sky.daylight, glow = sky.glow * (1 - cover * 0.75);
   const wet = ["rain", "drizzle", "sleet"].includes(kind), storm = kind === "storm", snow = kind === "snow";
@@ -152,7 +155,13 @@ export function sceneFor(weather, { strong = false, overlay = false } = {}) {
   const sun = [mix(0.12, 0.88, p), mix(0.30, 0.86, Math.sin(p * Math.PI))];
   const clearSky = clamp(1 - Math.max(0, cover - 0.3) * 1.5) * (kind === "fog" ? 0.25 : 1);
   const wind = screenWind(weather.windMph, weather.windFrom);
+  const opacity = (strong ? 0.94 : 0.66) * (overlay ? 0.7 : 1);
+  // How light the finished sky looks once it's laid over the page's own color.
+  const under = base.reduce((sum, hex) => sum + brightness(fromHex(hex)), 0) / base.length;
+  const looks = mix(under, brightness(mix3(zenith, horizon, 0.6)) * 0.6 + brightness(mix3(shade, lit, 0.5)) * 0.4, opacity);
   return {
+    // Share of raindrops drawn dark: all on a light sky, none on a dark one, half over a photo or webpage.
+    dark: overlay ? 0.5 : clamp((looks - 0.44) / 0.06),
     zenith, horizon, lit, shade, sun,
     fogColor: mix3([0.17, 0.19, 0.225], [0.78, 0.81, 0.83], day),
     sunColor: mix3([1.0, 0.86, 0.62], [1.0, 0.60, 0.34], glow),
@@ -162,7 +171,7 @@ export function sceneFor(weather, { strong = false, overlay = false } = {}) {
     stars: (1 - day) ** 2 * clearSky,
     sunPower: sky.isDay ? clearSky * mix(0.5, 1, day) : 0,
     moon: sky.isDay ? 0 : clearSky, phase: moonPhase(),
-    sky: overlay ? 0 : 1, mix: (strong ? 0.94 : 0.66) * (overlay ? 0.7 : 1),
+    sky: overlay ? 0 : 1, mix: opacity,
     wind, rain: kind === "drizzle" ? intensity * 0.7 : wet ? (kind === "sleet" ? intensity * 0.6 : intensity) : storm ? Math.max(0.65, intensity) : 0,
     fine: kind === "drizzle" ? 1 : 0,
     snow: snow ? intensity : kind === "sleet" ? 0.15 : 0, settle: snow ? 1 : 0,
@@ -338,11 +347,13 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
   if (!sky && !skyCanvas.getContext("webgl")) sky = createPlainSky(skyCanvas);
   const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-  const streak = sprite(4, 64, (ctx, w, h) => {
+  const makeStreak = (tail, body, head) => sprite(4, 64, (ctx, w, h) => {
     const fill = ctx.createLinearGradient(0, 0, 0, h);
-    fill.addColorStop(0, "rgba(196,214,230,0)"); fill.addColorStop(0.75, "rgba(204,221,235,.62)"); fill.addColorStop(1, "rgba(228,239,248,.95)");
+    fill.addColorStop(0, tail); fill.addColorStop(0.7, body); fill.addColorStop(1, head);
     ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w, h - 2); ctx.arc(w / 2, h - 2, w / 2, 0, Math.PI); ctx.closePath(); ctx.fill();
   });
+  const streak = makeStreak("rgba(196,214,230,0)", "rgba(204,221,235,.66)", "rgba(232,242,250,1)");
+  const darkStreak = makeStreak("rgba(52,76,102,0)", "rgba(46,70,96,.72)", "rgba(30,50,74,1)");
   const flake = sprite(48, 48, ctx => radial(ctx, 48, [[0, "rgba(255,255,255,1)"], [0.35, "rgba(250,252,255,.92)"], [0.7, "rgba(238,245,252,.35)"], [1, "rgba(230,240,250,0)"]]));
   // Near flakes cross a pale clock face, so they carry a faint cool edge to stay visible.
   const nearFlake = sprite(64, 64, ctx => radial(ctx, 64, [[0, "rgba(255,255,255,.95)"], [0.38, "rgba(250,252,255,.8)"], [0.6, "rgba(168,188,208,.36)"], [1, "rgba(120,146,172,0)"]]));
@@ -392,7 +403,7 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
 
   // ---- Rain ----
   function newDrop(drop = {}, anywhere = false) {
-    drop.depth = Math.random();
+    drop.depth = Math.random(); drop.shade = Math.random();
     // "mid" drops share the clock's distance, so they break on it instead of passing behind.
     drop.mid = drop.depth > 0.72;
     drop.x = random(-0.3, 1.3) * width;
@@ -401,7 +412,8 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
     return drop;
   }
   function drawRain(dt) {
-    const wanted = Math.round(scene.rain * (scene.fine ? 560 : 480) * clamp(width * height / 1.6e6, 0.35, 1.5));
+    // Even light rain needs enough drops to read as rain at a glance.
+    const wanted = Math.round((scene.fine ? 260 + scene.rain * 700 : 170 + scene.rain * 700) * clamp(scene.rain * 12) * clamp(width * height / 1.6e6, 0.35, 1.5));
     while (rain.length < wanted) rain.push(newDrop({}, true));
     if (rain.length > wanted) rain.length = wanted;
     const lean = scene.wind * 0.55;
@@ -420,28 +432,30 @@ export function createWeatherScene({ skyCanvas, backCanvas, frontCanvas, surface
         if (drop.mid && ripples.length < 40) ripples.push({ x: drop.x, y: drop.end, life: 1, size: random(5, 13) });
         newDrop(drop); continue;
       }
-      const length = (scene.fine ? 9 : 17 + scene.rain * 16) * (0.45 + near), thick = (scene.fine ? 0.95 : 1.3) * (0.45 + near * 0.75);
+      const length = (scene.fine ? 13 : 22 + scene.rain * 20) * (0.45 + near), thick = (scene.fine ? 1.35 : 1.6 + scene.rain * 0.35) * (0.45 + near * 0.75);
       const ctx = drop.mid ? front : back;
-      ctx.globalAlpha = (0.24 + near * 0.46) * scene.strength * mix(0.7, 1, scene.light) * (scene.fine ? 0.8 : 1);
+      const dark = drop.shade < scene.dark;
+      ctx.globalAlpha = (0.34 + near * 0.5) * mix(0.8, 1.1, clamp((scene.strength - 0.68) / 0.32)) * mix(0.8, 1, scene.light) * (dark ? 0.92 : 1) * (scene.fine ? 0.85 : 1);
       ctx.setTransform(ratio, 0, lean * ratio, ratio, (drop.x - lean * drop.y) * ratio, 0);
       // A mid drop that's already beside or below the clock's edge must not paint over the face.
       if (drop.mid && landingAt(drop.x) !== null && drop.y > landingAt(drop.x)) { newDrop(drop); continue; }
-      ctx.drawImage(streak, -thick / 2, drop.y - length, thick, length);
+      ctx.drawImage(dark ? darkStreak : streak, -thick / 2, drop.y - length, thick, length);
     }
     for (const ctx of [back, front]) ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function drawSplashes(dt) {
-    front.fillStyle = "rgb(214,228,240)"; front.strokeStyle = "rgb(200,218,232)"; front.lineWidth = 0.9;
+    const ink = scene.dark > 0.5 ? "rgb(44,68,94)" : "rgb(214,228,240)";
+    front.fillStyle = front.strokeStyle = ink; front.lineWidth = 0.9;
     splashes = splashes.filter(s => (s.life -= dt * 3.2) > 0);
     for (const s of splashes) {
       s.vy += 330 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      front.globalAlpha = s.life * 0.65 * scene.strength;
+      front.globalAlpha = s.life * 0.75 * scene.strength;
       front.beginPath(); front.arc(s.x, s.y, 0.95, 0, 7); front.fill();
     }
     ripples = ripples.filter(r => (r.life -= dt * 1.7) > 0);
     for (const r of ripples) {
       const grow = 1 - r.life;
-      front.globalAlpha = r.life * 0.32 * scene.strength;
+      front.globalAlpha = r.life * 0.42 * scene.strength;
       front.beginPath(); front.ellipse(r.x, r.y, r.size * (0.25 + grow), r.size * (0.25 + grow) * 0.26, 0, 0, 7); front.stroke();
     }
   }

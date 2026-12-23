@@ -1,6 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.5";
-import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.5";
-import { createWeatherScene } from "./weather-scene.mjs?v=1.3.5";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.6";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.6";
+import { createWeatherScene } from "./weather-scene.mjs?v=1.3.6";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
@@ -534,7 +534,7 @@ function updateWeatherScene() {
   const hasWidget = state.widgets.some(w => w.type === "weather" && w.city.trim());
   const weather = weatherPreview || (hasWidget && liveWeather && { ...liveWeather, sky: currentSky(liveWeather) });
   const show = weather && (weatherPreview || a.weatherEffects !== false);
-  weatherScene.set(show ? weather : null, { strong: a.weatherStrength === "noticeable", overlay: ["webpage", "image"].includes(state.background.type) });
+  weatherScene.set(show ? weather : null, { strong: a.weatherStrength === "noticeable", overlay: ["webpage", "image"].includes(state.background.type), base: state.background.type === "gradient" ? [state.background.color, state.background.color2] : [state.background.color] });
 }
 function currentSky(result) { return skyTime(result.sun, Date.now(), result.isDay); }
 
