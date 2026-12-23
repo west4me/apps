@@ -156,125 +156,33 @@ footer { position: sticky; bottom: -26px; background: #1b1d1f; border-top: 1px s
 
 .clock-font-control{margin:14px 0}.clock-font-actions{margin-top:8px}.clock-font-actions button{white-space:nowrap}.face-flip .flip-card span{font-family:var(--clock-font,"Arial Black",Impact,sans-serif)}
 
-/* Ambient weather layer */
-#weather-effects{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;contain:strict}
-#weather-effects i,#weather-effects b{position:absolute;display:block;pointer-events:none}
-.weather-fx.fx-noticeable{--fx-opacity:1}.weather-fx.fx-subtle{--fx-opacity:.58}
-.fx-rain,.fx-storm{background:linear-gradient(180deg,rgba(42,57,72,.12),rgba(17,26,38,.22))}
-.drop{left:var(--x);top:-12vh;width:1px;height:7vh;background:linear-gradient(transparent,rgba(190,220,245,.72));opacity:calc(var(--fx-opacity) * .55);transform:rotate(8deg);animation:fx-rain var(--duration) linear infinite;animation-delay:var(--delay)}
-.fx-storm .drop{height:10vh;opacity:calc(var(--fx-opacity) * .72);animation-duration:calc(var(--duration) * .58)}
-.lightning{inset:0;background:#dcecff;opacity:0;mix-blend-mode:screen;animation:fx-lightning 13s steps(1,end) infinite}
-.fx-snow{background:linear-gradient(180deg,rgba(205,224,241,.08),rgba(133,160,184,.08))}.flake{left:var(--x);top:-5vh;width:var(--size);height:var(--size);border-radius:50%;background:#eef7ff;filter:blur(.3px);opacity:calc(var(--fx-opacity) * .62);animation:fx-fall var(--duration) linear infinite;animation-delay:var(--delay)}
-.fx-cold{background:linear-gradient(180deg,rgba(135,164,188,.12),rgba(89,111,132,.08));box-shadow:inset 0 0 14vmin rgba(164,196,219,.13)}.leaf{left:var(--x);top:-8vh;width:var(--size);height:calc(var(--size) * .58);border-radius:85% 15% 70% 30%;background:linear-gradient(135deg,#a87532,#6f4528);opacity:calc(var(--fx-opacity) * .48);animation:fx-leaf var(--duration) ease-in-out infinite;animation-delay:var(--delay)}
-.fx-fog .mist{left:-20%;top:calc(var(--x) * .75);width:65%;height:13vh;border-radius:50%;background:rgba(218,226,230,.16);filter:blur(28px);opacity:var(--fx-opacity);animation:fx-mist var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay)}
-.fx-heat{box-shadow:inset 0 0 18vmin rgba(255,154,58,.12)}.shimmer{inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,221,167,.09) 50%,transparent 65%);animation:fx-shimmer var(--duration) ease-in-out infinite;animation-delay:var(--delay)}
-.fx-clear .glow{width:38vmin;height:38vmin;border-radius:50%;right:-12vmin;top:-16vmin;background:radial-gradient(circle,rgba(255,231,165,.18),transparent 68%);opacity:var(--fx-opacity);animation:fx-breathe var(--duration) ease-in-out infinite alternate}
-.fx-cloudy .cloud{left:var(--x);top:calc(var(--x) * .55);width:28vmin;height:9vmin;border-radius:50%;background:rgba(190,201,211,.08);filter:blur(18px);opacity:var(--fx-opacity);animation:fx-cloud var(--duration) linear infinite;animation-delay:var(--delay)}
-@keyframes fx-rain{to{transform:translate3d(var(--drift),125vh,0) rotate(8deg)}}
-@keyframes fx-fall{to{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
-@keyframes fx-leaf{0%{transform:translate3d(0,-8vh,0) rotate(0)}50%{transform:translate3d(var(--drift),52vh,0) rotate(var(--turn))}100%{transform:translate3d(calc(var(--drift) * .35),112vh,0) rotate(calc(var(--turn) * 1.7))}}
-@keyframes fx-lightning{0%,72%,73.5%,75%,100%{opacity:0}72.4%,74.1%{opacity:calc(var(--fx-opacity) * .23)}72.7%{opacity:calc(var(--fx-opacity) * .08)}}
-@keyframes fx-mist{from{transform:translateX(-4vw)}to{transform:translateX(42vw)}}
-@keyframes fx-shimmer{0%,100%{transform:translateX(-25%);opacity:.2}50%{transform:translateX(25%);opacity:.8}}
-@keyframes fx-breathe{from{transform:scale(.92)}to{transform:scale(1.08)}}
-@keyframes fx-cloud{from{transform:translateX(-45vw)}to{transform:translateX(105vw)}}
-@media (prefers-reduced-motion:reduce){#weather-effects i,#weather-effects b{animation:none!important}.drop,.flake,.leaf{display:none}.lightning{display:none}}
-
-/* Rain visibility correction: fast, readable streaks on light and dark backgrounds. */
-#weather-effects{z-index:2}
+/* Page layers, back to front: background, sky, far rain/snow, clock, near rain/snow, dark overlay, widgets. */
+#clock-layer{position:fixed;inset:0;z-index:1;pointer-events:none}
+.weather-layer{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#shade{z-index:1}
 #widgets{z-index:3}
 #toolbar{z-index:4}
-.weather-fx.fx-subtle{--rain-opacity:.34;--rain-color:rgba(95,145,185,.82);--rain-shade:rgba(38,63,82,.08)}
-.weather-fx.fx-noticeable{--rain-opacity:.68;--rain-color:rgba(74,132,180,.95);--rain-shade:rgba(27,52,73,.16)}
-.fx-rain,.fx-storm{background:linear-gradient(180deg,var(--rain-shade),rgba(17,34,48,.08))}
-.drop{width:2px;height:13vh;background:linear-gradient(180deg,transparent 0 8%,var(--rain-color) 45% 100%);opacity:var(--rain-opacity);transform:rotate(7deg);filter:drop-shadow(0 0 1px rgba(205,232,250,.4));will-change:transform;animation-name:fx-rain;animation-timing-function:linear;animation-iteration-count:infinite}
-.fx-storm .drop{width:2px;height:17vh;opacity:.8}
-.fx-storm.fx-subtle .drop{opacity:.48}
+/* Settings previews changes live, so the page behind it stays readable. */
+dialog::backdrop{background:#0002}
+.preview-night{flex:0 0 auto!important;padding-bottom:9px}
 
-/* Snow readability: bright dimensional flakes that remain snow-like on pale clock faces. */
-.fx-snow{background:linear-gradient(180deg,rgba(86,116,143,.10),rgba(163,190,211,.07));box-shadow:inset 0 0 15vmin rgba(89,122,151,.10)}
-.fx-snow.fx-noticeable{background:linear-gradient(180deg,rgba(67,100,130,.15),rgba(150,180,205,.10));box-shadow:inset 0 0 18vmin rgba(62,95,124,.14)}
-.flake{left:var(--x);top:-7vh;width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 22%,#eef8ff 38%,#b5d3e8 74%,rgba(103,143,172,.35) 100%);border:1px solid rgba(86,126,157,.44);box-shadow:0 1px 2px rgba(35,68,93,.42),0 0 7px rgba(255,255,255,.92);filter:none;opacity:calc(var(--fx-opacity) * var(--depth));will-change:transform;animation:fx-snowfall var(--duration) linear infinite;animation-delay:var(--delay)}
-.flake:nth-child(3n){border-radius:45% 55% 48% 52%;transform:rotate(22deg)}
-.flake:nth-child(4n){width:calc(var(--size) * .68);height:calc(var(--size) * .68)}
-.fx-snow.fx-subtle .flake{border-color:rgba(78,119,150,.36);box-shadow:0 1px 2px rgba(44,76,100,.32),0 0 5px rgba(255,255,255,.78)}
-@keyframes fx-snowfall{0%{transform:translate3d(0,-8vh,0) rotate(0)}25%{transform:translate3d(var(--sway),24vh,0) rotate(90deg)}50%{transform:translate3d(calc(var(--sway) * -.5),53vh,0) rotate(180deg)}75%{transform:translate3d(calc(var(--sway) * .7),80vh,0) rotate(270deg)}100%{transform:translate3d(var(--drift),112vh,0) rotate(360deg)}}
+/* Weather widget */
+.weather-now{display:flex;align-items:center;gap:.35em;line-height:1.2;font-variant-numeric:tabular-nums}
+.wx-icon{width:1.5em;height:1.5em;flex:none;overflow:visible;filter:drop-shadow(0 1px 2px #0008)}
+.weather small{margin-top:.2em;opacity:.9}
+.wx-turn{transform-origin:12px 12px;animation:wx-turn 60s linear infinite}
+.wx-drop{animation:wx-drop 1.5s linear infinite}
+.wx-flake{animation:wx-flake 3.6s linear infinite}
+.wx-drift{animation:wx-drift 9s ease-in-out infinite alternate}
+.wx-back{animation-direction:alternate-reverse}
+.wx-bolt{animation:wx-bolt 7s linear infinite}
+@keyframes wx-turn{to{transform:rotate(360deg)}}
+@keyframes wx-drop{0%{opacity:0;transform:translate(.4px,-1.4px)}30%,70%{opacity:1}100%{opacity:0;transform:translate(-.5px,1.7px)}}
+@keyframes wx-flake{0%{opacity:0;transform:translate(0,-1.6px)}25%,75%{opacity:1}50%{transform:translate(.9px,0)}100%{opacity:0;transform:translate(0,2px)}}
+@keyframes wx-drift{from{transform:translateX(-1px)}to{transform:translateX(1.4px)}}
+@keyframes wx-bolt{0%,90%,94%,100%{opacity:.75}92%,96%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.wx-icon *{animation:none!important}}
 
-/* Cloudy readability: broad layered cloud banks that remain visible on pale backgrounds. */
-.fx-cloudy{background:linear-gradient(180deg,rgba(97,112,126,.13),rgba(163,171,178,.07));box-shadow:inset 0 0 18vmin rgba(83,98,112,.10)}
-.fx-cloudy.fx-noticeable{background:linear-gradient(180deg,rgba(75,90,105,.22),rgba(139,150,159,.14));box-shadow:inset 0 0 22vmin rgba(65,80,94,.16)}
-.cloud{left:-36vw;top:var(--cloud-y);width:var(--cloud-width);height:var(--cloud-height);border-radius:50%;background:linear-gradient(180deg,rgba(230,235,239,.86),rgba(150,162,172,.68));border:1px solid rgba(104,120,133,.25);filter:drop-shadow(0 10px 18px rgba(48,61,72,.25));opacity:calc(var(--fx-opacity) * var(--depth));animation:fx-cloud-bank var(--duration) linear infinite;animation-delay:var(--delay);will-change:transform}
-.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit;border:inherit}
-.cloud::before{width:44%;height:115%;left:14%;top:-54%}
-.cloud::after{width:52%;height:145%;right:12%;top:-72%}
-.fx-cloudy.fx-subtle .cloud{background:linear-gradient(180deg,rgba(236,240,243,.72),rgba(158,170,180,.52));filter:drop-shadow(0 8px 14px rgba(55,69,80,.18))}
-@keyframes fx-cloud-bank{from{transform:translate3d(-15vw,0,0)}to{transform:translate3d(155vw,0,0)}}
-/* Ensure the new cloud shapes override the original faint blurred-cloud rule. */
-.fx-cloudy .cloud{left:-36vw;top:var(--cloud-y);width:var(--cloud-width);height:var(--cloud-height);border-radius:50%;background:linear-gradient(180deg,rgba(230,235,239,.86),rgba(150,162,172,.68));border:1px solid rgba(104,120,133,.25);filter:drop-shadow(0 10px 18px rgba(48,61,72,.25));opacity:calc(var(--fx-opacity) * var(--depth));animation:fx-cloud-bank var(--duration) linear infinite;animation-delay:var(--delay)}
-.fx-cloudy.fx-subtle .cloud{background:linear-gradient(180deg,rgba(236,240,243,.72),rgba(158,170,180,.52));filter:drop-shadow(0 8px 14px rgba(55,69,80,.18))}
-
-/* Vista ambient weather v2: low-motion, low-contrast, long-session friendly. */
-#weather-effects.weather-fx{--fx-opacity:.48;background:transparent;box-shadow:none;isolation:isolate}
-#weather-effects.fx-noticeable{--fx-opacity:.76}
-#weather-effects i,#weather-effects b{pointer-events:none}
-/* Clouds have a flattened underside and distinct soft lobes, not blurred ovals.
-   Each cloud stays near its original position, drifting only a few pixels in minutes. */
-#weather-effects.fx-cloudy .cloud{
-  left:clamp(2%,var(--x),85%);top:var(--y);
-  width:min(var(--cloud-width),28vw);height:var(--cloud-height);
-  border:0;border-radius:55% 48% 30% 28% / 70% 70% 34% 30%;
-  background:linear-gradient(180deg,rgba(245,247,249,.83),rgba(190,201,210,.72) 76%,rgba(150,164,176,.58));
-  box-shadow:inset 0 -4px 9px rgba(84,105,123,.12),0 7px 18px rgba(31,47,60,.12);
-  filter:none;opacity:calc(var(--fx-opacity) * var(--depth));
-  animation:vista-cloud-drift var(--duration) ease-in-out infinite alternate;
-  animation-delay:var(--delay);will-change:auto;
-}
-#weather-effects.fx-cloudy .cloud::before,#weather-effects.fx-cloudy .cloud::after{
-  content:"";position:absolute;border:0;background:inherit;box-shadow:none;
-}
-#weather-effects.fx-cloudy .cloud::before{width:48%;height:125%;left:15%;top:-45%;border-radius:55% 55% 28% 25%}
-#weather-effects.fx-cloudy .cloud::after{width:39%;height:105%;right:13%;top:-30%;border-radius:55% 60% 25% 20%}
-#weather-effects.fx-cloudy.fx-subtle .cloud{filter:none;background:linear-gradient(180deg,rgba(238,243,246,.74),rgba(161,176,187,.56));box-shadow:0 5px 14px rgba(43,62,76,.11)}
-#weather-effects.fx-cloudy{background:linear-gradient(180deg,rgba(104,124,140,.045),transparent 65%)}
-@keyframes vista-cloud-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),-3px,0)}}
-/* Rain is an occasional thin, short streak, never a curtain of giant lines. */
-#weather-effects.fx-rain,#weather-effects.fx-storm{background:linear-gradient(180deg,rgba(65,91,113,.045),rgba(43,69,91,.075))}
-#weather-effects .drop{left:var(--x);top:-12vh;width:1px;height:17px;border:0;background:linear-gradient(transparent,rgba(137,174,199,.7));box-shadow:none;filter:none;opacity:calc(var(--fx-opacity) * .55);animation:vista-rain var(--duration) linear infinite;animation-delay:var(--delay)}
-#weather-effects.fx-storm .drop{height:21px;width:1px;opacity:calc(var(--fx-opacity) * .7);animation-duration:calc(var(--duration) * .85)}
-@keyframes vista-rain{from{transform:translate3d(0,-5vh,0) rotate(8deg)}to{transform:translate3d(-20px,115vh,0) rotate(8deg)}}
-/* Snow is small and diffuse with a restrained, gently wandering path. */
-#weather-effects.fx-snow{background:linear-gradient(180deg,rgba(112,149,177,.055),transparent)}
-#weather-effects .flake{left:var(--x);top:-5vh;width:var(--size);height:var(--size);border:0;border-radius:50%;background:rgba(248,252,255,.94);box-shadow:0 0 2px rgba(58,94,122,.32),0 0 5px rgba(255,255,255,.4);filter:none;opacity:calc(var(--fx-opacity) * var(--depth));animation:vista-snow var(--duration) linear infinite;animation-delay:var(--delay)}
-#weather-effects .flake:nth-child(3n){width:2px;height:2px;border-radius:50%;transform:none}
-#weather-effects .flake:nth-child(4n){width:3px;height:3px}
-@keyframes vista-snow{from{transform:translate3d(0,-5vh,0)}50%{transform:translate3d(12px,50vh,0)}to{transform:translate3d(var(--drift),110vh,0)}}
-/* Fog is a near-stationary translucent veil, not racing smoke. */
-#weather-effects.fx-fog{background:linear-gradient(180deg,rgba(179,192,201,.045),rgba(190,204,213,.095))}
-#weather-effects.fx-fog .mist{left:-12%;top:var(--y);width:85%;height:16vh;border:0;border-radius:50%;background:rgba(203,215,222,.13);filter:blur(38px);opacity:var(--fx-opacity);animation:vista-mist var(--duration) ease-in-out infinite alternate;animation-delay:var(--delay)}
-@keyframes vista-mist{from{transform:translateX(0)}to{transform:translateX(2vw)}}
-/* Clear, cold, and hot weather should be atmosphere rather than moving objects. */
-#weather-effects.fx-clear .glow{left:auto;right:-12vmin;top:-15vmin;width:38vmin;height:38vmin;opacity:calc(var(--fx-opacity) * .6);background:radial-gradient(circle,rgba(255,225,155,.2),transparent 70%);animation:none}
-#weather-effects.fx-clear.fx-night .glow{background:radial-gradient(circle,rgba(170,198,230,.15),transparent 70%)}
-#weather-effects.fx-cold{background:linear-gradient(180deg,rgba(150,186,212,.07),transparent 80%);box-shadow:inset 0 0 12vmin rgba(158,193,217,.055)}
-#weather-effects.fx-heat{background:linear-gradient(180deg,rgba(255,177,100,.035),transparent);box-shadow:inset 0 0 14vmin rgba(246,154,77,.05)}
-#weather-effects.fx-heat .shimmer{display:none}
-/* A very rare, soft storm illumination, with no full-screen white strobe. */
-#weather-effects.fx-storm .lightning{inset:0;background:rgba(174,197,219,.16);mix-blend-mode:normal;opacity:0;animation:vista-lightning 48s step-end infinite}
-@keyframes vista-lightning{0%,91%,91.4%,92%,100%{opacity:0}91.2%{opacity:.16}91.7%{opacity:.09}}
-@media(prefers-reduced-motion:reduce){#weather-effects i,#weather-effects b{animation:none!important}#weather-effects .drop,#weather-effects .flake,#weather-effects .lightning{display:none!important}}
-
-/* Rain visibility correction: visible on light and dark backgrounds without rapid motion. */
-#weather-effects.fx-rain .drop,#weather-effects.fx-storm .drop{
-  width:1.5px;height:26px;
-  background:linear-gradient(180deg,transparent 0%,rgba(75,111,139,.38) 25%,rgba(57,93,124,.83) 85%,rgba(81,117,144,.2) 100%);
-  opacity:calc(.58 * var(--depth));
-  filter:none;box-shadow:none;
-  animation-duration:calc(var(--duration) * 1.25);
-}
-#weather-effects.fx-rain.fx-noticeable .drop,#weather-effects.fx-storm.fx-noticeable .drop{
-  width:2px;height:32px;
-  background:linear-gradient(180deg,transparent,rgba(45,82,114,.83) 70%,rgba(60,102,134,.35));
-  opacity:calc(.82 * var(--depth));
-}
-#weather-effects.fx-rain{background:linear-gradient(180deg,rgba(76,108,132,.035),rgba(70,98,122,.055))}
-#weather-effects.fx-rain.fx-noticeable{background:linear-gradient(180deg,rgba(76,108,132,.05),rgba(70,98,122,.085))}
+/* Flip digits scale to their card, so two wide digits always fit. */
+.face-flip .flip-card{container-type:inline-size}
+.face-flip .flip-card span{font-size:min(80cqw,56vh)}

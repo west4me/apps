@@ -10,8 +10,11 @@
 </head>
 <body>
   <div id="background" aria-hidden="true" inert></div>
+  <canvas id="weather-sky" class="weather-layer" aria-hidden="true" hidden></canvas>
+  <canvas id="weather-back" class="weather-layer" aria-hidden="true" hidden></canvas>
+  <div id="clock-layer" aria-hidden="true" inert></div>
+  <canvas id="weather-front" class="weather-layer" aria-hidden="true" hidden></canvas>
   <div id="shade"></div>
-  <div id="weather-effects" aria-hidden="true"></div>
   <main id="widgets" aria-label="Your widgets"></main>
   <nav id="toolbar" aria-label="Page controls">
     <button id="open-settings" title="Settings" aria-label="Open settings">&#9881;</button>
@@ -91,9 +94,13 @@
         <label class="check"><input id="text-shadow" type="checkbox"> Text shadow for readability</label>
         <label class="check"><input id="widgets-visible" type="checkbox"> Show widgets</label>
         <label class="check"><input id="links-new-tab" type="checkbox"> Open quick links in a new tab</label>
-        <label class="check"><input id="weather-effects-enabled" type="checkbox"> Ambient weather effects</label>
+        <label class="check"><input id="weather-effects-enabled" type="checkbox"> Show the weather behind the clock</label>
         <label>Weather effect strength<select id="weather-effects-strength"><option value="subtle">Subtle</option><option value="noticeable">Noticeable</option></select></label>
-        <p class="hint">Uses the configured weather widget. Effects stay behind widgets and never block clicks.</p>
+        <p class="hint">Follows the current conditions, wind and daylight for the city in your weather widget.</p>
+        <div class="row">
+          <label>Preview weather<select id="weather-preview"><option value="">Live conditions</option></select></label>
+          <label class="check preview-night"><input id="weather-preview-night" type="checkbox" disabled> At night</label>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Widgets</legend>
@@ -131,7 +138,7 @@
       <button id="export-settings">Export settings</button>
       <label class="file-button">Import Vista settings<input id="import-settings" type="file" accept=".json,application/json"></label>
     </section>
-    <p class="credit">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Website backgrounds load directly from their providers.</p>
+    <p class="credit">Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a> and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Website backgrounds load directly from their providers.</p>
   </dialog>
 </body>
 </html>

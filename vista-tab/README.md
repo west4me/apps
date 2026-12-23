@@ -18,10 +18,9 @@ To return to Tabliss, disable Vista Tab and enable Tabliss.
 ## Customize
 
 Click the gear in the upper left. Changes apply with **Save changes**.
-The initial layout follows the supplied screenshot: upper-left weather,
-upper-right shortcuts, three-column central shortcuts, and Policy Center below.
-The seven labels are provided; their URLs are deliberately blank because a
-screenshot cannot reveal destinations. Click any unconfigured link to edit it.
+The starting layout has weather in the upper left, two shortcuts in the upper
+right, and a row of shortcuts below the clock. The links are placeholders with
+no address yet. Click one to set it up.
 Weather displays **Set weather** until a city is configured; it never invents a
 temperature or requests your location.
 
@@ -39,6 +38,34 @@ temperature or requests your location.
 - Use **Export settings** for a private JSON backup. **Import Vista settings**
   validates a backup before replacing your saved settings and tasks.
   Tabliss exports are not compatible.
+
+## Live weather
+
+Set a city in the weather widget and the page shows what it's doing outside,
+behind the clock:
+
+- **Sky:** the sun or moon crosses the screen between the real sunrise and sunset
+  times, with dawn, dusk, stars and the current moon phase.
+- **Clouds:** as much cloud as is reported, drifting with the wind.
+- **Rain, drizzle, freezing rain:** heavier rain falls harder, wind slants it,
+  and drops splash on top of the clock.
+- **Snow:** drifts with the wind and settles on the clock and the bottom of the page.
+- **Fog:** thicker when visibility is lower.
+- **Thunderstorms:** flashes inside the clouds and an occasional bolt, 7 to 20 seconds apart.
+
+Settings > Appearance turns it off, sets the strength, and has **Preview weather**
+to try each condition by day or night. The preview ends when Settings closes.
+With reduced motion turned on in the system, the page shows a still picture instead.
+Over a webpage or image background the sky color is left out and only clouds, rain, snow and fog are drawn.
+
+In the US, conditions come from the nearest National Weather Service station with
+a recent report. Reports can be up to an hour old, so if Open-Meteo (updated every
+15 minutes) shows rain or snow starting since the last report, that wins.
+Elsewhere, Open-Meteo is used for everything.
+
+How it's built: `weather-data.mjs` turns provider data into one description of the
+sky, and `weather-scene.mjs` draws it (WebGL for the sky, two canvases for rain and
+snow). Animation stops while the tab is hidden.
 
 ## Website background limitations
 
@@ -63,12 +90,13 @@ Settings, uploaded images, and tasks are saved in `chrome.storage.local` on this
 browser profile, not synced or sent to Vista servers. Closing Settings without
 saving discards edits when it is next opened. Export includes saved settings only.
 Weather requests send the entered city to Open-Meteo geocoding and the resulting
-coordinates to its forecast API. Weather refreshes every ten minutes while the
-tab is open. If multiple cities match, the first match is used.
+coordinates to its forecast API and, for US cities, the National Weather Service.
+Weather refreshes every ten minutes while the tab is open, and the last reading is
+kept on this device so new tabs show it right away. If multiple cities match, the first match is used.
 The chosen background provider receives ordinary webpage/image requests and can
 use its own cookies and tracking. Vista itself has no analytics.
 
-Permissions: `storage` for preferences, and the two Open-Meteo hosts for weather.
+Permissions: `storage` for preferences, and the Open-Meteo and National Weather Service hosts for weather.
 No broad browsing-history, tab, or all-sites access is requested.
 Image upload limit is 4 MB. Uninstalling the extension removes local settings,
 so export first. OneDrive file syncing does not back up browser extension storage.

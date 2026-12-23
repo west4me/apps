@@ -24,15 +24,15 @@ export function newWidget(type) {
 export function defaults() {
   const weather = { ...newWidget("weather"), x: 4, y: 6 };
   const top = { ...newWidget("links"), x: 72, y: 4, columns: 2,
-    links: [{ label: "\u21e5 Test Environments", url: "" }, { label: "\u25eb QA Confluence", url: "" }] };
-  const center = { ...newWidget("links"), x: 49, y: 47, columns: 3,
-    links: ["Shelter Agent", "AmShield Agent", "Haulers Agent", "Shelter Agent UAT"].map(label => ({ label, url: "" })) };
-  const policy = { ...newWidget("links"), x: 50, y: 56, links: [{ label: "Policy Center", url: "" }] };
+    links: [{ label: "\u21e5 Dashboard", url: "" }, { label: "\u25eb Team Wiki", url: "" }] };
+  const center = { ...newWidget("links"), x: 50, y: 88, columns: 4,
+    links: ["Mail", "Calendar", "Documents", "Projects"].map(label => ({ label, url: "" })) };
+  const lower = { ...newWidget("links"), x: 50, y: 94, links: [{ label: "Reading list", url: "" }] };
   return {
     version: 1,
-    background: { type: "clock", url: "", color: "#212121", color2: "#314b54", dim: 0, fit: "cover", imageData: "", clock: { style: "modern", numerals: "arabic", dialColor: "#f4f0e6", rimColor: "#252525", markColor: "#252525", handColor: "#202020", secondColor: "#b3261e", fontFamily: "Segoe UI", size: 78, rimWidth: 6, motion: "smooth", showSeconds: true, showDate: false, handShadow: true } },
+    background: { type: "clock", url: "", color: "#212121", color2: "#314b54", dim: 0, fit: "cover", imageData: "", clock: { style: "modern", numerals: "arabic", dialColor: "#f4f0e6", rimColor: "#252525", markColor: "#252525", handColor: "#202020", secondColor: "#b3261e", fontFamily: "Segoe UI", size: 62, rimWidth: 6, motion: "smooth", showSeconds: true, showDate: false, handShadow: true } },
     appearance: { color: "#ffffff", font: "system", shadow: true, visible: true, newTab: false, weatherEffects: true, weatherStrength: "subtle" },
-    widgets: [weather, top, center, policy]
+    widgets: [weather, top, center, lower]
   };
 }
 
@@ -119,13 +119,4 @@ export function searchUrl(engine, query) {
   const bases = { google: "https://www.google.com/search?q=", bing: "https://www.bing.com/search?q=", duckduckgo: "https://duckduckgo.com/?q=" };
   if (!Object.hasOwn(bases, engine)) throw new Error("Unknown search engine.");
   return bases[engine] + encodeURIComponent(query);
-}
-
-export function weatherLabel(code) {
-  if (code === 0) return ["\u2600", "Clear"];
-  if ([1, 2, 3].includes(code)) return ["\u2601", "Cloudy"];
-  if ([45, 48].includes(code)) return ["\u2261", "Fog"];
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return ["\u2744", "Snow"];
-  if ([95, 96, 99].includes(code)) return ["\u26a1", "Thunderstorm"];
-  return ["\u2602", "Rain"];
 }

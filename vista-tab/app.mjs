@@ -1,4 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl, weatherLabel } from "./model.mjs";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs";
+import { createWeatherScene } from "./weather-scene.mjs";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
@@ -11,10 +13,10 @@ let draftBase = "";
 let selectedWidgetId = null;
 let backgroundAnimation = 0;
 let pendingMutations = Promise.resolve();
-const weatherCache = new Map();
 const weatherRequests = new Map();
 const widgetHosts = new Map();
-let lastWeatherEffectKey = "";
+let liveWeather = null;
+let weatherPreview = null;
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -107,8 +109,12 @@ function renderSpecialClock(host, b) {
   const wrap=element("div", undefined, `special-clock face-${face}`); wrap.style.setProperty("--dial",c.dialColor); wrap.style.setProperty("--ink",c.handColor); wrap.style.setProperty("--accent",c.secondColor); wrap.style.setProperty("--clock-font", fontCssName(c.fontFamily || "Segoe UI")); wrap.style.width=`${c.size}vmin`;
   const main=element("div",undefined,"special-main"), sub=element("div",undefined,"special-sub"); wrap.append(main,sub); host.append(wrap);
   const zones=[["Chicago",0],["New York",1],["London",6],["Tokyo",15]];
+  let shown = "";
   const update=()=>{
-    if(!wrap.isConnected)return; const now=new Date(),t=timeParts(now),colon=now.getMilliseconds()<500?":":" ";
+    if(!wrap.isConnected)return; const now=new Date(),t=timeParts(now);
+    // These faces only change once a second, so don't rebuild them on every frame.
+    if(shown===`${t.h24}:${t.m}:${t.s}`){backgroundAnimation=requestAnimationFrame(update);return;} shown=`${t.h24}:${t.m}:${t.s}`;
+    const colon=t.s%2?" ":":";
     if(face==="world"){ main.innerHTML=`<div class="world-grid">${zones.map(([name,off])=>{const d=new Date(now.getTime()+off*3600000),p=timeParts(d);const angH=((p.h%12)+p.m/60)*30,angM=(p.m+p.s/60)*6,angS=p.s*6;return `<div class="world-item"><div class="world-dial"><i class="wh" style="transform:rotate(${angH}deg)"></i><i class="wm" style="transform:rotate(${angM}deg)"></i><i class="ws" style="transform:rotate(${angS}deg)"></i><b>12</b><b>3</b><b>6</b><b>9</b></div><label><strong>${name}</strong> ${d.toLocaleDateString(undefined,{weekday:"short"})} · ${p.h}:${p.mm} ${p.am}</label></div>`}).join("")}</div>`; }
     else if(face==="word"){const rows=["ITLISASAMPM","ACQUARTERDC","TWENTYFIVEX","HALFSTENFTO","PASTERUNINE","ONESIXTHREE","FOURFIVETWO","EIGHTELEVEN","SEVENTWELVE","TENSEOCLOCK"];main.innerHTML=`<div class="word-grid">${rows.map(r=>`<div>${[...r].map(ch=>`<span>${ch}</span>`).join("")}</div>`).join("")}</div>`;const set=new Set();const light=(row,a,b)=>{for(let i=a;i<=b;i++)set.add(`${row}-${i}`)};light(0,0,1);light(0,3,4);const m=t.m,h=t.h;if(m>=23&&m<=27){light(2,0,5);light(2,6,9);light(4,0,3)}else if(m>=28&&m<=32){light(3,0,3);light(4,0,3)}else if(m<3||m>57){light(9,3,8)};const names={1:[5,4,6],2:[6,7,9],3:[5,6,10],4:[6,0,3],5:[6,4,7],6:[5,3,5],7:[8,0,4],8:[7,0,4],9:[4,7,10],10:[9,0,2],11:[7,5,10],12:[8,5,10]};const hh=m>32?(h%12)+1:h;const z=names[hh>12?1:hh];if(z)light(z[0],z[1],z[2]);main.querySelectorAll("span").forEach((el,i)=>{const row=Math.floor(i/11),col=i%11;if(set.has(`${row}-${col}`))el.classList.add("on")});} else if(face==="text"){const d=now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});main.innerHTML=`<div class="text-ref"><small>It's</small><strong>${minuteWords(t.m)} past ${numberWords(t.h)}<i>.</i></strong><em>in the ${t.h24<12?"morning":t.h24<18?"afternoon":"evening"}, on ${d}</em></div>`;}
     else if(face==="tape"){const hourNums=Array.from({length:7},(_,i)=>(t.h+i-3+11)%12+1),mins=Array.from({length:9},(_,i)=>(t.m+i-4+60)%60),secs=Array.from({length:9},(_,i)=>(t.s+i-4+60)%60);main.innerHTML=`<div class="tape-ref"><div><label>HRS</label>${hourNums.map(n=>`<span>${n}</span>`).join("")}</div><div><label>MIN</label>${mins.map(n=>`<span>${n}</span>`).join("")}</div><div><label>SEC</label>${secs.map(n=>`<span>${n}</span>`).join("")}</div><i></i></div>`;}
@@ -371,14 +377,16 @@ function renderBuiltInClock(host, b) {
 
 function renderBackground() {
   const host = $("#background");
+  const clockHost = $("#clock-layer");
   cancelAnimationFrame(backgroundAnimation);
   host.replaceChildren();
+  clockHost.replaceChildren();
   const b = state.background;
   host.style.background = b.type === "gradient" ? `linear-gradient(135deg, ${b.color}, ${b.color2})` : b.color;
   host.style.backgroundSize = b.fit;
   $("#shade").style.opacity = b.dim / 100;
   if (b.type === "clock") {
-    renderBuiltInClock(host, b);
+    renderBuiltInClock(clockHost, b);
   } else if (b.type === "webpage") {
     const frame = document.createElement("iframe");
     frame.title = "Website background";
@@ -456,6 +464,7 @@ function renderWidgets() {
   }
   applyAppearance();
   positionAll();
+  updateWeatherScene();
 }
 function renderLinks(host, w) {
   host.className = "quick-links";
@@ -492,121 +501,124 @@ function updateClock(host, w) {
   }
 }
 
-function weatherEffectKind(result) {
-  const code = result.code;
-  if ([95, 96, 99].includes(code)) return "storm";
-  if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
-  if ([45, 48].includes(code)) return "fog";
-  if ((code >= 50 && code < 70) || [80, 81, 82].includes(code) || result.precipitation > 0) return "rain";
-  if ([1, 2, 3].includes(code)) return "cloudy";
-  if (code === 0) return "clear";
-  const fahrenheit = result.unit === "fahrenheit" ? result.temperature : result.temperature * 9 / 5 + 32;
-  if (fahrenheit <= 42) return "cold";
-  if (fahrenheit >= 88) return "heat";
-  return "cloudy";
+// ---- Weather scene ----
+/** Shapes that rain can splash on and snow can settle on: the built-in clocks. */
+function weatherSurfaces() {
+  const dial = $("#clock-layer .modern-ref svg");
+  if (dial) {
+    const box = dial.getBoundingClientRect();
+    return [{ type: "circle", x: box.left + box.width / 2, y: box.top + box.height / 2, r: box.width * 0.47 }];
+  }
+  return [...document.querySelectorAll("#clock-layer .flip-card")].map(card => {
+    const box = card.getBoundingClientRect();
+    return { type: "rect", x: box.left, y: box.top, w: box.width, h: box.height, radius: Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0, box.height / 2) };
+  });
 }
-function weatherParticle(className, index, count) {
-  const node = element("i", undefined, className);
-  // Stable, distributed positions. Avoid randomized jumps when weather refreshes.
-  const fraction = ((index * 0.61803398875 + 0.17) % 1);
-  const row = ((index * 0.41421356237 + 0.13) % 1);
-  node.style.setProperty("--x", `${(fraction * 96 + 2).toFixed(2)}%`);
-  node.style.setProperty("--y", `${(row * 82 + 6).toFixed(2)}%`);
-  node.style.setProperty("--delay", `${-(index * 3.17 % 32).toFixed(2)}s`);
-  node.style.setProperty("--duration", `${(className === "cloud" ? 180 + index * 23 : className === "mist" ? 110 + index * 17 : className === "flake" ? 24 + index % 12 : 3.5 + index % 4).toFixed(1)}s`);
-  node.style.setProperty("--drift", `${(index % 2 ? 1 : -1) * (className === "cloud" ? 9 + index % 8 : className === "mist" ? 8 : 13)}px`);
-  node.style.setProperty("--size", `${className === "flake" ? 2 + index % 3 : 1}px`);
-  node.style.setProperty("--depth", `${(0.62 + index % 4 * 0.1).toFixed(2)}`);
-  node.style.setProperty("--cloud-width", `${170 + index % 4 * 45}px`);
-  node.style.setProperty("--cloud-height", `${38 + index % 3 * 12}px`);
-  return node;
+const weatherScene = createWeatherScene({ skyCanvas: $("#weather-sky"), backCanvas: $("#weather-back"), frontCanvas: $("#weather-front"), surfaces: weatherSurfaces });
+function updateWeatherScene() {
+  const a = state.appearance;
+  const hasWidget = state.widgets.some(w => w.type === "weather" && w.city.trim());
+  const weather = weatherPreview || (hasWidget && liveWeather && { ...liveWeather, sky: currentSky(liveWeather) });
+  const show = weather && (weatherPreview || a.weatherEffects !== false);
+  weatherScene.set(show ? weather : null, { strong: a.weatherStrength === "noticeable", overlay: ["webpage", "image"].includes(state.background.type) });
 }
-function renderWeatherEffects(result) {
-  const host = $("#weather-effects");
-  if (!host) return;
-  if (!state.appearance.weatherEffects || !result) { host.replaceChildren(); host.className = ""; lastWeatherEffectKey = ""; return; }
-  const kind = weatherEffectKind(result);
-  const strength = state.appearance.weatherStrength;
-  const key = `${kind}|${strength}|${result.isDay !== false}`;
-  if (key === lastWeatherEffectKey) return;
-  lastWeatherEffectKey = key;
-  host.replaceChildren();
-  host.className = `weather-fx fx-${kind} fx-${strength} ${result.isDay === false ? "fx-night" : "fx-day"}`;
-  const counts = { storm: strength === "noticeable" ? 48 : 32, rain: strength === "noticeable" ? 46 : 30, snow: 24, cold: 0, fog: 3, heat: 1, clear: 1, cloudy: strength === "noticeable" ? 5 : 3 };
-  const classNames = { storm: "drop", rain: "drop", snow: "flake", cold: "", fog: "mist", heat: "shimmer", clear: "glow", cloudy: "cloud" };
-  for (let i = 0; i < counts[kind]; i++) host.append(weatherParticle(classNames[kind], i, counts[kind]));
-  if (kind === "storm") host.append(element("b", undefined, "lightning"));
+function currentSky(result) { return skyTime(result.sun, Date.now(), result.isDay); }
+
+// ---- Weather data ----
+const WEATHER_CACHE_KEY = "vista-tab-weather-v1";
+const WEATHER_FRESH = 10 * 60000;
+const WEATHER_USABLE = 90 * 60000;
+function readWeatherCache() {
+  try { return JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY)) || {}; } catch { return {}; }
+}
+function writeWeatherCache(group, key, value) {
+  try {
+    const cache = readWeatherCache();
+    const entries = Object.entries({ ...cache[group], [key]: value }).slice(-6);
+    localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ...cache, [group]: Object.fromEntries(entries) }));
+  } catch (error) { console.warn("Weather could not be cached.", error); }
+}
+const weatherKey = (city, unit) => `${city.toLowerCase()}|${unit}`;
+function cachedWeather(city, unit) {
+  const result = readWeatherCache().results?.[weatherKey(city, unit)];
+  return result && Date.now() - result.time < WEATHER_USABLE ? result : null;
 }
 async function jsonFetch(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(15000), credentials: "omit" });
   if (!response.ok) throw new Error(`Weather provider returned HTTP ${response.status}.`);
   return response.json();
 }
-
-function nwsWeatherCode(properties) {
-  const text = `${properties.textDescription || ""} ${(properties.presentWeather || []).map(item => `${item.intensity || ""} ${item.weather || ""}`).join(" ")}`.toLowerCase();
-  if (/thunder|tornado|squall/.test(text)) return 95;
-  if (/snow|flurr|ice pellet|sleet/.test(text)) return 73;
-  if (/fog|mist|haze/.test(text) && !/rain|shower|drizzle/.test(text)) return 45;
-  if (/rain|shower|drizzle/.test(text)) return 61;
-  if (/mostly cloudy|overcast|cloudy/.test(text)) return 3;
-  if (/partly cloudy|few clouds|scattered/.test(text)) return 2;
-  if (/clear|sunny|fair/.test(text)) return 0;
-  return 3;
+async function findPlace(city) {
+  const saved = readWeatherCache().places?.[city.toLowerCase()];
+  if (saved && Date.now() - saved.time < 30 * 86400000) return saved;
+  const locations = await jsonFetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
+  if (!locations.results?.length) throw new Error(`No weather location found for "${city}". Try a nearby city.`);
+  const { name, admin1, country, country_code, latitude, longitude } = locations.results[0];
+  const place = { time: Date.now(), label: [name, admin1 || country].filter(Boolean).join(", "), latitude, longitude, us: country_code === "US", stations: [] };
+  if (place.us) {
+    try {
+      const point = await jsonFetch(`https://api.weather.gov/points/${latitude.toFixed(4)},${longitude.toFixed(4)}`);
+      const url = new URL(point.properties.observationStations);
+      if (url.origin !== "https://api.weather.gov") throw new Error("Unexpected station address.");
+      place.stations = (await jsonFetch(url.href)).features.slice(0, 3).map(item => item.properties.stationIdentifier).filter(Boolean);
+    } catch (error) { console.warn("No NWS station found; using Open-Meteo.", error); return place; }
+  }
+  writeWeatherCache("places", city.toLowerCase(), place);
+  return place;
 }
-function convertTemperature(valueC, unit) {
-  return unit === "fahrenheit" ? valueC * 9 / 5 + 32 : valueC;
+/** The nearest station with a recent, complete report. */
+async function getObservation(stations) {
+  for (const station of stations) {
+    try {
+      const { properties } = await jsonFetch(`https://api.weather.gov/stations/${encodeURIComponent(station)}/observations/latest`);
+      const at = Date.parse(properties.timestamp);
+      if (Number.isFinite(properties.temperature?.value) && Date.now() - at < WEATHER_USABLE) return { station, at, temperatureC: properties.temperature.value, condition: conditionFromNws(properties) };
+    } catch (error) { console.warn(`Station ${station} is unavailable.`, error); }
+  }
+  return null;
 }
-async function getNwsObservation(location, unit) {
-  const point = await jsonFetch(`https://api.weather.gov/points/${Number(location.latitude).toFixed(4)},${Number(location.longitude).toFixed(4)}`);
-  const stationsUrl = point.properties?.observationStations;
-  if (!stationsUrl) throw new Error("NWS did not provide an observation-station endpoint.");
-  const stations = await jsonFetch(stationsUrl);
-  const station = stations.features?.[0]?.properties?.stationIdentifier;
-  if (!station) throw new Error("NWS did not provide a nearby observation station.");
-  const observation = await jsonFetch(`https://api.weather.gov/stations/${encodeURIComponent(station)}/observations/latest`);
-  const p = observation.properties;
-  if (!Number.isFinite(p?.temperature?.value)) throw new Error("NWS returned an incomplete observation.");
-  const precipitationMm = Number.isFinite(p.precipitationLastHour?.value) ? p.precipitationLastHour.value : 0;
-  return {
-    time: Date.now(),
-    city: `${location.name}${location.admin1 ? `, ${location.admin1}` : ""}`,
-    temperature: convertTemperature(p.temperature.value, unit),
-    code: nwsWeatherCode(p),
-    unit,
-    wind: Number.isFinite(p.windSpeed?.value) ? p.windSpeed.value * 0.621371 : 0,
-    gusts: Number.isFinite(p.windGust?.value) ? p.windGust.value * 0.621371 : 0,
-    precipitation: precipitationMm,
-    isDay: true,
-    provider: `NWS ${station}`,
-    description: p.textDescription || "Current conditions"
-  };
-}
-
 async function getWeather(city, unit) {
-  const key = `${city.toLowerCase()}|${unit}`;
-  const cached = weatherCache.get(key);
-  if (cached && Date.now() - cached.time < 600000) return cached;
+  const key = weatherKey(city, unit);
+  const cached = cachedWeather(city, unit);
+  if (cached && Date.now() - cached.time < WEATHER_FRESH) return cached;
   if (weatherRequests.has(key)) return weatherRequests.get(key);
   const request = (async () => {
-    const locations = await jsonFetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`);
-    if (!locations.results?.length) throw new Error(`No weather location found for "${city}". Try a nearby city.`);
-    const location = locations.results[0];
-    let result;
-    if (location.country_code === "US") {
-      try { result = await getNwsObservation(location, unit); }
-      catch (error) { console.warn("NWS observation unavailable; using Open-Meteo.", error); }
-    }
-    if (!result) {
-      const forecast = await jsonFetch(`https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,is_day&temperature_unit=${unit}`);
-      if (!Number.isFinite(forecast.current?.temperature_2m) || !Number.isFinite(forecast.current?.weather_code)) throw new Error("The weather provider returned incomplete conditions.");
-      result = { time: Date.now(), city: `${location.name}${location.admin1 ? `, ${location.admin1}` : ""}`, temperature: forecast.current.temperature_2m, code: forecast.current.weather_code, unit, wind: forecast.current.wind_speed_10m || 0, gusts: forecast.current.wind_gusts_10m || 0, precipitation: forecast.current.precipitation || 0, isDay: forecast.current.is_day !== 0, provider: "Open-Meteo" };
-    }
-    weatherCache.set(key, result);
+    const place = await findPlace(city);
+    const [forecast, observed] = await Promise.all([
+      jsonFetch(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&daily=sunrise,sunset&past_days=1&forecast_days=2&timezone=auto&timeformat=unixtime&wind_speed_unit=mph&temperature_unit=${unit}`).catch(error => { console.warn("Open-Meteo is unavailable.", error); return null; }),
+      getObservation(place.stations)
+    ]);
+    const now = forecast?.current;
+    const modeled = Number.isFinite(now?.weather_code) ? conditionFromWmo(now.weather_code, now.cloud_cover) : null;
+    if (!modeled && !observed?.condition) throw new Error("The weather providers didn't answer. Check your connection and retry.");
+    const sky = modeled ? pickCondition(observed?.condition, observed?.at, modeled) : { ...observed.condition, source: "station" };
+    const fahrenheit = unit === "fahrenheit";
+    const temperature = observed ? (fahrenheit ? observed.temperatureC * 9 / 5 + 32 : observed.temperatureC) : now.temperature_2m;
+    const seconds = list => (list || []).map(value => value * 1000);
+    const hour = new Date().getHours();
+    const result = {
+      ...sky, time: Date.now(), place: place.label, temperature,
+      windMph: now?.wind_speed_10m ?? 0, windFrom: now?.wind_direction_10m ?? null,
+      isDay: now ? now.is_day !== 0 : hour >= 7 && hour < 19,
+      sun: { sunrise: seconds(forecast?.daily?.sunrise), sunset: seconds(forecast?.daily?.sunset) },
+      provider: sky.source === "station" ? `NWS station ${observed.station}` : "Open-Meteo"
+    };
+    writeWeatherCache("results", key, result);
     return result;
   })();
   weatherRequests.set(key, request);
   try { return await request; } finally { weatherRequests.delete(key); }
+}
+function showWeather(host, w, result) {
+  const main = element("div", undefined, "weather-now");
+  main.innerHTML = weatherIcon(result, currentSky(result).isDay); // Fixed artwork, no provider text.
+  main.append(element("span", `${Math.round(result.temperature)}\u00b0`));
+  host.replaceChildren(main, element("small", result.label));
+  host.title = `${result.label} \u00b7 ${result.place} \u00b7 ${w.unit === "fahrenheit" ? "\u00b0F" : "\u00b0C"} \u00b7 wind ${Math.round(result.windMph)} mph \u00b7 ${result.provider}`;
+  liveWeather = result;
+  const place = document.querySelector(`[data-weather-place="${CSS.escape(w.id)}"]`);
+  if (place) place.textContent = `Showing ${result.place}.`;
+  updateWeatherScene();
 }
 async function renderWeather(host, w, generation) {
   host.className = "weather";
@@ -616,18 +628,22 @@ async function renderWeather(host, w, generation) {
     host.append(button);
     return;
   }
-  host.textContent = "Weather\u2026";
+  const city = w.city.trim();
+  const saved = cachedWeather(city, w.unit);
+  // Show the last reading right away, then refresh it if it's getting old.
+  if (saved) showWeather(host, w, saved); else host.textContent = "Weather\u2026";
+  if (saved && Date.now() - saved.time < WEATHER_FRESH) return;
   try {
-    const result = await getWeather(w.city.trim(), w.unit);
+    // While a city is being typed, wait for a pause instead of looking up every letter.
+    if (!saved && $("#settings").open) await new Promise(resolve => setTimeout(resolve, 700));
     if (generation !== renderId) return;
-    const [icon, description] = weatherLabel(result.code);
-    host.textContent = `${icon} ${Math.round(result.temperature)}\u00b0`;
-    host.title = `${description} \u00b7 ${result.city} \u00b7 ${w.unit === "fahrenheit" ? "\u00b0F" : "\u00b0C"}`;
-    renderWeatherEffects(result);
-    host.title += ` \u00b7 Ambient: ${weatherEffectKind(result)} \u00b7 ${result.provider || "Open-Meteo"}`;
+    const result = await getWeather(city, w.unit);
+    if (generation !== renderId) return;
+    showWeather(host, w, result);
   } catch (error) {
     if (generation !== renderId) return;
     console.error(error);
+    if (saved) return; // Keep the last good reading on screen.
     host.replaceChildren();
     const retry = element("button", "Weather unavailable \u2014 retry");
     retry.title = error.message;
@@ -877,7 +893,11 @@ function renderEditors(expandedId) {
     if (w.type === "weather") {
       inputField(body, "Weather city", w.city, value => { w.city = value; }, { maxLength: 200 });
       selectField(body, "Temperature unit", w.unit, [["fahrenheit", "Fahrenheit"], ["celsius", "Celsius"]], value => { w.unit = value; });
-      body.append(element("p", "Uses the first matching city. Include a more specific city name if needed. No location tracking or API key.", "hint"));
+      const place = element("p", "", "hint");
+      place.dataset.weatherPlace = w.id;
+      const saved = cachedWeather(w.city.trim(), w.unit);
+      if (saved) place.textContent = `Showing ${saved.place}.`;
+      body.append(place, element("p", "Add the state if the wrong city shows up, like \u201cSpringfield, IL\u201d. No location tracking or API key.", "hint"));
     }
     if (w.type === "clock") {
       checkField(body, "12-hour time", w.hour12, value => { w.hour12 = value; });
@@ -1019,6 +1039,16 @@ async function saveSettings(event) {
     $("#save-status").textContent = "Not saved.";
   } finally { saving = false; button.disabled = false; }
 }
+$("#weather-preview").append(...Object.entries(PREVIEWS).map(([key, [label]]) => { const option = element("option", label); option.value = key; return option; }));
+function previewWeatherScene() {
+  const key = $("#weather-preview").value;
+  weatherPreview = key ? previewWeather(key, $("#weather-preview-night").checked) : null;
+  $("#weather-preview-night").disabled = !key;
+  updateWeatherScene();
+}
+$("#weather-preview").addEventListener("change", previewWeatherScene);
+$("#weather-preview-night").addEventListener("change", previewWeatherScene);
+$("#settings").addEventListener("close", () => { $("#weather-preview").value = ""; previewWeatherScene(); });
 $("#open-settings").addEventListener("click", () => openSettings());
 $("#close-settings").addEventListener("click", async () => {
   $("#settings").close();
@@ -1049,11 +1079,11 @@ $("#background-url").addEventListener("input", () => {
 $("#background-dim").addEventListener("input", () => { $("#dim-value").value = `${$("#background-dim").value}%`; previewDraft({ widgets: false }); });
 $("#reload-background").addEventListener("click", () => previewDraft({ widgets: false }));
 $("#settings-form").addEventListener("input", event => {
-  if (event.target.matches("#background-url, #background-dim, #clock-size, #clock-rim-width")) return;
+  if (event.target.matches("#weather-preview, #weather-preview-night, #background-url, #background-dim, #clock-size, #clock-rim-width")) return;
   previewDraft();
 });
 $("#settings-form").addEventListener("change", event => {
-  if (event.target.id === "background-type") return;
+  if (["background-type", "weather-preview", "weather-preview-night"].includes(event.target.id)) return;
   previewDraft();
 });
 
@@ -1154,13 +1184,16 @@ setInterval(() => {
     if (host && ["clock", "greeting"].includes(w.type)) updateClock(host, w);
   }
 }, 1000);
-setInterval(() => {
-  if (!state) return;
+function refreshWeather() {
+  if (!state || document.hidden) return;
   for (const w of state.widgets) {
     const host = widgetHosts.get(w.id)?.lastElementChild;
     if (host && w.type === "weather" && w.city.trim()) void renderWeather(host, w, renderId);
   }
-}, 600000);
+}
+// Checked every minute so dusk and dawn keep moving; the network is only used once a reading is 10 minutes old.
+setInterval(refreshWeather, 60000);
+document.addEventListener("visibilitychange", refreshWeather);
 if (globalThis.chrome?.storage?.onChanged) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local" || !changes[STORAGE_KEY] || saving) return;
