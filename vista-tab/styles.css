@@ -161,7 +161,7 @@ footer { position: sticky; bottom: -26px; background: #1b1d1f; border-top: 1px s
 /* Small preview cards keep clear label padding without affecting their anchor point. */
 #layout-canvas .layout-widget{min-width:72px;padding-left:12px;padding-right:12px}
 
-.clock-font-control{margin:14px 0}.clock-font-actions{margin-top:8px}.clock-font-actions button{white-space:nowrap}.face-flip .flip-card span{font-family:var(--clock-font,"Arial Black",Impact,sans-serif)}
+.clock-font-control{margin:14px 0}.face-flip .flip-card span{font-family:var(--clock-font,"Arial Black",Impact,sans-serif)}
 
 /* Page layers, back to front: background, sky, far rain/snow, clock, near rain/snow, dark overlay, widgets. */
 #clock-layer{position:fixed;inset:0;z-index:1;pointer-events:none}

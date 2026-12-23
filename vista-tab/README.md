@@ -97,7 +97,7 @@ kept on this device so new tabs show it right away. If multiple cities match, th
 The chosen background provider receives ordinary webpage/image requests and can
 use its own cookies and tracking. Vista itself has no analytics.
 
-Permissions: `storage` for preferences, and the Open-Meteo and National Weather Service hosts for weather.
+Permissions: `storage` for preferences, `fontSettings` to list installed fonts for the clock, and the Open-Meteo and National Weather Service hosts for weather.
 No broad browsing-history, tab, or all-sites access is requested.
 Image upload limit is 4 MB. Uninstalling the extension removes local settings,
 so export first. OneDrive file syncing does not back up browser extension storage.

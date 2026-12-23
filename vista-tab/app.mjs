@@ -1,6 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.3";
-import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.3";
-import { createWeatherScene } from "./weather-scene.mjs?v=1.3.3";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.4";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.4";
+import { createWeatherScene } from "./weather-scene.mjs?v=1.3.4";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
@@ -68,29 +68,39 @@ function svgNode(tag, attrs = {}, text = "") {
 
 const CLOCK_FONT_CANDIDATES = ["Segoe UI", "Aptos", "Arial", "Arial Black", "Bahnschrift", "Calibri", "Cambria", "Candara", "Century Gothic", "Consolas", "Corbel", "Courier New", "Franklin Gothic Medium", "Georgia", "Impact", "Lucida Console", "Palatino Linotype", "Tahoma", "Times New Roman", "Trebuchet MS", "Verdana"];
 function fontCssName(name) { return `"${String(name).replace(/["\\]/g, "")}", sans-serif`; }
-function fontIsAvailable(name) {
-  const family = String(name).trim();
-  return Boolean(family) && document.fonts.check(`16px ${fontCssName(family)}`);
+/** Families from the short list above that really change how text measures. Used where Edge can't list fonts. */
+function detectClockFonts() {
+  const context = document.createElement("canvas").getContext("2d"), sample = "mmmwwwiiill 0123456789";
+  const measure = family => { context.font = `72px ${family}`; return context.measureText(sample).width; };
+  const plain = ["monospace", "serif"].map(base => [base, measure(base)]);
+  return CLOCK_FONT_CANDIDATES.filter(name => plain.some(([base, width]) => measure(`"${name}", ${base}`) !== width));
 }
-function populateClockFonts(selected) {
-  const names = CLOCK_FONT_CANDIDATES.filter(fontIsAvailable);
-  if (selected && !names.includes(selected)) names.unshift(selected);
+let installedFonts;
+/** Every font family installed on this computer, straight from the browser. */
+function getInstalledFonts() {
+  installedFonts ??= (async () => {
+    try {
+      const fonts = await globalThis.chrome.fontSettings.getFontList();
+      // Skip sideways "@" copies and names the settings format can't store.
+      const names = fonts.map(font => font.fontId).filter(name => name && name.length <= 120 && !/^@|[;{}<>]/.test(name));
+      if (names.length) return [...new Set(names)].sort((a, b) => a.localeCompare(b));
+    } catch { /* The web copy has no font list. */ }
+    return detectClockFonts();
+  })();
+  return installedFonts;
+}
+function fillClockFonts(names, selected) {
   const select = $("#clock-font");
-  select.replaceChildren(...names.map(name => { const option = element("option", name); option.value = name; return option; }));
-  select.value = selected || names[0] || "Segoe UI";
+  const options = names.map(name => new Option(name, name));
+  const match = names.find(name => name.toLowerCase() === selected.toLowerCase());
+  if (!match) options.unshift(new Option(names.length ? `${selected} (not found on this computer)` : selected, selected));
+  select.replaceChildren(...options);
+  select.value = match || selected;
 }
-async function scanInstalledClockFonts() {
-  const status = $("#clock-font-status");
-  try {
-    if (typeof globalThis.queryLocalFonts !== "function") throw new Error("Installed-font scanning is unavailable in this Edge context. Enter the font family name manually.");
-    const fonts = await globalThis.queryLocalFonts();
-    const names = [...new Set(fonts.map(font => font.family).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-    const select = $("#clock-font");
-    select.replaceChildren(...names.map(name => { const option = element("option", name); option.value = name; return option; }));
-    const current = $("#clock-font-custom").value.trim();
-    if (current && names.includes(current)) select.value = current;
-    status.textContent = `Found ${names.length} installed font families.`;
-  } catch (error) { status.textContent = error.message; }
+async function populateClockFonts(selected) {
+  fillClockFonts([], selected);
+  const names = await getInstalledFonts();
+  fillClockFonts(names, $("#clock-font").value || selected);
 }
 const DIGITAL_CLOCKS = new Set(["flip", "splitflap", "digital", "led", "dotmatrix", "nixie", "neon", "terminal"]);
 const CREATIVE_CLOCKS = new Set(["world", "word", "text", "tape", "cute", "cat", "dog", "daynight"]);
@@ -210,14 +220,14 @@ function renderModernClock(host,b){
   const marks=svgNode("g",{stroke:c.markColor||"#202024","stroke-linecap":"round"});
   for(let i=0;i<60;i++){const a=i*6*Math.PI/180,major=i%5===0;marks.append(svgNode("line",{x1:500+Math.sin(a)*(major?418:438),y1:500-Math.cos(a)*(major?418:438),x2:500+Math.sin(a)*452,y2:500-Math.cos(a)*452,"stroke-width":major?6:3}));}svg.append(marks);
   if(c.numerals!=="quarters"){
-    const nums=svgNode("g",{fill:c.markColor||"#202024","text-anchor":"middle","dominant-baseline":"middle","font-family":c.fontFamily || "Segoe UI","font-size":62,"font-weight":300});
+    const nums=svgNode("g",{fill:c.markColor||"#202024","text-anchor":"middle","dominant-baseline":"middle","font-family":fontCssName(c.fontFamily || "Segoe UI"),"font-size":62,"font-weight":300});
     for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.append(svgNode("text",{x:500+Math.sin(a)*345,y:500-Math.cos(a)*345},String(i||12)));}svg.append(nums);
   }
   const handAttrs=c.handShadow?{filter:"url(#modern-shadow)"}:{};const hands=svgNode("g",handAttrs);
   const hour=svgNode("rect",{x:488,y:285,width:24,height:235,rx:11,fill:c.handColor||"#171719"});
   const minute=svgNode("rect",{x:491,y:165,width:18,height:360,rx:9,fill:c.handColor||"#171719"});
   const second=svgNode("line",{x1:500,y1:570,x2:500,y2:120,stroke:c.secondColor||"#f3b000","stroke-width":6,"stroke-linecap":"round",opacity:c.showSeconds?1:0});hands.append(hour,minute,second);svg.append(hands);svg.append(svgNode("circle",{cx:500,cy:500,r:17,fill:c.secondColor||"#f3b000"}));
-  const date=svgNode("text",{x:500,y:665,fill:c.markColor||"#202024","text-anchor":"middle","font-family":c.fontFamily || "Segoe UI","font-size":28,"letter-spacing":5,opacity:c.showDate?1:0},"");svg.append(date);wrap.append(svg);host.append(wrap);
+  const date=svgNode("text",{x:500,y:665,fill:c.markColor||"#202024","text-anchor":"middle","font-family":fontCssName(c.fontFamily || "Segoe UI"),"font-size":28,"letter-spacing":5,opacity:c.showDate?1:0},"");svg.append(date);wrap.append(svg);host.append(wrap);
   const update=()=>{if(!wrap.isConnected)return;const now=new Date(),fraction=c.motion==="smooth"?now.getMilliseconds()/1000:0,sec=now.getSeconds()+fraction,min=now.getMinutes()+sec/60,hr=now.getHours()%12+min/60;hour.setAttribute("transform",`rotate(${hr*30} 500 500)`);minute.setAttribute("transform",`rotate(${min*6} 500 500)`);second.setAttribute("transform",`rotate(${sec*6} 500 500)`);if(c.showDate)date.textContent=`${now.toLocaleDateString(undefined,{weekday:"short"}).toUpperCase()} ${now.getDate()}`;backgroundAnimation=requestAnimationFrame(update)};update();
 }
 
@@ -949,9 +959,7 @@ async function openSettings(expandedId) {
   for (const key of ["type", "url", "color", "color2", "dim"]) $(`#background-${key}`).value = b[key];
   $("#image-fit").value = b.fit;
   const c = b.clock;
-  populateClockFonts(c.fontFamily || "Segoe UI");
-  $("#clock-font-custom").value = c.fontFamily || "Segoe UI";
-  $("#clock-font-status").textContent = fontIsAvailable(c.fontFamily || "Segoe UI") ? "Font is available on this device." : "Font was not detected. Vista Tab will use a fallback until the font is installed.";
+  void populateClockFonts(c.fontFamily || "Segoe UI");
   for (const key of ["style", "numerals", "motion"]) $(`#clock-${key}`).value = c[key];
   for (const [id, key] of [["dial-color", "dialColor"], ["rim-color", "rimColor"], ["mark-color", "markColor"], ["hand-color", "handColor"], ["second-color", "secondColor"]]) $(`#clock-${id}`).value = c[key];
   $("#clock-size").value = c.size;
@@ -985,7 +993,7 @@ function collectSettingsFromForm() {
   if (!draft) return;
   for (const key of ["type", "url", "color", "color2"]) draft.background[key] = $(`#background-${key}`).value.trim();
   const c = draft.background.clock;
-  c.fontFamily = $("#clock-font-custom").value.trim() || $("#clock-font").value || "Segoe UI";
+  c.fontFamily = $("#clock-font").value || "Segoe UI";
   for (const key of ["style", "numerals", "motion"]) c[key] = $(`#clock-${key}`).value;
   for (const [id, key] of [["dial-color", "dialColor"], ["rim-color", "rimColor"], ["mark-color", "markColor"], ["hand-color", "handColor"], ["second-color", "secondColor"]]) c[key] = $(`#clock-${id}`).value;
   c.size = Number($("#clock-size").value);
@@ -1078,16 +1086,6 @@ $("#close-settings").addEventListener("click", async () => {
 $("#settings-form").addEventListener("submit", saveSettings);
 $("#background-type").addEventListener("change", () => { backgroundFields(); previewDraft(); });
 $("#clock-style").addEventListener("change", () => { backgroundFields(); previewDraft(); });
-$("#clock-font").addEventListener("change", event => {
-  $("#clock-font-custom").value = event.target.value;
-  $("#clock-font-status").textContent = "Font is available on this device.";
-  previewDraft({ widgets: false });
-});
-$("#clock-font-custom").addEventListener("input", event => {
-  const name = event.target.value.trim();
-  $("#clock-font-status").textContent = name && fontIsAvailable(name) ? "Font is available on this device." : "Font was not detected. Check the installed font name.";
-});
-$("#scan-clock-fonts").addEventListener("click", () => void scanInstalledClockFonts());
 $("#clock-size").addEventListener("input", event => { $("#clock-size-value").value = `${event.target.value}%`; previewDraft({ widgets: false }); });
 $("#clock-rim-width").addEventListener("input", event => { $("#clock-rim-value").value = event.target.value; previewDraft({ widgets: false }); });
 $("#background-url").addEventListener("input", () => {
