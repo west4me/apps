@@ -48,6 +48,11 @@ body.tall .ar{transform:rotate(90deg)}body.tall .ar.flip{transform:rotate(270deg
 .tbar i.warm{background:var(--set)}.tbar i.hot{background:#ff6b4a}
 .tbar u{position:absolute;top:0;bottom:0;left:80%;width:2px;background:#fff}
 
+/* Walk the bank, touch screens: arrows on either side of the angler */
+.walk{position:fixed;left:0;top:0;width:48px;height:48px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.walk.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.short .walk{top:auto;bottom:calc(10px + var(--b))}
+
 /* Home */
 #home{position:fixed;left:calc(clamp(12px,4vw,56px) + var(--l));bottom:calc(clamp(12px,5vh,56px) + var(--b));width:min(440px,calc(100vw - 24px));background:#fff;border-radius:5px;padding:clamp(20px,4vw,30px)}
 h1{font-size:clamp(50px,13vw,76px);font-weight:800;letter-spacing:-.035em;line-height:.9;margin-bottom:14px}

@@ -48,7 +48,7 @@ function layout(){
 }
 function setTurn(on){
   $('turnSub').textContent=game?'Paused until you do.':'Dead Drift plays in landscape.';
-  if(on===turn)return;turn=on;document.body.classList.toggle('turn',on);$('stage').inert=on;last=0;mainDown=false;aim=null;held={};if(game)snd.pause(on)}
+  if(on===turn)return;turn=on;document.body.classList.toggle('turn',on);$('stage').inert=on;last=0;mainDown=false;aim=null;held={};walkDir=0;if(game)snd.pause(on)}
 function phone(){return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600}
 function loc(e){return side90?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
 function clampView(u,along){return S.clamp(u,0,Math.max(0,S.U-along/sc))}
@@ -254,7 +254,7 @@ function spook(f,why){f.state='down';f.down=20+Math.random()*10;ring(f.x,f.y,26,
 function doMend(dir){if(st!=='drift'||!line)return;if(S.mend(line,dir)){snd.swish();var f=line.p[S.N>>1];ring(f.u,f.v,12,.45)}}
 function lift(msg){if(st!=='drift')return;var f=line.p[S.N];
   fish.forEach(function(q){if(q.state==='look'){q.state='feed';spook(q,'Pulled it away')}});
-  line=null;st='ready';ui();if(msg)coach(msg,3)}
+  line=null;st='ready';ui();if(msg)coach(msg,3);else if(touchy&&game.casts>1)tipOnce('walk','Bad angle? Hold an arrow beside the angler to walk the bank.',7)}
 function strike(){
   if(st!=='drift')return;var f=fish.filter(function(q){return q.state==='take'})[0];
   if(!f){lift();return}
@@ -361,6 +361,20 @@ function walk(u){ang.u=S.clamp(u,540,960);ang.v=river.near(ang.u)-16;tip=S.rodTi
 // Safari pinch and double-tap zoom would knock the river off screen mid-cast
 ['gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){if(game&&!e.target.closest('dialog'))e.preventDefault()})});
 var held={};
+// Walk buttons: hold to keep walking
+var walkDir=0,touchy=matchMedia('(pointer:coarse)').matches;
+[['wUp',-1],['wDn',1]].forEach(function(w){var b=$(w[0]);
+  function stop(){if(walkDir===w[1])walkDir=0;b.classList.remove('on')}
+  b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}keyAim=null;walkDir=w[1];b.classList.add('on');save.tips.walk=1;store()});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){b.addEventListener(n,stop)});
+  b.addEventListener('click',function(e){if(e.detail===0)walk(ang.u+w[1]*40)})});
+function placeWalk(){
+  var show=touchy&&!!game&&st==='ready'&&!aim,up=$('wUp'),dn=$('wDn');
+  up.hidden=!show||(ang.u<=541&&walkDir!==-1);dn.hidden=!show||(ang.u>=959&&walkDir!==1);if(!show){walkDir=0;return}
+  var p=toS(ang.u,ang.v),gap=58;
+  if(tall){up.style.transform='translate('+(p.x-24)+'px,'+(p.y-gap-24)+'px)';dn.style.transform='translate('+(p.x-24)+'px,'+(p.y+gap-24)+'px)';return}
+  var lo=short?$('bUp').offsetLeft+$('bUp').offsetWidth+6:8,hi=(short?$('bMain').offsetLeft:W)-54,y=short?0:Math.min(p.y-24,H-140);
+  up.style.transform='translate('+Math.max(lo,p.x-gap-24)+'px,'+y+'px)';dn.style.transform='translate('+Math.min(hi,p.x+gap-24)+'px,'+y+'px)'}
 document.addEventListener('keydown',function(e){
   if(!game||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key.toLowerCase(),onBtn=e.target.closest&&e.target.closest('button');
   if(k===' '||k==='enter'){if(onBtn&&!(st==='fight'&&onBtn.id==='bMain'))return;if(k==='enter'&&onBtn)return;e.preventDefault();if(e.repeat)return;
@@ -370,7 +384,7 @@ document.addEventListener('keydown',function(e){
   else if(k==='a'||k==='d')held[k]=1;
   else if(k==='z'&&!e.repeat)side(-1);else if(k==='x'&&!e.repeat)side(1);else if(k==='f'&&st==='ready')openBox();else if(k==='h')openHatch()});
 document.addEventListener('keyup',function(e){delete held[e.key.toLowerCase()];if(e.key===' '||e.key==='Enter'){if(mainDown){mainDown=false;ui()}}});
-function stepKeys(dt){if(st!=='ready')return;if(held.a)walk(ang.u-130*dt);if(held.d)walk(ang.u+130*dt);
+function stepKeys(dt){if(st!=='ready')return;if(walkDir)walk(ang.u+walkDir*130*dt);if(held.a)walk(ang.u-130*dt);if(held.d)walk(ang.u+130*dt);
   if(!keyAim)return;var x=(held.arrowright?1:0)-(held.arrowleft?1:0),y=(held.arrowdown?1:0)-(held.arrowup?1:0);if(!x&&!y)return;
   var s=190*dt;keyAim=fixTarget(tall?{u:keyAim.u+y*s,v:keyAim.v+x*s}:{u:keyAim.u+x*s,v:keyAim.v+y*s})}
 
@@ -534,7 +548,7 @@ function draw(dt){
   drawFish();drawFoam();drawRings();bugs.forEach(function(b){tinyBug(b.u,b.v,b.id,bugScale(b.id))});
   if(fight)drawTrout(fight.u,fight.v,(fight.run>0?fight.h:Math.atan2(ang.v-fight.v,ang.u-fight.u))+Math.PI,fight.f.len,.72,T*(fight.run>0?22:11));
   if(st!=='home'){var t=drawAngler();drawLine(t);drawAim()}
-  light();drawFloats(dt)}
+  light();drawFloats(dt);placeWalk()}
 
 /* ---------- Loop ---------- */
 var last=0,acc=0,lastBug='';
