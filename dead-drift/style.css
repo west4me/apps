@@ -56,7 +56,7 @@ body.tall .ar{transform:rotate(90deg)}body.tall .ar.flip{transform:rotate(270deg
 
 /* Home */
 #home{position:fixed;left:calc(clamp(12px,4vw,56px) + var(--l));bottom:calc(clamp(12px,5vh,56px) + var(--b));width:min(440px,calc(100vw - 24px));background:#fff;border-radius:5px;padding:clamp(20px,4vw,30px)}
-h1{font-size:clamp(50px,13vw,76px);font-weight:800;letter-spacing:-.035em;line-height:.9;margin-bottom:14px}
+h1{font-size:clamp(46px,12vw,66px);font-weight:800;letter-spacing:-.035em;line-height:.9;margin-bottom:14px}
 .lede{font-size:18px;margin-bottom:18px;text-wrap:pretty}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button{flex:1 1 auto;min-height:50px}
