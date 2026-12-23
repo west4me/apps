@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>New tab - Vista</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <div id="background" aria-hidden="true" inert></div>
+  <div id="shade"></div>
+  <div id="weather-effects" aria-hidden="true"></div>
+  <main id="widgets" aria-label="Your widgets"></main>
+  <nav id="toolbar" aria-label="Page controls">
+    <button id="open-settings" title="Settings" aria-label="Open settings">&#9881;</button>
+    <button id="toggle-widgets" title="Show or hide widgets (W)" aria-label="Hide widgets">&#9681;</button>
+  </nav>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="settings">
+    <header>
+      <div><small>MAKE ROOM FOR YOUR DAY</small><h1>Vista Tab</h1></div>
+      <button id="close-settings" aria-label="Close settings">&#10005;</button>
+    </header>
+    <p class="intro">Your view. Your shortcuts. Everything stays on this device.</p>
+    <form id="settings-form">
+      <fieldset>
+        <legend>Background</legend>
+        <label>Background type
+          <select id="background-type">
+            <option value="clock">Built-in analog clock (offline)</option>
+            <option value="webpage">Live webpage</option>
+            <option value="image">Image URL or uploaded image</option>
+            <option value="color">Solid color</option>
+            <option value="gradient">Color gradient</option>
+          </select>
+        </label>
+        <label id="url-field">Background URL<input id="background-url" type="url" placeholder="https://clockfaces.com/analog-clock/"></label>
+        <div id="clock-fields" hidden>
+          <div class="row">
+            <label>Clock face<select id="clock-style"><option value="modern">Modern</option><option value="flip">Flip</option></select></label>
+            <label id="clock-markers-field">Modern markers<select id="clock-numerals"><option value="arabic">Numbers and batons</option><option value="quarters">Batons only</option></select></label>
+          </div>
+          <div class="clock-font-control">
+            <label>Clock font<select id="clock-font"></select></label>
+            <div class="row clock-font-actions">
+              <label>Custom installed font<input id="clock-font-custom" type="text" maxlength="120" placeholder="Example: Aptos, Space Grotesk"></label>
+              <button type="button" id="scan-clock-fonts">Scan installed fonts</button>
+            </div>
+            <p id="clock-font-status" class="hint" role="status">Choose a detected font or enter an installed font name.</p>
+          </div>
+          <div class="row">
+            <label>Dial color<input id="clock-dial-color" type="color"></label>
+            <label>Rim color<input id="clock-rim-color" type="color"></label>
+          </div>
+          <div class="row">
+            <label>Markings color<input id="clock-mark-color" type="color"></label>
+            <label>Hand color<input id="clock-hand-color" type="color"></label>
+            <label>Second hand<input id="clock-second-color" type="color"></label>
+          </div>
+          <label>Clock size <output id="clock-size-value"></output><input id="clock-size" type="range" min="35" max="95" step="1"></label>
+          <div class="row">
+            <label>Rim width <output id="clock-rim-value"></output><input id="clock-rim-width" type="range" min="0" max="16" step="1"></label>
+            <label>Second hand motion<select id="clock-motion"><option value="smooth">Smooth sweep</option><option value="tick">Instant tick</option></select></label>
+          </div>
+          <label class="check"><input id="clock-show-seconds" type="checkbox"> Show second hand</label>
+          <label class="check"><input id="clock-show-date" type="checkbox"> Show date</label>
+          <label class="check"><input id="clock-hand-shadow" type="checkbox"> Add hand shadows</label>
+          <p class="hint">The clock is drawn by Vista Tab and works completely offline. No website is loaded.</p>
+        </div>
+        <div id="image-fields" hidden>
+          <label>Or upload an image (up to 4 MB)<input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <label>Image fit<select id="image-fit"><option value="cover">Fill screen</option><option value="contain">Fit whole image</option></select></label>
+        </div>
+        <div class="row">
+          <label>Base color<input id="background-color" type="color"></label>
+          <label id="color2-field">Second color<input id="background-color2" type="color"></label>
+        </div>
+        <label>Dark overlay <output id="dim-value"></output><input id="background-dim" type="range" min="0" max="90" step="1"></label>
+        <p class="hint" id="webpage-help">Webpages are non-clickable backgrounds. Some sites block embedding or require cookies/sign-in that may not work here. A loaded frame does not guarantee the site rendered.</p>
+        <a id="open-background" target="_blank" rel="noopener noreferrer">Open background in a regular tab</a>
+        <button type="button" id="reload-background">Reload background</button>
+      </fieldset>
+      <fieldset>
+        <legend>Appearance</legend>
+        <div class="row">
+          <label>Text color<input id="text-color" type="color"></label>
+          <label>Font<select id="font"><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
+        </div>
+        <label class="check"><input id="text-shadow" type="checkbox"> Text shadow for readability</label>
+        <label class="check"><input id="widgets-visible" type="checkbox"> Show widgets</label>
+        <label class="check"><input id="links-new-tab" type="checkbox"> Open quick links in a new tab</label>
+        <label class="check"><input id="weather-effects-enabled" type="checkbox"> Ambient weather effects</label>
+        <label>Weather effect strength<select id="weather-effects-strength"><option value="subtle">Subtle</option><option value="noticeable">Noticeable</option></select></label>
+        <p class="hint">Uses the configured weather widget. Effects stay behind widgets and never block clicks.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Widgets</legend>
+        <p class="hint">Arrange the page visually. Drag widget cards to a grid position, or select a card and use the alignment buttons. No coordinates required.</p>
+        <div id="layout-editor" aria-label="Widget layout editor">
+          <div class="layout-toolbar" role="toolbar" aria-label="Align selected widget">
+            <span id="layout-selection">Select a widget</span>
+            <button type="button" data-align="left">Left</button>
+            <button type="button" data-align="center">Center</button>
+            <button type="button" data-align="right">Right</button>
+            <button type="button" data-align="top">Top</button>
+            <button type="button" data-align="middle">Middle</button>
+            <button type="button" data-align="bottom">Bottom</button>
+          </div>
+          <div id="layout-canvas" tabindex="0" aria-label="Page preview. Drag widgets to arrange them."></div>
+          <p class="layout-help">Tip: Select a widget and use the arrow keys for fine movement. Hold Shift for larger steps.</p>
+        </div>
+        <div id="widget-editors"></div>
+        <div class="row">
+          <label>Add a widget<select id="new-widget-type">
+            <option value="links">Quick links</option><option value="weather">Weather</option>
+            <option value="clock">Clock &amp; date</option><option value="greeting">Greeting</option>
+            <option value="text">Custom text / quote</option><option value="todo">To-do list</option>
+            <option value="search">Search</option>
+          </select></label>
+          <button type="button" id="add-widget">Add widget</button>
+        </div>
+      </fieldset>
+      <div id="form-error" role="alert" hidden></div>
+      <footer><span id="save-status" role="status">Changes preview live. Save to keep them.</span><button type="submit" class="primary">Save changes</button></footer>
+    </form>
+    <section class="backup">
+      <h2>Backup &amp; restore</h2>
+      <p class="hint">Exports include your links and to-dos. Keep backups private. Vista settings are independent of Tabliss.</p>
+      <button id="export-settings">Export settings</button>
+      <label class="file-button">Import Vista settings<input id="import-settings" type="file" accept=".json,application/json"></label>
+    </section>
+    <p class="credit">Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Website backgrounds load directly from their providers.</p>
+  </dialog>
+</body>
+</html>
