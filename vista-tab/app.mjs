@@ -1,6 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.2";
-import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.2";
-import { createWeatherScene } from "./weather-scene.mjs?v=1.3.2";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.3";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.3";
+import { createWeatherScene } from "./weather-scene.mjs?v=1.3.3";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
@@ -976,6 +976,7 @@ async function openSettings(expandedId) {
   if (!$("#settings").open) $("#settings").showModal();
   state = draft;
   renderWidgets();
+  if (expandedId) $('[data-section="widgets"]').open = true;
   renderEditors(expandedId);
   requestAnimationFrame(() => { positionAll(); renderLayoutEditor(); });
   if (expandedId) $("#widget-editors").querySelector(`[data-widget-id="${CSS.escape(expandedId)}"]`)?.scrollIntoView();
@@ -1049,6 +1050,23 @@ function previewWeatherScene() {
 $("#weather-preview").addEventListener("change", previewWeatherScene);
 $("#weather-preview-night").addEventListener("change", previewWeatherScene);
 $("#settings").addEventListener("close", () => { $("#weather-preview").value = ""; previewWeatherScene(); });
+// ---- Collapsible settings sections, remembered on this device ----
+const SECTIONS_KEY = "vista-tab-closed-sections";
+const settingsSections = [...document.querySelectorAll("#settings .section")];
+let closedSections = [];
+try { closedSections = JSON.parse(localStorage.getItem(SECTIONS_KEY)) || []; } catch { /* Start with everything open. */ }
+for (const section of settingsSections) {
+  section.open = !closedSections.includes(section.dataset.section);
+  section.addEventListener("toggle", () => {
+    // The layout preview can only be measured while it's visible.
+    if (section.open && section.dataset.section === "widgets") renderLayoutEditor();
+    try { localStorage.setItem(SECTIONS_KEY, JSON.stringify(settingsSections.filter(item => !item.open).map(item => item.dataset.section))); } catch { /* Still works, just isn't remembered. */ }
+  });
+}
+// A field that needs fixing opens its section, so Save never fails without showing why.
+$("#settings-form").addEventListener("invalid", event => {
+  for (let box = event.target.closest("details"); box; box = box.parentElement.closest("details")) box.open = true;
+}, true);
 $("#open-settings").addEventListener("click", () => openSettings());
 $("#close-settings").addEventListener("click", async () => {
   $("#settings").close();

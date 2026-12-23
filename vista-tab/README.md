@@ -18,6 +18,7 @@ To return to Tabliss, disable Vista Tab and enable Tabliss.
 ## Customize
 
 Click the gear in the upper left. Changes apply with **Save changes**.
+Click a section heading to collapse it; Vista remembers which ones you closed.
 The starting layout has weather in the upper left, two shortcuts in the upper
 right, and a row of shortcuts below the clock. The links are placeholders with
 no address yet. Click one to set it up.

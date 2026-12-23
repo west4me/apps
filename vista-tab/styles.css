@@ -46,10 +46,18 @@ header small { font-size: 10px; letter-spacing: 2px; color: #9ed5ce; }
 h1 { margin: 5px 0; font-size: 30px; font-weight: 500; }
 header button { align-self: start; background: transparent; border: 0; }
 .intro { color: #b0b6b5; margin: 12px 0 25px; font-size: 14px; }
-fieldset { margin: 0 0 24px; padding: 18px; border: 1px solid #3c4143; border-radius: 4px; min-width: 0; }
-legend { padding: 0 8px; color: #b8e4de; font-size: 15px; }
+.section { margin: 0 0 12px; border: 1px solid #3c4143; border-radius: 4px; }
+.section > summary { display: flex; align-items: center; gap: 12px; padding: 13px 18px; border-radius: 4px; cursor: pointer; list-style: none; user-select: none; }
+.section > summary::-webkit-details-marker { display: none; }
+.section > summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid #b8e4de; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s ease-out; }
+.section[open] > summary::before { transform: translateY(-2px) rotate(45deg); }
+.section > summary:hover { background: #25292b; }
+.section > summary h2 { margin: 0; color: #b8e4de; font-size: 15px; font-weight: 500; }
+.section-body { padding: 6px 18px 18px; }
+summary:focus-visible { outline: 2px solid #9ed5ce; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .section > summary::before { transition: none; } }
 label { display: block; font-size: 13px; }
-fieldset > label, #image-fields > label { margin-bottom: 14px; }
+.section-body > label, #image-fields > label { margin-bottom: 14px; }
 input:not([type="checkbox"]):not([type="range"]), select, textarea { display: block; width: 100%; margin-top: 6px; background: #25292b; color: #eee; border: 1px solid #4a5053; border-radius: 3px; padding: 8px; }
 input[type="color"] { height: 39px; padding: 3px !important; }
 input[type="range"] { display: block; width: 100%; margin: 12px 0; accent-color: #9ed5ce; }
@@ -93,8 +101,7 @@ footer { position: sticky; bottom: -26px; background: #1b1d1f; border-top: 1px s
 .primary { background: #a7dad3; color: #13231f; border-color: #a7dad3; font-weight: 600; }
 .primary:hover { background: #bee9e3; }
 #form-error { background: #402323; border: 1px solid #97544b; padding: 12px; border-radius: 3px; font-size: 13px; }
-.backup { border-top: 1px solid #414749; margin-top: 16px; }
-.backup h2 { font-size: 16px; font-weight: 500; margin-top: 22px; }
+#settings-form + .section { margin-top: 20px; }
 .file-button { display: inline-block; font-size: 14px; margin-top: 6px; }
 .file-button input { display: none !important; }
 @media (max-width: 600px) {

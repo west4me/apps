@@ -7,8 +7,8 @@
   <title>New tab - Vista</title>
   <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
-  <link rel="stylesheet" href="styles.css?v=1.3.2">
-  <script type="module" src="app.mjs?v=1.3.2"></script>
+  <link rel="stylesheet" href="styles.css?v=1.3.3">
+  <script type="module" src="app.mjs?v=1.3.3"></script>
 </head>
 <body>
   <div id="background" aria-hidden="true" inert></div>
@@ -30,8 +30,9 @@
     </header>
     <p class="intro">Your view. Your shortcuts. Everything stays on this device.</p>
     <form id="settings-form">
-      <fieldset>
-        <legend>Background</legend>
+      <details class="section" data-section="background" open>
+        <summary><h2>Background</h2></summary>
+        <div class="section-body">
         <label>Background type
           <select id="background-type">
             <option value="clock">Built-in analog clock (offline)</option>
@@ -86,9 +87,11 @@
         <p class="hint" id="webpage-help">Webpages are non-clickable backgrounds. Some sites block embedding or require cookies/sign-in that may not work here. A loaded frame does not guarantee the site rendered.</p>
         <a id="open-background" target="_blank" rel="noopener noreferrer">Open background in a regular tab</a>
         <button type="button" id="reload-background">Reload background</button>
-      </fieldset>
-      <fieldset>
-        <legend>Appearance</legend>
+        </div>
+      </details>
+      <details class="section" data-section="appearance" open>
+        <summary><h2>Appearance</h2></summary>
+        <div class="section-body">
         <div class="row">
           <label>Text color<input id="text-color" type="color"></label>
           <label>Font<select id="font"><option value="system">System</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></label>
@@ -103,9 +106,11 @@
           <label>Preview weather<select id="weather-preview"><option value="">Live conditions</option></select></label>
           <label class="check preview-night"><input id="weather-preview-night" type="checkbox" disabled> At night</label>
         </div>
-      </fieldset>
-      <fieldset>
-        <legend>Widgets</legend>
+        </div>
+      </details>
+      <details class="section" data-section="widgets" open>
+        <summary><h2>Widgets</h2></summary>
+        <div class="section-body">
         <p class="hint">Arrange the page visually. Drag widget cards to a grid position, or select a card and use the alignment buttons. No coordinates required.</p>
         <div id="layout-editor" aria-label="Widget layout editor">
           <div class="layout-toolbar" role="toolbar" aria-label="Align selected widget">
@@ -130,16 +135,19 @@
           </select></label>
           <button type="button" id="add-widget">Add widget</button>
         </div>
-      </fieldset>
+        </div>
+      </details>
       <div id="form-error" role="alert" hidden></div>
       <footer><span id="save-status" role="status">Changes preview live. Save to keep them.</span><button type="submit" class="primary">Save changes</button></footer>
     </form>
-    <section class="backup">
-      <h2>Backup &amp; restore</h2>
+    <details class="section" data-section="backup" open>
+      <summary><h2>Backup &amp; restore</h2></summary>
+      <div class="section-body">
       <p class="hint">Exports include your links and to-dos. Keep backups private. Vista settings are independent of Tabliss.</p>
       <button id="export-settings">Export settings</button>
       <label class="file-button">Import Vista settings<input id="import-settings" type="file" accept=".json,application/json"></label>
-    </section>
+      </div>
+    </details>
     <p class="credit">Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener noreferrer">National Weather Service</a> and <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Website backgrounds load directly from their providers.</p>
   </dialog>
 </body>
