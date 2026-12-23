@@ -48,10 +48,11 @@ body.tall .ar{transform:rotate(90deg)}body.tall .ar.flip{transform:rotate(270deg
 .tbar i.warm{background:var(--set)}.tbar i.hot{background:#ff6b4a}
 .tbar u{position:absolute;top:0;bottom:0;left:80%;width:2px;background:#fff}
 
-/* Walk the bank, touch screens: arrows on either side of the angler */
-.walk{position:fixed;left:0;top:0;width:48px;height:48px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.walk.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.short .walk{top:auto;bottom:calc(10px + var(--b))}
+/* Sound on or off */
+.snd{width:44px;padding:0!important;display:grid;place-items:center;flex:none}
+.snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.snd .sp{fill:currentColor}
+.snd .mu,.snd[aria-pressed=false] .wv{display:none}.snd[aria-pressed=false] .mu{display:block}
+#home .snd{position:absolute;top:clamp(16px,3vw,26px);right:clamp(16px,3vw,26px)}
 
 /* Home */
 #home{position:fixed;left:calc(clamp(12px,4vw,56px) + var(--l));bottom:calc(clamp(12px,5vh,56px) + var(--b));width:min(440px,calc(100vw - 24px));background:#fff;border-radius:5px;padding:clamp(20px,4vw,30px)}
@@ -79,6 +80,20 @@ h3{font-size:18px;font-weight:700;margin-bottom:2px}
 .now{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:16px}
 .bug{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:18px;align-items:center}
 .bug svg{width:100%}
+.rivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
+.rivers button{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;text-align:left;padding:8px;line-height:1.25}
+.rivers svg{width:104px;height:72px;border-radius:3px;display:block}
+.rivers small{display:block;font-weight:500;font-size:14px;line-height:1.3;color:var(--mu)}
+.rivers .lv{font-weight:700;color:var(--ink)}
+.rivers button[aria-current=true]{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
+#seas{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#seas legend{float:left;font-weight:700;margin-right:8px}
+#seas label{position:relative;cursor:pointer}#seas input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+#seas span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ln);border-radius:var(--r);font-weight:700;font-size:16px}
+#seas input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+#seas input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+#rNote{margin-bottom:12px}#rNote:empty{display:none}
+button:disabled{color:var(--mu);background:var(--soft);cursor:not-allowed}
 .prose p{margin-bottom:14px;max-width:60ch}.prose b{font-weight:700}
 kbd{font:700 14px/1 "National Park",system-ui,sans-serif;border:1px solid var(--ln);border-radius:3px;padding:2px 6px;background:var(--soft)}
 .menu{display:grid;gap:8px}.menu button{text-align:left;min-height:50px}
@@ -133,7 +148,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 
 /* Phone held sideways: thumb controls at the edges, river in between */
 .short #hud{pointer-events:none;top:calc(8px + var(--t))}
-.short .hbtns{flex-direction:column;width:116px}
+.short .hbtns{display:grid;grid-template-columns:1fr 44px;width:116px}.short #bHatch,.short #bMove{grid-column:1/3}.short #bMenu{padding:6px 2px}.short #home .snd{top:12px;right:14px}
 .short .hbtns button{min-height:44px;font-size:15px}
 .short .read{width:128px;padding:6px 10px}
 .short #ctl{position:static;transform:none;width:auto}
@@ -163,7 +178,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short .links{margin-top:2px;gap:0 18px}.short .lnk,.short .links a{font-size:15px}
 
 /* Smallest phones */
-.short.slim .hbtns,.short.slim #bMain,.short.slim #bMain.fly{width:88px}.short.slim .hbtns button{padding:6px 4px;font-size:14px}
+.short.slim .hbtns,.short.slim #bMain,.short.slim #bMain.fly{width:88px}.short.slim .hbtns button{padding:6px 2px;font-size:14px}.short.slim .hbtns{grid-template-columns:1fr 40px}.short.slim .snd{width:40px}
 .short.slim #bMain,.short.slim #bMain.fly{height:104px;font-size:14px}.short.slim #bMain svg{width:54px;height:32px}
 .short.slim #bUp,.short.slim #bDn{width:96px;padding-left:8px;gap:6px;font-size:14px}.short.slim .read{width:auto;font-size:13px}
 .short.slim #coach,.short.slim #tension{max-width:calc(var(--w) - 240px)}

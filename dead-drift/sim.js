@@ -11,32 +11,58 @@ function clamp(x,a,b){return x<a?a:x>b?b:x}
 function lerp(a,b,t){return a+(b-a)*t}
 
 /* ---------- River ---------- */
-function makeRiver(seed){
+/* Eight rivers. They're named for real ones and built to fish like them, not mapped from them.
+   speed: average current, rocks: how many, rockR: their size, far: how close the far bank is, tongue/flat: how strong and
+   how wide the fast lane is, fish: how many, mix: species odds, big: length range of the best fish, max: longest of the rest,
+   fussy: added to how closely the fly must match, tol: added to how much drag they put up with. */
+var RIVERS=[
+  {id:'rapidan',name:'Rapidan River',place:'Virginia',level:'Easy',note:'A small mountain stream full of boulders. Eager little brook trout.',
+    speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3},
+  {id:'slough',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that take their time and forgive a bit of drag.',
+    speed:36,rocks:[2,3],rockR:[12,16],flat:1,fish:[5,7],mix:{cutthroat:1},big:[16,20],max:16,fussy:-.1,tol:3,water:[58,120,104]},
+  {id:'northfork',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
+    speed:52,rocks:[4,6],rockR:[14,26],fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[40,128,140]},
+  {id:'ausable',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
+    speed:44,rocks:[1,2],rockR:[10,15],flat:.6,fish:[6,8],mix:{brown:.6,brook:.4},big:[16,21],max:14,water:[112,92,46]},
+  {id:'madison',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
+    speed:63,rocks:[8,10],rockR:[15,30],fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4},
+  {id:'platte',name:'South Platte River',place:'Colorado',level:'Hard',note:'Plenty of trout that have seen every fly in the box.',
+    speed:48,rocks:[5,7],rockR:[13,24],fish:[7,9],mix:{rainbow:.5,brown:.5},big:[17,22],max:16,fussy:.2,tol:-1},
+  {id:'battenkill',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
+    speed:46,rocks:[2,4],rockR:[12,20],far:110,fish:[4,5],mix:{brown:.7,brook:.3},big:[18,23],max:15,fussy:.15,tol:-2,water:[70,104,70]},
+  {id:'henrysfork',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
+    speed:38,rocks:[0,1],rockR:[12,16],flat:1,weeds:1,fish:[4,5],mix:{rainbow:1},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[54,122,112]}];
+function riverById(id){for(var i=0;i<RIVERS.length;i++)if(RIVERS[i].id===id)return RIVERS[i];return null}
+
+function makeRiver(seed,o,shapeOnly){
+  o=o||{};
   var r=rng(seed),p=[],i;
   for(i=0;i<8;i++)p.push(r()*6.283);
   var R={seed:seed,rocks:[]};
-  R.far=function(u){return 74+16*Math.sin(u/190+p[0])+8*Math.sin(u/71+p[1])};
+  R.far=function(u){return (o.far||74)+16*Math.sin(u/190+p[0])+8*Math.sin(u/71+p[1])};
   R.near=function(u){return 512+12*Math.sin(u/230+p[2])+6*Math.sin(u/83+p[3])};
   var c0=.3+r()*.26,cw=.08+r()*.08;
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
-  var n=4+Math.floor(r()*3),tries=0;
+  var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=rk[1]>7?112:150,span=o.far>150?115:190;
   while(R.rocks.length<n&&tries++<200){
-    var u=230+r()*820,rad=15+r()*22,v=R.far(u)+45+r()*(R.near(u)-R.far(u)-190),ok=true;
-    for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<150)ok=false}
+    var u=230+r()*820,rad=rr0[0]+r()*(rr0[1]-rr0[0]),v=R.far(u)+45+r()*(R.near(u)-R.far(u)-span),ok=true;
+    for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
+  if(shapeOnly)return R;
+  var fl=o.flat||0,tw=.17*(1+fl*.9),base=.36+fl*.34,peak=1.05-fl*.55;
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
   var K=new Float32Array(NX*NY),D=new Float32Array(NX*NY),x,y,k;
   for(y=0;y<NY;y++)for(x=0;x<NX;x++){
     var cu=(x+.5)*C,cv=(y+.5)*C,a=R.far(cu),b=R.near(cu),t=(cv-a)/(b-a),kk=1e-4,d=0;
     if(t>0&&t<1){
-      var e=Math.min(1,Math.min(t,1-t)/.16),g=(t-R.mid(cu))/.17;
+      var e=Math.min(1,Math.min(t,1-t)/.16),g=(t-R.mid(cu))/tw;
       d=e*(.42+.58*Math.exp(-g*g*.7));
-      kk=e*(.36+1.05*Math.exp(-g*g))+.03;
+      kk=e*(base+peak*Math.exp(-g*g))+.03;
       for(i=0;i<R.rocks.length;i++){
-        var o=R.rocks[i],du=cu-o.u,dv=cv-o.v,dd=Math.hypot(du,dv);
-        if(dd<o.r)kk=1e-4;
-        else if(du>0){var L=o.r*6.5,w=o.r*(.85+du/L*.4),s=Math.exp(-(dv*dv)/(w*w))*Math.max(0,1-du/L);
+        var b0=R.rocks[i],du=cu-b0.u,dv=cv-b0.v,dd=Math.hypot(du,dv);
+        if(dd<b0.r)kk=1e-4;
+        else if(du>0){var L=b0.r*6.5,w=b0.r*(.85+du/L*.4),s=Math.exp(-(dv*dv)/(w*w))*Math.max(0,1-du/L);
           kk*=1-.8*s;d=Math.min(1,d+.35*s)}
       }
     }
@@ -59,7 +85,7 @@ function makeRiver(seed){
     var ys=y<NY-1?S[k]*(h[k]-h[k+NX]):0,yn=y?S[k-NX]*(h[k-NX]-h[k]):0;
     fu[k]=(xe+xw)/2;fv[k]=(ys+yn)/2;if(K[k]>.01){tot+=fu[k];cnt++}
   }
-  var m=48/(tot/cnt);for(k=0;k<fu.length;k++){fu[k]=clamp(fu[k]*m,-20,118);fv[k]=clamp(fv[k]*m,-60,60)}
+  var m=(o.speed||48)/(tot/cnt);for(k=0;k<fu.length;k++){fu[k]=clamp(fu[k]*m,-20,118);fv[k]=clamp(fv[k]*m,-60,60)}
   function samp(A,u,v){
     var gx=clamp(u/C-.5,0,NX-1.001),gy=clamp(v/C-.5,0,NY-1.001),x=gx|0,y=gy|0,a=gx-x,b=gy-y,k=y*NX+x;
     return (A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+NX]*(1-a)+A[k+NX+1]*a)*b}
@@ -73,25 +99,27 @@ function makeRiver(seed){
 
 /* ---------- Trout ---------- */
 var SPECIES=['brown','rainbow','brook','cutthroat'];
-function makeFish(R,seed){
-  var r=rng(seed^0x5bd1e995),c=[],u,v;
+function makeFish(R,seed,o){
+  o=o||{};
+  var r=rng(seed^0x5bd1e995),c=[],u,v,k=(o.speed||48)/48,fl=o.flat||0;
   for(u=420;u<=980;u+=14)for(v=100;v<=470;v+=10){
     if(!R.wet(u,v,16))continue;
     var s=R.speed(u,v),f=Math.max(R.speed(u,v-28),R.speed(u,v+28));
-    if(s<16||s>62)continue;
-    c.push({u:u,v:v,q:(f-s)/40+R.depth(u,v)*.5+r()*.45});
+    if(s<16*Math.min(1,k)||s>62*Math.max(1,k))continue;
+    c.push({u:u,v:v,q:(f-s)/40*(1-fl*.75)+R.depth(u,v)*(.5+fl*.5)+r()*(.45+fl*.9)});
   }
   c.sort(function(a,b){return b.q-a.q});
-  var out=[],n=5+Math.floor(r()*3);
+  var fc=o.fish||[5,7],out=[],n=fc[0]+Math.floor(r()*(fc[1]-fc[0]+1)),bg=o.big||[16.5,23],lo=o.min||7.5,hi=o.max||16.5;
   for(var i=0;i<c.length&&out.length<n;i++){
     var ok=true;for(var j=0;j<out.length;j++)if(Math.abs(out[j].u-c[i].u)<75&&Math.abs(out[j].v-c[i].v)<46)ok=false;
     if(!ok)continue;
-    var big=out.length===0,x=r(),len=big?16.5+r()*6.5:7.5+Math.pow(x,1.5)*9;
+    var big=out.length===0,x=r(),len=big?bg[0]+r()*(bg[1]-bg[0]):lo+Math.pow(x,1.5)*(hi-lo);
     var sp=big?(r()<.6?'brown':r()<.6?'rainbow':'cutthroat'):SPECIES[Math.floor(r()*4)];
+    if(o.mix){var pick=r(),sum=0;for(var m in o.mix){sum+=o.mix[m];sp=m;if(pick<sum)break}}
     if(sp==='brook')len=Math.min(len,13.5);
     len=Math.round(len*4)/4;
     out.push({id:out.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,
-      need:len<10.5?.3:len<14?.5:len<18?.65:.9,tol:len<10.5?24:len<14?20:len<18?17:15,
+      need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),tol:(len<10.5?24:len<14?20:len<18?17:15)+(o.tol||0),
       state:'feed',t:0,down:0,refusals:0,ph:r()*6});
   }
   return out;
@@ -167,7 +195,7 @@ function judge(fish,bug,fly,drag){
   if(match(bug,fly)<fish.need)return'fly';
   return null}
 
-var api={U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
