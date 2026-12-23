@@ -1,6 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.1";
-import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.1";
-import { createWeatherScene } from "./weather-scene.mjs?v=1.3.1";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.2";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.2";
+import { createWeatherScene } from "./weather-scene.mjs?v=1.3.2";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
