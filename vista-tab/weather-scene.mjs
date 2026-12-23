@@ -3,7 +3,7 @@
 //   back   canvas  rain or snow falling behind the clock, lightning bolts
 //   front  canvas  what reaches the clock: splashes, settled snow, a few near flakes, low mist
 // Everything stops while the tab is hidden, and holds one still frame with reduced motion.
-import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.4";
+import { moonPhase, screenWind } from "./weather-data.mjs?v=1.3.5";
 
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 const mix = (a, b, t) => a + (b - a) * t;

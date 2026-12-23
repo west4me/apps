@@ -1,6 +1,6 @@
-import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.4";
-import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.4";
-import { createWeatherScene } from "./weather-scene.mjs?v=1.3.4";
+import { defaults, validate, webUrl, newWidget, STORAGE_KEY, FONTS, searchUrl } from "./model.mjs?v=1.3.5";
+import { conditionFromNws, conditionFromWmo, pickCondition, previewWeather, PREVIEWS, skyTime, weatherIcon } from "./weather-data.mjs?v=1.3.5";
+import { createWeatherScene } from "./weather-scene.mjs?v=1.3.5";
 
 const $ = selector => document.querySelector(selector);
 const extensionStorage = globalThis.chrome?.storage?.local;
@@ -224,9 +224,13 @@ function renderModernClock(host,b){
     for(let i=0;i<12;i++){const a=i*30*Math.PI/180;nums.append(svgNode("text",{x:500+Math.sin(a)*345,y:500-Math.cos(a)*345},String(i||12)));}svg.append(nums);
   }
   const handAttrs=c.handShadow?{filter:"url(#modern-shadow)"}:{};const hands=svgNode("g",handAttrs);
-  const hour=svgNode("rect",{x:488,y:285,width:24,height:235,rx:11,fill:c.handColor||"#171719"});
-  const minute=svgNode("rect",{x:491,y:165,width:18,height:360,rx:9,fill:c.handColor||"#171719"});
-  const second=svgNode("line",{x1:500,y1:570,x2:500,y2:120,stroke:c.secondColor||"#f3b000","stroke-width":6,"stroke-linecap":"round",opacity:c.showSeconds?1:0});hands.append(hour,minute,second);svg.append(hands);svg.append(svgNode("circle",{cx:500,cy:500,r:17,fill:c.secondColor||"#f3b000"}));
+  // Square-ended hour and minute hands with short tails; a thin second hand with a round counterweight.
+  const ink=c.handColor||"#171719",accent=c.secondColor||"#f3b000";
+  const hour=svgNode("rect",{x:488.5,y:250,width:23,height:300,fill:ink});
+  const minute=svgNode("rect",{x:492,y:92,width:16,height:466,fill:ink});
+  const second=svgNode("g",{fill:accent,opacity:c.showSeconds?1:0});
+  second.append(svgNode("rect",{x:497,y:62,width:6,height:534}),svgNode("circle",{cx:500,cy:596,r:15.5}));
+  hands.append(hour,minute,second);svg.append(hands);svg.append(svgNode("circle",{cx:500,cy:500,r:20,fill:accent}));
   const date=svgNode("text",{x:500,y:665,fill:c.markColor||"#202024","text-anchor":"middle","font-family":fontCssName(c.fontFamily || "Segoe UI"),"font-size":28,"letter-spacing":5,opacity:c.showDate?1:0},"");svg.append(date);wrap.append(svg);host.append(wrap);
   const update=()=>{if(!wrap.isConnected)return;const now=new Date(),fraction=c.motion==="smooth"?now.getMilliseconds()/1000:0,sec=now.getSeconds()+fraction,min=now.getMinutes()+sec/60,hr=now.getHours()%12+min/60;hour.setAttribute("transform",`rotate(${hr*30} 500 500)`);minute.setAttribute("transform",`rotate(${min*6} 500 500)`);second.setAttribute("transform",`rotate(${sec*6} 500 500)`);if(c.showDate)date.textContent=`${now.toLocaleDateString(undefined,{weekday:"short"}).toUpperCase()} ${now.getDate()}`;backgroundAnimation=requestAnimationFrame(update)};update();
 }
