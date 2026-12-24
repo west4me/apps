@@ -97,12 +97,15 @@ button:disabled{color:var(--mu);background:var(--soft);cursor:not-allowed}
 .prose p{margin-bottom:14px;max-width:60ch}.prose b{font-weight:700}
 kbd{font:700 14px/1 "National Park",system-ui,sans-serif;border:1px solid var(--ln);border-radius:3px;padding:2px 6px;background:var(--soft)}
 .menu{display:grid;gap:8px}.menu button{text-align:left;min-height:50px}
-#dFish{text-align:left}#fishArt svg{width:100%;display:block;margin-bottom:12px}
+#dFish{text-align:left}#fishArt{margin-bottom:12px}#fishArt .tr{width:100%;height:auto;display:block}#fishArt .tape{width:100%;display:block;margin-top:2px}
+#fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);font-weight:700}
+.cat em{font-style:normal;font-weight:800}.seen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:0 18px}.seen li{border-top:1px solid var(--ln);padding:8px 0;font-weight:700;line-height:1.25}.seen small{display:block;font-weight:500;font-size:14px;color:var(--mu)}
+.rivers h3{grid-column:1/-1;margin:6px 0 0}
 #dFish h2{font-size:clamp(30px,8vw,40px)}
 #fSub,#eSub{margin:6px 0 18px;color:var(--mu)}
 #eTitle{font-size:clamp(32px,9vw,44px)}
-.cat{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);line-height:1.25}
-.cat svg{width:96px;display:block}.cat small{display:block;color:var(--mu);font-size:14px}.cat b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cat{display:grid;grid-template-columns:132px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);line-height:1.25}
+.cat .tr{width:132px;height:auto;display:block}.cat small{display:block;color:var(--mu);font-size:14px}.cat b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #eList{max-height:calc(var(--h)*.44);overflow:auto;margin-bottom:16px}
 .sec{margin:18px 0 6px;font-size:18px}
 @media (hover:none){.keys{display:none}}
@@ -169,8 +172,9 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short .dh{top:-16px;margin:-16px -16px 0;padding:10px 16px 8px}
 .short .bug{grid-template-columns:190px 1fr}
 .short .menu{grid-template-columns:1fr 1fr}
-.short #dFish[open]{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr auto;column-gap:22px;align-items:end}
-.short #fishArt{grid-row:1/4;align-self:center}.short #fishArt svg{margin:0;max-height:calc(var(--h) - 60px)}
+.short #dFish[open]{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px;align-items:end}
+.short #fishArt{grid-row:1/5;align-self:center}
+.short #dFish>h2{grid-row:1;grid-column:2}.short #fRare{grid-row:2;grid-column:2;justify-self:start;font-size:15px}.short #fSub{grid-row:3;grid-column:2}.short #dFish>.acts{grid-row:4;grid-column:2}
 .short #dFish h2,.short #eTitle{font-size:32px}.short #fSub{align-self:start;margin-bottom:12px}
 .short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 210px)}
 

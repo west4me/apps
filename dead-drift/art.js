@@ -1,4 +1,4 @@
-/* Dead Drift: drawings of flies, insects and trout, built as SVG strings. */
+/* Dead Drift: drawings of flies and insects, built as SVG strings. */
 (function(root){
 'use strict';
 var HOOK='<path d="M28 52 H104 C126 52 128 80 108 80 C98 80 95 74 97 68" fill="none" stroke="#4a4f55" stroke-width="3" stroke-linecap="round"/><circle cx="25" cy="50" r="4" fill="none" stroke="#4a4f55" stroke-width="2.6"/>';
@@ -33,41 +33,5 @@ function fly(id,natural){
   else s+='<path d="M30 46 L38 45 L38 55 L30 54Z" fill="#26292d"/>';
   return s+'</svg>'}
 
-var SP={
-  brown:{name:'Brown trout',back:'#6d5527',side:'#c79a45',belly:'#f0dca6',fin:'#a87b35'},
-  rainbow:{name:'Rainbow trout',back:'#4f6654',side:'#b9c7bd',belly:'#f0f3ef',fin:'#8d9c8d'},
-  brook:{name:'Brook trout',back:'#33483a',side:'#5d7a62',belly:'#e8853a',fin:'#df6a2a'},
-  cutthroat:{name:'Cutthroat trout',back:'#75692f',side:'#d6b559',belly:'#f3dfa0',fin:'#c78f45'}};
-var BODY='M18 72 C34 46 80 28 138 28 C200 28 256 48 296 63 C308 66 308 83 296 86 C256 100 204 116 142 116 C82 116 36 100 18 80 C14 77 14 75 18 72Z';
-var uid=0;
-function trout(sp,seed,opts){
-  opts=opts||{};var o=SP[sp],r=root.Sim.rng(seed),id='t'+(++uid),i,x,y,s;
-  s='<svg viewBox="0 0 360 144" role="img" aria-label="'+o.name+'"><defs><clipPath id="'+id+'"><path d="'+BODY+'"/></clipPath></defs>';
-  // fins behind the body
-  s+='<g fill="'+o.fin+'" stroke="'+o.back+'" stroke-width="1.5" stroke-linejoin="round">'+
-    '<path d="M296 63 C318 50 334 34 346 28 C340 52 336 64 336 74 C336 86 340 100 346 120 C332 110 316 98 296 86Z"/>'+
-    '<path d="M136 30 C144 8 160 4 172 6 C178 18 184 28 190 36Z"/><path d="M254 50 C262 36 272 34 276 38 C274 46 272 52 268 56Z"/>'+
-    '<path d="M186 110 C192 128 204 136 214 134 C214 122 212 112 208 106Z"/><path d="M244 100 C250 118 262 126 272 122 C270 110 268 100 262 94Z"/></g>';
-  if(sp==='brook')s+='<g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M187 112 C192 127 203 135 213 134M245 102 C250 117 261 125 271 122"/></g>';
-  s+='<g clip-path="url(#'+id+')"><path d="'+BODY+'" fill="'+o.side+'"/><path d="M0 0 H360 V54 C280 60 180 40 100 46 C60 50 30 62 0 76Z" fill="'+o.back+'"/>'+
-    '<path d="M0 90 C60 98 160 100 240 92 C280 88 320 82 360 80 V144 H0Z" fill="'+o.belly+'"/>';
-  if(sp==='rainbow')s+='<path d="M52 66 C120 58 220 64 304 70 L304 80 C220 80 120 80 52 80Z" fill="#d9617a" opacity=".85"/>';
-  if(sp==='cutthroat')s+='<path d="M60 68 C130 62 220 66 300 72 L300 78 C220 78 130 78 60 78Z" fill="#d98a5a" opacity=".55"/>';
-  if(sp==='brook'){s+='<g stroke="#b9c58a" stroke-width="2.4" stroke-linecap="round" fill="none">';
-    for(i=0;i<34;i++){x=78+r()*210;y=32+r()*22;s+='<path d="M'+x.toFixed(0)+' '+y.toFixed(0)+' q4 -4 8 0 t7 1"/>'}s+='</g>'}
-  var used=[];
-  for(i=0;i<(sp==='brown'?46:sp==='brook'?26:74);i++){
-    x=sp==='cutthroat'?90+Math.pow(r(),.55)*208:66+r()*230;y=34+r()*(sp==='brown'?54:sp==='brook'?50:46);
-    if(sp==='brown'&&used.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<11}))continue;used.push([x,y]);
-    if(sp==='brown'){var red=r()<.26&&y>58,c=red?'#c8371f':'#33260f';s+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(red?3.2:3.6)+'" fill="'+c+'" stroke="#eccf8c" stroke-width="1.6"/>'}
-    else if(sp==='brook')s+='<circle cx="'+x.toFixed(0)+'" cy="'+(y+14).toFixed(0)+'" r="'+(r()<.35?2.4:3)+'" fill="'+(r()<.35?'#d9442e':'#d8cf7c')+'"/>';
-    else s+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+r()*1).toFixed(1)+'" fill="#20281f"/>'}
-  s+='<path d="M0 0 H64 C76 40 76 100 60 144 H0Z" fill="'+o.back+'" opacity=".28"/></g>';
-  s+='<path d="M64 48 C76 62 76 90 62 102" fill="none" stroke="'+o.back+'" stroke-width="2.6" stroke-linecap="round"/>'+
-    '<path d="M17 77 C30 82 42 83 50 82" fill="none" stroke="#2b2416" stroke-width="2.4" stroke-linecap="round"/>'+
-    '<circle cx="44" cy="64" r="7" fill="#e9c45a"/><circle cx="44" cy="64" r="4.2" fill="#14130f"/>'+
-    '<path d="M76 92 C92 94 106 104 112 114 C96 116 82 110 74 100Z" fill="'+o.fin+'" stroke="'+o.back+'" stroke-width="1.5"/>';
-  if(sp==='cutthroat')s+='<path d="M34 92 C46 98 54 100 62 100" stroke="#e0402a" stroke-width="5" stroke-linecap="round" fill="none"/>';
-  return s+'</svg>'}
-root.Art={fly:fly,trout:trout,SP:SP,B:B};
+root.Art={fly:fly,B:B};
 })(this);
