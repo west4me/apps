@@ -346,7 +346,7 @@ function ui(){
   if(st!=='drift')tickOff();
   if(st!==stWas){readyAt=T;fromFight=stWas==='fight';stWas=st}
   $('tension').hidden=st!=='fight';document.body.classList.toggle('fighting',st==='fight');
-  var b=$('bFly'),f=flyBy(fly);b.classList.toggle('away',st!=='ready');b.innerHTML='<span class="pad">'+A.fly(fly)+'</span>';b.title=f.name+', size '+f.size;b.setAttribute('aria-label','Fly box. '+f.name+', size '+f.size+' is tied on');
+  var b=$('bFly'),f=flyBy(fly);b.classList.toggle('away',st!=='ready');b.innerHTML=A.fly(fly);b.title=f.name+', size '+f.size;b.setAttribute('aria-label','Fly box. '+f.name+', size '+f.size+' is tied on');
 }
 var stWas='',readyAt=0,fromFight=false;
 // A press meant for a fish that just got away shouldn't start a cast or open the box
@@ -638,7 +638,7 @@ document.addEventListener('visibilitychange',function(){last=0;mainDown=false;sn
 if(standalone)root.classList.add('app');
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(cv.width!==Math.round(W*DPR)||(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H))relayout()});
 addEventListener('pageshow',function(){[60,500,1200].forEach(function(t){setTimeout(function(){if(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H)relayout()},t)})});
-$('hFly').innerHTML='<span class="pad">'+A.fly('adams')+'</span>';
+$('hFly').innerHTML=A.fly('adams');
 layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw(0);if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
 // Tie the flies while nobody's waiting, so the box opens at once
 (function warm(L){if(!L.length)return;setTimeout(function(){var k=L.shift();A.fly(k[0],k[1]);warm(L)},140)})(S.FLIES.map(function(f){return[f.id]}).concat(Object.keys(S.BUGS).map(function(k){return[k,true]})));

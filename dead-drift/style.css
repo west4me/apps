@@ -2,8 +2,7 @@
 @font-face{font-family:"National Park";font-weight:700;font-display:swap;src:url(fonts/national-park-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"National Park";font-weight:800;font-display:swap;src:url(fonts/national-park-latin-800-normal.woff2) format("woff2")}
 :root{--ink:#14242a;--mu:#4c5d64;--pn:#fff;--ln:#d3dbde;--well:#eff3f4;--go:#0e6b57;--goh:#0a5445;--set:#ffd23f;--r:4px;--lift:0 1px 2px rgba(8,24,30,.28);--pale:#f2f6f3;
-  --wood:url(tex/wood.webp?v=1) 0 0/600px 100px #5a3f2b;--boards:url(tex/boards.webp?v=1) 0 0/600px 252px #5a3f2b;--paper:#e9f0f1;
-  --cut:0 -1px 0 rgba(20,10,4,.75),0 1px 0 rgba(255,226,196,.13);--edge:inset 0 1px 0 rgba(255,224,190,.26),inset 0 -2px 0 rgba(24,13,6,.5);
+  --deep:#0f2f3a;--mid:#1c4957;--midh:#265c6d;--paper:#e9f0f1;
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--rr:env(safe-area-inset-right,0px);--w:100vw;--h:100vh}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -24,119 +23,111 @@ h3{font-size:17px;font-weight:700}
 small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* On the river: the time, a message when there's one worth giving, the fly and the menu. All one height, all white. */
+/* On the river: the time, a message when there's one worth giving, the fly and the menu. All one height, the color of deep water. */
 #hud{position:fixed;top:calc(8px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--rr));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
-.read,.hbtns button,#coach,#tension{background:var(--wood);color:var(--pale);text-shadow:var(--cut);border:0;border-radius:var(--r);box-shadow:var(--edge),0 2px 4px rgba(8,20,24,.45)}
-.hbtns button:hover{background:var(--wood);filter:brightness(1.12)}
+.read,.hbtns button,#coach,#tension{background:var(--deep);color:var(--pale);border:0;border-radius:var(--r)}
+.hbtns button:hover{background:var(--mid)}
 #hud :focus-visible{outline-color:#fff}
-/* A fly on a plain light tile, the same as in the fly box */
-.pad{display:block;background:var(--paper);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 #tick{position:absolute;inset:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#tick input,#hap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}#hap{left:-99px}
-.read{position:relative;overflow:hidden;height:46px;padding:0 12px 3px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.2;color:#dfe5df;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read{position:relative;overflow:hidden;height:46px;padding:0 12px 3px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.2;color:#c3d8de;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read b{font-size:17px;font-weight:800;color:#fff}
 #day{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--set);transform-origin:0 50%}
 .hbtns{display:flex;gap:6px;pointer-events:auto}
 .hbtns button{padding:0;display:grid;place-items:center;height:46px;min-height:46px}
-#bFly{width:84px}#bFly .pad{padding:1px 4px}#bFly .fly{width:62px;height:38px;object-fit:contain;display:block}#bFly.away{visibility:hidden}
+#hud #bFly{width:84px;background:var(--paper)}#hud #bFly:hover{background:#fff}#bFly .fly{width:68px;height:42px;object-fit:contain;display:block}#bFly.away{visibility:hidden}
 #bMenu{width:46px}#bMenu .ic{stroke-width:2.4}
 #coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 300px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:5px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none;text-wrap:balance}
 #tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));height:46px;padding:5px 12px 0;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none}
-#tension.run{background:var(--set);color:var(--ink);text-shadow:none}
-.tbar{position:relative;height:10px;background:rgba(14,8,4,.6);border-radius:3px;overflow:hidden;margin-top:4px}.run .tbar{background:rgba(20,36,42,.2)}
+#tension.run{background:var(--set);color:var(--ink)}
+.tbar{position:relative;height:10px;background:rgba(0,0,0,.4);border-radius:3px;overflow:hidden;margin-top:4px}.run .tbar{background:rgba(20,36,42,.2)}
 .tbar i{display:block;height:100%;width:0;background:#3fc79a}.run .tbar i{background:#0e6b57}
 .tbar i.warm{background:#d98a00}.tbar i.hot{background:#c8321a}
 .tbar u{position:absolute;top:0;bottom:0;left:80%;width:2px;background:#fff}.run .tbar u{background:var(--ink)}
 .fighting #coach{top:calc(62px + var(--t))}
 @media (max-width:640px){body:not(.short) #coach{top:calc(62px + var(--t));max-width:calc(var(--w)*.92)}body.fighting:not(.short) #coach{top:calc(116px + var(--t))}body:not(.short) #tension{top:calc(62px + var(--t));width:min(300px,calc(var(--w)*.92))}}
 
-/* Start screen */
-#home{position:fixed;left:calc(clamp(12px,4vw,56px) + var(--l));bottom:calc(clamp(12px,5vh,56px) + var(--b));width:min(470px,calc(100vw - 24px));background:var(--boards);color:var(--pale);border-radius:5px;padding:clamp(18px,4vw,30px) clamp(18px,4vw,30px) 14px;box-shadow:var(--edge),0 6px 18px rgba(8,20,24,.5)}
-#home h1{text-shadow:0 -2px 0 rgba(20,10,4,.8),0 1px 0 rgba(255,226,196,.18)}#home .lede,#home .fine,#home .lnk{color:var(--pale);text-shadow:var(--cut)}#home .links{border-color:rgba(20,10,4,.55);box-shadow:inset 0 1px 0 rgba(255,226,196,.12)}#home :focus-visible{outline-color:#fff}
-#home .acts button{border:0;box-shadow:var(--edge),0 2px 4px rgba(20,10,4,.65)}#home .acts button:not(.pri){background:linear-gradient(rgba(255,226,190,.13),rgba(255,226,190,.13)),var(--wood);color:var(--pale);text-shadow:var(--cut)}#home .acts button:not(.pri):hover{filter:brightness(1.12)}
-.mast{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
+/* One set of colors for the start screen and every panel. Light tiles only where a fly or a fish sits. */
+#home,dialog:not(#dInstall){--mu:#b9d0d7;--ln:rgba(255,255,255,.18);--well:var(--midh);--pn:var(--mid);color:var(--pale)}
+#home button,dialog:not(#dInstall) button{border-color:transparent;color:var(--pale)}
+#home button.pri,dialog:not(#dInstall) button.pri{background:var(--set);color:var(--ink)}#home button.pri:hover,dialog:not(#dInstall) button.pri:hover{background:#ffdf73}
+#home :focus-visible,dialog:not(#dInstall) :focus-visible{outline-color:#fff}
+dialog:not(#dInstall) button:disabled{color:#8fb0ba;background:transparent;border-color:var(--ln)}
+
+/* Start screen: written straight on the river, which darkens behind the words */
+#home{position:fixed;left:0;top:0;bottom:0;width:min(880px,100%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px calc(clamp(20px,34vw,370px)) calc(clamp(14px,5vh,48px) + var(--b)) calc(clamp(20px,5vw,64px) + var(--l));background:linear-gradient(90deg,rgba(11,37,47,.95) 48%,rgba(11,37,47,.8) 66%,rgba(11,37,47,0))}
+@media (max-width:760px),(orientation:portrait){body:not(.short) #home{top:auto;width:100%;padding:130px 20px calc(16px + var(--b));background:linear-gradient(rgba(11,37,47,0),rgba(11,37,47,.93) 130px)}}
+.mast{display:flex;gap:22px!important;align-items:flex-end;gap:12px;margin-bottom:12px}
 h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:800;letter-spacing:-.035em;line-height:.9}
-#hFly .pad{padding:4px 8px}#hFly .fly{width:88px;height:62px;object-fit:contain;display:block}
+#hFly .fly{width:112px;height:80px;object-fit:contain;display:block;filter:drop-shadow(1.5px 0 0 #e9f0f1) drop-shadow(-1.5px 0 0 #e9f0f1) drop-shadow(0 1.5px 0 #e9f0f1) drop-shadow(0 -1.5px 0 #e9f0f1)}
 @media (max-width:440px){#hFly{display:none}}
 .lede{font-size:18px;margin-bottom:18px;text-wrap:pretty}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts button{flex:1 1 auto;min-height:50px}
 .fine{color:var(--mu);font-size:15px;margin-top:12px}
 .links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:12px;padding-top:8px;border-top:1px solid var(--ln)}
-.lnk{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:7px;font:700 15px/1 "National Park",system-ui,sans-serif;color:var(--ink);text-decoration:none}
-.lnk:hover{background:none;text-decoration:underline;text-underline-offset:4px}.lnk .ic{width:20px;height:20px}
+.lnk{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:7px;font:700 15px/1 "National Park",system-ui,sans-serif;color:inherit;text-decoration:none}
+.lnk:hover{background:none!important;text-decoration:underline;text-underline-offset:4px}.lnk .ic{width:20px;height:20px}
 .links a{margin-left:auto}
 
 /* Panels: one frame for all of them. Title on the left, any filter beside it, close on the right. */
-dialog{border:6px solid transparent;border-top:0;border-radius:5px;padding:0;width:min(640px,calc(var(--w) - 24px));max-height:calc(var(--h) - 24px);overflow:auto;color:var(--ink);background:linear-gradient(#fff,#fff) padding-box,url(tex/wood.webp?v=1) 0 0/600px 100px border-box #5a3f2b;overscroll-behavior:contain;box-shadow:0 10px 40px rgba(6,20,26,.4)}
+dialog{border:0;border-radius:5px;padding:0;width:min(640px,calc(var(--w) - 24px));max-height:calc(var(--h) - 24px);overflow:auto;color:var(--ink);background:var(--deep);overscroll-behavior:contain;box-shadow:0 10px 40px rgba(4,16,22,.5)}
 dialog::backdrop{background:rgba(8,26,33,.6)}
 dialog[open]{animation:show .16s ease-out}
 @keyframes show{from{opacity:0}}
-#dFish,#dEnd,#dGlass{border-top:6px solid transparent}
-.dh{position:sticky;top:0;z-index:2;background:var(--wood);color:var(--pale);text-shadow:var(--cut);box-shadow:var(--edge);min-height:56px;padding:0 6px 0 20px;display:flex;align-items:center;gap:20px}
-.x{margin-left:auto;width:44px;padding:0;border:0;background:none;color:inherit;display:grid;place-items:center}.x:hover{background:rgba(255,235,215,.14)}.dh :focus-visible{outline-color:#fff;outline-offset:-3px}
-.db{padding:16px 20px 20px}
-.seg{border:0;margin:0;padding:3px;min-width:0;display:flex;background:rgba(16,9,4,.45);border-radius:var(--r);text-shadow:none}
+.dh{position:sticky;top:0;z-index:2;background:var(--deep);min-height:56px;padding:0 6px 0 20px;display:flex;align-items:center;gap:20px}
+.x{margin-left:auto;width:44px;padding:0;border:0;background:none;color:inherit;display:grid;place-items:center}.x:hover{background:var(--mid)}.dh :focus-visible{outline-color:#fff;outline-offset:-3px}
+.db{padding:4px 20px 20px}#dFish .db,#dEnd .db,#dGlass .db{padding-top:20px}
+.seg{border:0;margin:0;padding:3px;min-width:0;display:flex;background:var(--mid);border-radius:var(--r)}
 .seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:700;font-size:15px;color:#e6ebe6}
+.seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:700;font-size:15px;color:#d5e4e8}
 .seg label:hover span{color:#fff}
 .seg input:checked+span{background:var(--pale);color:var(--ink)}
 .seg input:focus-visible+span{outline:3px solid #fff;outline-offset:1px}
 
-/* Fly box: a wooden tray. Plain light tiles, so the flies are what you see. */
+/* Fly box: plain light tiles, so the flies are what you see */
 #dBox{width:min(1040px,calc(var(--w) - 24px))}
-#dBox #boxBody{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px;padding:12px;background:var(--boards)}
-.now{background:var(--paper);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#dBox #boxBody{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:10px;padding:5px 16px 16px}
+.now{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center}
 .now .fly{width:100%;height:auto;margin:10px 0 12px}
 .tag{font-size:14px;font-weight:700}
 .now h3{font-size:20px;font-weight:800;margin-bottom:3px}.now p:last-child{font-size:16px;line-height:1.35;color:#24343a}
 .flies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
-.flies button{position:relative;display:flex;flex-direction:column;padding:10px;text-align:center;font-size:15px;line-height:1.2;border:0;border-radius:var(--r);background:var(--paper);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.flies button{position:relative;display:flex;flex-direction:column;padding:10px;text-align:center;font-size:15px;line-height:1.2;border:0;border-radius:var(--r);background:var(--paper);color:var(--ink)!important}
 .flies button:hover{background:#fff}
 .art{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center}.art .fly{width:100%;height:auto;object-fit:contain;display:block}
 /* fixed height, so one-line and two-line names keep every fly and name level */
 .cap{display:block;height:3.7em;margin-top:6px}.cap b,.cap small{display:block}.cap b{text-wrap:balance}
 .flies small{color:#33454c}.flies .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
-.flies [aria-pressed=true]{background:#fff;box-shadow:0 0 0 4px #17a07d,0 2px 6px rgba(0,0,0,.5)}[aria-pressed=true] small{color:#0a5243;font-weight:700}
+.flies [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}[aria-pressed=true] small{color:#0a5243;font-weight:700}
 
 /* Menu */
-#dMenu{border:0;background:none;box-shadow:none;border-radius:0;padding:16px 14px;overflow:auto}
-#dMenu .dh{position:relative;padding:9px 8px 10px 22px;border-radius:5px;box-shadow:var(--edge),0 5px 9px rgba(6,14,16,.5)}
-#dMenu h2{font-size:30px;letter-spacing:-.015em;text-shadow:0 -2px 0 rgba(20,10,4,.8),0 1px 0 rgba(255,226,196,.2)}#mAt{font-size:16px;line-height:1.25;margin-top:3px}
-#dMenu .db{position:relative;padding:8px 0 16px}
-/* the two posts everything is bolted to */
-#dMenu::before,#dMenu .db::before,#dMenu .db::after{content:"";position:absolute;z-index:-1;width:26px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,rgba(0,0,0,.45),rgba(255,230,200,.08) 35%,rgba(0,0,0,.5)),#4a3424}
-#dMenu .db::before{left:9%}#dMenu .db::after{right:9%}#dMenu .db::before,#dMenu .db::after{top:-90px;bottom:0}#dMenu::before{display:none}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
-#dMenu .acts{gap:7px}
-#dMenu .db button{border:0;border-radius:3px;background:var(--wood);color:var(--pale);text-shadow:var(--cut);font-size:17px;box-shadow:var(--edge),0 4px 7px rgba(6,14,16,.5)}
-#dMenu .menu button:nth-child(4n+1){background-position:-70px -30px}#dMenu .menu button:nth-child(4n+2){background-position:-310px 14px}#dMenu .menu button:nth-child(4n+3){background-position:-190px -64px}#dMenu .menu button:nth-child(4n){background-position:-440px -44px}
-#dMenu .db button:hover{filter:brightness(1.14)}#dMenu .db button:disabled{color:#c9bfb4;filter:brightness(.8)}
-#dMenu .db button.pri{background:linear-gradient(rgba(12,112,88,.86),rgba(8,88,70,.9)),var(--wood)}
-#dMenu :focus-visible{outline:3px solid #fff;outline-offset:-5px}
-/* the two that take you somewhere point the way */
-#dMenu #mNext,#dMenu #mRiver{border-radius:3px 0 0 3px;box-shadow:var(--edge);clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%);padding-right:28px}
-#dGlass{width:min(460px,calc(var(--w) - 24px))!important}#dGlass .ic{width:40px;height:40px;color:var(--go);display:block;margin-bottom:6px}#dGlass p{margin:6px 0 16px;color:var(--mu)}#gNote:empty{display:none}
+#dMenu{width:min(620px,calc(var(--w) - 24px))}
+#dMenu .dh{align-items:flex-start;padding-top:14px;padding-bottom:12px}#dMenu .x{margin-top:-6px}
+#dMenu h2{font-size:30px;letter-spacing:-.015em}#mAt{font-size:16px;line-height:1.25;margin-top:3px;color:var(--mu)}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#dMenu .db button{font-size:17px}#dMenu #mEnd{background:none;border-color:var(--ln)}#dMenu #mEnd:hover{background:var(--mid)}
+#dGlass{width:min(460px,calc(var(--w) - 24px))!important}#dGlass .ic{width:40px;height:40px;color:var(--set);display:block;margin-bottom:6px}#dGlass p{margin:6px 0 16px;color:var(--mu)}#gNote:empty{display:none}
 .menu button{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px}.menu .wide{grid-column:1/-1}
 
 /* Rivers */
 #dRiver{width:min(1040px,calc(var(--w) - 24px))}
 #rNote{margin-bottom:14px}#rNote:empty{display:none}
 .rivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.rivers button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;text-align:left;padding:0 0 12px;overflow:hidden}
+.rivers button{border:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;text-align:left;padding:0 0 12px;overflow:hidden}
 .rivers button>b,.rivers small{padding:0 12px}
-.rivers img,.rivers .art{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 38%;display:block;background:#eef2f4;margin-bottom:9px}
-.rivers b{font-size:17px}.rivers .lv{font-weight:700;color:var(--ink);margin-left:6px}
-.rivers .sp{color:var(--go);font-weight:700}.sp::first-letter,.cat div::first-letter{text-transform:uppercase}
+.rivers img,.rivers .art{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 38%;display:block;background:var(--midh);margin-bottom:9px}
+.rivers b{font-size:17px}.rivers .lv{font-weight:700;color:var(--pale);margin-left:6px}
+.rivers .sp{color:#8fdcc6;font-weight:700}.sp::first-letter,.cat div::first-letter{text-transform:uppercase}
 .rivers .nt{margin-top:5px}
-.rivers button[aria-current=true]{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+.rivers button[aria-current=true]{box-shadow:0 0 0 3px var(--set)}
 
 /* How to play */
 #dHow{width:min(900px,calc(var(--w) - 24px))}
 .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 28px}
-.how li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-content:start}.how .ic{width:28px;height:28px;color:var(--go);grid-row:1/3}
+.how li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-content:start}.how .ic{width:28px;height:28px;color:var(--set);grid-row:1/3}
 .how h3{align-self:center;min-height:24px}.how p{font-size:15px;line-height:1.4;color:var(--mu)}
-.keys{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:15px;color:var(--mu);line-height:1.9}.keys b{color:var(--ink);margin-right:10px}
-kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--ink);border:1px solid var(--ln);border-radius:3px;padding:3px 7px;background:var(--well);margin-left:10px}kbd+kbd{margin-left:2px}
+.keys{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:15px;color:var(--mu);line-height:1.9}.keys b{color:var(--pale);margin-right:10px}
+kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);border-radius:3px;padding:4px 7px;background:var(--mid);margin-left:10px}kbd+kbd{margin-left:2px}
 @media (hover:none){.keys{display:none}}
 .onTouch{display:none}.touch .onTouch{display:inline}.touch .noTouch{display:none}
 
@@ -144,21 +135,21 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--ink);border
 #dLog{width:min(900px,calc(var(--w) - 24px))}
 #logBody{min-height:min(470px,calc(var(--h) - 84px))}.short #logBody{min-height:calc(var(--h) - 71px)}.short .book>div{line-height:1.18}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.book>div{border:1px solid var(--ln);border-radius:var(--r);padding:8px 12px 10px;line-height:1.25}
+.book>div{--mu:#4c5d64;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:8px 12px 10px;line-height:1.25}
 .book .tr{width:100%;height:auto;display:block;margin-bottom:4px}.book b,.book small{display:block}
-.todo{background:var(--well);border-color:var(--well)!important}.todo .tr{filter:brightness(0);opacity:.16}.todo b{color:var(--mu)}
+.book>.todo{--mu:#b9d0d7;background:var(--mid)}.todo .tr{filter:brightness(0);opacity:.38}.todo b{color:var(--mu)}
 .sec{margin:18px 0 8px}.sec:first-child{margin-top:0}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 28px}
 .cat{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--ln);line-height:1.25;font-weight:700}
-.cat .tr{width:112px;height:auto;display:block}.cat small{display:block}.cat>b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
-.seen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.seen li{background:var(--well);border-radius:var(--r);padding:10px 12px;line-height:1.25}.seen b,.seen small{display:block}
+.cat .tr{width:112px;height:auto;display:block;background:var(--paper);border-radius:var(--r);padding:5px 6px}.cat small{display:block}.cat>b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
+.seen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.seen li{background:var(--mid);border-radius:var(--r);padding:10px 12px;line-height:1.25}.seen b,.seen small{display:block}
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
 
 /* A caught fish, and the end of the day */
 #dFish{width:min(600px,calc(var(--w) - 24px))}
-#fishArt{margin-bottom:14px}#fishArt .tr{width:100%;height:auto;display:block}#fishArt .tape{width:100%;display:block;margin-top:2px}
+#fishArt{margin-bottom:14px;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:12px 14px 8px}#fishArt .tr{width:100%;height:auto;display:block}#fishArt .tape{width:100%;display:block;margin-top:2px}
 #dFish h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
-#fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);font-weight:700;font-size:15px;line-height:1.3}
+#fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
 #fSub,#eSub{margin:6px 0 16px;color:var(--mu)}
 #dEnd{width:min(780px,calc(var(--w) - 24px))}
 #eList{max-height:calc(var(--h)*.44);overflow:auto;margin-bottom:16px;border-bottom:1px solid var(--ln)}
@@ -207,13 +198,13 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 
 /* Phone held sideways */
 .short dialog:not(#dInstall){width:min(860px,calc(var(--w) - 20px - var(--l) - var(--rr)));max-height:calc(var(--h) - 16px)}
-.short .dh{min-height:48px;padding-left:16px}.short .db{padding:12px 16px 14px}.short .seg span{min-height:34px}
+.short .dh{min-height:48px;padding-left:16px}.short .db{padding:2px 16px 14px}.short #dFish .db,.short #dEnd .db{padding-top:16px}.short .seg span{min-height:34px}
 .short #dBox .dh{min-height:44px}
-.short #dBox #boxBody{grid-template-columns:172px minmax(0,1fr);gap:8px;padding:8px;height:calc(min(var(--h),440px) - 66px)}
+.short #dBox #boxBody{grid-template-columns:172px minmax(0,1fr);gap:8px;padding:5px 10px 10px;height:calc(min(var(--h),440px) - 62px)}
 .short .now{padding:8px 11px}.short .now .fly{margin:5px 0 6px}.short .now h3{font-size:17px}.short .now p:last-child{font-size:14px;line-height:1.3}
 .short .flies{gap:7px;grid-auto-rows:auto;grid-template-rows:1fr 1fr}.short .flies button{min-height:0;padding:6px 5px 4px;font-size:14px;line-height:1.12}
 .short .art .fly{position:absolute;inset:0;height:100%}.short .cap{margin-top:3px;height:3.4em}.short .flies small{font-size:13px}
-.short #dMenu{width:min(640px,calc(var(--w) - 20px - var(--l) - var(--rr)))}.short #dMenu{padding:10px 12px}.short .menu button,.short #dMenu .acts button{min-height:46px}.short #dMenu h2{font-size:27px}.short #dMenu .dh{padding:6px 6px 8px 18px}.short #dMenu .db{padding:7px 0 12px}
+.short #dMenu{width:min(600px,calc(var(--w) - 20px - var(--l) - var(--rr)))}.short .menu button,.short #dMenu .acts button{min-height:46px}.short #dMenu h2{font-size:27px}.short #dMenu .dh{padding:10px 6px 9px 16px}
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
 .short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:74%;margin:0 0 1px}.short .book{gap:6px}
@@ -221,20 +212,23 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short #fishArt{grid-row:1/5;align-self:center;margin:0}
 .short #dFish h2{grid-row:1;grid-column:2}.short #fRare{grid-row:2;grid-column:2;justify-self:start}.short #fSub{grid-row:3;grid-column:2;align-self:start;margin-bottom:12px}.short #dFish .acts{grid-row:4;grid-column:2}
 .short #dFish h2,.short #eTitle{font-size:30px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
-.short #home{left:calc(14px + var(--l));bottom:calc(12px + var(--b));width:min(480px,calc(var(--w) - 28px - var(--l) - var(--rr)));max-height:calc(var(--h) - 24px);overflow:auto;padding:16px 20px 4px}
-.short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:74px;height:52px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
+.short #home{width:min(720px,100%);padding:12px 230px calc(8px + var(--b)) calc(26px + var(--l));overflow:hidden auto}
+.short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:96px;height:68px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
 .short .links{margin-top:6px;padding-top:0;gap:0 16px}
 
 /* Smallest phones */
-.short.slim .read{padding:0 9px 3px;font-size:12px}.short.slim .read b{font-size:15px}.short.slim #bFly{width:68px}.short.slim #bFly .fly{width:50px;height:30px}
+.short.slim .read{padding:0 9px 3px;font-size:12px}.short.slim .read b{font-size:15px}.short.slim #hud #bFly{width:68px}.short.slim #bFly .fly{width:56px;height:36px}
 .short.slim #coach,.short.slim #tension{left:calc(50% - 21px);max-width:calc(var(--w) - 246px)}.short.slim #coach{font-size:14px;padding:4px 10px}
-.short.slim #dBox #boxBody{grid-template-columns:122px minmax(0,1fr);gap:6px;padding:6px;height:calc(min(var(--h),440px) - 65px)}.short.slim .now{padding:6px 8px}.short.slim .now .fly{margin:3px 0}.short.slim .tag{font-size:13px!important;letter-spacing:-.02em;white-space:nowrap}.short.slim .now h3{font-size:15px}.short.slim .now p{font-size:13px;line-height:1.2}
-.short.slim [aria-pressed=true] small{font-size:12px;letter-spacing:-.02em;white-space:nowrap}.short.slim [aria-pressed=true] small .ic{display:none}.short.slim #dMenu .db{padding:4px 0 2px}.short.slim #dMenu{padding:2px 8px 0;max-height:calc(var(--h) - 4px)}
-.short.slim .flies{gap:5px}.short.slim .flies button{padding:4px 3px 2px;font-size:13px;line-height:1.05}.short.slim .cap{margin-top:1px;height:4.4em}
+.short.slim #dBox #boxBody{grid-template-columns:122px minmax(0,1fr);gap:6px;padding:5px 7px 7px;height:calc(min(var(--h),440px) - 61px)}.short.slim .now{padding:6px 8px}.short.slim .now .fly{margin:3px 0}.short.slim .tag{font-size:13px!important;letter-spacing:-.02em;white-space:nowrap}.short.slim .now h3{font-size:15px}.short.slim .now p{font-size:13px;line-height:1.2}
+.short.slim [aria-pressed=true] small{font-size:12px;letter-spacing:-.02em;white-space:nowrap}.short.slim [aria-pressed=true] small .ic{display:none}
+.short.slim .flies{gap:5px}.short.slim .flies [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--set)}.short.slim .flies [aria-pressed=true] small{letter-spacing:-.05em}.short.slim .flies button{padding:4px 3px 2px;font-size:13px;line-height:1.05}.short.slim .cap{margin-top:1px;height:4.4em}
 .short.slim .rivers{grid-template-columns:repeat(3,minmax(0,1fr))}.short.slim .book{grid-template-columns:repeat(3,minmax(0,1fr))}
 .short.slim .how{grid-template-columns:repeat(2,minmax(0,1fr))}.short.slim .cats{grid-template-columns:1fr}.short.slim .dh{gap:12px}.short.slim .seg span{padding:0 10px;font-size:14px}
 .short.slim #dFish h2{font-size:22px;letter-spacing:-.02em}.short.slim #fRare{font-size:14px;padding:4px 8px;margin-top:4px}.short.slim #fSub{font-size:15px;line-height:1.3}
-.short.slim #hFly{display:none}.short.slim .links{gap:0 12px}.short.slim #dMenu .db button{padding:6px 12px;gap:9px;font-size:15px;min-height:44px}.short.slim .menu,.short.slim #dMenu .acts{gap:4px}.short.slim .menu{margin-bottom:4px}.short.slim #dMenu{padding:4px 8px}.short.slim #dMenu h2{font-size:21px}.short.slim #mAt{font-size:14px;margin-top:0}.short.slim #dMenu .dh{padding:3px 4px 5px 14px;min-height:44px}
+.short.slim #hFly{display:none}.short.slim .links{gap:0 12px}.short.slim #dMenu .db button{padding:6px 12px;gap:9px;font-size:15px;min-height:44px}.short.slim .menu,.short.slim #dMenu .acts{gap:4px}.short.slim .menu{margin-bottom:4px}.short.slim #dMenu h2{font-size:21px}.short.slim #mAt{font-size:14px;margin-top:0}.short.slim #dMenu .dh{padding:7px 4px 5px 14px;min-height:44px}.short.slim #dMenu .x{margin-top:-4px}.short.slim #dMenu .db{padding:0 10px 10px}.short.slim #home{padding-right:130px;padding-left:calc(18px + var(--l))}
+
+/* results fit without a clipped row */
+.short.slim .cat{padding:5px 0}.short.slim .cat .tr{width:84px;padding:3px 5px}.short.slim .cat{grid-template-columns:84px 1fr auto}
 
 /* Upright phone with rotation locked: turn the whole game a quarter turn */
 .sideways{--t:env(safe-area-inset-right,0px);--rr:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px);--l:env(safe-area-inset-top,0px)}
