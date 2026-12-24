@@ -1,4 +1,4 @@
-"""Paints the seamless wood, metal and foam in tex/. Run after changing anything here: python3 dead-drift/make-textures.py
+"""Paints the seamless wood in tex/. Run after changing anything here: python3 dead-drift/make-textures.py
 Then bump ?v= on them in style.css. Needs numpy, scipy and opencv-python."""
 import os
 import cv2, numpy as np
@@ -30,7 +30,3 @@ for i in range(3):  # shadowed gaps between the boards, lit top edges
     s = i * 168
     for k, m in ((0, .30), (1, .34), (2, .62), (3, 1.22), (4, 1.12), (165, .86), (166, .68), (167, .46)): b[s + k] *= m
 save("boards.webp", b, 76)
-m = 168 + n(256, 512, .55, 80) * 13 + n(256, 512, .5, 14) * 5 + n(256, 512, 60, 120) * 5
-save("metal.webp", np.dstack([m * .955, m, m * 1.018]), 82)
-f = 214 + n(256, 256, 1.1, 1.1) * 7 + n(256, 256, 2.6, 2.6) * 5 - np.clip(n(256, 256, .8, .8) - .45, 0, 1) * 46
-save("foam.webp", np.dstack([f * .975, f, f * 1.008]), 74)

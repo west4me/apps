@@ -2,7 +2,7 @@
 @font-face{font-family:"National Park";font-weight:700;font-display:swap;src:url(fonts/national-park-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:"National Park";font-weight:800;font-display:swap;src:url(fonts/national-park-latin-800-normal.woff2) format("woff2")}
 :root{--ink:#14242a;--mu:#4c5d64;--pn:#fff;--ln:#d3dbde;--well:#eff3f4;--go:#0e6b57;--goh:#0a5445;--set:#ffd23f;--r:4px;--lift:0 1px 2px rgba(8,24,30,.28);--pale:#f2f6f3;
-  --wood:url(tex/wood.webp?v=1) 0 0/600px 100px #5a3f2b;--boards:url(tex/boards.webp?v=1) 0 0/600px 252px #5a3f2b;--metal:url(tex/metal.webp?v=1) 0 0/256px 128px #a8b0b3;--foam:url(tex/foam.webp?v=1) 0 0/128px 128px #d3d9db;
+  --wood:url(tex/wood.webp?v=1) 0 0/600px 100px #5a3f2b;--boards:url(tex/boards.webp?v=1) 0 0/600px 252px #5a3f2b;--paper:#e9f0f1;
   --cut:0 -1px 0 rgba(20,10,4,.75),0 1px 0 rgba(255,226,196,.13);--edge:inset 0 1px 0 rgba(255,224,190,.26),inset 0 -2px 0 rgba(24,13,6,.5);
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--rr:env(safe-area-inset-right,0px);--w:100vw;--h:100vh}
 *{box-sizing:border-box}
@@ -29,15 +29,15 @@ small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
 .read,.hbtns button,#coach,#tension{background:var(--wood);color:var(--pale);text-shadow:var(--cut);border:0;border-radius:var(--r);box-shadow:var(--edge),0 2px 4px rgba(8,20,24,.45)}
 .hbtns button:hover{background:var(--wood);filter:brightness(1.12)}
 #hud :focus-visible{outline-color:#fff}
-/* A dry fly parked on a scrap of foam in a metal rim: the same pieces the fly box is made of */
-.pad{display:block;background:var(--foam);border-radius:3px;box-shadow:0 0 0 2px #98a2a6,0 0 0 3px #4f5a5f,inset 0 1px 3px rgba(20,36,42,.35)}.pad .fly{filter:drop-shadow(1px 2px 1px rgba(20,36,42,.35))}
+/* A fly on a plain light tile, the same as in the fly box */
+.pad{display:block;background:var(--paper);border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 #tick{position:absolute;inset:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#tick input,#hap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}#hap{left:-99px}
 .read{position:relative;overflow:hidden;height:46px;padding:0 12px 3px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.2;color:#dfe5df;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read b{font-size:17px;font-weight:800;color:#fff}
 #day{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--set);transform-origin:0 50%}
 .hbtns{display:flex;gap:6px;pointer-events:auto}
 .hbtns button{padding:0;display:grid;place-items:center;height:46px;min-height:46px}
-#bFly{width:84px}#bFly .pad{padding:1px 4px}#bFly .fly{width:62px;height:33px;object-fit:contain;display:block}#bFly.away{visibility:hidden}
+#bFly{width:84px}#bFly .pad{padding:1px 4px}#bFly .fly{width:62px;height:38px;object-fit:contain;display:block}#bFly.away{visibility:hidden}
 #bMenu{width:46px}#bMenu .ic{stroke-width:2.4}
 #coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 300px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:5px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none;text-wrap:balance}
 #tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));height:46px;padding:5px 12px 0;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none}
@@ -55,7 +55,7 @@ small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
 #home .acts button{border:0;box-shadow:var(--edge),0 2px 4px rgba(20,10,4,.65)}#home .acts button:not(.pri){background:linear-gradient(rgba(255,226,190,.13),rgba(255,226,190,.13)),var(--wood);color:var(--pale);text-shadow:var(--cut)}#home .acts button:not(.pri):hover{filter:brightness(1.12)}
 .mast{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:12px}
 h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:800;letter-spacing:-.035em;line-height:.9}
-#hFly .pad{padding:4px 8px}#hFly .fly{width:92px;height:55px;display:block}
+#hFly .pad{padding:4px 8px}#hFly .fly{width:88px;height:62px;object-fit:contain;display:block}
 @media (max-width:440px){#hFly{display:none}}
 .lede{font-size:18px;margin-bottom:18px;text-wrap:pretty}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -82,30 +82,21 @@ dialog[open]{animation:show .16s ease-out}
 .seg input:checked+span{background:var(--pale);color:var(--ink)}
 .seg input:focus-visible+span{outline:3px solid #fff;outline-offset:1px}
 
-/* Fly box: an open metal tin. The lid holds what's on the water, caught in a net; the flies sit in rows of foam. */
-#dBox{width:min(1040px,calc(var(--w) - 24px));border:0;background:var(--metal);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),inset 0 0 0 3px rgba(60,72,78,.28),0 12px 40px rgba(6,20,26,.55)}
-#dBox .dh{background:var(--metal);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 rgba(40,52,58,.45)}#dBox .dh :focus-visible{outline-color:var(--ink)}#dBox .x:hover{background:rgba(255,255,255,.35)}
-#boxBody{display:grid;grid-template-columns:minmax(0,250px) 12px minmax(0,1fr);gap:10px;padding:12px}
-.now,.flies{border-radius:var(--r);box-shadow:inset 0 2px 5px rgba(20,36,42,.55),0 1px 0 rgba(255,255,255,.65)}
-.now{background:linear-gradient(rgba(20,36,42,.10),rgba(20,36,42,.02)),var(--metal);padding:14px 16px;display:flex;flex-direction:column;justify-content:center;text-shadow:0 1px 0 rgba(255,255,255,.4)}
-/* wooden hoop, fine mesh */
-.net{display:grid;place-items:center;align-self:center;width:min(100%,196px);aspect-ratio:1;border-radius:50%;margin:12px 0 14px;border:9px solid transparent;
-  background:repeating-linear-gradient(45deg,rgba(60,84,92,.20) 0 1px,transparent 1px 6px) padding-box,repeating-linear-gradient(-45deg,rgba(60,84,92,.20) 0 1px,transparent 1px 6px) padding-box,linear-gradient(#eef2f3,#dde4e6) padding-box,url(tex/wood.webp?v=1) 0 0/600px 100px border-box;box-shadow:0 2px 5px rgba(20,36,42,.5),inset 0 2px 6px rgba(20,36,42,.45)}
-.net .fly{width:92%;height:auto;filter:drop-shadow(2px 3px 1px rgba(20,36,42,.32))}
+/* Fly box: a wooden tray. Plain light tiles, so the flies are what you see. */
+#dBox{width:min(1040px,calc(var(--w) - 24px))}
+#dBox #boxBody{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:12px;padding:12px;background:var(--boards)}
+.now{background:var(--paper);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.now .fly{width:100%;height:auto;margin:10px 0 12px}
 .tag{font-size:14px;font-weight:700}
 .now h3{font-size:20px;font-weight:800;margin-bottom:3px}.now p:last-child{font-size:16px;line-height:1.35;color:#24343a}
-.hinge{border-radius:3px;background:repeating-linear-gradient(rgba(20,36,42,.55) 0 2px,transparent 2px 46px),linear-gradient(90deg,#66727780,#f4f8f9 38%,#8d989c 70%,#4f5a5f);box-shadow:0 1px 3px rgba(20,36,42,.5)}
-.flies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;row-gap:7px;background:#6f7b80;padding:0;overflow:hidden}
-.flies button{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;padding:8px 12px 12px;text-align:left;font-size:15px;line-height:1.2;border:0;border-radius:0;background:var(--foam);box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 4px rgba(20,36,42,.20),inset -1px 0 0 rgba(20,36,42,.13)}
-.flies button:hover{background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)),var(--foam)}
-.flies :focus-visible{outline-offset:-4px}
-/* each hook is pushed into a slit in the foam */
-.slot{position:relative;display:block;width:100%;margin-bottom:9px}
-.slot .fly{width:100%;height:auto;aspect-ratio:5/3;object-fit:contain;object-position:50% 100%;display:block;filter:drop-shadow(2px 3px 1px rgba(20,36,42,.28))}
-.slot::after{content:"";position:absolute;left:46%;width:38%;bottom:-4px;height:9px;border-radius:4px;background:linear-gradient(rgba(20,36,42,.62),rgba(20,36,42,.34) 34%,#dbe1e3 36%,#cbd2d5);box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.flies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.flies button{position:relative;display:flex;flex-direction:column;padding:10px;text-align:center;font-size:15px;line-height:1.2;border:0;border-radius:var(--r);background:var(--paper);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.flies button:hover{background:#fff}
+.art{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center}.art .fly{width:100%;height:auto;object-fit:contain;display:block}
+/* fixed height, so one-line and two-line names keep every fly and name level */
+.cap{display:block;height:3.7em;margin-top:6px}.cap b,.cap small{display:block}.cap b{text-wrap:balance}
 .flies small{color:#33454c}.flies .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
-/* the one that's tied on has left an empty slot behind */
-.flies [aria-pressed=true]{background:linear-gradient(rgba(14,107,87,.13),rgba(14,107,87,.13)),var(--foam)}[aria-pressed=true] .slot .fly{opacity:.3;filter:none}[aria-pressed=true] small{color:#0a5243;font-weight:700}
+.flies [aria-pressed=true]{background:#fff;box-shadow:0 0 0 4px #17a07d,0 2px 6px rgba(0,0,0,.5)}[aria-pressed=true] small{color:#0a5243;font-weight:700}
 
 /* Menu */
 #dMenu{border:0;background:none;box-shadow:none;border-radius:0;padding:16px 14px;overflow:auto}
@@ -171,9 +162,9 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--ink);border
 #fSub,#eSub{margin:6px 0 16px;color:var(--mu)}
 #dEnd{width:min(780px,calc(var(--w) - 24px))}
 #eList{max-height:calc(var(--h)*.44);overflow:auto;margin-bottom:16px;border-bottom:1px solid var(--ln)}
-@media (max-width:960px){body:not(.short) #boxBody{grid-template-columns:1fr;gap:10px}body:not(.short) .hinge{height:12px;background:repeating-linear-gradient(90deg,rgba(20,36,42,.55) 0 2px,transparent 2px 46px),linear-gradient(#667277,#f4f8f9 38%,#8d989c 70%,#4f5a5f)}body:not(.short) .now{display:grid;grid-template-columns:150px 1fr;column-gap:18px;padding:12px 16px;align-content:center}body:not(.short) .now .net{grid-row:1/4;margin:0;align-self:center}body:not(.short) .now .tag{align-self:end}}
-@media (max-width:760px){body:not(.short) .flies{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}body:not(.short) .now{grid-template-columns:104px 1fr;column-gap:14px;padding:10px 12px}body:not(.short) .net{border-width:6px}
- body:not(.short) .flies button{display:grid;grid-template-columns:76px 1fr;column-gap:10px;align-content:center;padding:8px}body:not(.short) .slot{grid-row:1/3;margin:0}body:not(.short) .flies small span{display:none}body:not(.short) .flies b{align-self:end}
+@media (max-width:960px){body:not(.short) #dBox #boxBody{grid-template-columns:1fr}body:not(.short) .now{display:grid;grid-template-columns:170px 1fr;column-gap:18px;padding:12px 16px;align-content:center}body:not(.short) .now .fly{grid-row:1/4;grid-column:1;margin:0;align-self:center}body:not(.short) .now .tag{align-self:end}}
+@media (max-width:760px){body:not(.short) .flies{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}body:not(.short) .now{grid-template-columns:110px 1fr;column-gap:14px;padding:10px 12px}
+ body:not(.short) .flies button{flex-direction:row;align-items:center;gap:10px;padding:8px;text-align:left}body:not(.short) .art{flex:0 0 84px}body:not(.short) .cap{height:auto;margin:0}
  body:not(.short) .dh{flex-wrap:wrap;gap:0 12px}body:not(.short) .dh .seg{order:3;width:calc(100% - 14px);margin-bottom:10px}body:not(.short) .dh .seg label{flex:1}body:not(.short) .dh .seg span{justify-content:center;padding:0 4px}
  body:not(.short) .cats{grid-template-columns:1fr}body:not(.short) .menu{grid-template-columns:1fr}}
 
@@ -218,10 +209,10 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short dialog:not(#dInstall){width:min(860px,calc(var(--w) - 20px - var(--l) - var(--rr)));max-height:calc(var(--h) - 16px)}
 .short .dh{min-height:48px;padding-left:16px}.short .db{padding:12px 16px 14px}.short .seg span{min-height:34px}
 .short #dBox .dh{min-height:44px}
-.short #boxBody{grid-template-columns:172px 10px minmax(0,1fr);gap:7px;padding:8px;height:calc(min(var(--h),440px) - 61px)}
-.short .now{padding:8px 11px}.short .net{width:112px;border-width:7px;margin:6px 0 7px}.short .now h3{font-size:17px}.short .now p:last-child{font-size:14px;line-height:1.3}
-.short .flies{row-gap:5px;grid-auto-rows:auto;grid-template-rows:1fr 1fr}.short .flies button{min-height:0;padding:5px 8px 6px;font-size:14px;line-height:1.12;gap:1px}
-.short .slot{flex:1 1 0;min-height:0;margin-bottom:7px}.short .slot .fly{position:absolute;inset:0;height:100%;aspect-ratio:auto}.short .flies small{font-size:13px}.short .flies small span{display:none}
+.short #dBox #boxBody{grid-template-columns:172px minmax(0,1fr);gap:8px;padding:8px;height:calc(min(var(--h),440px) - 66px)}
+.short .now{padding:8px 11px}.short .now .fly{margin:5px 0 6px}.short .now h3{font-size:17px}.short .now p:last-child{font-size:14px;line-height:1.3}
+.short .flies{gap:7px;grid-auto-rows:auto;grid-template-rows:1fr 1fr}.short .flies button{min-height:0;padding:6px 5px 4px;font-size:14px;line-height:1.12}
+.short .art .fly{position:absolute;inset:0;height:100%}.short .cap{margin-top:3px;height:3.4em}.short .flies small{font-size:13px}
 .short #dMenu{width:min(640px,calc(var(--w) - 20px - var(--l) - var(--rr)))}.short #dMenu{padding:10px 12px}.short .menu button,.short #dMenu .acts button{min-height:46px}.short #dMenu h2{font-size:27px}.short #dMenu .dh{padding:6px 6px 8px 18px}.short #dMenu .db{padding:7px 0 12px}
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
@@ -231,15 +222,15 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short #dFish h2{grid-row:1;grid-column:2}.short #fRare{grid-row:2;grid-column:2;justify-self:start}.short #fSub{grid-row:3;grid-column:2;align-self:start;margin-bottom:12px}.short #dFish .acts{grid-row:4;grid-column:2}
 .short #dFish h2,.short #eTitle{font-size:30px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
 .short #home{left:calc(14px + var(--l));bottom:calc(12px + var(--b));width:min(480px,calc(var(--w) - 28px - var(--l) - var(--rr)));max-height:calc(var(--h) - 24px);overflow:auto;padding:16px 20px 4px}
-.short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:78px;height:46px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
+.short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:74px;height:52px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
 .short .links{margin-top:6px;padding-top:0;gap:0 16px}
 
 /* Smallest phones */
 .short.slim .read{padding:0 9px 3px;font-size:12px}.short.slim .read b{font-size:15px}.short.slim #bFly{width:68px}.short.slim #bFly .fly{width:50px;height:30px}
 .short.slim #coach,.short.slim #tension{left:calc(50% - 21px);max-width:calc(var(--w) - 246px)}.short.slim #coach{font-size:14px;padding:4px 10px}
-.short.slim #boxBody{grid-template-columns:122px 8px minmax(0,1fr);gap:5px;padding:6px}.short.slim .now{padding:6px 8px}.short.slim .net{width:68px;border-width:5px;margin:3px 0}.short.slim .tag{font-size:13px!important;letter-spacing:-.02em;white-space:nowrap}.short.slim .now h3{font-size:15px}.short.slim .now p{font-size:13px;line-height:1.2}
-.short.slim [aria-pressed=true] small{font-size:12px;letter-spacing:-.02em;white-space:nowrap}.short.slim [aria-pressed=true] small .ic{display:none}.short.slim #boxBody{height:calc(min(var(--h),440px) - 65px)}.short.slim #dMenu .db{padding:4px 0 2px}.short.slim #dMenu{padding:2px 8px 0;max-height:calc(var(--h) - 4px)}
-.short.slim .flies button{padding:3px 5px 4px;font-size:13px;line-height:1.05}
+.short.slim #dBox #boxBody{grid-template-columns:122px minmax(0,1fr);gap:6px;padding:6px;height:calc(min(var(--h),440px) - 65px)}.short.slim .now{padding:6px 8px}.short.slim .now .fly{margin:3px 0}.short.slim .tag{font-size:13px!important;letter-spacing:-.02em;white-space:nowrap}.short.slim .now h3{font-size:15px}.short.slim .now p{font-size:13px;line-height:1.2}
+.short.slim [aria-pressed=true] small{font-size:12px;letter-spacing:-.02em;white-space:nowrap}.short.slim [aria-pressed=true] small .ic{display:none}.short.slim #dMenu .db{padding:4px 0 2px}.short.slim #dMenu{padding:2px 8px 0;max-height:calc(var(--h) - 4px)}
+.short.slim .flies{gap:5px}.short.slim .flies button{padding:4px 3px 2px;font-size:13px;line-height:1.05}.short.slim .cap{margin-top:1px;height:4.4em}
 .short.slim .rivers{grid-template-columns:repeat(3,minmax(0,1fr))}.short.slim .book{grid-template-columns:repeat(3,minmax(0,1fr))}
 .short.slim .how{grid-template-columns:repeat(2,minmax(0,1fr))}.short.slim .cats{grid-template-columns:1fr}.short.slim .dh{gap:12px}.short.slim .seg span{padding:0 10px;font-size:14px}
 .short.slim #dFish h2{font-size:22px;letter-spacing:-.02em}.short.slim #fRare{font-size:14px;padding:4px 8px;margin-top:4px}.short.slim #fSub{font-size:15px;line-height:1.3}

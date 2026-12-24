@@ -490,7 +490,7 @@ offer();
 
 /* ---------- Panels ---------- */
 function openBox(){if(!game)return;var id=bugId(),bug=S.BUGS[id];
-  $('boxBody').innerHTML='<div class="now"><p class="tag">On the water now</p><span class="net">'+A.fly(id,true)+'</span><h3>'+bug.name+'</h3><p>'+bug.look+' About a size '+bug.size+'.</p></div><i class="hinge" aria-hidden="true"></i><div class="flies">'+S.FLIES.map(function(f){var on=f.id===fly;return'<button type="button" data-fly="'+f.id+'" aria-pressed="'+on+'" title="'+f.note+'"><span class="slot">'+A.fly(f.id)+'</span><b>'+f.name+'</b><small>'+(on?ic('check')+'On your line':'Size '+f.size+'<span>. '+f.note+'</span>')+'</small></button>'}).join('')+'</div>';
+  $('boxBody').innerHTML='<div class="now"><p class="tag">On the water now</p>'+A.fly(id,true)+'<h3>'+bug.name+'</h3><p>'+bug.look+' About a size '+bug.size+'.</p></div><div class="flies">'+S.FLIES.map(function(f){var on=f.id===fly;return'<button type="button" data-fly="'+f.id+'" aria-pressed="'+on+'" title="'+f.note+'"><span class="art">'+A.fly(f.id)+'</span><span class="cap"><b>'+f.name+'</b><small>'+(on?ic('check')+'On your line':'Size '+f.size)+'</small></span></button>'}).join('')+'</div>';
   $('dBox').showModal();var c=$('dBox').querySelector('[aria-pressed=true]');if(c)c.focus({preventScroll:true});$('dBox').scrollTop=0}
 $('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly]');if(!b)return;fly=b.dataset.fly;$('dBox').close();ui()});
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
