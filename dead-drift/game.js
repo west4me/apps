@@ -41,10 +41,10 @@ function layout(later){
   rs.setProperty('--w',W+'px');rs.setProperty('--h',H+'px');
   var along=tall?H:W,across=tall?W:H;
   sc=Math.max(across/S.V,along/S.U);
-  if(short&&game)sc=Math.max(Math.min(across/505,along/870),along/S.U);   // crop the banks so the river fills a phone
+  if(short&&game)sc=Math.max(Math.min(across/535,along/900),along/S.U);   // crop the banks so the river fills a phone
   var small=place&&place.creek&&game;if(small)sc*=short?1.16:1.22;       // step in closer on a creek
   VS=S.clamp(.92/sc,1,1.5);                                              // keep flies and line readable when zoomed out
-  var u0=clampView(715-along/sc/2,along),v0=small?S.clamp((place.far+place.near)/2+(short?6:14)-across/sc/2,0,S.V-across/sc):short&&game?S.clamp(292-across/sc/2,0,S.V-across/sc):(S.V-across/sc)*.8;
+  var u0=clampView(715-along/sc/2,along),v0=small?S.clamp((place.far+place.near)/2-(short?20:6)-across/sc/2,0,S.V-across/sc):short&&game?S.clamp(280-across/sc/2,0,S.V-across/sc):(S.V-across/sc)*.8;
   if(tall){ox=-v0*sc;oy=-u0*sc}else{ox=-u0*sc;oy=-v0*sc}
   view={u0:u0,u1:u0+along/sc,v0:v0,v1:v0+across/sc};if(river&&later!==true)paintStill();
 }
@@ -61,7 +61,7 @@ function toW(x,y){return tall?{u:(y-oy)/sc,v:(x-ox)/sc}:{u:(x-ox)/sc,v:(y-oy)/sc
 
 /* ---------- Things that don't move (scene.js) ---------- */
 var scenery={logs:[]};
-function paintStill(){still=document.createElement('canvas');still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world();g=main;
+function paintStill(){if(!still)still=document.createElement('canvas');still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world();g=main;
   scenery=window.Scene.paint(c,{river:river,look:look,season:season,place:place,pp:sc*DPR})}
 function mix(a,b,t){return[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)})}
 
@@ -160,13 +160,13 @@ function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game||save.seen[id])return;save.seen[id]=place?place.name:'today’s water';store();float(u,Math.max(v,view.v0+70),name)}});
-function tint(L,w){if(!w)return L;var o={};for(var k in L)o[k]=L[k];o.deep=mix(L.deep,w.map(function(x){return x*.5}),.4);o.mid=mix(L.mid,w,.4);o.lite=mix(L.lite,w.map(function(x){return Math.min(255,x*1.35)}),.35);return o}
+function tint(L,w){if(!w)return L;var o={};for(var k in L)o[k]=L[k];o.deep=mix(L.deep,w.map(function(x){return x*.5}),.62);o.mid=mix(L.mid,w,.62);o.lite=mix(L.lite,w.map(function(x){return Math.min(255,x*1.35)}),.55);return o}
 // He wades well out from the bank: truer to the sport, and clear of the phone's own swipe area at the bottom of the screen
 var WADE=66;
 function wadeAt(u){var n=river.near(u);if(place&&place.creek)return n+15;var v=n-WADE;river.rocks.forEach(function(o){var d=Math.abs(u-o.u),k=o.r+20;if(d<k&&o.v>v-k)v=Math.max(v,o.v+Math.sqrt(k*k-d*d))});return Math.min(v,n-14)}
 function startSpot(){var best=760,far=-1;[760,710,810,660,860,610,910].some(function(u){var v=wadeAt(u),m=1e9;fish.forEach(function(f){m=Math.min(m,Math.hypot(f.u-u,f.v-v))});if(m>far){far=m;best=u}return m>(place&&place.creek?70:95)});return best}
 function openRun(seed,sea,fishSeed){stWas='ready';readyAt=-9;season=sea;look=tint(LOOK[sea],place&&place.water);river=S.makeRiver(seed,place);fish=S.makeFish(river,fishSeed===undefined?seed:fishSeed,place);bugs=[];rings=[];floats=[];passed={};layout(true);
-  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;aim=null;keyAim=null;seedFoam();paintStill();wild.reset({logs:scenery.logs,river:river,season:season,land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:game?game.t/DAY:.1,hatch:1,width:river.near(700)-river.far(700),wooded:!place||window.Scene.LANDS[place.land].dens>.5});snd.scene(sea,game?game.t/DAY:0,place?place.speed||48:48);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;aim=null;keyAim=null;seedFoam();paintStill();wild.reset({logs:scenery.logs,river:river,season:season,land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:game?game.t/DAY:.1,hatch:1,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,game?game.t/DAY:0,place?place.speed||48:48);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 // Named rivers keep the same water every visit; the fish in it change
 function openPlace(sea){openRun(S.hash(place.id+':'+game.run),sea,(Math.random()*1e9)|0)}
 function startDay(daily,id,sea0){
@@ -443,12 +443,8 @@ function openBox(){if(!game)return;var id=bugId(),bug=S.BUGS[id];
   $('dBox').showModal();var c=$('dBox').querySelector('[aria-pressed=true]');if(c)c.focus({preventScroll:true});$('dBox').scrollTop=0}
 $('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly]');if(!b)return;fly=b.dataset.fly;$('dBox').close();ui()});
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
-// Thumbnail drawn from the river's own shape
-function thumb(o,sea){var L=tint(LOOK[sea],o.water),R=S.makeRiver(S.hash(o.id+':0'),o,true),u,far='',near='',a='',b='',rgb=function(c){return'rgb('+c.map(Math.round)+')'},hw=o.flat?.27:.17,tr='',q=S.rng(S.hash(o.id));
-  for(u=280;u<=1080;u+=20){var f=R.far(u),n=R.near(u),m=R.mid(u);far+=(far?'L':'M')+u+' '+f.toFixed(0);near=u+' '+n.toFixed(0)+(near?'L':'')+near;a+=(a?'L':'M')+u+' '+(f+(m-hw)*(n-f)).toFixed(0);b=u+' '+(f+(m+hw)*(n-f)).toFixed(0)+(b?'L':'')+b}
-  for(var i=0;i<15;i++){u=290+q()*780;var up=q()<.6,v=up?R.far(u)-30-q()*(R.far(u)-20):R.near(u)+45+q()*40;tr+='<circle cx="'+u.toFixed(0)+'" cy="'+v.toFixed(0)+'" r="'+(20+q()*14).toFixed(0)+'" fill="'+(L.dec&&q()<.55?L.dec[i%2]:L.con[1])+'"/>'}
-  return'<svg viewBox="280 20 800 554" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="280" y="0" width="800" height="600" fill="'+L.bank+'"/><path d="'+far+'L'+near+'Z" fill="'+rgb(L.mid)+'" stroke="'+L.bar+'" stroke-width="16"/><path d="'+a+'L'+b+'Z" fill="'+rgb(L.deep)+'"/>'+
-    R.rocks.map(function(k){return'<circle cx="'+k.u.toFixed(0)+'" cy="'+k.v.toFixed(0)+'" r="'+(k.r*1.15).toFixed(0)+'" fill="'+L.rockTop+'" stroke="'+L.rock+'" stroke-width="8"/>'}).join('')+tr+'</svg>'}
+// Pictures of the real scenery, one per river and season, made by make-thumbs.py
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+sea+'.webp?v=1" width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function card(o){return'<button type="button" data-r="'+o.id+'"'+(o===place?' aria-current="true"':'')+'>'+thumb(o,sea)+'<span>'+o.name+'<small>'+o.place+'. <span class="lv">'+(o===place?'You’re here':o.level)+'</span></small><small>'+o.note+'</small></span></button>'}
   $('rList').innerHTML='<h3>Rivers</h3>'+S.RIVERS.filter(function(o){return!o.creek}).map(card).join('')+'<h3>Small creeks</h3>'+S.RIVERS.filter(function(o){return o.creek}).map(card).join('')+
@@ -584,5 +580,7 @@ if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(
 addEventListener('pageshow',function(){[60,500,1200].forEach(function(t){setTimeout(function(){if(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H)relayout()},t)})});
 layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw(0);if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
 if(document.fonts)document.fonts.load('700 16px "National Park"');
-if(/[?&]debug\b/.test(location.search))window.__dd={get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},fly:function(f){fly=f;ui()},strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint}};
+if(/[?&]debug\b/.test(location.search))window.__dd={get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},fly:function(f){fly=f;ui()},strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},
+  // for make-thumbs.py: the scenery alone, cropped the way the game frames it
+  thumb:function(id,sea){var o=S.riverById(id),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');x.setTransform(k,0,0,k,-(o.creek?500:440)*k,-(o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};
 })();
