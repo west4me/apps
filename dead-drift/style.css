@@ -19,30 +19,17 @@ p{margin:0}
 
 /* Heads-up display */
 #hud{position:fixed;top:calc(8px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--rr));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-#hud>*{pointer-events:auto}
+.hbtns{pointer-events:auto}
 .read{background:var(--ink);color:#fff;border-radius:var(--r);padding:6px 12px;min-height:44px;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 .read b{font-size:18px;font-weight:800}
 .hbtns{display:flex;gap:6px}
-.hbtns button{padding:8px 11px}
-#coach{position:fixed;top:calc(62px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(calc(var(--w)*.92),520px);background:#fff;border-radius:var(--r);padding:8px 14px;text-align:center;font-weight:700;font-size:16px;line-height:1.3;pointer-events:none;text-wrap:balance}
+.hbtns button{padding:0;display:grid;place-items:center;height:44px}
+#bFly{width:76px}#bFly svg{width:64px;height:38px;display:block}#bFly.away{visibility:hidden}
+#bMenu{width:44px}#bMenu svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 290px - var(--l) - var(--rr)));background:#fff;border-radius:var(--r);padding:8px 14px;text-align:center;font-weight:700;font-size:16px;line-height:1.3;pointer-events:none;text-wrap:balance}
 
-/* Controls */
-#ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--b));width:min(560px,calc(var(--w) - 20px));touch-action:none;user-select:none;-webkit-user-select:none}
-.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px}
-.row button{min-height:62px;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 8px;line-height:1.15;touch-action:none;-webkit-touch-callout:none}
-.row button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-#bMain svg{width:64px;height:38px;flex:none}
-#bMain{background:var(--ink);border-color:var(--ink);color:#fff;text-align:left}
-#bMain.fly{background:#fff;color:var(--ink);border-color:var(--ln)}
-#bMain small{display:block;font-weight:500;font-size:13px;color:var(--mu)}
-#bMain.hot{background:var(--set);border-color:var(--set);color:var(--ink);font-size:22px;font-weight:800;text-align:center}
-.row.solo{grid-template-columns:minmax(0,1fr)}.row.solo #bUp,.row.solo #bDn{display:none}
-.row.solo #bMain{font-size:19px;text-align:center}
-#bMain.on{background:var(--go);border-color:var(--go)}
-.ar{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.ar.flip{transform:rotate(180deg)}
-body.tall .ar{transform:rotate(90deg)}body.tall .ar.flip{transform:rotate(270deg)}
-#tension{background:var(--ink);color:#fff;border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-weight:700;font-size:15px}
+/* Line tension, only while a fish is on. Nothing else sits over the river. */
+#tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 290px - var(--l) - var(--rr)));background:var(--ink);color:#fff;border-radius:var(--r);padding:6px 12px 9px;font-weight:700;font-size:15px;pointer-events:none}
 .tbar{position:relative;height:14px;background:#3a4d55;border-radius:3px;overflow:hidden;margin-top:6px}
 .tbar i{display:block;height:100%;width:0;background:#58c79b}
 .tbar i.warm{background:var(--set)}.tbar i.hot{background:#ff6b4a}
@@ -77,9 +64,9 @@ h3{font-size:18px;font-weight:700;margin-bottom:2px}
 .flies svg{width:84px;height:50px}
 .flies small{display:block;font-weight:500;font-size:14px;color:var(--mu);line-height:1.3}
 .flies button[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
-.now{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin-bottom:12px;font-size:16px}
-.bug{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:18px;align-items:center}
-.bug svg{width:100%}
+.now{background:var(--soft);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;font-size:16px;line-height:1.35;display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center}.now svg{width:110px;height:auto}
+.fighting #coach{top:calc(68px + var(--t))}
+@media (max-width:640px){body:not(.short) #coach{top:calc(62px + var(--t));max-width:calc(var(--w)*.92)}body.fighting:not(.short) #coach{top:calc(122px + var(--t))}body:not(.short) #tension{top:calc(62px + var(--t));width:min(300px,calc(var(--w)*.92))}}
 .rivers{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}
 .rivers button{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center;text-align:left;padding:8px;line-height:1.25}
 .rivers svg{width:104px;height:72px;border-radius:3px;display:block}
@@ -110,9 +97,7 @@ kbd{font:700 14px/1 "National Park",system-ui,sans-serif;border:1px solid var(--
 .sec{margin:18px 0 6px;font-size:18px}
 @media (hover:none){.keys{display:none}}
 .onTouch{display:none}.touch .onTouch{display:inline}.touch .noTouch{display:none}
-@media (max-width:480px){#bMain small span{display:none}#bMain svg{width:50px;height:30px}#bMain.fly{gap:6px;font-size:15px}.row button{padding:6px}}
-@media (max-width:350px){#bMain svg{display:none}#bMain.fly{text-align:center}.row button{font-size:15px;gap:5px}.hbtns{gap:4px}.hbtns button{padding:8px 6px!important}}
-@media (max-width:420px){.bug{grid-template-columns:1fr}.bug svg{max-width:200px}.hbtns button{padding:8px 9px;font-size:15px}.read{padding:6px 10px}}
+@media (max-width:420px){.read{padding:6px 10px}.now{grid-template-columns:84px 1fr}.now svg{width:84px}}
 /* Add to Home Screen, phones only. Stays upright: people read it while using the browser's own buttons. */
 #dInstall{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#17414d;color:#fff;
   padding:calc(16px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) 0 calc(20px + env(safe-area-inset-left,0px))}
@@ -150,27 +135,13 @@ body.turn #turn{display:grid}
 body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#turn .ph{animation:none}}
 
-/* Phone held sideways: thumb controls at the edges, river in between */
+/* Phone held sideways */
 .short #hud{pointer-events:none;top:calc(8px + var(--t))}
-.short .hbtns{display:grid;grid-template-columns:1fr 44px;width:116px}.short #bHatch,.short #bMove{grid-column:1/3}.short #bMenu{padding:6px 2px}.short #home .snd{top:12px;right:14px}
-.short .hbtns button{min-height:44px;font-size:15px}
-.short .read{width:128px;padding:6px 10px}
-.short #ctl{position:static;transform:none;width:auto}
-.short .row,.short .row.solo{display:contents}
-.short .row button{position:fixed;padding:6px 8px;font-size:15px}
-.short #bUp,.short #bDn{left:calc(10px + var(--l));width:128px;min-height:56px;justify-content:flex-start;gap:10px;padding-left:14px;text-align:left}
-.short #bUp{bottom:calc(74px + var(--b))}
-.short #bDn{bottom:calc(10px + var(--b))}
-.short #bMain,.short #bMain.fly{right:calc(10px + var(--rr));bottom:calc(10px + var(--b));width:116px;height:120px;flex-direction:column;gap:2px;text-align:center;line-height:1.15}
-.short #bMain svg{display:block;width:68px;height:41px}
-.short #bMain small span{display:none}
-.short #bMain.hot{font-size:21px}
-.short #tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));margin:0;padding:6px 12px 9px}
-.short #coach{top:calc(8px + var(--t));left:50%;max-width:min(400px,calc(var(--w) - 296px - var(--l) - var(--rr)));font-size:15px;padding:6px 12px}
-.short.fighting #coach{top:calc(68px + var(--t))}
+.short #home .snd{top:12px;right:14px}
+.short .read{padding:6px 10px}
+.short #coach{font-size:15px;padding:6px 12px}
 .short dialog{width:min(780px,calc(var(--w) - 24px - var(--l) - var(--rr)));padding:16px}
 .short .dh{top:-16px;margin:-16px -16px 0;padding:10px 16px 8px}
-.short .bug{grid-template-columns:190px 1fr}
 .short .menu{grid-template-columns:1fr 1fr}
 .short #dFish[open]{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px;align-items:end}
 .short #fishArt{grid-row:1/5;align-self:center}
@@ -182,15 +153,8 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short h1{font-size:46px;margin-bottom:8px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px}
 .short .links{margin-top:2px;gap:0 18px}.short .lnk,.short .links a{font-size:15px}
 
-/* Touch screens swipe the water to reach and mend, so those buttons go */
-.touch #bUp,.touch #bDn{display:none!important}
-.touch .row{grid-template-columns:minmax(0,1fr)}.touch:not(.short) #ctl{width:min(320px,calc(var(--w) - 20px))}
-
 /* Smallest phones */
-.short.slim .hbtns,.short.slim #bMain,.short.slim #bMain.fly{width:88px}.short.slim .hbtns button{padding:6px 2px;font-size:14px}.short.slim .hbtns{grid-template-columns:1fr 40px}.short.slim .snd{width:40px}
-.short.slim #bMain,.short.slim #bMain.fly{height:104px;font-size:14px}.short.slim #bMain svg{width:54px;height:32px}
-.short.slim #bUp,.short.slim #bDn{width:96px;padding-left:8px;gap:6px;font-size:14px}.short.slim .read{width:auto;font-size:13px}
-.short.slim #coach,.short.slim #tension{max-width:calc(var(--w) - 240px)}
+.short.slim .read{font-size:13px}.short.slim #dFish h2{font-size:22px;letter-spacing:-.02em}.short.slim #fRare{font-size:14px;padding:4px 8px;margin-top:4px}.short.slim #fSub{font-size:15px;line-height:1.3}
 
 /* Upright phone with rotation locked: turn the whole game a quarter turn */
 .sideways{--t:env(safe-area-inset-right,0px);--rr:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px);--l:env(safe-area-inset-top,0px)}

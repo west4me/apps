@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body class="home">
 <div id="stage">
@@ -24,22 +24,13 @@
 <div id="hud" hidden>
   <div class="read"><b id="clock">9:00</b><span id="tally">No fish yet</span></div>
   <div class="hbtns">
-    <button type="button" id="bHatch">Hatch</button>
-    <button type="button" id="bMove">Next run</button>
-    <button type="button" id="bMenu">Menu</button>
-    <button type="button" class="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mu" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    <button type="button" id="bFly"></button>
+    <button type="button" id="bMenu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div>
 <p id="coach" hidden></p>
 
-<div id="ctl" hidden>
-  <div id="tension" hidden><span id="tlabel">Line tension</span><div class="tbar"><i id="tfill"></i><u></u></div></div>
-  <div class="row">
-    <button type="button" id="bUp"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span></span></button>
-    <button type="button" id="bMain"></button>
-    <button type="button" id="bDn"><svg class="ar flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg><span></span></button>
-  </div>
-</div>
+<div id="tension" hidden><span id="tlabel">Line tension</span><div class="tbar"><i id="tfill"></i><u></u></div></div>
 <main id="home">
   <button type="button" class="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mu" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <h1>Dead Drift</h1>
@@ -66,9 +57,8 @@
   <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><button type="button" data-close>Close</button></div><div id="boxBody"></div></dialog>
-<dialog id="dHatch" aria-labelledby="tHatch"><div class="dh"><h2 id="tHatch">On the water</h2><button type="button" data-close>Close</button></div><div id="hatchBody"></div></dialog>
 <dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><h2 id="tMenu">Paused</h2><button type="button" data-close>Keep fishing</button></div>
-  <div class="menu"><button type="button" id="mRiver">Go to another river</button><button type="button" id="mSound"></button><button type="button" id="mFull" hidden></button><button type="button" id="mHow">How to play</button><button type="button" id="mLog">Logbook</button><button type="button" id="mEnd">Call it a day</button></div></dialog>
+  <div class="menu"><button type="button" id="mNext">Walk to the next run</button><button type="button" id="mRiver">Go to another river</button><button type="button" id="mSound"></button><button type="button" id="mFull" hidden></button><button type="button" id="mHow">How to play</button><button type="button" id="mLog">Logbook</button><button type="button" id="mEnd">Call it a day</button></div></dialog>
 <dialog id="dRiver" aria-labelledby="tRiver"><div class="dh"><h2 id="tRiver">Choose a river</h2><button type="button" data-close>Close</button></div>
   <fieldset id="seas"><legend>Season</legend><label><input type="radio" name="sea" value="winter"><span>Winter</span></label><label><input type="radio" name="sea" value="spring"><span>Spring</span></label><label><input type="radio" name="sea" value="summer"><span>Summer</span></label><label><input type="radio" name="sea" value="fall"><span>Fall</span></label></fieldset>
   <p id="rNote"></p><div id="rList" class="rivers"></div>
@@ -76,24 +66,24 @@
 <dialog id="dHow" aria-labelledby="tHow"><div class="dh"><h2 id="tHow">How to play</h2><button type="button" data-close>Close</button></div>
   <div class="prose">
     <h3>Find a fish</h3><p>Rings on the surface mean a trout just ate something. It will hold in that spot and keep eating.</p>
-    <h3>Match the hatch</h3><p>Tap Hatch to see what’s drifting by, then pick the closest fly in your box. Small trout aren’t fussy. Big ones are. The hatch changes through the day.</p>
+    <h3>Match the hatch</h3><p>Tap the fly in the top corner to open your box. It shows what’s drifting by, so pick the closest match. Small trout aren’t fussy. Big ones are. The hatch changes through the day.</p>
     <h3>Cast above it</h3><p>Press the water a little upstream of the rings and let go to cast. Landing right on a trout scares it. Wade for a better angle: drag the angler up or downstream. Get too close and you’ll scare the trout.</p>
-    <h3>Beat the drag</h3><p>Fast water grabs your line and pulls the fly. When the fly leaves a V wake, it’s dragging, and trout refuse it. Two fixes, both upstream. <span class="noTouch">Set a <b>reach</b> before you cast to lay the line upstream, or <b>mend</b> during the drift to flip it back.</span><span class="onTouch"><b>Reach:</b> swipe upstream (left) while the line is in the air. <b>Mend:</b> swipe the same way once it’s on the water.</span> Mend early, before the fish is looking.</p>
-    <h3>Set the hook</h3><p>When the trout takes, tap. Too soon pulls it out of its mouth, too late and it spits.</p>
-    <h3>Land it</h3><p>Hold to pull. Let go when it runs, or the tippet breaks. Don’t leave the line slack for long.</p>
-    <h3>Pick your water</h3><p>Choose a river from the start screen, or go to another one from the Menu. Next run walks you to a new stretch of the same river.</p>
-    <div class="keys"><h3>Keyboard</h3><p><kbd>Arrows</kbd> aim, <kbd>Space</kbd> cast, set and pull, <kbd>Z</kbd> <kbd>X</kbd> reach or mend upstream and downstream, <kbd>A</kbd> <kbd>D</kbd> walk, <kbd>F</kbd> fly box, <kbd>H</kbd> hatch, <kbd>M</kbd> sound.</p></div>
+    <h3>Beat the drag</h3><p>Fast water grabs your line and pulls the fly. When the fly leaves a V wake, it’s dragging, and trout refuse it. Two fixes, both upstream. <b>Reach:</b> <span class="noTouch">drag</span><span class="onTouch">swipe</span> upstream (left) while the line is in the air. <b>Mend:</b> do the same once it’s on the water. Mend early, before the fish is looking.</p>
+    <h3>Set the hook</h3><p>When the trout takes, tap anywhere on the water. Too soon pulls it out of its mouth, too late and it spits.</p>
+    <h3>Land it</h3><p>Press and hold anywhere to pull. Let go when it runs, or the tippet breaks. Don’t leave the line slack for long.</p>
+    <h3>Pick your water</h3><p>Choose a river from the start screen, or go to another one from the Menu. Walk to the next run, also in the Menu, takes you to a new stretch of the same river.</p>
+    <div class="keys"><h3>Keyboard</h3><p><kbd>Arrows</kbd> aim, <kbd>Space</kbd> cast, set and pull, <kbd>Z</kbd> <kbd>X</kbd> reach or mend upstream and downstream, <kbd>A</kbd> <kbd>D</kbd> walk, <kbd>F</kbd> fly box and hatch, <kbd>M</kbd> sound.</p></div>
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2><button type="button" data-close>Close</button></div><div id="logBody"></div></dialog>
 <dialog id="dFish" aria-labelledby="fTitle"><div id="fishArt"></div><h2 id="fTitle"></h2><p id="fRare" hidden></p><p id="fSub"></p><div class="acts rel"><button type="button" class="pri" data-close>Release it</button></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><h2 id="eTitle"></h2><p id="eSub"></p><div id="eList"></div><div class="acts"><button type="button" class="pri" id="eHome">Done</button><button type="button" id="eCopy">Copy result</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></dialog>
 
-<script src="sim.js?v=4"></script>
+<script src="sim.js?v=5"></script>
 <script src="art.js?v=2"></script>
-<script src="fishart.js?v=1"></script>
-<script src="scene.js?v=1"></script>
-<script src="wildlife.js?v=1"></script>
+<script src="fishart.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="wildlife.js?v=2"></script>
 <script src="audio.js?v=2"></script>
-<script src="game.js?v=15"></script>
+<script src="game.js?v=16"></script>
 </body>
 </html>

@@ -19,26 +19,34 @@ function lerp(a,b,t){return a+(b-a)*t}
 var RIVERS=[
   {id:'rapidan',land:'blueridge',name:'Rapidan River',place:'Virginia',level:'Easy',note:'A small mountain stream full of boulders. Eager little brook trout.',
     speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3},
-  {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that take their time and forgive a bit of drag.',
-    speed:36,rocks:[2,3],rockR:[12,16],flat:1,fish:[5,7],mix:{cutthroat:1},big:[16,20],max:16,fussy:-.1,tol:3,water:[58,120,104]},
+  {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that forgive a bit of drag, and now and then a cutbow.',
+    speed:36,rocks:[2,3],rockR:[12,16],flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[58,120,104]},
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
     speed:52,rocks:[4,6],rockR:[14,26],fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[40,128,140]},
   {id:'ausable',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
-    speed:44,rocks:[1,2],rockR:[10,15],flat:.6,fish:[6,8],mix:{brown:.6,brook:.4},big:[16,21],max:14,water:[112,92,46]},
+    speed:44,rocks:[1,2],rockR:[10,15],flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,water:[112,92,46]},
   {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
     speed:63,rocks:[8,10],rockR:[15,30],fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4},
-  {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Plenty of trout that have seen every fly in the box.',
-    speed:48,rocks:[5,7],rockR:[13,24],fish:[7,9],mix:{rainbow:.5,brown:.5},big:[17,22],max:16,fussy:.2,tol:-1},
+  {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
+    speed:48,rocks:[5,7],rockR:[13,24],fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1},
   {id:'battenkill',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
-    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.7,brook:.3},big:[18,23],max:15,fussy:.15,tol:-2,water:[70,104,70]},
+    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,water:[70,104,70]},
   {id:'henrysfork',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
-    speed:38,rocks:[0,1],rockR:[12,16],flat:1,weeds:1,fish:[4,5],mix:{rainbow:1},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[54,122,112]},
+    speed:38,rocks:[0,1],rockR:[12,16],flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[54,122,112]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[96,138,112]},
-  {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Wild rainbows tucked into every pocket.',
-    speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{rainbow:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[44,126,128]},
-  {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Lots of browns, a few brook trout.',
-    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.8,brook:.2},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,water:[70,116,92]}];
+  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'Little Piney Creek south of Rolla, where the spring comes in. Cold, clear and full of wild McCloud rainbows.',
+    speed:42,rocks:[3,5],rockR:[7,12],far:248,near:460,fish:[7,9],mix:{mccloud:1},big:[13,17],max:12,min:6,fussy:.05,tol:1,water:[48,134,128]},
+  {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
+    speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[44,126,128]},
+  {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Browns, a few brook trout and, rarely, a wild tiger trout.',
+    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,water:[70,116,92]},
+  {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. Native Apache trout, found in the wild only in this corner of Arizona.',
+    speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[84,128,100]},
+  {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
+    speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[72,124,110]},
+  {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. Greenback cutthroat, the state fish, brought back from the brink.',
+    speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[64,134,132]}];
 function riverById(id){for(var i=0;i<RIVERS.length;i++)if(RIVERS[i].id===id)return RIVERS[i];return null}
 
 function makeRiver(seed,o,shapeOnly){
@@ -125,7 +133,7 @@ function makeFish(R,seed,o){
     var big=out.length===0,x=r(),len=big?bg[0]+r()*(bg[1]-bg[0]):lo+Math.pow(x,1.5)*(hi-lo);
     var sp=big?(r()<.6?'brown':r()<.6?'rainbow':'cutthroat'):SPECIES[Math.floor(r()*4)];
     if(o.mix){var pick=r(),sum=0;for(var m in o.mix){sum+=o.mix[m];sp=m;if(pick<sum)break}}
-    if(sp==='brook')len=Math.min(len,13.5);
+    if(sp==='brook')len=Math.min(len,13.5);if(sp==='tiger')len=Math.min(len,16);
     len=Math.round(len*4)/4;
     out.push({id:out.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,
       need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),tol:(len<10.5?24:len<14?20:len<18?17:15)+(o.tol||0),

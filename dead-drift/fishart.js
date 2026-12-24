@@ -27,7 +27,15 @@ var SP={
   rainbow:{name:'Rainbow trout',ramp:[[-1,'#33412f'],[-.72,'#52644c'],[-.38,'#879680'],[-.02,'#b9c0b6'],[.35,'#d5d9d3'],[.7,'#e9ebe6'],[1,'#f5f4ef']],head:'#5d6c57',fin:'#8b927c',fin2:'#b3a58d',iris:'#cbb769'},
   brook:{name:'Brook trout',ramp:[[-1,'#1f2c22'],[-.7,'#2f4234'],[-.3,'#475b4a'],[.05,'#66705c'],[.35,'#94754b'],[.6,'#d2752f'],[.86,'#df6b25'],[1,'#e9d3b6']],head:'#34463a',fin:'#d5642a',fin2:'#e4702c',iris:'#a98a4a'},
   cutthroat:{name:'Cutthroat trout',ramp:[[-1,'#463f1f'],[-.7,'#6d6330'],[-.32,'#9d8a46'],[.05,'#c4a75c'],[.42,'#d9bd7c'],[.75,'#e8d3a0'],[1,'#f1e5c8']],head:'#7d7138',fin:'#b98242',fin2:'#cf8d44',iris:'#d0a748'},
-  golden:{name:'Golden trout',ramp:[[-1,'#454a22'],[-.74,'#6f7030'],[-.42,'#b09233'],[-.05,'#e0ae35'],[.3,'#efb231'],[.56,'#ec8a2c'],[.78,'#d94e25'],[1,'#c23a20']],head:'#94842f',fin:'#d98a35',fin2:'#e27a30',iris:'#e2b84a'}};
+  golden:{name:'Golden trout',ramp:[[-1,'#454a22'],[-.74,'#6f7030'],[-.42,'#b09233'],[-.05,'#e0ae35'],[.3,'#efb231'],[.56,'#ec8a2c'],[.78,'#d94e25'],[1,'#c23a20']],head:'#94842f',fin:'#d98a35',fin2:'#e27a30',iris:'#e2b84a'},
+  /* Strains and crosses borrow a base (like) and change what's different.
+     low: name inside a sentence, about: what to say the first time one is caught, stripe/red: lateral band, slash: throat mark, parr: keeps parr marks, edge: pale fin edges */
+  mccloud:{like:'rainbow',name:'McCloud rainbow',low:'McCloud rainbow',about:'Wild fish whose ancestors came from California’s McCloud River in the 1800s.',ramp:[[-1,'#2f4526'],[-.72,'#4f6e3c'],[-.38,'#8a9d62'],[-.02,'#c3bd86'],[.35,'#dcd8b4'],[.7,'#efe6cb'],[1,'#f7f1e4']],head:'#5a6b40',fin:'#a08a5a',fin2:'#d0925a',iris:'#d8b04e',stripe:.98,red:'#cf3b3f',parr:.4,edge:'rgba(252,246,232,.95)'},
+  cutbow:{like:'rainbow',name:'Cutbow',low:'cutbow',about:'Part rainbow, part cutthroat. Look for the orange slash under the jaw.',ramp:[[-1,'#3a4125'],[-.72,'#5f6a3c'],[-.36,'#949761'],[0,'#c2ba8a'],[.36,'#d9d0a8'],[.72,'#ebe2c8'],[1,'#f4eedd']],head:'#6b6f40',fin:'#a58451',fin2:'#c88d52',iris:'#d0ad55',stripe:.62,red:'#c5484c',slash:'rgba(226,92,34,.9)'},
+  tiger:{like:'brook',name:'Tiger trout',low:'tiger trout',about:'A wild cross between a brown and a brook trout. Very few anglers ever see one.',ramp:[[-1,'#33291a'],[-.7,'#4d3d22'],[-.3,'#6b5229'],[.08,'#86632d'],[.4,'#a8772f'],[.66,'#cf8a38'],[.88,'#dd9147'],[1,'#ecd9b4']],head:'#5a4826',fin:'#b9652c',fin2:'#d5762f',iris:'#c0964a'},
+  apache:{like:'cutthroat',name:'Apache trout',low:'Apache trout',about:'Arizona’s state fish, native to the White Mountains and nowhere else.',ramp:[[-1,'#4a4a1c'],[-.7,'#74702a'],[-.32,'#a5963a'],[.05,'#cfae43'],[.42,'#e4bf4d'],[.75,'#efcd63'],[1,'#f5dc8d']],head:'#84782f',fin:'#c08d3c',fin2:'#dca048',iris:'#e0b84e',stripe:0,slash:'rgba(236,190,54,.9)',edge:'rgba(255,246,226,.96)',even:1,mask:1},
+  gila:{like:'cutthroat',name:'Gila trout',low:'Gila trout',about:'One of the rarest trout in the country, native to New Mexico and Arizona.',ramp:[[-1,'#55441d'],[-.7,'#86682a'],[-.32,'#b88b38'],[.05,'#d9a545'],[.42,'#e6b75c'],[.75,'#f0cd86'],[1,'#f7e4bd']],head:'#a56b2c',fin:'#b98443',fin2:'#d29a50',iris:'#dcae4c',stripe:.34,red:'#d9705c',slash:'rgba(238,196,70,.85)',edge:'rgba(253,242,216,.92)',fine:1,parr:.24},
+  greenback:{like:'cutthroat',name:'Greenback cutthroat',low:'greenback cutthroat',about:'Colorado’s state fish, back from the brink and spawning on its own again.',ramp:[[-1,'#37431f'],[-.7,'#5b6a2f'],[-.32,'#929044'],[.05,'#c0a04c'],[.36,'#d1944a'],[.62,'#cf6538'],[.84,'#c6432d'],[1,'#c84a35']],head:'#6d6c34',fin:'#b86a35',fin2:'#cf6f3a',iris:'#d6a848',stripe:.3,red:'#c8402e',bigspot:1}};
 Object.keys(SP).forEach(function(k){SP[k].ramp=SP[k].ramp.map(function(a){return[a[0],hex(a[1])]})});
 var PALE=[[-1,hex('#e7c27a')],[-.5,hex('#f0d596')],[0,hex('#f8e6bd')],[.5,hex('#fcf2dc')],[1,hex('#fffaf0')]];
 function ramp(R,s,o){var i=0;while(i<R.length-2&&R[i+1][0]<s)i++;var a=clamp((s-R[i][0])/(R[i+1][0]-R[i][0]),0,1),p=R[i][1],q=R[i+1][1];o[0]=p[0]+(q[0]-p[0])*a;o[1]=p[1]+(q[1]-p[1])*a;o[2]=p[2]+(q[2]-p[2])*a}
@@ -36,7 +44,7 @@ function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2
 
 /* One portrait. w is the width in pixels; the height is 0.4 of it. */
 function paint(w,sp,seed,morph,len){
-  var o=SP[sp],h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  var o=SP[sp],kind=sp,tiger=sp==='tiger';sp=o.like||sp;var h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=h;
   var g=cv.getContext('2d'),r=S.rng(seed^0x9e37),N=noiseMaker(seed+11),BL=w*.815,X0=w*.022,CY=h*.5;
   len=len||12;
   var fat=(.93+r()*.12)*(.9+.2*smooth(8,20,len)),old=smooth(15,22,len),rich=.75+r()*.5,albino=morph==='albino',pie=morph==='piebald',R=albino?PALE:o.ramp,i,k;
@@ -75,18 +83,18 @@ function paint(w,sp,seed,morph,len){
     {rays:21,c0:mixc(bk,F0,.45),c1:mixc(F0,F1,.6),a1:.94,spots:spotty?70:sp==='brown'?9:0,ss:spotty?1.05:1.2,worm:sp==='brook'});
   // dorsal, adipose
   fin(Q(.405,-.94,0,0),Q(.555,-.93,0,0),[Q(.405,-1,.016,-.022),Q(.41,-1,.036,-.074),Q(.41,-1,.062,-.094),Q(.45,-1,.078,-.078),Q(.50,-1,.078,-.045),Q(.555,-1,.036,-.010)],
-    {rays:12,c0:dors,c1:mixc(dors,F1,.4),spots:spotty?34:sp==='brown'?20:0,ss:1.05,worm:sp==='brook',tip:sp==='golden'?'rgba(252,238,190,.95)':0,tipTo:.5});
+    {rays:12,c0:dors,c1:mixc(dors,F1,.4),spots:spotty?34:sp==='brown'?20:0,ss:1.05,worm:sp==='brook',tip:o.edge||(sp==='golden'?'rgba(252,238,190,.95)':0),tipTo:.5});
   fin(Q(.80,-.9,0,0),Q(.835,-.9,0,0),[Q(.80,-1,.012,-.018),Q(.81,-1,.028,-.036),Q(.82,-1,.046,-.034),Q(.835,-1,.030,-.010)],{rays:3,c0:dors,c1:sp==='brown'?hex('#c2542a'):mixc(dors,F1,.3),spots:spotty?3:0});
   // anal and far pelvic
-  fin(Q(.715,.9,0,0),Q(.80,.9,0,0),[Q(.715,1,.010,.022),Q(.72,1,.036,.070),Q(.73,1,.058,.074),Q(.76,1,.058,.046),Q(.80,1,.026,.010)],{rays:10,c0:F0,c1:F1,edge:sp==='brook'?white:sp==='golden'||sp==='brown'?'rgba(250,240,214,.85)':0});
+  fin(Q(.715,.9,0,0),Q(.80,.9,0,0),[Q(.715,1,.010,.022),Q(.72,1,.036,.070),Q(.73,1,.058,.074),Q(.76,1,.058,.046),Q(.80,1,.026,.010)],{rays:10,c0:F0,c1:F1,edge:o.edge||(sp==='brook'?white:sp==='golden'||sp==='brown'?'rgba(250,240,214,.85)':0)});
   fin(Q(.525,.86,0,0),Q(.56,.86,0,0),[Q(.525,1,.010,.024),Q(.53,1,.036,.060),Q(.54,1,.060,.056),Q(.56,1,.040,.016)],{rays:8,c0:mixc(F0,[60,40,20],.25),c1:mixc(F1,[60,40,20],.2),edge:sp==='brook'?'rgba(235,228,214,.8)':0});
 
   /* ----- Body, pixel by pixel ----- */
   var im=g.getImageData(0,0,w,h),d=im.data,c=[0,0,0],x,y,sc=w/1000,grain=clamp(w/700,.25,1);
-  var red=hex(sp==='golden'?'#c9341f':sp==='rainbow'?'#c4455f':'#b9543c'),cream=hex('#f7efe4'),pinkish=hex('#f3cdbb');
-  var stripe=sp==='rainbow'?.72*rich:sp==='golden'?.8:sp==='cutthroat'?.22*rich:0,sw=sp==='golden'?.17:.25;
-  var parr=[];if(sp==='golden'||(len<9&&sp!=='brook'))for(i=0;i<10;i++)parr.push([.245+i*.073+(r()-.5)*.012,.02+(r()-.5)*.08,.019+r()*.006,.34+r()*.1]);
-  var parrA=sp==='golden'?.62:.3;
+  var red=hex(o.red?o.red:sp==='golden'?'#c9341f':sp==='rainbow'?'#c4455f':'#b9543c'),cream=hex('#f7efe4'),pinkish=hex('#f3cdbb');
+  var stripe=o.stripe!==undefined?o.stripe*(.8+.2*rich):sp==='rainbow'?.72*rich:sp==='golden'?.8:sp==='cutthroat'?.22*rich:0,sw=sp==='golden'?.17:.25;
+  var parr=[];if(sp==='golden'||o.parr||(len<9&&sp!=='brook'))for(i=0;i<10;i++)parr.push([.245+i*.073+(r()-.5)*.012,.02+(r()-.5)*.08,.019+r()*.006,.34+r()*.1]);
+  var parrA=sp==='golden'?.62:o.parr?o.parr*(1-.5*smooth(10,16,len)):.3;
   for(x=Math.floor(X0);x<X0+BL+1;x++){
     var t=clamp((x+.5-X0)/BL,0,1),tp=T(t),bt=B(t),m=mid(t);
     for(y=Math.floor(m-tp-1);y<=m+bt+1;y++){
@@ -102,7 +110,9 @@ function paint(w,sp,seed,morph,len){
       // parr marks
       for(k=0;k<parr.length;k++){var pm=parr[k],e=Math.pow((t-pm[0])/pm[2],2)+Math.pow((s-pm[1])/pm[3],2);if(e<1.7&&!albino){var pa=parrA*(1-smooth(.55,1.6,e+(n2-.5)*.35));c[0]+=(74-c[0])*pa;c[1]+=(70-c[1])*pa;c[2]+=(84-c[2])*pa}}
       // brook trout worm tracks on the back
-      if(sp==='brook'&&!albino&&t>.13&&s<-.12){var wv=Math.abs(N(t*62+N(t*26,s*5)*2.2,s*9+N(t*30+9,s*6)*1.8)-.5),wa=(1-smooth(.07,.15,wv))*smooth(-.1,-.34,s)*.72*smooth(.13,.2,t);c[0]+=(176-c[0])*wa;c[1]+=(178-c[1])*wa;c[2]+=(118-c[2])*wa}
+      if(tiger&&!albino&&t>.1){var tw=Math.abs(N(t*52+N(t*22,s*4)*2,s*7.5+N(t*25+9,s*5)*1.7)-.5),ta=(1-smooth(.07,.16,tw))*(1-smooth(.42,.8,s))*.7*smooth(.1,.2,t);c[0]+=(222-c[0])*ta;c[1]+=(190-c[1])*ta;c[2]+=(118-c[2])*ta;
+        var tk=smooth(.2,.3,tw)*(1-smooth(.35,.7,s))*.45;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk}
+      else if(sp==='brook'&&!albino&&t>.13&&s<-.12){var wv=Math.abs(N(t*62+N(t*26,s*5)*2.2,s*9+N(t*30+9,s*6)*1.8)-.5),wa=(1-smooth(.07,.15,wv))*smooth(-.1,-.34,s)*.72*smooth(.13,.2,t);c[0]+=(176-c[0])*wa;c[1]+=(178-c[1])*wa;c[2]+=(118-c[2])*wa}
       if(b0){var bc=mixc(cream,pinkish,.25+.4*n1*(1-Math.abs(s)));c[0]+=(bc[0]-c[0])*b0;c[1]+=(bc[1]-c[1])*b0;c[2]+=(bc[2]-c[2])*b0}
       // scales: a fine slanted lattice, strongest on the flank
       if(body>0){var a1=(t*BL+dy*.8)/(5.2*sc),a2=(t*BL-dy*.8)/(5.2*sc),sl=(Math.sin(a1*3.14)*Math.sin(a2*3.14))*.034*body*grain*(1-Math.pow(Math.abs(s),3));c[0]*=1+sl;c[1]*=1+sl;c[2]*=1+sl}
@@ -132,9 +142,12 @@ function paint(w,sp,seed,morph,len){
       scatter(Math.round(10+r()*9),15,function(t,s){return t>.23&&Math.abs(s-.12)<.34?.9:0},function(t,s){spot(t,s,sc*(3.6+r()*1.8),[190,52,28],[238,220,176],.8,.2)});
       scatter(Math.round(46+r()*34),11,function(t,s){return eyeZone(t,s)*(s<.42?1:.08)*(t<.22?.5:1-.45*t)},function(t,s){spot(t,s,sc*(3.8+r()*3.6)*(1-.25*t),ink,[232,206,146],.62,.14)})}
     if(sp==='rainbow')scatter(210,4.2,function(t,s){return eyeZone(t,s)*(s<.05?1:s<.4?.35:.02)*(t<.2?.55:1)},function(t,s){spot(t,s,sc*(1.7+r()*1.5),ink,0,0,.3)});
-    if(sp==='cutthroat')scatter(96,7,function(t,s){return eyeZone(t,s)*Math.pow(t,1.7)*(s<.5?1.25:.25)},function(t,s){spot(t,s,sc*(2.9+r()*2.1),ink,0,0,.16)});
+    if(o.even)scatter(84,11,function(t,s){return eyeZone(t,s)*(s<.62?1:.1)*(t<.2?.6:1)},function(t,s){spot(t,s,sc*(3+r()*1.6),ink,0,0,.16)});
+    else if(o.fine)scatter(230,4,function(t,s){return eyeZone(t,s)*(s<-.05?1:s<.15?.25:0)*(t<.2?.7:1)},function(t,s){spot(t,s,sc*(1.6+r()*1.2),ink,0,0,.28)});
+    else if(o.bigspot)scatter(54,9,function(t,s){return eyeZone(t,s)*Math.pow(t,2)*(s<.5?1.3:.2)},function(t,s){spot(t,s,sc*(4.4+r()*2.6),ink,0,0,.13)});
+    else if(sp==='cutthroat')scatter(96,7,function(t,s){return eyeZone(t,s)*Math.pow(t,1.7)*(s<.5?1.25:.25)},function(t,s){spot(t,s,sc*(2.9+r()*2.1),ink,0,0,.16)});
     if(sp==='golden')scatter(44,6,function(t,s){return t>.42&&s<-.08?Math.pow(t,3.2)*1.5:0},function(t,s){spot(t,s,sc*(2.5+r()*1.7),ink,0,0,.18)});
-    if(sp==='brook'){
+    if(sp==='brook'&&!tiger){
       scatter(40,9,function(t,s){return t>.23&&s>-.42&&s<.42?1:0},function(t,s){spot(t,s,sc*(2.8+r()*2.1),[202,190,116],0,0,.5)});
       scatter(13,12,function(t,s){return t>.23&&Math.abs(s-.05)<.32?1:0},function(t,s){spot(t,s,sc*(2.4+r()*1),[206,44,40],[112,134,168],.8,.25)})}}
   g.putImageData(im,0,0);
@@ -151,22 +164,23 @@ function paint(w,sp,seed,morph,len){
   // nostril
   g.fillStyle=dark;g.beginPath();var no=Q(.03,0,0,-.016);g.ellipse(no[0],no[1],w*.0028,w*.0018,-.6,0,7);g.fill();
   // cutthroat slash
-  if(sp==='cutthroat'&&!albino){g.beginPath();var c1=Q(.062,0,0,.034),c2=Q(.105,0,0,.046),c3=Q(.150,0,0,.057);g.globalCompositeOperation='source-atop';g.moveTo(c1[0],c1[1]);g.quadraticCurveTo(c2[0],c2[1],c3[0],c3[1]);g.strokeStyle='rgba(214,52,28,.92)';g.lineWidth=w*.0085;g.stroke();g.strokeStyle='rgba(245,120,80,.5)';g.lineWidth=w*.0025;g.stroke();g.globalCompositeOperation='source-over'}
+  var slash=o.slash||(sp==='cutthroat'?'rgba(214,52,28,.92)':0);if(slash&&!albino){g.beginPath();var c1=Q(.066,0,0,.037),c2=Q(.105,0,0,.050),c3=Q(.140,0,0,.060);g.globalCompositeOperation='source-atop';g.moveTo(c1[0],c1[1]);g.quadraticCurveTo(c2[0],c2[1],c3[0],c3[1]);g.strokeStyle=slash;g.lineWidth=w*.0085;g.stroke();g.strokeStyle='rgba(255,170,110,.4)';g.lineWidth=w*.0025;g.stroke();g.globalCompositeOperation='source-over'}
   // eye
   var ey=Q(.071,0,0,-.0185),er=BL*.0165*(1.12-.12*smooth(8,20,len)),ig=g.createRadialGradient(ey[0],ey[1],er*.3,ey[0],ey[1],er);
   g.fillStyle=albino?'rgba(214,150,110,.55)':'rgba(24,18,10,.55)';g.beginPath();g.arc(ey[0],ey[1],er*1.2,0,7);g.fill();
   var ir=albino?hex('#f0a9a0'):hex(o.iris);ig.addColorStop(0,rgb(mixc(ir,[70,45,15],.35)));ig.addColorStop(.65,rgb(ir));ig.addColorStop(1,rgb(mixc(ir,[60,42,18],.5)));g.fillStyle=ig;g.beginPath();g.arc(ey[0],ey[1],er,0,7);g.fill();
   g.fillStyle=albino?'#b3202a':'#0d0c0a';g.beginPath();g.ellipse(ey[0]-er*.06,ey[1],er*.62,er*.56,0,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(ey[0]-er*.24,ey[1]-er*.28,er*.17,0,7);g.fill();g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(ey[0]+er*.25,ey[1]+er*.26,er*.12,0,7);g.fill();
-  // hooked jaw on big old browns and brookies
+  if(o.mask&&!albino){g.fillStyle='#0d0c0a';[-1,1].forEach(function(k){g.beginPath();g.ellipse(ey[0]+k*er*.86,ey[1],er*.27,er*.3,0,0,7);g.fill()})} // the black band through an Apache trout's eye
   // near pelvic and pectoral, in front of the body
-  fin(Q(.535,.80,0,0),Q(.578,.80,0,0),[Q(.535,1,.010,.022),Q(.542,1,.036,.066),Q(.552,1,.066,.064),Q(.578,1,.044,.014)],{rays:9,c0:F0,c1:F1,edge:sp==='brook'?white:sp==='golden'?'rgba(252,240,205,.95)':0});
+  fin(Q(.535,.80,0,0),Q(.578,.80,0,0),[Q(.535,1,.010,.022),Q(.542,1,.036,.066),Q(.552,1,.066,.064),Q(.578,1,.044,.014)],{rays:9,c0:F0,c1:F1,edge:o.edge||(sp==='brook'?white:sp==='golden'?'rgba(252,240,205,.95)':0)});
   fin(Q(.224,.50,0,0),Q(.236,.74,0,0),[Q(.224,.5,.034,.002),Q(.224,.5,.094,.020),Q(.224,.5,.132,.048),Q(.236,.74,.104,.046),Q(.236,.74,.034,.020)],{rays:12,c0:mixc(F0,o.ramp[4][1],.2),c1:F1,a0:.96,a1:.8,edge:sp==='brook'?white:0});
   return cv}
 
 /* Same fish, same size: paint once */
 var cache={},order=[];
 function url(w,sp,seed,morph,len){var k=[w,sp,seed,morph||'',len].join();if(!cache[k]){cache[k]=paint(w,sp,seed,morph,len).toDataURL();order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
-function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300;return'<img class="tr" src="'+url(w,sp,seed,opts.morph,opts.len)+'" width="'+w+'" height="'+Math.round(w*.4)+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?SP[sp].name.toLowerCase():SP[sp].name)+'">'}
-root.Fish={paint:paint,trout:trout,SP:SP,noise:noiseMaker};
+function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300;return'<img class="tr" src="'+url(w,sp,seed,opts.morph,opts.len)+'" width="'+w+'" height="'+Math.round(w*.4)+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
+function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
+root.Fish={low:low,paint:paint,trout:trout,SP:SP,noise:noiseMaker};
 })(this);

@@ -22,7 +22,10 @@ var LANDS={
   vermont:{dens:1.05,trees:[['maple',.6],['birch',.15],['spruce',.25]],bush:'alder',dry:.05,flowers:.6,moss:.8},
   plateau:{dens:.34,trees:[['lodgepole',.9],['aspen',.1]],bush:'sage',dry:.4,flowers:.8,reeds:.8,moss:0},
   sierra:{dens:.42,trees:[['pine',1]],bush:'willow',dry:.6,flowers:.9,moss:0,warm:1},
-  driftless:{dens:.38,trees:[['oak',.6],['maple',.4]],bush:'willow',dry:.1,flowers:1,reeds:.6,moss:.2}};
+  driftless:{dens:.38,trees:[['oak',.6],['maple',.4]],bush:'willow',dry:.1,flowers:1,reeds:.6,moss:.2},
+  whites:{dens:.55,trees:[['pine',.5],['spruce',.25],['aspen',.25]],bush:'willow',dry:.45,flowers:.8,reeds:.3,moss:0,warm:1},
+  gila:{dens:.8,trees:[['pine',.65],['spruce',.2],['aspen',.15]],bush:'willow',dry:.4,flowers:.5,moss:.1,warm:1},
+  alpine:{dens:.6,trees:[['spruce',.85],['aspen',.15]],bush:'willow',dry:.15,flowers:1,moss:.2}};
 
 /* Leaf color by season: [shadow, middle, sunlit] */
 var LEAF={

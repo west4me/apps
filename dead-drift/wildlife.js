@@ -8,31 +8,32 @@ function pick(a){return a[Math.floor(R()*a.length)]}
 
 /* ----- Four-legged animals. len: body length, w: half width, c: coat, d: dark parts, l: light parts ----- */
 var LAND={
-  whitetail:{name:'White-tailed deer',len:31,w:5.4,c:'#9a6b40',cw:'#7c6a58',d:'#5f4027',l:'#f3ebdc',head:8,neck:9,ear:4.4,rack:'deer',tail:'flag',herd:[1,3],sp:15},
-  muledeer:{name:'Mule deer',len:32,w:5.7,c:'#97785a',cw:'#80705f',d:'#574634',l:'#ece2d0',head:8.4,neck:9,ear:6.2,rack:'deer',tail:'rope',rump:1,herd:[1,3],sp:14},
-  elk:{name:'Elk',len:44,w:8,c:'#a88257',cw:'#a08a6c',d:'#4c3423',l:'#e6d2aa',head:11,neck:12,ear:5,mane:1,rack:'elk',tail:'none',rump:1,herd:[1,3],sp:13},
+  whitetail:{name:'White-tailed deer',len:31,w:5.4,c:'#9a6b40',cw:'#7c6a58',d:'#5f4027',l:'#f3ebdc',head:8,neck:9,ear:4.4,rack:'deer',tail:'flag',herd:[1,2],sp:15},
+  muledeer:{name:'Mule deer',len:32,w:5.7,c:'#97785a',cw:'#80705f',d:'#574634',l:'#ece2d0',head:8.4,neck:9,ear:6.2,rack:'deer',tail:'rope',rump:1,herd:[1,2],sp:14},
+  elk:{name:'Elk',len:44,w:8,c:'#a88257',cw:'#a08a6c',d:'#4c3423',l:'#e6d2aa',head:11,neck:12,ear:5,mane:1,rack:'elk',tail:'none',rump:1,herd:[1,2],sp:13},
   moose:{name:'Moose',len:49,w:9.4,c:'#4a3526',d:'#2b1e16',l:'#8b7763',head:15,neck:8,ear:5.4,hump:1,rack:'moose',tail:'none',herd:[1,1],sp:11},
-  bison:{name:'Bison',len:47,w:9.4,c:'#6d4a2e',d:'#33221a',l:'#8d6a47',head:11,neck:3,ear:2.6,hump:2,rack:'horn',tail:'rope',herd:[2,4],sp:9},
-  pronghorn:{name:'Pronghorn',len:27,w:5,c:'#b8824c',d:'#3a2a1e',l:'#f5eedf',head:7.4,neck:8,ear:3.4,rack:'prong',tail:'none',rump:1,band:1,herd:[2,4],sp:19},
-  bighorn:{name:'Bighorn sheep',len:30,w:6.4,c:'#97806a',d:'#5d4c3c',l:'#efe7da',head:8,neck:5,ear:2.6,rack:'curl',tail:'none',rump:1,herd:[2,4],sp:12},
+  bison:{name:'Bison',len:47,w:9.4,c:'#6d4a2e',d:'#33221a',l:'#8d6a47',head:11,neck:3,ear:2.6,hump:2,rack:'horn',tail:'rope',herd:[1,3],sp:9},
+  pronghorn:{name:'Pronghorn',len:27,w:5,c:'#b8824c',d:'#3a2a1e',l:'#f5eedf',head:7.4,neck:8,ear:3.4,rack:'prong',tail:'none',rump:1,band:1,herd:[1,3],sp:19},
+  bighorn:{name:'Bighorn sheep',len:30,w:6.4,c:'#97806a',d:'#5d4c3c',l:'#efe7da',head:8,neck:5,ear:2.6,rack:'curl',tail:'none',rump:1,herd:[1,3],sp:12},
   blackbear:{name:'Black bear',len:35,w:8.6,c:'#26221f',d:'#141210',l:'#8a6545',head:9.5,neck:3,ear:3,round:1,muzzle:1,rack:0,tail:'none',herd:[1,1],sp:12,not:['winter']},
   grizzly:{name:'Grizzly bear',len:41,w:10,c:'#7a5a3a',d:'#4a3423',l:'#b99365',head:11,neck:3,ear:3,round:1,muzzle:1,hump:1,frost:1,rack:0,tail:'none',herd:[1,1],sp:12,not:['winter']},
-  cow:{name:'Holstein cow',len:43,w:9,c:'#f1eee8',d:'#23211f',l:'#e2b7a6',head:11,neck:7,ear:4.4,patch:1,rack:0,tail:'rope',herd:[2,4],sp:8,not:['winter']},
+  cow:{name:'Holstein cow',len:43,w:9,c:'#f1eee8',d:'#23211f',l:'#e2b7a6',head:11,neck:7,ear:4.4,patch:1,rack:0,tail:'rope',herd:[1,3],sp:8,not:['winter']},
+  wolf:{name:'Mexican gray wolf',len:26,w:4.6,c:'#8d7c68',d:'#3f362d',l:'#d8c6a8',head:7.8,neck:5,ear:3.2,rack:0,tail:'brush',herd:[1,2],sp:21},
   coyote:{name:'Coyote',len:20,w:3.5,c:'#a08a6e',d:'#5d4e3e',l:'#e4d8c2',head:6.4,neck:4,ear:3,rack:0,tail:'brush',herd:[1,2],sp:24},
   fox:{name:'Red fox',len:15,w:2.8,c:'#c8642a',d:'#2b1d15',l:'#fbf6ee',head:5.2,neck:3,ear:2.7,rack:0,tail:'fox',herd:[1,1],sp:25},
   raccoon:{name:'Raccoon',len:13,w:4,c:'#7d776d',d:'#2c2925',l:'#dcd6ca',head:5.2,neck:1,ear:1.9,round:1,rack:0,tail:'ring',herd:[1,2],sp:13,not:['winter']},
   armadillo:{name:'Armadillo',len:12,w:4,c:'#a8957f',d:'#6e5f50',l:'#cdbca6',head:4.4,neck:1,ear:1.7,round:1,rack:0,tail:'thin',bands:1,herd:[1,1],sp:10,not:['winter']},
   marmot:{name:'Yellow-bellied marmot',len:12,w:4,c:'#9a7a4c',d:'#4f3d28',l:'#d9b060',head:4.6,neck:1,ear:1.4,round:1,rack:0,tail:'brush',herd:[1,2],sp:12,not:['winter','fall']},
   /* birds on foot */
-  turkey:{name:'Wild turkeys',bird:'turkey',len:15,herd:[3,6],sp:13},
+  turkey:{name:'Wild turkeys',bird:'turkey',len:15,herd:[2,4],sp:13},
   crane:{name:'Sandhill cranes',bird:'crane',len:17,herd:[2,2],sp:9,not:['winter']},
   heron:{name:'Great blue heron',bird:'heron',len:16,herd:[1,1],sp:5,wade:1,not:['winter']}};
 var SWIM={
-  mallard:{name:'Mallards',kind:'duck',len:13,n:[2,5],male:['#8f9396','#1f6b4a','#5b3a26'],female:['#9b7a50','#7d5f3e','#6d5235']},
-  merganser:{name:'Common mergansers',kind:'duck',len:15,n:[1,3],male:['#eef0ee','#143c31','#23282a'],female:['#9aa0a2','#a5542c','#7e8486']},
-  goose:{name:'Canada geese',kind:'duck',len:19,n:[2,4],male:['#8c7a63','#191715','#5f5142'],female:['#8c7a63','#191715','#5f5142'],long:1},
+  mallard:{name:'Mallards',kind:'duck',len:13,n:[1,3],male:['#8f9396','#1f6b4a','#5b3a26'],female:['#9b7a50','#7d5f3e','#6d5235']},
+  merganser:{name:'Common mergansers',kind:'duck',len:15,n:[1,2],male:['#eef0ee','#143c31','#23282a'],female:['#9aa0a2','#a5542c','#7e8486']},
+  goose:{name:'Canada geese',kind:'duck',len:19,n:[2,3],male:['#8c7a63','#191715','#5f5142'],female:['#8c7a63','#191715','#5f5142'],long:1},
   swan:{name:'Trumpeter swans',kind:'duck',len:24,n:[2,2],male:['#fbfbf9','#fbfbf9','#e8ebea'],female:['#fbfbf9','#fbfbf9','#e8ebea'],long:1},
-  otter:{name:'River otter',kind:'otter',len:24,n:[1,3],not:[]},
+  otter:{name:'River otter',kind:'otter',len:24,n:[1,2],not:[]},
   beaver:{name:'Beaver',kind:'beaver',len:21,n:[1,1],late:1,not:['winter']}};
 /* span: wingtip to wingtip, flap: beats a second, soar: circles on still wings, f: fingered wingtips */
 var AIR={
@@ -42,16 +43,16 @@ var AIR={
   redtail:{name:'Red-tailed hawk',span:54,flap:2.3,soar:1,f:1,wing:'#6b4d34',tipc:'#3a2a1e',body:'#6b4d34',head:'#5a3f2b',tail:'#bb5f34',beak:'#3b3b38',alt:56,sp:55},
   vulture:{name:'Turkey vulture',span:74,flap:1.2,soar:1,f:1,wing:'#2c2520',tipc:'#4b443d',body:'#231d19',head:'#b9473a',tail:'#2c2520',beak:'#e9dcc4',alt:60,sp:48,not:['winter']},
   heronfly:{name:'Great blue heron',see:'heron',span:74,flap:1.5,wing:'#8496a4',tipc:'#3d4a55',body:'#8496a4',head:'#dfe5e8',tail:'#8496a4',beak:'#d9a53c',legs:1,alt:34,sp:62,not:['winter']},
-  cranefly:{name:'Sandhill cranes',see:'crane',span:72,flap:2,wing:'#a3a099',tipc:'#45433f',body:'#a3a099',head:'#b9b6ae',cap:'#b8332c',tail:'#a3a099',beak:'#4a4844',legs:1,neck:1,flock:[2,4],alt:44,sp:74,not:['winter']},
-  geese:{name:'Canada geese',see:'goose',span:56,flap:3.2,wing:'#7d6a55',tipc:'#4d4033',body:'#8a7761',head:'#181614',cheek:1,tail:'#191715',rump:'#f4f1ea',beak:'#181614',neck:1,flock:[7,11],vee:1,alt:58,sp:112,say:'geese'},
-  swanfly:{name:'Trumpeter swans',see:'swan',span:78,flap:2.2,wing:'#f8f9f8',tipc:'#e2e7e8',body:'#fbfbfa',head:'#fbfbfa',tail:'#f1f3f3',beak:'#1c1b1a',neck:1,flock:[2,3],alt:48,sp:92},
-  pelican:{name:'White pelicans',span:88,flap:1.7,f:1,wing:'#f6f5f1',tipc:'#23211f',body:'#f8f7f3',head:'#f8f7f3',tail:'#f1f0ea',beak:'#eda440',long:1,flock:[2,5],vee:1,alt:58,sp:76,not:['winter']},
+  cranefly:{name:'Sandhill cranes',see:'crane',span:72,flap:2,wing:'#a3a099',tipc:'#45433f',body:'#a3a099',head:'#b9b6ae',cap:'#b8332c',tail:'#a3a099',beak:'#4a4844',legs:1,neck:1,flock:[2,2],alt:44,sp:74,not:['winter']},
+  geese:{name:'Canada geese',see:'goose',span:56,flap:3.2,wing:'#7d6a55',tipc:'#4d4033',body:'#8a7761',head:'#181614',cheek:1,tail:'#191715',rump:'#f4f1ea',beak:'#181614',neck:1,flock:[3,5],vee:1,alt:58,sp:112,say:'geese'},
+  swanfly:{name:'Trumpeter swans',see:'swan',span:78,flap:2.2,wing:'#f8f9f8',tipc:'#e2e7e8',body:'#fbfbfa',head:'#fbfbfa',tail:'#f1f3f3',beak:'#1c1b1a',neck:1,flock:[2,2],alt:48,sp:92},
+  pelican:{name:'White pelicans',span:88,flap:1.7,f:1,wing:'#f6f5f1',tipc:'#23211f',body:'#f8f7f3',head:'#f8f7f3',tail:'#f1f0ea',beak:'#eda440',long:1,flock:[1,3],vee:1,alt:58,sp:76,not:['winter']},
   raven:{name:'Common raven',span:46,flap:2.6,f:1,wing:'#1c1d21',tipc:'#121316',body:'#1b1c20',head:'#1b1c20',tail:'#1b1c20',beak:'#0e0e10',flock:[1,2],alt:40,sp:78},
-  crow:{name:'American crows',span:36,flap:3.4,f:1,wing:'#1b1c20',tipc:'#101114',body:'#191a1e',head:'#191a1e',tail:'#191a1e',beak:'#0e0e10',flock:[2,5],alt:36,sp:84},
-  magpie:{name:'Black-billed magpie',span:27,flap:5,wing:'#1c3a4c',tipc:'#f2f2ee',body:'#15171b',head:'#111215',tail:'#1d4a52',beak:'#0e0e10',rump:'#f5f5f1',ltail:1,flock:[1,3],alt:22,sp:88},
+  crow:{name:'American crows',span:36,flap:3.4,f:1,wing:'#1b1c20',tipc:'#101114',body:'#191a1e',head:'#191a1e',tail:'#191a1e',beak:'#0e0e10',flock:[1,2],alt:36,sp:84},
+  magpie:{name:'Black-billed magpie',span:27,flap:5,wing:'#1c3a4c',tipc:'#f2f2ee',body:'#15171b',head:'#111215',tail:'#1d4a52',beak:'#0e0e10',rump:'#f5f5f1',ltail:1,flock:[1,2],alt:22,sp:88},
   kingfisher:{name:'Belted kingfisher',span:23,flap:7,wing:'#54768f',tipc:'#26323b',body:'#5b7d96',head:'#4c6d86',tail:'#4c6d86',beak:'#22252a',collar:1,long:1,low:1,alt:12,sp:150},
-  swallow:{name:'Swallows',span:19,flap:7,point:1,wing:'#26466b',tipc:'#17273c',body:'#2b4d74',head:'#2b4d74',tail:'#1d3552',beak:'#15181c',dart:1,flock:[3,6],alt:18,sp:140,not:['winter','fall']},
-  songbirds:{name:'Songbirds',quiet:1,span:14,flap:9,wing:'#7a6d5c',tipc:'#4d443a',body:'#8a7b67',head:'#6d604f',tail:'#5d5244',beak:'#33302b',flock:[4,8],bob:1,alt:16,sp:105}};
+  swallow:{name:'Swallows',span:19,flap:7,point:1,wing:'#26466b',tipc:'#17273c',body:'#2b4d74',head:'#2b4d74',tail:'#1d3552',beak:'#15181c',dart:1,flock:[1,3],alt:18,sp:140,not:['winter','fall']},
+  songbirds:{name:'Songbirds',quiet:1,span:14,flap:9,wing:'#7a6d5c',tipc:'#4d443a',body:'#8a7b67',head:'#6d604f',tail:'#5d5244',beak:'#33302b',flock:[2,4],bob:1,alt:16,sp:105}};
 var REGION={
   def:{land:['whitetail','whitetail','fox','raccoon','blackbear','turkey','heron'],swim:['mallard','goose','otter','beaver'],air:['redtail','eagle','crow','geese','heronfly','kingfisher','swallow','songbirds']},
   blueridge:{land:['whitetail','whitetail','blackbear','turkey','raccoon','fox'],swim:['mallard','otter'],air:['redtail','vulture','crow','raven','kingfisher','songbirds','songbirds']},
@@ -63,7 +64,10 @@ var REGION={
   vermont:{land:['whitetail','moose','blackbear','fox','turkey','raccoon','heron'],swim:['mallard','merganser','beaver','otter'],air:['redtail','heronfly','geese','crow','kingfisher','songbirds']},
   plateau:{land:['moose','moose','elk','muledeer','crane','fox','coyote'],swim:['swan','swan','goose','merganser','otter'],air:['osprey','eagle','swanfly','cranefly','pelican','swallow','geese']},
   sierra:{land:['muledeer','muledeer','blackbear','coyote','marmot'],swim:['mallard'],air:['goldeneagle','redtail','raven','swallow','songbirds']},
-  driftless:{land:['cow','cow','whitetail','turkey','fox','raccoon','crane'],swim:['mallard','goose'],air:['redtail','eagle','cranefly','vulture','geese','swallow','songbirds','crow']}};
+  driftless:{land:['cow','cow','whitetail','turkey','fox','raccoon','crane'],swim:['mallard','goose'],air:['redtail','eagle','cranefly','vulture','geese','swallow','songbirds','crow']},
+  whites:{land:['elk','elk','muledeer','turkey','blackbear','coyote','wolf'],swim:['mallard'],air:['redtail','goldeneagle','raven','vulture','swallow','songbirds']},
+  gila:{land:['elk','muledeer','turkey','blackbear','coyote','wolf'],swim:['mallard'],air:['redtail','goldeneagle','raven','vulture','swallow','songbirds']},
+  alpine:{land:['muledeer','elk','moose','marmot','bighorn','fox'],swim:['mallard'],air:['goldeneagle','redtail','raven','songbirds']}};
 var EAST={def:1,blueridge:1,ozark:1,northwoods:1,vermont:1,driftless:1};
 
 /* ---------- Drawing ---------- */
@@ -160,16 +164,16 @@ function flyer(g,A,b,flat){
 
 /* ---------- Comings and goings ---------- */
 function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
-  var bank=[],swim=[],air=[],small=[],env=null,T=0,next={},quietly=false;
+  var bank=[],swim=[],air=[],small=[],env=null,T=0,next=0;
   function around(A){return!A.not||A.not.indexOf(env.season)<0}
-  function reset(e){env=e;bank=[];swim=[];air=[];small=[];T=0;next={bank:rnd(5,12),air:rnd(2,6),swim:rnd(14,32)};
+  function reset(e){env=e;bank=[];swim=[];air=[];small=[];T=0;next=rnd(20,50);
     var w=env.season==='winter',i;
-    if(!w){for(i=0;i<(env.season==='fall'?3:6);i++)small.push({k:'butterfly',far:R()<.65,u:rnd(300,1100),off:rnd(16,60),t:R()*50,c:pick([['#f0c13a','#3a2a12'],['#e8782a','#1f1610'],['#f7f5ec','#6a6a60'],['#7aa6e0','#28405f']]),s:rnd(.8,1.15)});}
-    if(env.season==='summer')for(i=0;i<5;i++)small.push({k:'dragonfly',u:rnd(300,1100),q:R(),t:R()*20,hu:0,hv:0,c:pick(['#2f8fb5','#3aa06a','#b5452f'])});
-    for(i=0;i<3;i++)small.push({k:'swarm',u:rnd(330,1080),q:rnd(.2,.75),t:R()*30,d:Array.from({length:w?12:22},function(){return[R()*TAU,R()*TAU,rnd(6,24),rnd(.7,1.6)]})});
-    if(EAST[env.land]&&env.season==='summer')for(i=0;i<34;i++)small.push({k:'firefly',far:R()<.7,u:rnd(200,1200),off:rnd(6,90),t:R()*20,p:rnd(2.4,5)});
+    if(!w){for(i=0;i<(env.season==='fall'?1:3);i++)small.push({k:'butterfly',far:R()<.65,u:rnd(300,1100),off:rnd(16,60),t:R()*50,c:pick([['#f0c13a','#3a2a12'],['#e8782a','#1f1610'],['#f7f5ec','#6a6a60'],['#7aa6e0','#28405f']]),s:rnd(.8,1.15)});}
+    if(env.season==='summer')for(i=0;i<2;i++)small.push({k:'dragonfly',u:rnd(300,1100),q:R(),t:R()*20,hu:0,hv:0,c:pick(['#2f8fb5','#3aa06a','#b5452f'])});
+    for(i=0;i<1;i++)small.push({k:'swarm',u:rnd(330,1080),q:rnd(.2,.75),t:R()*30,d:Array.from({length:w?8:14},function(){return[R()*TAU,R()*TAU,rnd(6,24),rnd(.7,1.6)]})});
+    if(EAST[env.land]&&env.season==='summer')for(i=0;i<18;i++)small.push({k:'firefly',far:R()<.7,u:rnd(200,1200),off:rnd(6,90),t:R()*20,p:rnd(2.4,5)});
     env.snow=w&&R()<.5;if(env.snow)for(i=0;i<130;i++)small.push({k:'flake',u:R()*S.U,v:R()*S.V,z:rnd(.6,1.9),t:R()*9});
-    if(env.season==='fall'&&env.wooded)for(i=0;i<9;i++)small.push({k:'leaf',u:R()*S.U,v:R()*S.V,t:R()*20,wait:R()*20,c:pick(['#c4481f','#dd9a2c','#e8b84a','#a8431c'])})}
+    if(env.season==='fall'&&env.wooded)for(i=0;i<6;i++)small.push({k:'leaf',u:R()*S.U,v:R()*S.V,t:R()*20,wait:R()*20,c:pick(['#c4481f','#dd9a2c','#e8b84a','#a8431c'])})}
   function region(){return REGION[env.land]||REGION.def}
   function light(o,h){var c=Math.cos(-h),s=Math.sin(-h);o.lx=-.62*c+.72*s;o.ly=-.62*s-.72*c} // sun direction in the animal's own frame
   // somewhere open to drink, away from downed logs
@@ -186,10 +190,9 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
   function see(o,A){if(o.told||!cb.seen||A.quiet)return;o.told=1;cb.seen(A.see||o.id,A.name,o.u,o.v)}
 
   function step(dt,t){if(!env)return;T+=dt;env.t=t;var i,o,A,far=env.river.far,near=env.river.near,F={u:0,v:0};
-    next.bank-=dt;next.air-=dt;next.swim-=dt;
-    if(next.bank<0){next.bank=rnd(24,48);if(!bank.length)choose(region().land,addBank)}
-    if(next.air<0){next.air=rnd(9,22);if(air.length<14)choose(region().air,addAir)}
-    if(next.swim<0){next.swim=rnd(34,70);if(!swim.length&&env.width>150)choose(region().swim,addSwim)}
+    // One visitor (or small group) at a time, then a quiet stretch with nobody around
+    if(!bank.length&&!air.length&&!swim.length){next-=dt;if(next<0){next=rnd(58,110);var q=R();
+      if(q<.48)choose(region().air,addAir);else if(q<.64&&env.width>150)choose(region().swim,addSwim);else choose(region().land,addBank)}}
     for(i=bank.length;i--;){o=bank[i];A=o.A;o.t+=dt;var to=null;
       if(o.phase==='in'){to=o.stop;if((o.stop-o.u)*o.dir<2)o.phase='down'}
       else if(o.phase==='down'){o.stay-=dt;o.ddl=Math.min(1,o.ddl+dt*1.1);if(o.stay<0)o.phase='up'}
