@@ -111,7 +111,7 @@ function paint(id,natural,K){
 // Trim the empty edges so every pattern fills its frame, big or small
 function framed(id,natural,w,h){var K=3,c=paint(id,natural,K),W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,x,y,a=W,b=H,e=0,f=0;
   for(y=0;y<H;y+=2)for(x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
-  a-=3;b-=3;e+=5;f+=5;var k=Math.min((w-8)/(e-a),(h-8)/(f-b),w/320/K*1.42),o=document.createElement('canvas'),g=o.getContext('2d');o.width=w;o.height=h;g.imageSmoothingQuality='high';g.drawImage(c,a,b,e-a,f-b,(w-(e-a)*k)/2,(h-(f-b)*k)/2,(e-a)*k,(f-b)*k);c.width=c.height=0;return o}
+  a-=3;b-=3;e+=5;f+=5;var k=Math.min((w-8)/(e-a),(h-8)/(f-b),w/320/K*1.42),o=document.createElement('canvas'),g=o.getContext('2d');o.width=w;o.height=h;g.imageSmoothingQuality='high';g.drawImage(c,a,b,e-a,f-b,(w-(e-a)*k)/2,natural?(h-(f-b)*k)/2:h-(f-b)*k-2,(e-a)*k,(f-b)*k);c.width=c.height=0;return o}
 
 /* As an <img>. Painted once at twice its size and kept. */
 var cache={};

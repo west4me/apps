@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -29,6 +29,7 @@
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><path d="M3 17.5h18M6.5 21h11M7 17.5a5 5 0 0 1 10 0M12 5v3.5M5.200 9.200l2 2M18.800 9.200l-2 2"/></symbol>
 <symbol id="i-glass" viewBox="0 0 24 24"><path d="M2.5 9h19M3 9c0 5 1.5 7.5 4.5 7.5S11 14 11 10.5a1 1 0 0 1 2 0c0 3.5.5 6 3.5 6S21 14 21 9"/></symbol>
+<symbol id="i-buzz" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="1.5"/><path d="M4.5 8.5v7M19.5 8.5v7M1.8 10.5v3M22.2 10.5v3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.700 4.700L19 7.5"/></symbol>
 <symbol id="i-rings" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="2.5" ry="1.700"/><ellipse cx="12" cy="12" rx="6" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="6.800"/></symbol>
 <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 14h12c6 0 6 7 1 7-2 0-3-1-3.5-2.5M6 14C4 8 7 3.5 11 3.5c1.5 4.5-.5 8.5-2.5 10.5M15 14l6-3"/></symbol>
@@ -41,6 +42,7 @@
 <canvas id="cv" tabindex="0" role="application" aria-label="River seen from above. Arrow keys aim, Space casts and sets the hook, Z and X mend upstream and downstream."></canvas>
 <p id="live" class="sr" aria-live="polite"></p>
 
+<label id="tick" hidden aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label><label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 <div id="hud" hidden>
   <div class="read"><b id="clock">9:00</b><span id="tally">No fish yet</span><i id="day" aria-hidden="true"></i></div>
   <div class="hbtns">
@@ -75,8 +77,8 @@
   <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="boxBody"></div></dialog>
-<dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><h2 id="tMenu">Paused</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="db"><p id="mAt"></p><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mSound"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
+<dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><div><h2 id="tMenu">Paused</h2><p id="mAt"></p></div><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mSound"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mBuzz" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
   <div class="acts"><button type="button" class="pri" data-close autofocus>Keep fishing</button><button type="button" id="mEnd">Call it a day</button></div></div></dialog>
 <dialog id="dRiver" aria-labelledby="tRiver"><div class="dh"><h2 id="tRiver">Choose a river</h2>
   <fieldset id="seas" class="seg"><legend class="sr">Season</legend><label><input type="radio" name="sea" value="winter"><span>Winter</span></label><label><input type="radio" name="sea" value="spring"><span>Spring</span></label><label><input type="radio" name="sea" value="summer"><span>Summer</span></label><label><input type="radio" name="sea" value="fall"><span>Fall</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -99,11 +101,11 @@
 <dialog id="dEnd" aria-labelledby="eTitle"><div class="db"><h2 id="eTitle"></h2><p id="eSub"></p><div id="eList" class="cats"></div><div class="acts"><button type="button" class="pri" id="eHome" autofocus>Done</button><button type="button" id="eCopy">Copy result</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></div></dialog>
 
 <script src="sim.js?v=7"></script>
-<script src="art.js?v=3"></script>
+<script src="art.js?v=4"></script>
 <script src="fishart.js?v=2"></script>
 <script src="scene.js?v=3"></script>
 <script src="wildlife.js?v=2"></script>
 <script src="audio.js?v=2"></script>
-<script src="game.js?v=19"></script>
+<script src="game.js?v=20"></script>
 </body>
 </html>
