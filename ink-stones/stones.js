@@ -1,164 +1,211 @@
-/* Ink & Stone: seeded, original pen-and-ink drawings. No network or assets. */
+/* Ink & Stone — original generative pen studies, v2.
+   Silhouettes and shadow fields are independent of ink density and colour.
+   A ballpoint-like mark engine uses directional shading rather than filled polygons. */
 (function(root){
 'use strict';
-const W=1200,H=900,INK='#24231f',PAPER='#fffefa';
+const W=1200,H=900,PAPER='#fffefa',TAU=Math.PI*2;
+const INKS={black:'#292725',blue:'#233f89',wine:'#83465e'};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t;
 function rng(seed){let t=seed>>>0;return ()=>{t+=0x6D2B79F5;let n=t;n=Math.imul(n^n>>>15,n|1);n^=n+Math.imul(n^n>>>7,n|61);return ((n^n>>>14)>>>0)/4294967296;};}
-const mix=(a,b,t)=>a+(b-a)*t;
-const pt=(a,b,t)=>[mix(a[0],b[0],t),mix(a[1],b[1],t)];
 const range=(r,a,b)=>mix(a,b,r());
-const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-function path(c,p){c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);c.closePath();}
-function stroke(c,a,b,r,width,bend=1){if(dist(a,b)<1.2)return;c.lineWidth=width;c.beginPath();c.moveTo(...a);c.quadraticCurveTo((a[0]+b[0])/2+range(r,-bend,bend),(a[1]+b[1])/2+range(r,-bend,bend),...b);c.stroke();}
-function pointIn(p,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;}
-function hatch(c,poly,r,{angle=45,gap=9,width=1.1,coverage=.8,offset=0,grain=1.5,fade=0}){
- const a=angle*Math.PI/180,u=[Math.cos(a),Math.sin(a)],v=[-u[1],u[0]],dot=(p,d)=>p[0]*d[0]+p[1]*d[1],
- vs=poly.map(p=>dot(p,v)),lo=Math.min(...vs),hi=Math.max(...vs);
- c.save();path(c,poly);c.clip();
- for(let k=lo+range(r,0,gap);k<hi;k+=range(r,gap*.76,gap*1.23)){
-   let k2=k+range(r,-gap*.12,gap*.12),xs=[];
-   for(let i=0;i<poly.length;i++){
-    const p=poly[i],q=poly[(i+1)%poly.length],vp=dot(p,v),vq=dot(q,v);
-    if((vp<=k2&&vq>k2)||(vq<=k2&&vp>k2)){const f=(k2-vp)/(vq-vp);xs.push(dot(pt(p,q,f),u));}
-   }
-   xs.sort((a,b)=>a-b);
-   for(let i=0;i+1<xs.length;i+=2){
-    const span=xs[i+1]-xs[i];if(span<4)continue;
-    let cov=Math.max(.12,Math.min(1,coverage+range(r,-.18,.18)-fade*(1-(k2-lo)/(hi-lo))));
-    if(r()<.035)continue;
-    let start=Math.max(0,Math.min(1-cov,(1-cov)*range(r,.1,.92)+offset)),end=start+cov;
-    let x1=xs[i]+Math.max(1.2,span*start),x2=xs[i+1]-Math.max(1.2,span*(1-end));
-    if(x2-x1<3)continue;
-    const p=[x1*u[0]+k2*v[0],x1*u[1]+k2*v[1]],q=[x2*u[0]+k2*v[0],x2*u[1]+k2*v[1]];
-    stroke(c,p,q,r,width*range(r,.7,1.38),grain);
-   }
+function hash(x,y,s){let n=Math.imul(x+931,73856093)^Math.imul(y+147,19349663)^s;n=Math.imul(n^(n>>>16),0x45d9f3b);n=Math.imul(n^(n>>>16),0x45d9f3b);return ((n^(n>>>16))>>>0)/4294967295;}
+function noise(x,y,s){let i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);return mix(mix(hash(i,j,s),hash(i+1,j,s),u),mix(hash(i,j+1,s),hash(i+1,j+1,s),u),v)*2-1;}
+const shapes=[
+ {name:'Rounded boulder',aspect:[1.12,1.46],power:[2.05,2.7],rough:.08},
+ {name:'River stone',aspect:[1.48,2.07],power:[2,2.5],rough:.055},
+ {name:'Fractured granite',aspect:[.99,1.36],power:[2.7,4.4],rough:.13,fracture:true},
+ {name:'Weathered slab',aspect:[1.8,2.55],power:[2.7,4.4],rough:.11,fracture:true},
+ {name:'Standing stone',aspect:[.72,.97],power:[2.2,3.2],rough:.12,fracture:true}
+];
+function makeRock(r,cx,base,w,type,flip){
+ const shape=shapes[type===undefined?Math.floor(r()*shapes.length):type];
+ const h=w/range(r,...shape.aspect),seed=Math.floor(r()*4294967295),rx=w/2,ry=h/2;
+ const roll=range(r,-.16,.16),power=range(r,...shape.power),phase=range(r,0,TAU),phase2=range(r,0,TAU),N=shape.fracture?26:64,radii=[];
+ for(let k=0;k<N;k++){
+  const t=k/N*TAU,rot=t+roll;
+  const baseR=Math.pow(Math.pow(Math.abs(Math.cos(rot)),power)+Math.pow(Math.abs(Math.sin(rot)),power),-1/power);
+  const lobe=.09*Math.sin(3*t+phase)+.055*Math.cos(2*t+phase2)+shape.rough*.50*Math.sin(5*t-phase2);
+  const small=shape.rough*((shape.fracture?.18:.30)*Math.sin(t*(shape.fracture?7:11)+phase)+.17*Math.sin(t*(shape.fracture?11:19)+phase2)+range(r,-.12,.12));
+  radii.push(baseR*(1+lobe+small));
  }
- c.restore();
-}
-// Each template is an irregular silhouette and a connected set of planes.
-const templates=[
- {name:'Granite boulder',aspect:1.36,p:[[0,.75],[.06,.49],[.20,.20],[.39,.08],[.62,.03],[.83,.17],[.96,.42],[1,.73],[.86,.94],[.59,1],[.29,.98],[.08,.91],[.26,.46],[.56,.30],[.79,.48],[.43,.72],[.73,.74]]},
- {name:'River stone',rounded:true,aspect:1.65,p:[[0,.64],[.065,.37],[.20,.16],[.39,.05],[.60,.03],[.82,.13],[.96,.35],[1,.61],[.89,.86],[.62,.98],[.30,.99],[.09,.87],[.23,.46],[.52,.36],[.80,.49],[.42,.78],[.75,.77]]},
- {name:'Fractured rock',aspect:1.15,p:[[0,.82],[.08,.41],[.19,.13],[.36,.04],[.55,.09],[.79,.02],[.91,.29],[1,.69],[.86,.95],[.59,1],[.29,.94],[.07,.98],[.24,.44],[.50,.29],[.81,.43],[.37,.68],[.71,.72]]},
- {name:'Weathered slab',slab:true,aspect:2.15,p:[[0,.76],[.07,.43],[.20,.17],[.37,.10],[.64,.04],[.85,.16],[.96,.35],[1,.60],[.88,.88],[.60,.96],[.30,1],[.06,.91],[.24,.46],[.55,.34],[.80,.43],[.41,.74],[.72,.67]]},
- {name:'Standing stone',aspect:.91,p:[[0,.82],[.035,.52],[.19,.24],[.29,.04],[.55,.01],[.75,.14],[.88,.33],[1,.72],[.84,.96],[.57,1],[.30,.98],[.08,.92],[.27,.42],[.51,.25],[.76,.44],[.40,.71],[.70,.75]]}
-];
-const faces=[
- {i:[0,1,2,3,12],tone:.07,a:67},
- {i:[3,4,5,13,12],tone:.06,a:25},
- {i:[5,6,14,13],tone:.29,a:58},
- {i:[6,7,8,16,14],tone:.86,a:63},
- {i:[8,9,16],tone:1,a:38},
- {i:[9,10,15,16],tone:.72,a:23},
- {i:[10,11,0,12,15],tone:.30,a:43},
- {i:[12,13,15],tone:.17,a:40},
- {i:[13,14,16,15],tone:.53,a:55}
-];
-const roundedFaces=[
- {i:[0,1,2,3,4,5,13,12],tone:.08,a:45},
- {i:[5,6,14,13],tone:.29,a:66},
- {i:[6,7,8,16,14],tone:.78,a:72},
- {i:[8,9,10,15,16],tone:.92,a:28},
- {i:[10,11,0,12,15],tone:.34,a:35},
- {i:[12,13,14,16,15],tone:.48,a:52}
-];
-const slabFaces=[
- {i:[0,1,2,3,4,5,13,12],tone:.06,a:29},
- {i:[5,6,14,13],tone:.34,a:58},
- {i:[6,7,8,16,14],tone:.82,a:66},
- {i:[13,14,16,15,12],tone:.36,a:13},
- {i:[8,9,10,15,16],tone:.9,a:26},
- {i:[10,11,0,12,15],tone:.41,a:17}
-];
-function shapePath(c,p,round){
- if(!round){path(c,p);return;}
- c.beginPath();c.moveTo(...pt(p[p.length-1],p[0],.8));
- for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length];c.quadraticCurveTo(...a,...pt(a,b,.22));c.lineTo(...pt(a,b,.8));}c.closePath();
-}
-function shadow(c,x,y,w,h,r,detail,flip){
- let sign=flip?-1:1,poly=[];
- for(let i=0;i<22;i++){let a=i/22*Math.PI*2,m=range(r,.9,1.08);poly.push([x+sign*w*.13+Math.cos(a)*w*.49*m,y+Math.sin(a)*h*.043*m]);}
- hatch(c,poly,r,{angle:flip?153:27,gap:detail?4.6:7,width:1.05,coverage:.83,grain:1});
- hatch(c,poly,r,{angle:flip?32:148,gap:detail?5.5:10,width:.9,coverage:.61,grain:.8});
-}
-function drawRock(c,rock,r,detail,outline){
- const {x,y,w,h,template,flip}=rock;
- const points=template.p.map(([a,b],i)=>{
-  let j=i<12?.022:.035;return [x+(flip?1-a:a)*w+range(r,-j,j)*w+rock.shear*(1-b)*w,y+(b-1)*h+range(r,-j,j)*h];
- });
- const outer=points.slice(0,12),planes=template.rounded?roundedFaces:template.slab?slabFaces:faces; const edgeR=rng(Math.floor(r()*4294967296));
- c.save();c.fillStyle=PAPER;c.strokeStyle=INK;
- shapePath(c,outer,template.rounded);c.fill();
- c.save();shapePath(c,outer,template.rounded);c.clip();
- const tones=planes.map(f=>Math.max(0,Math.min(1,f.tone+range(r,-.075,.075))));
- const aof=a=>flip?180-a:a;
- if(!outline){
-  planes.forEach((face,j)=>{
-   const poly=face.i.map(i=>points[i]),t=tones[j],a=aof(face.a+range(r,-8,8));
-   // Leave the lit planes mostly unmarked. Shadows are built with actual ink lines.
-   if(t>.1){
-    const spacing=(detail?4.5:8.4)+(1-t)*(detail?8.5:13.2);
-    hatch(c,poly,r,{angle:a,gap:spacing,width:detail?1.3:1.75,coverage:.29+t*.64,grain:2.5,fade:.11});
-   }
-   if(t>.45){
-    hatch(c,poly,r,{angle:aof(face.a-77+range(r,-7,7)),gap:(detail?5.9:10)+(1-t)*10,width:detail?1.18:1.55,coverage:.37+t*.49,grain:1.7,fade:.12});
-   }
-   if(t>.82&&detail){hatch(c,poly,r,{angle:aof(face.a+39),gap:10,width:.85,coverage:.59,grain:1.0});}
-   // Fine, broken surface fissures; intentionally off the regular plane seams.
-   if(detail&&t<.65&&r()<.76){
-    let center=poly.reduce((p,q)=>[p[0]+q[0]/poly.length,p[1]+q[1]/poly.length],[0,0]);
-    c.save();path(c,poly);c.clip();
-    for(let n=0;n<1+Math.floor(r()*3);n++){
-     let p=pt(center,poly[Math.floor(r()*poly.length)],range(r,.19,.65)),ang=range(r,-1.2,1),len=range(r,9,Math.min(w,h)*.09);
-     c.lineWidth=range(r,.8,1.5);c.beginPath();c.moveTo(...p);let q=[p[0]+Math.cos(ang)*len*.6,p[1]+Math.sin(ang)*len*.6];c.lineTo(...q);c.lineTo(q[0]+len*.43,q[1]+range(r,-7,7));c.stroke();
-    }
-    c.restore();
-   }
-  });
- }
- // Broken plane edges, with varying weight and a few chipped angles.
- const seen=new Set();
- planes.forEach(f=>{for(let i=0;i<f.i.length;i++){
-  let a=f.i[i],b=f.i[(i+1)%f.i.length],key=[a,b].sort((a,b)=>a-b).join(',');
-  if(seen.has(key)||a<12&&b<12)continue;seen.add(key);
-  let p=points[a],q=points[b],n=range(edgeR,.80,1),start=range(edgeR,0,.12);
-  if(template.rounded&&!outline&&edgeR()<.6)continue;
-  if(!outline&&edgeR()<.55)n*=range(edgeR,.51,.88);
-  stroke(c,pt(p,q,start),pt(p,q,n),edgeR,outline?1.6:range(edgeR,1.2,2.0),3.5);
- }});
- c.restore();
- // Ink the silhouette in sections, slightly rough and heavier along the foot.
- if(template.rounded){shapePath(c,outer,true);c.lineWidth=2.9;c.stroke();}
- else for(let i=0;i<outer.length;i++){
-   let a=outer[i],b=outer[(i+1)%outer.length],bottom=i>=7,shade=bottom||i===6||i===5;
-   const weight=outline?2.6:range(edgeR,shade?3.0:2.1,shade?4.6:3.1);
-   const mid=pt(a,b,.48);mid[0]+=range(edgeR,-5,5);mid[1]+=range(edgeR,-4,4);
-   stroke(c,a,mid,edgeR,weight,2.2);stroke(c,mid,b,edgeR,weight*range(edgeR,.83,1.08),2.2);
- }
- c.restore();
+ const radius=t=>{const x=((t%TAU+TAU)%TAU)/TAU*N,k=Math.floor(x);return mix(radii[k%N],radii[(k+1)%N],x-k);};
+ const points=radii.map((rho,k)=>{const t=k/N*TAU;return [cx+rx*Math.cos(t)*rho,ry*Math.sin(t)*rho];});
+ const bottom=Math.max(...points.map(p=>p[1])),cy=base-bottom;
+ points.forEach(p=>p[1]+=cy);
+ const bounds=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
+ return {shape,seed,cx,cy,base,w,h,rx,ry,points,bounds,radius,flip,phase,phase2};
 }
 function scene(seed,subject){
- let r=rng(seed),pick=subject==='mix'?['single','single','pair','cluster'][Math.floor(r()*4)]:subject;
- let n=pick==='pair'?2:pick==='cluster'?3:1,flip=r()<.5,rocks=[];
- const make=(x,y,w,ti)=>{const template=templates[ti===undefined?Math.floor(r()*templates.length):ti],h=w/template.aspect*range(r,.89,1.08);return{x,y,w,h,template,flip,shear:range(r,-.07,.07)};};
- if(n===1){let ti=Math.floor(r()*templates.length),t=templates[ti],w=Math.min(range(r,560,780),470*t.aspect);rocks.push(make(600-w/2,range(r,640,680),w,ti));}
- else if(n===2){let w=range(r,485,570),main=make(210,650,w),small=make(210+w*.69,690,range(r,260,360));rocks.push(main,small);}
- else {let a=make(470,590,range(r,365,445)),b=make(180,670,range(r,400,480)),d=make(630,710,range(r,270,370));rocks.push(a,b,d);}
- const top=Math.min(...rocks.map(o=>o.y-o.h)),bottom=Math.max(...rocks.map(o=>o.y));const dy=H*.53-(top+bottom)/2;rocks.forEach(o=>o.y+=dy);
- if(flip)rocks.forEach(o=>{o.x=W-o.x-o.w;});
+ const r=rng(seed),allowed=['single','pair','cluster','pile','mix'];
+ subject=allowed.includes(subject)?subject:'single';
+ const pick=subject==='mix'?['single','single','pair','cluster','pile'][Math.floor(r()*5)]:subject;
+ const flip=r()<.5,rocks=[];
+ const add=(cx,base,w,t)=>rocks.push(makeRock(r,flip?W-cx:cx,base,w,t,flip));
+ if(pick==='single'){
+  const type=Math.floor(r()*shapes.length),minAspect=shapes[type].aspect[0],w=Math.min(range(r,620,755),530*minAspect);
+  add(600,680,w,type);
+ }else if(pick==='pair'){
+  add(470,650,range(r,475,550),Math.floor(r()*5));
+  add(755,705,range(r,280,375),r()<.6?1:0);
+ }else if(pick==='cluster'){
+  add(640,610,range(r,390,465),r()<.5?2:0);
+  add(400,690,range(r,410,505),Math.floor(r()*3));
+  add(780,700,range(r,250,350),r()<.6?1:2);
+ }else{
+  // A loose, asymmetrical group, seen at eye level. Back stones first.
+  const lean=range(r,-65,65);
+  add(590+lean,435,range(r,315,390),r()<.6?0:2);
+  add(760+lean*.65,505,range(r,245,295),0);
+  add(415,575,range(r,315,365),2);
+  add(650,625,range(r,315,395),0);
+  add(850,662,range(r,230,290),1);
+  add(365,708,range(r,270,345),0);
+  add(614,735,range(r,300,350),r()<.7?0:2);
+  add(824,736,range(r,200,260),1);
+  add(190,736,range(r,90,140),1);
+  if(r()<.65)add(470,760,range(r,65,110),1);
+ }
+ // Fit the composition without distortion, with generous margins; retain shape fields.
+ const minX=Math.min(...rocks.map(o=>o.bounds[0])),maxX=Math.max(...rocks.map(o=>o.bounds[2]));
+ const minY=Math.min(...rocks.map(o=>o.bounds[1])),maxY=Math.max(...rocks.map(o=>o.bounds[3]));
+ const scale=Math.min(1,1000/(maxX-minX),660/(maxY-minY));
+ const dx=W/2-(maxX+minX)/2*scale,dy=H*.52-(maxY+minY)/2*scale;
+ for(const o of rocks){o.cx=o.cx*scale+dx;o.cy=o.cy*scale+dy;o.base=o.base*scale+dy;o.w*=scale;o.h*=scale;o.rx*=scale;o.ry*=scale;o.points=o.points.map(([x,y])=>[x*scale+dx,y*scale+dy]);o.bounds=o.bounds.map((n,i)=>n*scale+(i%2?dy:dx));}
  return {rocks,pick,flip};
 }
-function render(c,seed,options={}){
- const detail=options.detail==='detailed',outline=!!options.outline;
- const s=scene(seed,options.subject||'mix'),r=rng((seed^0x8a51cc7)>>>0);
- c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.fillStyle=PAPER;c.fillRect(0,0,W,H);
- c.lineCap='round';c.lineJoin='round';c.strokeStyle=INK;
- if(!outline)for(const rock of s.rocks)shadow(c,rock.x+rock.w*.52,rock.y-2,rock.w,rock.h,r,detail,s.flip);
- // Separate random streams keep the outline and the ink study geometrically identical.
- for(let i=0;i<s.rocks.length;i++)drawRock(c,s.rocks[i],rng((seed+Math.imul(i+1,0x9e3779b1))>>>0),detail,outline);
- c.restore();
- return {title:s.rocks.length===1?s.rocks[0].template.name:s.rocks.length===2?'Two stones':'Boulder group',light:s.flip?'Upper right':'Upper left',count:s.rocks.length};
+function path(c,points){c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();}
+function mark(c,x,y,x2,y2,r,width,wiggle=.6){
+ const d=Math.hypot(x2-x,y2-y);if(d<.9)return;
+ c.lineWidth=width*range(r,.77,1.22);c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((x+x2)/2+range(r,-wiggle,wiggle),(y+y2)/2+range(r,-wiggle,wiggle),x2,y2);c.stroke();
 }
-const api={render,scene,rng,W,H};
-if(typeof module!=='undefined'&&module.exports)module.exports=api;
-else root.InkStones=api;
+// Evaluate the varying surface normal and irregular transition from light into shadow.
+function shade(rock,x,y){
+ const u=(x-rock.cx)/rock.rx,v=(y-rock.cy)/rock.ry,t=Math.atan2(v,u),raw=Math.hypot(u,v);
+ const rho=raw/rock.radius(t);if(rho>1.015)return -1;
+ const s=rock.seed,coarse=noise(u*2.9+2,v*3+1,s),fine=noise(u*7.2,v*7.2,s^4527),grain=noise(u*22,v*22,s^1931);
+ const rr=clamp(rho,0,1),normalR=Math.pow(rr,1.13),nx=Math.cos(t)*normalR,ny=Math.sin(t)*normalR,nz=Math.sqrt(Math.max(0,1-normalR*normalR));
+ const lx=rock.flip?.57:-.57,ly=-.65,lz=.54;
+ const light=nx*lx+ny*ly+nz*lz;
+ let tone=.64-.82*light+.075*v+.13*coarse+.057*fine+.021*grain;
+ if(rock.shape.fracture){
+   const ridge=v-.36*u-.15*noise(u*3,v*2,s^0xfa234);
+   // An offset face, like a chip in the surface, without drawing a polygon around it.
+   tone+=ridge>0?.065:-.045;
+   tone+=.055*Math.sign(noise(u*2+7,v*4,s^77));
+ }
+ const leeward=clamp(.52+.42*(v+(rock.flip?-u:u)*.55));
+ tone+=Math.pow(rr,8)*.12*leeward;
+ if(v>.62)tone+=clamp((v-.62)*.55+rr*.055);
+ return clamp(tone);
+}
+function field(rock,neighbors){
+ const [x,y,x2,y2]=rock.bounds,step=2.7,left=x-3,top=y-3,nx=Math.ceil((x2-left+3)/step)+1,ny=Math.ceil((y2-top+3)/step)+1,data=new Float32Array(nx*ny);
+ const near=neighbors.filter(o=>o.bounds[0]<x2+30&&o.bounds[2]>x-30&&o.bounds[1]<y2+30&&o.bounds[3]>y-30);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const px=left+i*step,py=top+j*step;let a=shade(rock,px,py);
+  if(a>=0&&near.length)for(const other of near){
+   if(px<other.bounds[0]-25||px>other.bounds[2]+25||py<other.bounds[1]-25||py>other.bounds[3]+25)continue;
+   const u=(px-other.cx)/other.rx,v=(py-other.cy)/other.ry,rr=Math.hypot(u,v)/other.radius(Math.atan2(v,u));
+   const d=(rr-1)*Math.min(other.rx,other.ry);
+   // The narrow crevice between overlapping stones catches less light.
+   if(d>=-4&&d<25)a=clamp(a+.40*(1-clamp(d/25))*(.73+.27*noise(px*.06,py*.06,rock.seed)));
+  }
+  data[j*nx+i]=a;
+ }
+ return (a,b)=>{
+  const i=Math.round((a-left)/step),j=Math.round((b-top)/step);
+  if(i<0||j<0||i>=nx||j>=ny)return -1;
+  return data[j*nx+i];
+ };
+}
+// Sweep hand-spaced, nearly parallel strokes through irregular tonal patches.
+function hatch(c,bounds,tone,r,style){
+ const [x,y,x2,y2]=bounds,angle=style.angle*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle),vx=-dy,vy=dx,verts=[[x,y],[x2,y],[x2,y2],[x,y2]];
+ const u=verts.map(p=>p[0]*dx+p[1]*dy),v=verts.map(p=>p[0]*vx+p[1]*vy);
+ const ulo=Math.min(...u),uhi=Math.max(...u),vlo=Math.min(...v),vhi=Math.max(...v);
+ for(let k=vlo+range(r,0,style.gap);k<=vhi;k+=style.gap*range(r,.76,1.24)){
+  const k2=k+range(r,-.4,.4),threshold=style.threshold+range(r,-.03,.03),inc=2.7;
+  let start=null;
+  for(let h=ulo;h<=uhi+inc;h+=inc){
+   const px=h*dx+k2*vx,py=h*dy+k2*vy;
+   const ok=h<=uhi&&tone(px,py)>=threshold;
+   if(ok){if(start===null)start=h;}
+   else if(start!==null){
+    let end=h-inc,len=end-start;
+    if(len>=style.min&&r()>(len<12?.27:.035)){
+     const pad=range(r,0,Math.min(5,len*.24)),p=start+pad,q=end-range(r,0,Math.min(5,len*.22));
+     if(q>p)mark(c,p*dx+k2*vx,p*dy+k2*vy,q*dx+k2*vx,q*dy+k2*vy,r,style.width,range(r,.25,1.8));
+    }
+    start=null;
+   }
+  }
+ }
+}
+function ground(c,rock,r,detail){
+ const cx=rock.cx+(rock.flip?-1:1)*rock.w*.16,cy=rock.base-3,rx=rock.w*.47,ry=Math.max(12,rock.h*.054);
+ const bounds=[cx-rx,cy-ry,cx+rx,cy+ry],tone=(x,y)=>{const a=(x-cx)/rx,b=(y-cy)/ry;return 1-a*a-b*b+.10*noise(a*10,b*5,rock.seed);};
+ hatch(c,bounds,tone,r,{angle:-42,gap:detail?3.6:5.5,width:1.55,threshold:.12,min:3});
+ hatch(c,bounds,tone,r,{angle:40,gap:detail?4.8:6.2,width:1.4,threshold:.44,min:3});
+}
+function texture(c,rock,r,getTone,detail){
+ // Tiny discontinuous marks, sparingly placed on illuminated surfaces.
+ const [x,y,x2,y2]=rock.bounds,area=(x2-x)*(y2-y),count=Math.max(5,Math.floor(area/(detail?2900:5800)));
+ for(let i=0;i<count;i++){
+  const px=range(r,x,x2),py=range(r,y,y2),t=getTone(px,py);
+  if(t<0||t>.39)continue;
+  const ang=range(r,-1.5,.5),n=detail?Math.floor(range(r,3,10)):Math.floor(range(r,2,7));let a=px,b=py;
+  for(let j=0;j<n;j++){
+   const length=range(r,1.0,5.5),angle=ang+range(r,-.55,.55);
+   if(getTone(a,b)>=0&&getTone(a,b)<.5)mark(c,a,b,a+Math.cos(angle)*length,b+Math.sin(angle)*length,r,range(r,1.0,1.6),.9);
+   a+=Math.cos(ang)*range(r,5,11);b+=Math.sin(ang)*range(r,5,10);
+  }
+ }
+ // Irregular lines that describe chips and tiny weathered cracks rather than outlines of facets.
+ const fissures=rock.shape.fracture?(detail?4:2):(detail?2:1);
+ for(let i=0;i<fissures;i++){
+  const px=range(r,x+(x2-x)*.18,x2-(x2-x)*.18),py=range(r,y+(y2-y)*.13,y2-(y2-y)*.2),t=getTone(px,py);
+  if(t<0||t>.65)continue;
+  const direction=range(r,-1.6,.6),length=rock.w*range(r,.03,.10);
+  let a=px,b=py;
+  for(let j=0;j<4;j++){
+   let angle=direction+range(r,-.8,.8),d=length*range(r,.18,.33),p=a+Math.cos(angle)*d,q=b+Math.sin(angle)*d;
+   if(r()>.25&&getTone(p,q)>=0)mark(c,a,b,p,q,r,range(r,1,1.6),1);
+   a=p;b=q;
+  }
+ }
+}
+function drawRock(c,rock,detail,outline,color,neighbors){
+ const r=rng(rock.seed^0x7127a45c),edge=rng(rock.seed^0xfe13932a),points=rock.points;
+ c.save();c.fillStyle=PAPER;c.strokeStyle=color;path(c,points);c.fill();c.save();c.clip();
+ if(!outline){
+  const getTone=field(rock,neighbors),b=rock.bounds,angle=-48+range(r,-4,4);
+  // Deliberately preserve the large paper highlights; dark values build in overlapping layers.
+  hatch(c,b,getTone,r,{angle,gap:detail?3.8:5.35,width:detail?1.65:1.95,threshold:.385,min:5});
+  hatch(c,b,getTone,r,{angle:angle+82,gap:detail?5:7,width:detail?1.5:1.8,threshold:.71,min:5});
+  hatch(c,b,getTone,r,{angle:angle+34,gap:detail?4.4:6.9,width:detail?1.25:1.65,threshold:.91,min:4});
+  // Shorter, sparse hatches along the broken edge of the midtone.
+  hatch(c,b,(x,y)=>{const a=getTone(x,y);return a>=.33&&a<.385&&noise(x*.045,y*.045,rock.seed^98)>.05?a:-1;},r,{angle,gap:detail?7:9,width:1.2,threshold:.32,min:3});
+  texture(c,rock,r,getTone,detail);
+ }
+ c.restore();
+ // A natural, imperfect silhouette with heaviness toward the underside.
+ for(let i=0;i<points.length;i++){
+  const a=points[i],b=points[(i+1)%points.length],u=(a[0]-rock.cx)/rock.rx,v=(a[1]-rock.cy)/rock.ry;
+  const away=(rock.flip?-u:u),dark=clamp(.42+v*.38+away*.29),width=outline?2.6:mix(2.3,4.2,dark);
+  if(!outline&&dark<.23&&edge()<.035)continue;
+  mark(c,...a,...b,edge,width,1.35);
+  if(!outline&&dark>.82&&edge()<.42)mark(c,a[0]+range(edge,-1.5,1.5),a[1]-1,b[0]+range(edge,-1.5,1.5),b[1]-1,edge,1.5,1);
+ }
+ c.restore();
+}
+function render(c,seed,options={}){
+ const detail=options.detail==='detailed',outline=!!options.outline,color=INKS[options.color]||INKS.black;
+ const s=scene(seed,options.subject||'single'),r=rng((seed^0x8a51cc7)>>>0);
+ c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.fillStyle=PAPER;c.fillRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;
+ const floor=Math.max(...s.rocks.map(o=>o.base));
+ if(!outline)for(const rock of s.rocks)if(rock.base>floor-115)ground(c,rock,r,detail);
+ for(let i=0;i<s.rocks.length;i++)drawRock(c,s.rocks[i],detail,outline,color,s.rocks.slice(i+1));
+ c.restore();return {title:s.pick==='single'?s.rocks[0].shape.name:s.pick==='pair'?'Two stones':s.pick==='pile'?'Boulder pile':'Boulder group',light:s.flip?'Upper right':'Upper left',count:s.rocks.length};
+}
+const api={render,scene,rng,W,H};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.InkStones=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
