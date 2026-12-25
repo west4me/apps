@@ -14,12 +14,14 @@ function noiseMaker(seed){var r=S.rng(seed),T=new Float32Array(4096),i;for(i=0;i
 
 /* Body outline, as half-depths above and below the midline. Lengths here are shares of the whole fish, snout to tail tip; the body ends at BE */
 var BE=.875,KX=[0,.006,.018,.042,.078,.120,.165,.215,.285,.360,.425,.500,.580,.660,.740,.800,.850,.900],
-    KT=[.003,.0150,.0238,.0372,.0515,.0635,.0730,.0840,.0965,.1040,.1050,.0985,.0860,.0705,.0545,.0460,.0450,.0480],
-    KB=[.003,.0135,.0222,.0350,.0480,.0590,.0680,.0800,.0945,.1035,.1055,.1025,.0920,.0705,.0500,.0425,.0420,.0450];
-function prof(K,t){var i=0;while(i<KX.length-2&&KX[i+1]<t)i++;var a=clamp((t-KX[i])/(KX[i+1]-KX[i]),0,1),
-  p0=K[Math.max(0,i-1)],p1=K[i],p2=K[i+1],p3=K[Math.min(K.length-1,i+2)];
-  if(i===0)return p1+(p2-p1)*Math.sqrt(a);
-  return .5*((2*p1)+(-p0+p2)*a+(2*p0-5*p1+4*p2-p3)*a*a+(-p0+3*p1-3*p2+p3)*a*a*a)}
+    KT=[.004,.0185,.0282,.0400,.0532,.0642,.0733,.0840,.0965,.1040,.1050,.0985,.0860,.0705,.0545,.0460,.0450,.0480],
+    KB=[.004,.0165,.0275,.0415,.0542,.0632,.0700,.0800,.0945,.1035,.1055,.1025,.0920,.0705,.0500,.0425,.0420,.0450];
+// a smooth curve through the table, with slopes that allow for its uneven steps; the snout rounds off like the end of an egg
+function prof(K,t){var n=KX.length,i=0;while(i<n-2&&KX[i+1]<t)i++;var h=KX[i+1]-KX[i],a=clamp((t-KX[i])/h,0,1);
+  function sl(j){if(j>=n-1)return(K[n-1]-K[n-2])/(KX[n-1]-KX[n-2]);if(j<=NOSE)return K[NOSE]*.5/KX[NOSE];var u=KX[j]-KX[j-1],v=KX[j+1]-KX[j];return((K[j]-K[j-1])/u*v+(K[j+1]-K[j])/v*u)/(u+v)}
+  if(i<NOSE)return K[NOSE]*Math.sqrt(clamp(t,0,1)/KX[NOSE]); // a parabola, whose slope where it meets the rest is known
+  var p=K[i],q=K[i+1],a2=a*a,a3=a2*a;return p*(2*a3-3*a2+1)+q*(3*a2-2*a3)+h*(sl(i)*(a3-2*a2+a)+sl(i+1)*(a3-a2))}
+var NOSE=2;
 
 /* Color from back (-1) to belly (1) */
 var SP={
@@ -59,6 +61,7 @@ function draw(w,sp,seed,morph,len){
   var h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=h;var g=cv.getContext('2d'),r=S.rng(seed^0x9e37),N=noiseMaker(seed+11),TL=w*.955,X0=w*.022,CY=h*.505,
     fat=(.94+r()*.11)*(.90+.19*smooth(8,20,len)),old=smooth(14,23,len),rich=.8+r()*.4,albino=morph==='albino',pie=morph==='piebald',R=albino?PALE:o.ramp,sil=o.sil===undefined?SIL[sp]:o.sil,i,j,k,
     im=g.createImageData(w,h),d=im.data;
+  function mouthY(t){for(var q=1;q<mo.length;q++)if(mo[q][0]>=t)break;q=Math.min(q,mo.length-1);var a=mo[q-1],b=mo[q];return a[1]+(b[1]-a[1])*clamp((t-a[0])/(b[0]-a[0]),0,1)}
   function T(t){return prof(KT,t)*(.65+.35*fat+(fat-1)*.65*smooth(.10,.34,t))}function B(t){return prof(KB,t)*(.65+.35*fat+(fat-1)*.65*smooth(.10,.34,t))}
   function mid(t){return .004-.0075*Math.sin(t*3.3)}
   function px(t){return X0+t*TL}function py(y){return CY+y*TL}
@@ -117,6 +120,12 @@ function draw(w,sp,seed,morph,len){
   // anal
   fin(off(.655,0,-.012,1),off(.742,0,-.010,1),[off(.655,.026,.066,1),off(.655,.043,.077,1),off(.69,.034,.066,1),off(.72,.030,.046,1),off(.742,.026,.016,1)],{rays:11,bow:-.04,c0:mixc(F0,o.ramp[4][1],.15),c1:F1,dark:dusk,darkA:.12,edge:pale||(sp==='brown'?[246,236,212]:0),ew:sp==='brown'?.7:1});
 
+  /* ----- The bones of the head, measured off photos of real trout. Points are [along, down from the midline]. The mouth starts level, then drops and
+     runs back under the eye, and the flat upper jaw bone (up) lies over its corner ----- */
+  function bend(P){var q=[],i,n=P.length*4;for(i=0;i<=n;i++)q.push(curve(P,i/n));return q}
+  var jw=.0905+.020*old+(sp==='cutthroat'?.007:0),jy=.0385+.0045*old,mo=bend([[.0010,.0070],[.014,.0100],[.032,.0162],[.056,.0252],[jw,jy]]),up=bend([[.020,.0050],[.040,.0098],[.064,.0190],[jw-.004,jy-.0102],[jw+.0035,jy-.0045],[jw+.0030,jy+.0018],[jw-.004,jy+.0022]]),
+    pre=bend([[.143,-.026],[.1535,-.008],[.1585,.014],[.1545,.034],[.139,.0475],[.114,.0545]]),sub=bend([[.160,.036],[.178,.0405],[.200,.0425]]),jawline=bend([[.020,.0245],[.055,.0425],[.100,.0555],[.150,.0610]]),
+    rays=[0,1,2].map(function(q){return[[.108+q*.018,.0585+q*.0028],[.134+q*.018,.0620+q*.0032],[.166+q*.013,.0625+q*.0050]]});
   /* ----- Skin, first pass: color ----- */
   var x,y,t,s,c=[0,0,0],W=w*h,al=new Float32Array(W*3),sh=new Float32Array(W),TT=new Float32Array(w),BB=new Float32Array(w),MM=new Float32Array(w),x0=Math.floor(X0),x1=Math.min(w-1,Math.ceil(px(BE+.03))),
     ss=.0046*(len<10?1.15:1),sx=ss*TL,grain=clamp((sx-1.5)/2.6,0,1),red=hex(o.red?o.red:sp==='golden'?'#c9341f':sp==='rainbow'?'#c2415c':'#b9543c'),
@@ -139,11 +148,13 @@ function draw(w,sp,seed,morph,len){
       if(albino){var pk=.34*Math.exp(-Math.pow((s-.02)/.26,2))*(.5+n1*.7);c[0]+=(238-c[0])*pk;c[1]+=(128-c[1])*pk;c[2]+=(120-c[2])*pk}
       else if(t<.215){ // head: darker crown, warm or rosy cheek
         var ha=.55*(1-smooth(.13,.215,t))*(1-smooth(.05,.75,s))+.18*(1-smooth(.02,.09,t));c[0]+=(hd[0]-c[0])*ha;c[1]+=(hd[1]-c[1])*ha;c[2]+=(hd[2]-c[2])*ha;
-        if(sp==='cutthroat'||sp==='rainbow'||sp==='golden'){var ck=Math.exp(-Math.pow((t-.160)/.036,2)-Math.pow((s-.16)/.42,2))*(sp==='golden'?.75:.58)*rich*(stripe||.35)*1.25;ck=Math.min(ck,.85)*(.65+.6*n1);c[0]+=(red[0]-c[0])*ck;c[1]+=(red[1]-c[1])*ck;c[2]+=(red[2]-c[2])*ck}
-        else if(sp==='brown'){var cb=.35*Math.exp(-Math.pow((t-.165)/.03,2)-Math.pow((s-.25)/.4,2));c[0]+=(206-c[0])*cb;c[1]+=(160-c[1])*cb;c[2]+=(70-c[2])*cb}}
+        if(sp==='cutthroat'||sp==='rainbow'||sp==='golden'){var ck=Math.exp(-Math.pow((t-.168)/.042,4)-Math.pow((s-.10)/.40,4))*(sp==='golden'?.75:.58)*rich*(stripe||.35)*1.45;ck=Math.min(ck,.74)*(.30+.70*smooth(.30,.66,N(t*44+60,yy*40+8)*.45+n1*.3+N(t*120+6,yy*130+18)*.25));c[0]+=(red[0]-c[0])*ck;c[1]+=(red[1]-c[1])*ck;c[2]+=(red[2]-c[2])*ck}
+        else if(sp==='brown'){var cb=.35*Math.exp(-Math.pow((t-.165)/.03,2)-Math.pow((s-.25)/.4,2));c[0]+=(206-c[0])*cb;c[1]+=(160-c[1])*cb;c[2]+=(70-c[2])*cb}
+        // the lower jaw is pale, whitest at the edge of the mouth
+        if(t<jw+.03){var ym=mouthY(t),jp=smooth(-.001,.0025,yy-ym)*(1-smooth(jw-.012,jw+.028,t))*(char?.80:.34)*(.72+.5*N(t*60+2,yy*70+9)),jd=.55*Math.exp(-Math.max(0,yy-ym)/.0045)*(char?1:.35);c[0]+=((char?206:224)-c[0])*jp;c[1]+=((char?200:216)-c[1])*jp;c[2]+=((char?184:198)-c[2])*jp;if(yy>ym-.001){jd*=smooth(.004,.03,t)*(1-smooth(jw-.006,jw+.006,t));c[0]*=1-jd*.7;c[1]*=1-jd*.7;c[2]*=1-jd*.68}}}
       if(!albino)for(k=0;k<parr.length;k++){var pm=parr[k],e=Math.pow((t-pm[0])/pm[2],2)+Math.pow((s-pm[1])/pm[3],2);if(e<1.8){var pa=parrA*(1-smooth(.4,1.7,e+(n1-.5)*.7));c[0]+=(72-c[0])*pa;c[1]+=(72-c[1])*pa;c[2]+=(84-c[2])*pa}}
-      if(tiger&&!albino&&t>.05){var ty=yy*150,tw=N(t*128+N(t*74,ty*.7)*3,ty+N(t*84+9,ty*.7)*3),ta=smooth(.46,.60,tw)*(1-smooth(.35,.80,s))*.50*smooth(.05,.2,t),tk=(1-smooth(.34,.50,tw))*(1-smooth(.4,.8,s))*.36;c[0]+=(226-c[0])*ta;c[1]+=(192-c[1])*ta;c[2]+=(120-c[2])*ta;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk}
-      else if(char&&!o.plain&&!albino&&t>.03){var wy=yy*150,wv=N(t*190+N(t*110,wy*.8)*3,wy*1.7+N(t*120+9,wy*.8)*3),wa=smooth(.50,.60,wv)*smooth(-.10,-.36,s)*.60*smooth(.05,.24,t);c[0]+=(158-c[0])*wa;c[1]+=(160-c[1])*wa;c[2]+=(94-c[2])*wa}
+      if(tiger&&!albino&&t>.05){var ty=yy*150,tw=N(t*128+N(t*74,ty*.7)*3,ty+N(t*84+9,ty*.7)*3),ta=smooth(.46,.60,tw)*(1-smooth(.35,.80,s))*.50*smooth(.05,.2,t),tk=(1-smooth(.34,.50,tw))*(1-smooth(.4,.8,s))*.36*smooth(.05,.13,t);c[0]+=(226-c[0])*ta;c[1]+=(192-c[1])*ta;c[2]+=(120-c[2])*ta;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk}
+      else if(char&&!o.plain&&!albino&&t>.03){var wy=yy*150,wv=N(t*190+N(t*110,wy*.8)*3,wy*1.7+N(t*120+9,wy*.8)*3),wa=smooth(.50,.60,wv)*smooth(-.10,-.36,s)*.60*smooth(.11,.25,t);c[0]+=(158-c[0])*wa;c[1]+=(160-c[1])*wa;c[2]+=(94-c[2])*wa}
       var b0=pie?bare(t,yy):0;if(b0){c[0]+=(246-c[0])*b0;c[1]+=(234-14*n1-c[1])*b0;c[2]+=(224-20*n1-c[2])*b0}
       // every scale a slightly different shade
       var v=1+rs*.11+(n1-.5)*.10;al[i*3]=c[0]*v;al[i*3+1]=c[1]*v;al[i*3+2]=c[2]*v*(1+(Q.q-.5)*.07*body*grain)}}
@@ -172,16 +183,12 @@ function draw(w,sp,seed,morph,len){
       scatter(58,8,function(t,s){return t>.21&&s>-.46&&s<.42?1:0},function(t,s){spot(t,s,sc*(2.3+r()*2.7),[196,184,112],0,0,.55)});
       scatter(14,13,function(t,s){return t>.23&&Math.abs(s-.05)<.34?1:0},function(t,s){spot(t,s,sc*(2.1+r()*1.2),[204,42,40],[106,130,170],.85,.3)})}}
 
-  if(!albino)scatter(char?70:46,2.2,function(t,s){return t<.2&&t>.012&&s<.28?1-smooth(-.35,.28,s)*.7:0},function(t,s){spot(t,s,sc*(.8+r()*.9),char?[24,34,26]:ink,0,0,.6)});
+  if(!albino)scatter(char?54:sp==='brown'?14:22,char?2.4:7,function(t,s){return t<.2&&t>.018&&s<.1?1-smooth(-.5,.1,s)*.85:0},function(t,s){spot(t,s,sc*(char?.9+r()*1.2:1.5+r()*1.3),char?[24,34,26]:ink,0,0,char?.6:.26)});
 
-  /* ----- The bones of the head, as edges that catch light on one side and shade the other. Points are [along, down from the midline] ----- */
-  var jw=.083+.026*old+(sp==='cutthroat'?.008:0),mo=[[.0005,.0035],[.018,.0095],[.042,.0145],[jw,.0265]],up=[[.016,.0005],[.040,.0030],[.066,.0085],[jw+.0035,.0205],[jw+.0045,.0262],[jw-.002,.0292]],
-    pre=[[.139,-.030],[.1495,-.010],[.1515,.012],[.144,.031],[.124,.0445],[.100,.0500]],sub=[[.156,.036],[.176,.0415],[.200,.0440]],orb=[[.080,-.030],[.098,-.020],[.101,-.004],[.090,.010]],jawline=[[.024,.0180],[.060,.0315],[.105,.0445],[.150,.0520]],
-    rays=[0,1,2,3].map(function(q){return[[.098+q*.016,.0500+q*.0030],[.126+q*.018,.0560+q*.0042],[.160+q*.013,.0585+q*.0055]]});
   function dl(L,t,y){var b=1e9,sg=0,i,f,at=0;for(i=0;i<L.length-1;i++){var ax=L[i][0],ay=L[i][1],bx=L[i+1][0]-ax,by=L[i+1][1]-ay,q=clamp(((t-ax)*bx+(y-ay)*by)/(bx*bx+by*by),0,1),dx=t-ax-bx*q,dy=y-ay-by*q,e=dx*dx+dy*dy;if(e<b){b=e;sg=bx*dy-by*dx;at=(i+q)/(L.length-1)}}DL.d=Math.sqrt(b);DL.s=sg;DL.at=at;return DL}
   var DL={d:0,s:0,at:0},lw=Math.max(.0011,.55/TL);
   // eye
-  var ex=.0665+.003*old,ey=mid(.067)-.0175,er=.0142*(1.36-.36*smooth(6,19,len));
+  var ex=.0735+.004*old,ey=mid(.074)-.0098-.002*old,er=.0112*(1.34-.34*smooth(6,20,len));
 
   /* ----- Second and third pass: shape, then light ----- */
   var specC=albino?[255,246,236]:sil>.5?[240,248,255]:[255,248,230],slash=o.slash?o.slash.match(/[\d.]+/g).map(Number):sp==='cutthroat'?[206,48,28,.92]:0;
@@ -191,21 +198,26 @@ function draw(w,sp,seed,morph,len){
       if(body>0){Q=scale(t,s,dy<0?tp:bt);var fd=grain*body*(1-.5*smooth(.80,.88,t)),rim=smooth(.50,.95,Q.f+2.0*Math.pow(Q.g-.5,2))*(1-smooth(.96,1.35,Q.f+2.0*Math.pow(Q.g-.5,2))); // each scale tips up toward its back edge, then drops off into shadow
         var fl=.55+.45*N(t*13+44,yy*22+13);nx+=((Q.f-.45)*.34-rim*.40+(Q.r-.5)*.20)*fd*fl;ny+=((Q.g-.5)*.10*rim+(Q.q-.5)*.12)*fd*fl;occ*=1-rim*.13*fd*fl;
         var ll=Math.abs(yy+T(t)*.09*(1-t))/lw*.5;if(t<.86&&ll<1.6)occ*=1-.24*(1-ll/1.6)*(.6+.4*Math.cos(t/ss*3.14))}
-      else{var hn=N(t*70+3,yy*80+9),h2=N(t*34+15,yy*38+7);nx+=(f1-.5)*.17;ny+=(hn-.5)*.26;gloss=.72;var mo2=1+(h2-.5)*.26+(f1-.5)*.10;a0*=mo2;a1*=mo2;a2*=mo2*(1+(hn-.5)*.10);}
+      else{var hn=N(t*70+3,yy*80+9),h2=N(t*34+15,yy*38+7);nx+=(f1-.5)*.17;ny+=(hn-.5)*.26;var h3=N(t*330+3,yy*360+11);nx+=(h3-.5)*.10;ny+=(N(t*300+31,yy*330+5)-.5)*.10;gloss=.42+.25*h2;var mo2=1+(h2-.5)*.34*(1-smooth(.1,.7,s)*.6)+(f1-.5)*.16+(h3-.5)*.14,qx=t*.8+yy*.6,qy=yy*.8-t*.6,fr=smooth(.52,.78,N(qx*170+90+h2*1.6,qy*170+12+hn*1.4)*.5+N(qx*390+7,qy*390+31)*.25+h2*.25)*(1-smooth(-.1,.5,s))*(albino?0:.24);mo2*=1-fr;a0*=mo2;a1*=mo2;a2*=mo2*(1+(hn-.5)*.10);}
       // gill cover: thick rounded edge, its thin pale skirt, and the dark gap behind
       if(on>-lw&&on<.022&&s>-.62)occ*=1-.62*Math.exp(-Math.max(0,on)/.0042)*smooth(-lw,lw*.8,on)*smooth(-.62,-.35,s);
       if(on<=0&&on>-.016&&s>-.62){var ge1=smooth(-.62,-.3,s);nx+=.55*Math.exp(on/.0045)*ge1;add+=9*Math.exp(-Math.pow((on+.0022)/.0016,2))*ge1}
       if(t<.225){
         dl(pre,t,yy);if(DL.d<.014){var ez=smooth(0,lw*1.3,DL.d);if(DL.s<0)nx+=.42*Math.exp(-DL.d/.0040)*ez;else occ*=1-.30*Math.exp(-DL.d/.0032)*ez}
         dl(sub,t,yy);if(DL.d<.007&&on<0)occ*=1-.26*Math.exp(-DL.d/.0014);
-        dl(orb,t,yy);if(DL.d<.012){ez=smooth(0,lw*1.4,DL.d);if(DL.s<0)nx+=.26*ez*Math.exp(-DL.d/.0035);else occ*=1-.14*ez*Math.exp(-DL.d/.0025)}
-        if(s>.45)for(k=0;k<4;k++){dl(rays[k],t,yy);if(DL.d<.005){occ*=1-.24*Math.exp(-DL.d/.0010);ny+=.12*Math.exp(-DL.d/.0018)*(DL.s>0?-1:1)}}
+        // the socket: a soft dip in front of and above the eye, a low ridge of bone behind and under it
+        var od=Math.hypot(t-ex,yy-ey)/er;if(od<2.6){var oa=Math.atan2(yy-ey,t-ex),oz=smooth(.95,1.15,od);occ*=1-.20*Math.exp(-Math.pow((od-1.12)/.22,2))*(yy<ey?1:.55);nx+=Math.cos(oa)*.20*oz*Math.exp(-Math.pow((od-1.55)/.35,2));ny+=Math.sin(oa)*.26*oz*Math.exp(-Math.pow((od-1.55)/.35,2))}
+        if(s>.45)for(k=0;k<3;k++){dl(rays[k],t,yy);if(DL.d<.005){occ*=1-.24*Math.exp(-DL.d/.0010);ny+=.12*Math.exp(-DL.d/.0018)*(DL.s>0?-1:1)}}
         dl(jawline,t,yy);if(DL.d<.009){occ*=1-.26*Math.exp(-DL.d/.0018);
           if(slash&&!albino&&DL.at>.18&&DL.at<.92){var sl=slash[3]*Math.exp(-Math.pow((DL.d+(DL.s>0?-.0010:.0010))/.0036,2))*smooth(.18,.36,DL.at)*(1-smooth(.74,.92,DL.at))*(.72+.5*N(t*180,yy*200));a0+=(slash[0]-a0)*sl;a1+=(slash[1]-a1)*sl;a2+=(slash[2]-a2)*sl}}
-        if(t<jw+.02){dl(up,t,yy);if(DL.d<.012){ez=smooth(0,lw*1.3,DL.d);if(DL.s>0){var kk=ez;a0+=(Math.min(255,a0*1.08+9)-a0)*.5*Math.exp(-DL.d/.005);a1+=(Math.min(255,a1*1.06+7)-a1)*.5*Math.exp(-DL.d/.005);a2+=(Math.min(255,a2*1.04+4)-a2)*.5*Math.exp(-DL.d/.005);ny-=.14*kk*Math.exp(-DL.d/.003)}else occ*=1-.32*ez*Math.exp(-DL.d/.0020)}
-          dl(mo,t,yy);var mg=lw*(.75+.75*DL.at);if(DL.d<.012){var gap=1-smooth(mg*.6,mg*1.6,DL.d);a0+=(20-a0)*gap*.84;a1+=(14-a1)*gap*.84;a2+=(10-a2)*gap*.84;if(gap>.5)gloss=.2;if(DL.s>0){occ*=1-.30*Math.exp(-DL.d/.0030);ny+=.35*Math.exp(-Math.pow((DL.d-.0045)/.003,2))*-1}}}
-        // nostrils
-        for(k=0;k<2;k++){var nd=Math.hypot((t-.0285-k*.0062)/1.25,yy-mid(t)*0+.0165+k*.0022)/.0021;if(nd<2.2){occ*=1-.72*(1-smooth(.6,1.15,nd));add+=7*Math.exp(-Math.pow((nd-1.5)/.3,2))}}
+        if(t<jw+.02){dl(up,t,yy);var inP=DL.s>0,ud=DL.d,ut=DL.at;dl(mo,t,yy);var md=DL.d,ms=DL.s,ma=DL.at;
+          // the jaw bone: a thin flat plate, lit along its top edge, its own shade falling just behind it
+          if(ud<.012){ez=smooth(0,lw*1.5,ud)*smooth(0,.30,ut)*(1-smooth(.80,.92,ut));if(inP){var pl=Math.exp(-ud/.0045)*ez;ny-=.16*pl;nx-=.05*pl;var li=.13*pl;a0+=(228-a0)*li;a1+=(222-a1)*li;a2+=(204-a2)*li}else occ*=1-.30*ez*Math.exp(-ud/.0022)}
+          // the mouth itself is a shadow, hairline at the snout and deeper toward the corner, not a drawn line
+          if(md<.012){var mg=lw*.45+.0010*smooth(.25,.85,ma)*(1-smooth(.95,1,ma)*.6),gap=(1-smooth(mg*.45,mg*1.5,md))*(.50+.18*smooth(.1,.7,ma))*(1-.75*smooth(.90,1,ma));a0+=(34-a0)*gap;a1+=(24-a1)*gap;a2+=(19-a2)*gap;if(gap>.4)gloss=.15;
+            if(ms>0){occ*=1-.26*Math.exp(-md/.0035)*(1-smooth(.96,1,ma)*.6);ny-=.30*Math.exp(-Math.pow((md-.0050)/.0028,2))}else occ*=1-.10*Math.exp(-md/.0016)}}
+        // nostril: one small dark slot with a pale flap of skin across it
+        var nt=(t-.0400)/.0040,nn=(yy+.0165+.0010*old)/.0027,nd=Math.hypot(nt,nn);if(nd<2.4){occ*=1-.62*(1-smooth(.45,1.15,nd))*(1-.35*smooth(.1,.6,nt));add+=9*Math.exp(-Math.pow((nd-1.45)/.32,2))*(nn<0?1:.4)}
         if(t<.2&&s<.2&&f1>.80&&!albino)occ*=1-.10*smooth(.80,.88,f1)}
       // shade under each near fin, where it meets the flank
       var pe=Math.hypot((t-.222)/1.6,yy-.046)/.020;if(pe<1&&on>0)occ*=1-.34*(1-pe);var pv=Math.hypot((t-.484)/1.5,yy-B(.484)*.9)/.018;if(pv<1)occ*=1-.25*(1-pv);
@@ -215,19 +227,21 @@ function draw(w,sp,seed,morph,len){
       lit*=1-.26*smooth(.86,1,Math.abs(s))*(s>0?.9:.8);
       var hv=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),wet=.55+.9*N(t*17+30,yy*26+60),spc=(Math.pow(hv,70)*.50*wet+Math.pow(hv,16)*.13)*(gloss*(.75+.55*sil))*occ,
         // the sky, mirrored along the shoulder
-        sk=Math.exp(-Math.pow((ny+.80)/.10,2))*.13*(.4+sil)*(.5+wet*.5)*smooth(.02,.10,t)*occ,flash=body*grain*sil*(Q.q>.86?(Q.q-.86)*2.6:0)*wrap*(1-Math.pow(Math.abs(s),3));
+        sk=Math.exp(-Math.pow((ny+.80)/.10,2))*.13*(.4+sil)*(.5+wet*.5)*smooth(.10,.24,t)*occ,flash=body*grain*sil*(Q.q>.86?(Q.q-.86)*2.6:0)*wrap*(1-Math.pow(Math.abs(s),3));
       spc=Math.min(.9,spc+sk+flash*.5);var lum=(a0+a1+a2)/3,sat=1.05;a0=Math.max(0,lum+(a0-lum)*sat);a1=Math.max(0,lum+(a1-lum)*sat);a2=Math.max(0,lum+(a2-lum)*sat);lit=lit<.9?lit*(.80+.222*lit):lit;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
       j=i*4;over(j,clamp(a0*lit*(1-spc)+specC[0]*spc+add,0,255),clamp(a1*lit*(1-spc)+specC[1]*spc+add,0,255),clamp(a2*lit*(1-spc)+specC[2]*spc+add*.8,0,255),sh[i])}}
 
-  /* ----- Eye ----- */
-  var ir0=albino?hex('#eaa49b'):hex(o.iris),R1=er*1.55*TL,cx=px(ex),cy=py(ey);
-  for(y=Math.floor(cy-R1);y<=cy+R1;y++)for(x=Math.floor(cx-R1);x<=cx+R1;x++){var ux=(x+.5-cx)/(er*TL),uy=(y+.5-cy)/(er*TL),q=Math.hypot(ux,uy),aa=1.1/(er*TL);if(q>1.55)continue;j=(y*w+x)*4;
-    if(q>.98){var fold=Math.exp(-Math.pow((q-1.07)/.085,2))*.55,lip=Math.exp(-Math.pow((q-1.27)/.09,2))*(uy<0?.20:.12);over(j,albino?150:22,albino?96:17,albino?74:11,fold);over(j,albino?255:mixc(hd,[255,240,205],.6)[0],albino?232:mixc(hd,[255,240,205],.6)[1],albino?214:mixc(hd,[255,240,205],.6)[2],lip)}
-    if(q<1+aa){var an=Math.atan2(uy,ux),str=.72+.55*N(an*7+20,q*3)+.25*(N(an*19+50,q*5)-.5),dark=smooth(.72,1,q)*.55+(uy<0?.30*smooth(.1,.95,-uy):0)+.12,c2=ir0.map(function(z){return z*str*(1-dark*.8)}),ring=Math.exp(-Math.pow((q-.62)/.07,2))*.55,pu=1-smooth(1-aa*1.8,1+aa*1.8,Math.hypot(ux/(ux<0?.60+.10*Math.exp(-uy*uy*9):.53),uy/.545));
-      c2=mixc(c2,mixc(ir0,[255,232,160],.5),ring);c2=mixc(c2,albino?[168,26,38]:[9,9,10],pu);
-      // a cornea over it: soft sky above, one bright window, a faint glow opposite
-      var glow=.16*smooth(.15,.95,-uy)*(1-smooth(.80,1,q)),win=(1-smooth(.75,1.2,Math.hypot((ux+.26)/.20,(uy+.34)/.15)))*.95,low=.22*Math.exp(-Math.pow((q-.74)/.12,2))*smooth(.2,.8,(ux+uy)*.7);
-      c2=mixc(c2,[196,214,226],glow);c2=mixc(c2,[214,190,130],low);c2=mixc(c2,[255,255,255],win);over(j,c2[0],c2[1],c2[2],1-smooth(1-aa,1+aa,q))}}
+  /* ----- Eye: flat, set flush in the skull. A dull, smoky iris, a thin bright ring round a pupil that comes to a slight point in front ----- */
+  var ir0=albino?hex('#eaa49b'):mixc(hex(o.iris),[128,124,98],.42),R1=er*1.3*TL,cx=px(ex),cy=py(ey);
+  for(y=Math.floor(cy-R1);y<=cy+R1;y++)for(x=Math.floor(cx-R1);x<=cx+R1;x++){var ux=(x+.5-cx)/(er*TL),uy=(y+.5-cy)/(er*TL),q=Math.hypot(ux,uy*1.04),aa=1.1/(er*TL);if(q>1.3)continue;j=(y*w+x)*4;
+    if(q>.96)over(j,albino?150:20,albino?96:17,albino?74:12,Math.exp(-Math.pow((q-1.02)/.075,2))*(uy<.1?.62:.30));
+    if(q<1+aa){var an=Math.atan2(uy,ux),mot=N(an*5+20,q*4)*.6+N(an*13+50,q*7)*.4,crown=smooth(-.05,-.85,uy),shade2=(.78+.42*mot)*(1-.52*crown)*(1-.34*smooth(.70,1,q)),c2=ir0.map(function(z){return z*shade2});
+      if(!albino)c2=mixc(c2,mixc(hd,[20,18,12],.35),.34*smooth(.45,.70,mot)+.30*crown); // dark flecks spread down from the top of the iris
+      var pd=Math.hypot(ux/(ux<0?.50+.09*Math.exp(-uy*uy*26):.49),uy/.49),ring=Math.exp(-Math.pow((pd-1.12)/.085,2))*.62,pu=1-smooth(1-aa*2,1+aa*2,pd);
+      c2=mixc(c2,mixc(hex(o.iris),[244,226,168],.55),albino?0:ring);c2=mixc(c2,albino?[168,26,38]:[10,11,13],pu);
+      // a wet surface over all of it: a dim sheet of sky and one small glint
+      var glow=.15*smooth(.0,.9,-uy)*(1-smooth(.75,1,q))*(1+pu*.5),win=(1-smooth(.55,1.25,Math.hypot((ux+.20)/.13,(uy+.30)/.085)))*.80;
+      c2=mixc(c2,[176,196,206],glow);c2=mixc(c2,[238,244,246],win);over(j,c2[0],c2[1],c2[2],1-smooth(1-aa,1+aa,q))}}
   // the dark band through an Apache trout's eye
   if(o.mask&&!albino)[-1,1].forEach(function(q){var mx=cx+q*er*TL*.80,rr=er*TL*.26;for(y=Math.floor(cy-rr*2);y<=cy+rr*2;y++)for(x=Math.floor(mx-rr*2);x<=mx+rr*2;x++)over((y*w+x)*4,10,9,9,1-smooth(.75,1.25,Math.hypot(x+.5-mx,y+.5-cy)/rr))});
 
