@@ -35,7 +35,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   <div><h2>Practice</h2><div class="nav"><button id="next" class="primary">New study <span aria-hidden="true">→</span></button><button id="prev" class="secondary"><span aria-hidden="true">←</span> Previous</button></div></div>
   <div class="rule"></div>
   <div><h2>Reference</h2><div class="controls">
-    <div class="field"><label for="subject">Subject</label><select id="subject"><option value="single">One stone</option><option value="pair">Two stones</option><option value="cluster">Boulder group</option><option value="pile">Boulder pile</option><option value="formation">Rock formation</option><option value="mix">Random mix</option></select></div>
+    <div class="field"><label for="subject">Subject</label><select id="subject"><option value="single">One stone</option><option value="pair">Two stones</option><option value="cluster">Boulder group</option><option value="pile">Boulder pile</option><option value="formation">Rock formation</option><option value="path">Rocky path</option><option value="mix">Random mix</option></select></div>
     <div class="field"><label for="detail">Ink detail</label><select id="detail"><option value="simple">Simple</option><option value="detailed">More crosshatching</option></select></div>
     <div class="field"><label for="color">Ink color</label><select id="color"><option value="black">Black</option><option value="blue">Ballpoint blue</option><option value="wine">Burgundy</option></select></div>
   </div></div>
@@ -45,12 +45,12 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 </aside>
 </main>
 </div>
-<script src="stones.js?v=5"></script>
+<script src="stones.js?v=6"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d');
-const subjects=['single','pair','cluster','pile','formation','mix'],details=['simple','detailed'],colors=['black','blue','wine'],params=new URLSearchParams(location.search);
+const subjects=['single','pair','cluster','pile','formation','path','mix'],details=['simple','detailed'],colors=['black','blue','wine'],params=new URLSearchParams(location.search);
 const randomSeed=()=>{if(globalThis.crypto&&crypto.getRandomValues)return crypto.getRandomValues(new Uint32Array(1))[0];return Math.floor(Math.random()*4294967296);};
 const seedText=params.get('seed');
 let seed=seedText!==null&&/^\d{1,10}$/.test(seedText)&&Number(seedText)<=4294967295?Number(seedText):randomSeed();
