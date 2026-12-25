@@ -12,8 +12,8 @@
 button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}a{color:inherit}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #708d77;outline-offset:3px}
 .shell{max-width:1500px;margin:auto;padding:28px clamp(16px,4vw,64px) 36px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:16px}.back{color:var(--muted);text-decoration:none;font-size:13px;display:flex;gap:8px;align-items:center}.back:hover{color:var(--ink)}.brand{font-family:Georgia,serif;font-size:24px;letter-spacing:-.055em;white-space:nowrap}.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:28px}.hero h1{font-family:Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,70px);letter-spacing:-.065em;line-height:1;margin:0 0 10px}.hero p{margin:0;color:var(--muted);font-size:15px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:26px;align-items:start}
 .sheet{background:var(--paper);border:1px solid #d6d3c9;border-radius:4px;box-shadow:0 7px 24px #3433260c;overflow:hidden;min-width:0}.sheet-head{display:flex;justify-content:space-between;align-items:center;padding:16px 23px 0;gap:9px}.studytop{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.plain{background:transparent;border:0;padding:9px;color:var(--muted);border-radius:6px}.plain:hover{color:var(--ink);background:#eae8df}.drawing{display:grid;place-items:center;min-width:0}.drawing canvas{display:block;width:100%;height:auto;max-height:min(68vh,760px);object-fit:contain;aspect-ratio:4/3}.sheet-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 24px 22px;border-top:1px solid #efede6;gap:12px;flex-wrap:wrap}.sheet-foot strong{font:400 23px/1.2 Georgia,serif;letter-spacing:-.03em}.sheet-foot small{font-size:12px;color:var(--muted)}
-.panel{display:flex;flex-direction:column;gap:22px;padding:20px;background:#f5f3ed;border:1px solid var(--line);border-radius:7px}.panel h2{margin:0 0 14px;font-size:13px;letter-spacing:.055em;text-transform:uppercase}.controls{display:grid;gap:16px}.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}.field select{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 9px;min-height:44px}.view-toggle{display:flex;padding:4px;background:#e5e4db;border-radius:7px;gap:4px}.view-toggle button{width:50%;border:0;background:transparent;padding:9px 4px;border-radius:5px;color:var(--muted);font-weight:600;font-size:13px;min-height:40px}.view-toggle button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #24231f13}.rule{height:1px;background:var(--line)}.nav{display:grid;gap:8px}.primary,.secondary{border-radius:6px;font-weight:600;min-height:48px;border:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}.primary{color:#fff;background:var(--accent);border-color:var(--accent)}.primary:hover{background:#283d30}.secondary{background:transparent;color:var(--ink)}.secondary:hover{background:#e5e7df}.primary:disabled,.secondary:disabled{opacity:.4;cursor:default}.save{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save button{font-size:13px;min-height:44px}.icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.note{color:var(--muted);font-size:13px;margin:0;line-height:1.55}.keyhint{color:var(--muted);text-align:center;font-size:12px;margin:0}.keyhint kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:2px 5px}[hidden]{display:none!important}.status{min-height:1.4em;text-align:center;color:var(--accent);font-size:12px;margin:0}.focus .shell{max-width:unset;padding:12px}.focus .hero,.focus .panel,.focus .top{display:none}.focus .workspace{display:block}.focus .sheet{min-height:calc(100dvh - 24px);display:flex;flex-direction:column;justify-content:space-between;max-width:1800px;margin:auto}.focus .drawing{flex:1;min-height:0}.focus .drawing canvas{max-height:calc(100dvh - 125px);width:auto;max-width:100%;height:auto}.focus #focus-label::after{content:""}.focus .sheet-head{padding-top:8px}
-@media(max-width:760px){.shell{padding:17px 13px 24px}.top{margin-bottom:22px}.hero{margin-bottom:19px}.hero h1{font-size:48px}.workspace{grid-template-columns:1fr;gap:14px}.sheet-head{padding:10px 12px 0}.drawing canvas{max-height:none}.sheet-foot{padding:10px 13px 14px}.panel{padding:14px;gap:14px}.panel .controls{grid-template-columns:1fr 1fr;gap:11px}.viewfield,.sourcefield{grid-column:1/-1}.nav{grid-template-columns:1fr 1fr}.nav .primary{grid-column:2;grid-row:1}.nav .secondary{grid-column:1;grid-row:1}.keyhint{display:none}.hero p{font-size:14px}.brand{font-size:22px}.focus .drawing canvas{width:100%;max-height:calc(100dvh - 120px)}}
+.panel{display:flex;flex-direction:column;gap:22px;padding:20px;background:#f5f3ed;border:1px solid var(--line);border-radius:7px}.panel h2{margin:0 0 14px;font-size:13px;letter-spacing:.055em;text-transform:uppercase}.controls{display:grid;gap:16px}.field label{display:block;font-weight:600;font-size:13px;margin-bottom:6px}.field select{width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:11px 9px;min-height:44px}.view-toggle{display:flex;padding:4px;background:#e5e4db;border-radius:7px;gap:4px}.view-toggle button{width:50%;border:0;background:transparent;padding:9px 4px;border-radius:5px;color:var(--muted);font-weight:600;font-size:13px;min-height:40px}.view-toggle button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #24231f13}.rule{height:1px;background:var(--line)}.nav{display:grid;gap:8px}.primary,.secondary{border-radius:6px;font-weight:600;min-height:48px;border:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}.primary{color:#fff;background:var(--accent);border-color:var(--accent)}.primary:hover{background:#283d30}.secondary{background:transparent;color:var(--ink)}.secondary:hover{background:#e5e7df}.secondary:disabled{opacity:.4;cursor:default}.save{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save button{font-size:13px;min-height:44px}.icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.note{color:var(--muted);font-size:13px;margin:0;line-height:1.55}.keyhint{color:var(--muted);text-align:center;font-size:12px;margin:0}.keyhint kbd{font:inherit;border:1px solid var(--line);border-radius:3px;padding:2px 5px}.status{min-height:1.4em;text-align:center;color:var(--accent);font-size:12px;margin:0}.focus .shell{max-width:unset;padding:12px}.focus .hero,.focus .panel,.focus .top{display:none}.focus .workspace{display:block}.focus .sheet{min-height:calc(100dvh - 24px);display:flex;flex-direction:column;justify-content:space-between;max-width:1800px;margin:auto}.focus .drawing{flex:1;min-height:0}.focus .drawing canvas{max-height:calc(100dvh - 125px);width:auto;max-width:100%;height:auto}.focus #focus-label::after{content:""}.focus .sheet-head{padding-top:8px}
+@media(max-width:760px){.shell{padding:17px 13px 24px}.top{margin-bottom:22px}.hero{margin-bottom:19px}.hero h1{font-size:48px}.workspace{grid-template-columns:1fr;gap:14px}.sheet-head{padding:10px 12px 0}.drawing canvas{max-height:none}.sheet-foot{padding:10px 13px 14px}.panel{padding:14px;gap:14px}.panel .controls{grid-template-columns:1fr 1fr;gap:11px}.viewfield{grid-column:1/-1}.nav{grid-template-columns:1fr 1fr}.nav .primary{grid-column:2;grid-row:1}.nav .secondary{grid-column:1;grid-row:1}.keyhint{display:none}.hero p{font-size:14px}.brand{font-size:22px}.focus .drawing canvas{width:100%;max-height:calc(100dvh - 120px)}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s,color .15s} .sheet{animation:appear .25s ease-out}@keyframes appear{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:none}}}
 @media print{body{background:white}.shell{padding:0}.top,.hero,.panel,.sheet-head,.sheet-foot{display:none!important}.workspace{display:block}.sheet{box-shadow:none;border:0}.drawing canvas{width:100%;max-height:none}}
 </style>
@@ -32,11 +32,10 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   <div><h2>Practice</h2><div class="nav"><button id="next" class="primary">New study <span aria-hidden="true">→</span></button><button id="prev" class="secondary"><span aria-hidden="true">←</span> Previous</button></div></div>
   <div class="rule"></div>
   <div><h2>Reference</h2><div class="controls">
-    <div class="field sourcefield"><label for="source">Reference set</label><select id="source"><option value="illustrated">Illustrated studies (32)</option><option value="procedural">Procedural sketches</option></select></div>
     <div class="field"><label for="subject">Subject</label><select id="subject"><option value="single">One stone</option><option value="pair">Two stones</option><option value="cluster">Boulder group</option><option value="pile">Boulder pile</option><option value="formation">Rock formation</option><option value="mix">Random mix</option></select></div>
-    <div class="field"><label for="detail">Ink detail</label><select id="detail"><option value="any">Any detail</option><option value="simple">Approachable</option><option value="detailed">More crosshatching</option></select></div>
+    <div class="field"><label for="detail">Ink detail</label><select id="detail"><option value="simple">Simple</option><option value="detailed">More crosshatching</option></select></div>
     <div class="field"><label for="color">Ink color</label><select id="color"><option value="black">Black</option><option value="blue">Ballpoint blue</option><option value="wine">Burgundy</option></select></div>
-    <div class="field viewfield" id="viewfield" hidden><label>View</label><div class="view-toggle" role="group" aria-label="Drawing view"><button id="ink" aria-pressed="true">Ink study</button><button id="outline" aria-pressed="false">Outline</button></div></div>
+    <div class="field viewfield"><label>View</label><div class="view-toggle" role="group" aria-label="Drawing view"><button id="ink" aria-pressed="true">Ink study</button><button id="outline" aria-pressed="false">Outline</button></div></div>
   </div></div>
   <div class="rule"></div>
   <div><div class="save"><button class="secondary" id="download">Save PNG</button><button class="secondary" id="link">Copy link</button></div><p id="status" class="status" role="status"></p><p class="note">Start with the silhouette. Use parallel strokes for midtones, crosshatching for deep shadows, and leave the highlights white.</p></div>
@@ -44,94 +43,34 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 </aside>
 </main>
 </div>
-<script src="stones.js?v=3"></script>
-<script src="illustrated.js?v=3"></script>
+<script src="stones.js?v=4"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d');
-const sources=['illustrated','procedural'],subjects=['single','pair','cluster','pile','formation','mix'],details=['any','simple','detailed'],colors=['black','blue','wine'],params=new URLSearchParams(location.search);
+const subjects=['single','pair','cluster','pile','formation','mix'],details=['simple','detailed'],colors=['black','blue','wine'],params=new URLSearchParams(location.search);
 const randomSeed=()=>{if(globalThis.crypto&&crypto.getRandomValues)return crypto.getRandomValues(new Uint32Array(1))[0];return Math.floor(Math.random()*4294967296);};
-const seedText=params.get('seed'),seed=seedText!==null&&/^\d{1,10}$/.test(seedText)&&Number(seedText)<=4294967295?Number(seedText):randomSeed();
-let current={seed,source:sources.includes(params.get('source'))?params.get('source'):'illustrated',subject:subjects.includes(params.get('subject'))?params.get('subject'):'single',detail:details.includes(params.get('detail'))?params.get('detail'):'any',color:colors.includes(params.get('color'))?params.get('color'):'black',study:params.get('study')||null}, history=[], index=0,isOutline=params.get('view')==='outline'&&current.source==='procedural',focused=false,drawToken=0,loading=false;
-function prepare(state,excluded=[]){
- if(state.source==='procedural'){
-  if(state.subject==='formation')state.subject='single';
-  state.study=null;return state;
- }
- if(!globalThis.InkIllustrated)return state;
- const pool=InkIllustrated.pool(state.subject,state.detail);
- if(!pool.some(x=>x.id===state.study))state.study=InkIllustrated.select(state.subject,state.detail,state.seed,excluded)?.id||null;
- return state;
-}
-current=prepare(current);history=[{...current}];
-function updateUrl(){
- const url=new URL(location.href);
- for(const [key,value] of Object.entries({seed:current.seed,source:current.source,subject:current.subject,detail:current.detail}))url.searchParams.set(key,String(value));
- if(current.study)url.searchParams.set('study',current.study);else url.searchParams.delete('study');
- if(current.color==='black')url.searchParams.delete('color');else url.searchParams.set('color',current.color);
- if(isOutline&&current.source==='procedural')url.searchParams.set('view','outline');else url.searchParams.delete('view');
- try{window.history.replaceState(null,'',url);}catch{}return url.href;
-}
-function blank(){
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fffefa';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();
-}
-function setLoading(value){loading=value;canvas.setAttribute('aria-busy',String(value));$('download').disabled=value;}
-function display(data,outline){
- $('study-title').textContent=data.title;$('study-type').textContent=outline?'Outline study':'Pen & ink study';
- $('lighting').textContent=data.light?'Light: '+data.light.toLowerCase():'';
- canvas.setAttribute('aria-label',data.title+', '+(outline?'outline without shading':(current.color==='black'?'black':current.color==='blue'?'blue':'burgundy')+' ink drawing with hatching and crosshatching')+'.');
-}
-async function draw(){
- const token=++drawToken,state={...current};
- if(!ctx||!globalThis.InkStones||!globalThis.InkIllustrated){$('status').textContent='Unable to draw. Please reload.';return;}
- const procedural=state.source==='procedural';
- $('source').value=state.source;$('subject').value=state.subject;$('detail').value=state.detail;$('color').value=state.color;
- $('subject').querySelector('option[value="formation"]').disabled=procedural;
- $('viewfield').hidden=!procedural;$('ink').setAttribute('aria-pressed',String(!isOutline));$('outline').setAttribute('aria-pressed',String(isOutline));
+const seedText=params.get('seed');
+let seed=seedText!==null&&/^\d{1,10}$/.test(seedText)&&Number(seedText)<=4294967295?Number(seedText):randomSeed();
+let current={seed,subject:subjects.includes(params.get('subject'))?params.get('subject'):'single',detail:details.includes(params.get('detail'))?params.get('detail'):'detailed',color:colors.includes(params.get('color'))?params.get('color'):'black'},history=[{...current}],index=0,isOutline=params.get('view')==='outline',focused=false;
+function updateUrl(){const url=new URL(location.href);url.searchParams.delete('source');url.searchParams.delete('study');url.searchParams.set('seed',String(current.seed));url.searchParams.set('subject',current.subject);url.searchParams.set('detail',current.detail);if(current.color==='black')url.searchParams.delete('color');else url.searchParams.set('color',current.color);if(isOutline)url.searchParams.set('view','outline');else url.searchParams.delete('view');try{window.history.replaceState(null,'',url);}catch{}return url.href;}
+function draw(){
+ if(!ctx||!globalThis.InkStones){$('status').textContent='Unable to draw. Please reload.';return;}
+ $('subject').value=current.subject;$('detail').value=current.detail;$('color').value=current.color;$('ink').setAttribute('aria-pressed',String(!isOutline));$('outline').setAttribute('aria-pressed',String(isOutline));
+ const data=InkStones.render(ctx,current.seed,{subject:current.subject,detail:current.detail,color:current.color,outline:isOutline});
+ $('study-title').textContent=data.title;$('study-type').textContent=isOutline?'Outline study':'Pen & ink study';$('lighting').textContent='Light: '+data.light.toLowerCase();
+ canvas.setAttribute('aria-label',data.title+', '+(isOutline?'outline without shading':(current.color==='black'?'black':current.color==='blue'?'blue':'burgundy')+' ink drawing with hatching and crosshatching')+', illuminated from the '+data.light.toLowerCase()+'.');
  $('prev').disabled=index===0;updateUrl();
- if(procedural){
-  const data=InkStones.render(ctx,state.seed,{subject:state.subject,detail:state.detail==='detailed'?'detailed':'simple',color:state.color,outline:isOutline});display(data,isOutline);setLoading(false);return;
- }
- setLoading(true);blank();$('study-title').textContent='Loading study…';$('study-type').textContent='Pen & ink study';$('lighting').textContent='';
- try{
-  const record=InkIllustrated.get(state.study);
-  if(!record)throw Error('No study available.');
-  const img=await InkIllustrated.load(record.id);
-  if(token!==drawToken)return;
-  InkIllustrated.render(ctx,img,state.color);display(record,false);setLoading(false);
- }catch(error){
-  if(token!==drawToken)return;
-  $('study-title').textContent='Study unavailable';$('lighting').textContent='Try another study';canvas.setAttribute('aria-busy','false');message('Could not load the reference.');loading=false;
- }
 }
-function next(){
- if(index<history.length-1){current={...history[++index]};}
- else{
-  let newSeed=randomSeed();if(newSeed===current.seed)newSeed=(newSeed+1)>>>0;
-  const seen=history.filter(s=>s.source==='illustrated').map(s=>s.study);
-  // Prefer every unseen reference before cycling back. Never repeat immediately when there is a choice.
-  const candidates=current.source==='illustrated'?InkIllustrated.pool(current.subject,current.detail):[];
-  const exclude=candidates.some(x=>!seen.includes(x.id))?seen:[current.study];
-  current=prepare({...current,seed:newSeed,study:null},exclude);history.push({...current});index++;
- }
- draw();
-}
+function next(){if(index<history.length-1){current={...history[++index]};}else{let newSeed=randomSeed();if(newSeed===current.seed)newSeed=(newSeed+1)>>>0;current={...current,seed:newSeed};history.push({...current});index++;}draw();}
 function prev(){if(index>0){current={...history[--index]};draw();}}
-function settings(){
- const next={...current,source:$('source').value,subject:$('subject').value,detail:$('detail').value,color:$('color').value};
- const changed=next.source!==current.source||next.subject!==current.subject||next.detail!==current.detail;
- if(changed){next.study=null;next.seed=randomSeed();}
- if(next.source!=='procedural')isOutline=false;
- current=prepare(next,changed?[current.study]:[]);history.splice(index+1);history[index]={...current};draw();
-}
-function view(value){if(current.source!=='procedural')return;isOutline=value;draw();}
+function settings(){current={...current,subject:$('subject').value,detail:$('detail').value,color:$('color').value};history.splice(index+1);history[index]={...current};draw();}
+function view(value){isOutline=value;draw();}
 let timer;function message(text){clearTimeout(timer);$('status').textContent=text;timer=setTimeout(()=>$('status').textContent='',3000);}
 function focus(value){focused=value;document.body.classList.toggle('focus',value);$('focus').setAttribute('aria-pressed',String(value));$('focus-label').textContent=value?'Exit focus':'Focus';$('focus').title=value?'Return to study controls':'Show drawing without controls';if(value)window.scrollTo(0,0);}
-$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);
-for(const id of ['source','subject','detail','color'])$(id).addEventListener('change',settings);
+$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);$('subject').addEventListener('change',settings);$('detail').addEventListener('change',settings);$('color').addEventListener('change',settings);
 $('ink').addEventListener('click',()=>view(false));$('outline').addEventListener('click',()=>view(true));$('focus').addEventListener('click',()=>focus(!focused));
-$('download').addEventListener('click',()=>{if(loading||$('download').disabled)return;const filename='ink-and-stone-'+(current.study||current.seed)+(current.color==='black'?'':'-'+current.color)+(isOutline&&current.source==='procedural'?'-outline':'')+'.png';canvas.toBlob(blob=>{if(!blob){message('Could not create image.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Image download started.');},'image/png');});
+$('download').addEventListener('click',()=>{canvas.toBlob(blob=>{if(!blob){message('Could not create image.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-and-stone-'+current.seed+(current.color==='black'?'':'-'+current.color)+(isOutline?'-outline':'')+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Image download started.');},'image/png');});
 $('link').addEventListener('click',async()=>{const url=updateUrl();try{await navigator.clipboard.writeText(url);message('Study link copied.');}catch{message('Copy the address in your browser.');}});
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||['SELECT','INPUT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}else if(e.key==='Escape'&&focused)focus(false);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused)focus(false);});draw();
