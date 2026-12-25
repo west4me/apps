@@ -66,16 +66,22 @@ var LANDS={
     g:{spring:['#6f5136','#93714c','#b39870'],summer:['#6a4b32','#906a47','#b38f66'],fall:['#6e4a2e','#966b42','#bb925f'],winter:['#6d4f3c','#927057','#b39678']},dryc:{spring:'#7f9450',summer:'#7c8c48',fall:'#b7984c'},rock:'#9c6350',bar:'#bf9a82',barw:1,bed:'#a5805f',logs:3,extras:['ledges']},
   // Near timberline: gray talus, snow that never quite melts, stunted spruce, flowers everywhere
   herman:{dens:.62,tr:[8,17],gap:58,open:1,trees:[['spruce',1]],bushes:[['willow',36]],dry:0,flowers:3.4,fc:['#7fa0ec','#e2452f','#f4d24a','#f7f3e8','#d86ab4'],moss:.25,snow:1,snowBy:{spring:.52,summer:.05},tuft:.9,land:40,
-    g:{spring:['#5c6844','#85905c','#aaae78'],summer:['#2f6a48','#4f8e58','#80b06c'],fall:['#7a4a2c','#a8703a','#c99b50'],winter:['#6b6650','#8c8568','#a9a184']},rock:'#8b929a',bar:'#a9adb0',barw:1.2,bed:'#93a09c',logs:0,extras:['talus']}};
+    g:{spring:['#5c6844','#85905c','#aaae78'],summer:['#2f6a48','#4f8e58','#80b06c'],fall:['#7a4a2c','#a8703a','#c99b50'],winter:['#6b6650','#8c8568','#a9a184']},rock:'#8b929a',bar:'#a9adb0',barw:1.2,bed:'#93a09c',logs:0,extras:['talus']},
+  // Tongass rainforest: spruce and hemlock over moss, red alder along the water, devil's club, skunk cabbage, old stumps and drifted logs
+  eagle:{dens:1.7,tr:[19,44],gap:38,trees:[['sitka',.36],['whemlock',.33],['redalder',.2],['cedar',.11]],bushes:[['devil',30],['skunk',22],['fern',34],['salmonberry',18]],dry:0,flowers:0,moss:1,snow:.2,litter:1.1,tuft:.3,land:16,
+    g:{spring:['#26361a','#45592a','#6f8640'],summer:['#22381a','#3d5a28','#688a3c'],fall:['#2f3519','#56592a','#87803e'],winter:['#2c3420','#4a5130','#747747']},rock:'#59605f',bar:'#8d8878',barw:.95,bars:24,bed:'#8a6026',logs:4,extras:['rainforest']}};
 function landOf(pl){return pl&&LANDS[pl.id]||LANDS.def}
 
 /* Leaf color by season: [shadow, middle, sunlit] */
-var LEAF={
+var LEAF={sitka:['#152f2c','#2c5650','#648f7e'],whemlock:['#1d3d24','#3d6a38','#7fa85c'],
   spruce:['#14322b','#2a5546','#5b8a68'],hemlock:['#17372a','#2f5d44','#6a9668'],lodgepole:['#1b3a2c','#38604a','#7a9c68'],cedar:['#1c3a28','#3a5f3a','#7f9a58'],pine:['#1d3f30','#3f6a49','#8bab6c'],ponderosa:['#263d22','#52703a','#a3b364'],jackpine:['#2a3d28','#566a40','#98a062'],juniper:['#27433a','#4d7060','#8aa88c'],
-  spring:{maple:[['#4a6a2a','#86a84a','#c6d987'],['#6b4a2e','#a9745a','#dba78e']],oak:[['#55692c','#8fa14b','#cdd18a']],poplar:[['#4c7a2c','#8bb84c','#cfe588'],['#5b7d2e','#9bbd50','#d9e890']],birch:[['#4f7a34','#93bd58','#d3e79a']],aspen:[['#4d7a36','#97c05c','#d6e9a0']],sycamore:[['#526f2f','#8daa50','#cbdb8d']],cottonwood:[['#4c7634','#8fb857','#cfe496']]},
-  summer:{maple:[['#1f4a26','#3f7a3a','#82ac56']],oak:[['#24461f','#4a7434','#8ca552']],poplar:[['#1c4422','#38702f','#74a648'],['#234c22','#467a34','#86b252']],birch:[['#2c5a2c','#57904a','#9cc068']],aspen:[['#30602f','#5f9850','#a6c873']],sycamore:[['#2a5328','#578a45','#a0bd69']],cottonwood:[['#2b5a2e','#578f4a','#9cc06a']]},
-  fall:{maple:[['#7a2413','#c4481f','#f08a3c'],['#7d1b18','#b9302a','#e8694a'],['#8a4a12','#dd8426','#f7bd58']],oak:[['#57290f','#975026','#c98848']],poplar:[['#8f6a12','#dcae30','#f7da70'],['#8a5410','#d58c26','#f3bd58']],birch:[['#8a6210','#dba62a','#f8d968']],aspen:[['#8f650c','#e3ae24','#fce070']],sycamore:[['#6b4714','#b07d30','#dcb160']],cottonwood:[['#87600f','#d8a42c','#f6d566']]}};
-var BUSH={fern:{spring:['#4c7a2a','#8cbc48','#c8e480'],summer:['#2c5c22','#5a9238','#98c45c'],fall:['#7a5a1e','#b8903a','#dcb860'],winter:-1},
+  spring:{redalder:[['#3f6a2a','#7ba645','#bcd67c']],maple:[['#4a6a2a','#86a84a','#c6d987'],['#6b4a2e','#a9745a','#dba78e']],oak:[['#55692c','#8fa14b','#cdd18a']],poplar:[['#4c7a2c','#8bb84c','#cfe588'],['#5b7d2e','#9bbd50','#d9e890']],birch:[['#4f7a34','#93bd58','#d3e79a']],aspen:[['#4d7a36','#97c05c','#d6e9a0']],sycamore:[['#526f2f','#8daa50','#cbdb8d']],cottonwood:[['#4c7634','#8fb857','#cfe496']]},
+  summer:{redalder:[['#25522a','#4b8240','#8fb860']],maple:[['#1f4a26','#3f7a3a','#82ac56']],oak:[['#24461f','#4a7434','#8ca552']],poplar:[['#1c4422','#38702f','#74a648'],['#234c22','#467a34','#86b252']],birch:[['#2c5a2c','#57904a','#9cc068']],aspen:[['#30602f','#5f9850','#a6c873']],sycamore:[['#2a5328','#578a45','#a0bd69']],cottonwood:[['#2b5a2e','#578f4a','#9cc06a']]},
+  fall:{redalder:[['#4a5a20','#838a38','#b7ae58'],['#5c5420','#968436','#c4a854']],maple:[['#7a2413','#c4481f','#f08a3c'],['#7d1b18','#b9302a','#e8694a'],['#8a4a12','#dd8426','#f7bd58']],oak:[['#57290f','#975026','#c98848']],poplar:[['#8f6a12','#dcae30','#f7da70'],['#8a5410','#d58c26','#f3bd58']],birch:[['#8a6210','#dba62a','#f8d968']],aspen:[['#8f650c','#e3ae24','#fce070']],sycamore:[['#6b4714','#b07d30','#dcb160']],cottonwood:[['#87600f','#d8a42c','#f6d566']]}};
+var BUSH={skunk:{spring:['#3a7a22','#7cc03c','#c4ee74'],summer:['#256a24','#58a838','#a4dc62'],fall:['#5c6a1c','#a09c34','#d2c45c'],winter:-1},
+  devil:{spring:['#2f6a24','#69a83c','#aeda6c'],summer:['#1f5422','#478c36','#8cc45a'],fall:['#7c6414','#c8a42c','#ecd05e'],winter:0},
+  salmonberry:{spring:['#3f6a30','#74a048','#b0cc7c'],summer:['#24522a','#4c8442','#8ab45e'],fall:['#6a5a1c','#a8903a','#d0b85e'],winter:0},
+  fern:{spring:['#4c7a2a','#8cbc48','#c8e480'],summer:['#2c5c22','#5a9238','#98c45c'],fall:['#7a5a1e','#b8903a','#dcb860'],winter:-1},
   juniper:{spring:['#27433a','#4d7060','#8aa88c'],summer:['#27433a','#4d7060','#8aa88c'],fall:['#27433a','#4d7060','#8aa88c'],winter:['#27433a','#4d7060','#8aa88c']},
   aspenling:{spring:['#4d7a36','#97c05c','#d6e9a0'],summer:['#30602f','#6aa050','#b4d07c'],fall:['#8f650c','#e3ae24','#fce070'],winter:0},
   alder:{spring:['#3f6a30','#7aa34c','#b4cf80'],summer:['#234f28','#47803f','#86ae5a'],fall:['#6b4a16','#a97c2e','#d4ae5c'],winter:0},
@@ -97,19 +103,21 @@ var FORM={ // how each kind grows (see crown and conifer in nature.js)
   oak:{m:9,reach:.6,sz:.36,open:.09},maple:{m:7,reach:.5,sz:.46,open:.04},sycamore:{m:9,reach:.58,sz:.37,open:.13,bark:[206,198,178]},poplar:{m:6,reach:.44,sz:.42,cl:.075,open:.08},
   birch:{m:6,reach:.5,sz:.32,cl:.066,open:.16,bark:[214,208,194]},aspen:{m:6,reach:.44,sz:.34,cl:.064,open:.12,bark:[214,210,190]},cottonwood:{m:10,reach:.64,sz:.38,open:.1},
   cedar:{m:7,reach:.42,sz:.36,cl:.052,open:.05,rag:.6},juniper:{m:6,reach:.42,sz:.36,cl:.06,open:.06,rag:.6},
-  spruce:{},hemlock:{br:19,w:.17,steep:1,lay:9},lodgepole:{br:15,w:.12,steep:1.5,lay:7}};
+  sitka:{br:17,w:.14,steep:1.35,lay:8},whemlock:{br:19,w:.17,steep:.95,lay:9},redalder:{m:7,reach:.52,sz:.38,cl:.078,open:.12,bark:[196,196,188]},spruce:{},hemlock:{br:19,w:.17,steep:1,lay:9},lodgepole:{br:15,w:.12,steep:1.5,lay:7}};
 function treeSprite(kind,season,v,pp,sn){return get(['t',kind,season,v,pp.toFixed(2),sn].join(),function(){
   var seed=S.hash(kind+v*7+'k'),win=season==='winter',o={},F=FORM[kind]||{};for(var k in F)o[k]=F[k];o.snow=sn;
   if(kind==='snag')return bare(BR*.8,seed,pp,{snow:sn,col:'#aaa498',dead:1});
-  if(kind==='spruce'||kind==='hemlock'||kind==='lodgepole')return conifer(BR,seed,pp,LEAF[kind],o);
+  if(kind==='spruce'||kind==='hemlock'||kind==='lodgepole'||kind==='sitka'||kind==='whemlock')return conifer(BR,seed,pp,LEAF[kind],o);
   if(kind==='pine'||kind==='ponderosa'||kind==='jackpine')return pine(BR,seed,pp,LEAF[kind],{snow:sn,br:kind==='jackpine'?8:12,tf:kind==='jackpine'?.12:.14,bark:kind==='ponderosa'?[176,112,72]:[120,92,72]});
   if(LEAF[kind])return crown(BR,seed,pp,LEAF[kind],o);
-  if(win)return bare(BR,seed,pp,{snow:sn,col:kind==='sycamore'?'#cfc9b8':kind==='birch'||kind==='aspen'?'#c0baab':sn?'#6d5d50':'#887b6d'});
+  if(win)return bare(BR,seed,pp,{snow:sn,col:kind==='sycamore'||kind==='redalder'?'#c6c2b4':kind==='birch'||kind==='aspen'?'#c0baab':sn?'#6d5d50':'#887b6d'});
   var P=LEAF[season][kind];if(season==='fall')o.alt=P.length>1?P[(v+1)%P.length]:v%3?LEAF.summer[kind][0]:P[0]; // trees turn a bough at a time
   return crown(BR,seed,pp,P[v%P.length],o)})}
 function bushSprite(kind,season,v,pp,sn){return get(['b',kind,season,v,pp.toFixed(2),sn].join(),function(){var p=BUSH[kind][season],seed=S.hash(kind+'b'+v*5);if(!p)return bare(14,seed,pp,{col:kind==='willow'?'#a8703a':'#75604e',snow:sn});
   if(kind==='fern')return conifer(14,seed,pp,p,{lay:3,br:12,w:.13,steep:.4});
-  return crown(14,seed,pp,p,{m:4,reach:.46,sz:.42,cl:kind==='sage'?.11:.15,open:.14,rag:.7,snow:sn,bloom:kind==='rhodo'&&season==='spring'?[226,150,190]:0})})}
+  if(kind==='skunk')return root.Nature.rosette(14,seed,pp,p,{n:9,dot:season==='spring'});
+  if(kind==='devil')return root.Nature.rosette(14,seed,pp,p,{n:9,lobes:6});
+  return crown(14,seed,pp,p,{m:4,reach:.46,sz:.42,cl:kind==='sage'?.11:.15,open:.14,rag:.7,snow:sn,bloom:season!=='spring'?0:kind==='rhodo'?[226,150,190]:kind==='salmonberry'?[214,60,130]:0})})}
 
 /* ---------- The whole still picture ---------- */
 function edgePath(c,fn,off,side,wob){c.beginPath();var end=side<0?-200:S.V+200;c.moveTo(-20,end);for(var u=-20;u<=S.U+20;u+=6)c.lineTo(u,fn(u)+off*side+(wob?Math.sin(u/17+off)*wob+Math.sin(u/7.3+off*2)*wob*.45+Math.sin(u/41+off)*wob*.8:0));c.lineTo(S.U+20,end);c.closePath()}
@@ -172,8 +180,18 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     if(allSnow&&side<0){ // a line of tracks across the snow
       var u0=150+r()*500,vv=fn(u0)-34-r()*10;for(k=0;k<34;k++){u=u0+k*13;v=Math.min(vv+Math.sin(k*.3)*5,fn(u)-27);c.fillStyle='rgba(96,124,152,.5)';c.beginPath();c.ellipse(u,v+(k%2?2.2:-2.2),1.9,1.2,0,0,7);c.fill()}}}
 
+  /* Luck Lake, where Eagle Creek leaves it: open water at the head of the first run, with a narrow sand beach around it */
+  var lake=id==='eagle'&&R.seed===S.hash('eagle:0'),wall=0;
+  function shoreU(v){return 452+(R.far(452)-v)*.62+(N(v*.022+8,3)-.5)*46+(N(v*.09+4,9)-.5)*9}
+  if(lake){wall=Math.max(shoreU(R.far(480)-30),470);var LW=520,LH=200,lk=canvas(LW,LH),lx=lk.getContext('2d'),li=lx.createImageData(LW,LH),sand=[190,172,138],top=R.far(300)+44;
+    for(j=0;j<LH;j++){v=j/LH*top;var su=shoreU(v);for(i=0;i<LW;i++){u=i/LW*760;var d=su-u,nn=N(u*.03+2,v*.04+6),e=d+(nn-.5)*12,k=(j*LW+i)*4,al=smooth(-30,-22,e)*smooth(R.far(u)+36,R.far(u)+4,v),q;if(al<=0)continue;
+      if(e<2){var g1=N(u*.35+9,v*.35+9);q=mix(sand,mix(sand,[80,62,40],.45),smooth(-9,-1,e));q=q.map(function(c){return c*(.9+g1*.2)})}
+      else{var z=clamp(Math.min(e/30+(nn-.5)*.9,(R.far(u)+12-v)/20+.35),0,4),b=Math.min(3,z|0);q=mix(W[4-b],W[3-b],z-b);q=q.map(function(c){return c*(.97+nn*.07)})}
+      li.data[k]=q[0];li.data[k+1]=q[1];li.data[k+2]=q[2];li.data[k+3]=255*al}}
+    lx.putImageData(li,0,0);c.drawImage(lk,0,0,760,top);free(lk)}
+
   /* A downed log or two, half in the water */
-  var logs=[],tips=[],nl=land.logs===undefined?(land.dens>.6?2:1):land.logs;for(i=0;i<nl;i++){u=nl>2?200+(i+r()*.7)*1000/nl:170+r()*300+i*(430+r()*200);if(R.rocks.every(function(o){return Math.hypot(o.u-u,o.v-R.far(u)-14)>o.r+46}))log(u,R.far(u)-2,.28+r()*.5,70+r()*46,5+r()*3.4)}
+  var logs=[],tips=[],nl=land.logs===undefined?(land.dens>.6?2:1):land.logs;for(i=0;i<nl;i++){u=nl>2?200+(i+r()*.7)*1000/nl:170+r()*300+i*(430+r()*200);if((!lake||u>wall+20)&&R.rocks.every(function(o){return Math.hypot(o.u-u,o.v-R.far(u)-14)>o.r+46}))log(u,R.far(u)-2,.28+r()*.5,70+r()*46,5+r()*3.4)}
   function log(u,v,an,len,w){logs.push(u);tips.push({u:u+Math.cos(an)*len*.42,v:v+Math.sin(an)*len*.42,r:w+5,log:1});var k=r()*1e4|0;
     var e=get(['log',id,Math.round(u),sn,pp.toFixed(2)].join(),function(){return root.Nature.log(len*1.12,w*.92,an,k,pp,{snow:sn,moss:sn?0:land.moss*.8,water:A.mid,wood:land.warm?[178,150,122]:0,bark:[[88,68,50],[72,62,54],[104,78,54]][k%3]})});put(c,e,u,v,1,pp,.4,5,w*.6+2)}
 
@@ -185,7 +203,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     stoneAt(o.u,o.v,o.r*1.12,o.s)});
 
   /* Bushes and trees. A strip beside the far bank stays open for the animals. */
-  var spots=[],kinds=land.trees,farD=R.far(700),gap=land.gap||52;
+  var spots=[];if(lake)for(v=-20;v<R.far(400);v+=34)for(u=-20;u<shoreU(v)+34;u+=40)spots.push({u:u,v:v,r:36,skip:1});var kinds=land.trees,farD=R.far(700),gap=land.gap||52;
   function shoreRock(u,v,rad,col,mossy){var ee=get(['l',(u*7|0)%9,id,sn,col?col.join('.'):'',pp.toFixed(2)].join(),function(){return rock(rad>22?34:12,500+((u*7|0)%9)*13,pp,col||stone,{long:1,form:land.rockform,snow:sn,moss:sn?0:(mossy===undefined?land.moss*.8:mossy),warm:land.warm})});put(c,ee,u,v,rad/(rad>22?34:12),pp,.36,rad*.3,rad*.26);spots.push({u:u,v:v,r:rad*.9,skip:1})}
   var EX=extras();(land.extras||[]).forEach(function(k){EX[k]()});
   function pick(q){if(land.dens>.3&&r()<.035)return'snag';var t=0;for(var k=0;k<kinds.length;k++){t+=kinds[k][1];if(q<=t)return kinds[k][0]}return kinds[0][0]}
@@ -211,6 +229,19 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     function shade(fn,al){c.save();c.translate(3.5,4);c.globalAlpha=al||.28;c.fillStyle=c.strokeStyle='#0b1f22';fn(1);c.restore();c.globalAlpha=1;fn(0)}
     function quad(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
     return{
+    // jammed drift logs, the stumps of the first cutting, lily pads on the lake and the gravel trail down to the creek
+    rainforest:function(){var k,u,v,a;
+      var jam=lake?1010:300+r()*620;for(k=0;k<4;k++){u=jam+(k-1.5)*30+r()*14;if(R.rocks.some(function(o){return Math.hypot(o.u-u-26,o.v-R.far(u)-22)<o.r+30}))continue;log(u,R.far(u)+2+r()*12,[.5,2.5,.12,1.1][k]+r()*.3,[104,84,92,66][k],[8,5.6,5,4.4][k])}
+      [150,1130].forEach(function(x){u=x+r()*90;log(u,R.near(u)-3,-.45-r()*.5,84+r()*30,6+r()*2)});
+      for(k=0;k<9;k++){u=90+k*150+r()*90;v=k%3?R.far(u)-52-r()*Math.max(20,farD-76):R.near(u)+46+r()*36;if(clear(u,v,15))stump(u,v,9+r()*7)}
+      if(lake&&!win)for(k=0;k<60;k++){v=16+r()*(R.far(420)-60);u=shoreU(v)-34-r()*46;if(N(u*.03+50,v*.03+8)<.5)continue;a=r()*6.3;c.fillStyle='rgba(4,16,10,.3)';pad(u+1.2,v+1.4,2.6+r()*2,a);c.fillStyle=['#4f7f34','#6b9a42','#3f6c30'][k%3];pad(u,v,2.6+r()*2,a);if(sea==='summer'&&k%6===0){c.fillStyle='#f2c62e';c.beginPath();c.arc(u+3,v-1,1.5,0,7);c.fill()}}
+      function trail(w,col,al){c.strokeStyle=css(col,al);c.lineWidth=w;c.lineCap='round';c.beginPath();c.moveTo(640,S.V+20);c.bezierCurveTo(690,S.V-14,650,R.near(700)+40,702,R.near(704)+12);c.stroke()}
+      if(lake){trail(19,[30,34,18],.45);trail(14,[128,120,104],1);trail(8,[158,150,132],.8);for(k=0;k<90;k++){var t=r(),x=640*(1-t)+702*t+Math.sin(t*6)*8+(r()-.5)*11,y=S.V*(1-t)+(R.near(704)+12)*t;put(c,peb[k%6],x,y,.1+r()*.16,pp,0)}for(k=0;k<5;k++)keep(640+k*15,S.V-k*22,16)}
+      function pad(x,y,q,a){c.beginPath();c.moveTo(x,y);c.arc(x,y,q,a+.3,a+6);c.closePath();c.fill()}
+      // sawn a century ago or fifty years ago, soft with moss, hemlock seedlings growing out of the top
+      function stump(x,y,q){var s=r()*9;c.fillStyle='rgba(6,20,14,.4)';blob(x+q*.4,y+q*.36,q*1.2,q*1.1,s);c.fillStyle=sn?'#cfdbe4':'#3f5a26';blob(x,y,q*1.18,q*1.12,s);c.fillStyle='#4b3a29';blob(x,y,q*.92,q*.88,s);c.fillStyle='#8b7355';blob(x-.4,y-.5,q*.8,q*.76,s);
+        c.strokeStyle='rgba(60,42,24,.5)';c.lineWidth=.7;[.62,.46,.3,.15].forEach(function(f){c.beginPath();c.ellipse(x-q*.06,y-q*.04,q*f,q*f*.93,s,0,7);c.stroke()});for(var j=0;j<9;j++){var a=r()*6.3,d=q*(.45+r()*.6);put(c,get(['moss',j%5,pp.toFixed(2)].join(),function(){return crown(6,900+j,pp,['#3a5a1e','#6f9434','#b0cc5c'],{m:3,reach:.5,sz:.5,cl:.2,open:.05})}),x+Math.cos(a)*d,y+Math.sin(a)*d,.3+r()*.45,pp,.2,.6,.8)}
+        if(q>11)put(c,treeSprite('whemlock',sea,(q*7|0)%9,pp,sn),x+q*.2,y-q*.1,q*.62/BR,pp,.4,3,3);keep(x,y,q+3)}},
     // mossy boulders shouldering right into the water
     boulderbank:function(){for(var k=0;k<58;k++){var up=k%2,u=r()*S.U,q=6+r()*r()*19;shoreRock(u,(up?R.far(u)-4-r()*16:R.near(u)+7+r()*14),q)}},
     // the river's old bends, still holding water
@@ -267,7 +298,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     // a gabled roof from above: one slope in the light, one in shade
     function cabin(x,y,w,h,lit,dark,line){c.fillStyle='rgba(10,28,28,.36)';c.fillRect(x+8,y+9,w,h);quad(x,y,w,h/2,lit);quad(x,y+h/2,w,h/2,dark);c.strokeStyle=line;c.globalAlpha=sn?.14:.32;c.lineWidth=.8;for(var k=6;k<w;k+=6)ln(x+k,y,x+k,y+h);c.globalAlpha=1;c.lineWidth=1.4;ln(x,y+h/2,x+w,y+h/2);c.strokeStyle='rgba(20,20,18,.5)';c.lineWidth=1;c.strokeRect(x,y,w,h)}
   }
-  return{logs:logs,tips:tips,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
+  return{logs:logs,tips:tips,wall:wall,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
 
 root.Scene={paint:paint,land:landOf,LANDS:LANDS,rock:rock,crown:crown,css:css,mix:mix,hex:hex};
 })(this);

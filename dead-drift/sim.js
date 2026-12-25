@@ -46,7 +46,14 @@ var RIVERS=[
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. Greenback cutthroat, the state fish, brought back from the brink.',
-    speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[84,152,156]}];
+    speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[84,152,156]},
+  /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
+     Fishery Data Series 09-14), arriving mid-March to late May with a few in winter; sockeye come in July. */
+  {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water from Luck Lake to the sea, on Prince of Wales Island. Cutthroat, Dolly Varden and, in spring, steelhead.',
+    speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],
+    by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
+// A river as it is in one season
+function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
 /* One old trout per river, always in the same lie (at) on the first run. The lies were picked by simulating thousands of casts: hard, but
    about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
    or night. It won't eat a fly it has already refused or broken off on. */
@@ -65,7 +72,8 @@ var LEGENDS={
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[500,260]},
   black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[840,290]},
   willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[540,280]},
-  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[760,332]}};
+  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[760,332]},
+  eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[660,270],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
   gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
 function legendUp(L,season,t,sky,level){var w=L.when;if(season==='night')return w==='night'||w==='dusk'&&t<.2;
@@ -156,6 +164,7 @@ function makeFish(R,seed,o,lg){
     var big=out.length===0,x=r(),len=big?bg[0]+r()*(bg[1]-bg[0]):lo+Math.pow(x,1.5)*(hi-lo);
     var sp=big?(r()<.6?'brown':r()<.6?'rainbow':'cutthroat'):SPECIES[Math.floor(r()*4)];
     if(o.mix){var pick=r(),sum=0;for(var m in o.mix){sum+=o.mix[m];sp=m;if(pick<sum)break}}
+    if(big&&o.bigSp){if(!o.bigOdds||r()<o.bigOdds)sp=o.bigSp;else len=hi+r()*4}
     if(sp==='brook')len=Math.min(len,13.5);if(sp==='tiger')len=Math.min(len,16);
     len=Math.round(len*4)/4;
     out.push({id:out.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,
@@ -166,7 +175,7 @@ function makeFish(R,seed,o,lg){
   // A few more trout that only show themselves in the thick of a hatch
   out.extra=[];
   for(i=0;i<c.length&&out.extra.length<4;i++){ok=c[i].q>0;out.concat(out.extra).forEach(function(q){if(Math.abs(q.u-c[i].u)<62&&Math.abs(q.v-c[i].v)<40)ok=false});
-    if(ok){sp=out[Math.floor(r()*out.length)].sp;len=Math.round((lo+r()*(hi-lo)*.55)*4)/4;if(sp==='brook')len=Math.min(len,12);
+    if(ok){sp=out[Math.floor(r()*out.length)].sp;if(sp===o.bigSp)sp=out[out.length-1].sp;len=Math.round((lo+r()*(hi-lo)*.55)*4)/4;if(sp==='brook')len=Math.min(len,12);
       out.extra.push({id:100+out.extra.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,morph:'',need:clamp((len<10.5?.3:.5)+(o.fussy||0),.2,.95),tol:22+(o.tol||0),state:'gone',t:0,down:0,refusals:0,ph:r()*6,guest:1})}}
   if(lg){var at=lg.at?{u:lg.at[0],v:lg.at[1]}:null;if(at){for(i=out.length;i--;)if(Math.abs(out[i].u-at.u)<80&&Math.abs(out[i].v-at.v)<48)out.splice(i,1);
     out.extra=out.extra.filter(function(q){return Math.abs(q.u-at.u)>=70||Math.abs(q.v-at.v)>=44});
@@ -242,7 +251,7 @@ function hatchLevel(season,t){var p=SEASONS[season].plan,a=0,i=0;while(i<p.lengt
   if(p[i][0]==='mouse')return .2;var k=(t-a)/(p[i][1]-a);return .16+.84*smooth(.34,.6,k)*(1-smooth(.84,.97,k))}
 /* The day's weather, from its seed, so today's water and a challenge look the same to everyone.
    Clear about half the time; otherwise gray all day, or a shower that moves in and out. */
-function makeSky(seed,season){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()*.42,len=.2+r()*.14,wet=season==='winter'?0:1,kind=season==='night'||x<.46?'clear':x<.68?'gray':'shower',base=.12+r()*.25;
+function makeSky(seed,season,rainy){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()*.42,len=.2+r()*.14,wet=season==='winter'&&!rainy?0:1,kind=season==='night'||x<(rainy?.16:.46)?'clear':x<(rainy?.5:.68)?'gray':'shower',base=.12+r()*.25;
   return{kind:kind,at:at,now:function(t){if(kind==='clear')return{cloud:base,rain:0};if(kind==='gray')return{cloud:.72+.16*Math.sin(t*9+at*20),rain:0};
     var c=smooth(at-.09,at,t)*(1-smooth(at+len,at+len+.09,t)),q=smooth(at,at+.05,t)*(1-smooth(at+len-.05,at+len,t));return{cloud:base+(1-base)*c,rain:q*wet,snow:q*(1-wet)}}}}
 /* Clouds, rain and low light make trout bolder; so does a blizzard hatch. */
@@ -260,6 +269,6 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
   return null}
 
 var api={morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
-  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,LEGENDS:LEGENDS,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
+  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);

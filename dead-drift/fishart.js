@@ -35,7 +35,10 @@ var SP={
   tiger:{like:'brook',name:'Tiger trout',low:'tiger trout',about:'A wild cross between a brown and a brook trout. Very few anglers ever see one.',ramp:[[-1,'#33291a'],[-.7,'#4d3d22'],[-.3,'#6b5229'],[.08,'#86632d'],[.4,'#a8772f'],[.66,'#cf8a38'],[.88,'#dd9147'],[1,'#ecd9b4']],head:'#5a4826',fin:'#b9652c',fin2:'#d5762f',iris:'#c0964a'},
   apache:{like:'cutthroat',name:'Apache trout',low:'Apache trout',about:'Arizona’s state fish, native to the White Mountains and nowhere else.',ramp:[[-1,'#4a4a1c'],[-.7,'#74702a'],[-.32,'#a5963a'],[.05,'#cfae43'],[.42,'#e4bf4d'],[.75,'#efcd63'],[1,'#f5dc8d']],head:'#84782f',fin:'#c08d3c',fin2:'#dca048',iris:'#e0b84e',stripe:0,slash:'rgba(236,190,54,.9)',edge:'rgba(255,246,226,.96)',even:1,mask:1},
   gila:{like:'cutthroat',name:'Gila trout',low:'Gila trout',about:'One of the rarest trout in the country, native to New Mexico and Arizona.',ramp:[[-1,'#55441d'],[-.7,'#86682a'],[-.32,'#b88b38'],[.05,'#d9a545'],[.42,'#e6b75c'],[.75,'#f0cd86'],[1,'#f7e4bd']],head:'#a56b2c',fin:'#b98443',fin2:'#d29a50',iris:'#dcae4c',stripe:.34,red:'#d9705c',slash:'rgba(238,196,70,.85)',edge:'rgba(253,242,216,.92)',fine:1,parr:.24},
-  greenback:{like:'cutthroat',name:'Greenback cutthroat',low:'greenback cutthroat',about:'Colorado’s state fish, back from the brink and spawning on its own again.',ramp:[[-1,'#37431f'],[-.7,'#5b6a2f'],[-.32,'#929044'],[.05,'#c0a04c'],[.36,'#d1944a'],[.62,'#cf6538'],[.84,'#c6432d'],[1,'#c84a35']],head:'#6d6c34',fin:'#b86a35',fin2:'#cf6f3a',iris:'#d6a848',stripe:.3,red:'#c8402e',bigspot:1}};
+  greenback:{like:'cutthroat',name:'Greenback cutthroat',low:'greenback cutthroat',about:'Colorado’s state fish, back from the brink and spawning on its own again.',ramp:[[-1,'#37431f'],[-.7,'#5b6a2f'],[-.32,'#929044'],[.05,'#c0a04c'],[.36,'#d1944a'],[.62,'#cf6538'],[.84,'#c6432d'],[1,'#c84a35']],head:'#6d6c34',fin:'#b86a35',fin2:'#cf6f3a',iris:'#d6a848',stripe:.3,red:'#c8402e',bigspot:1},
+  coastal:{like:'cutthroat',name:'Coastal cutthroat',low:'coastal cutthroat',about:'The cutthroat of the rainforest coast. Some never leave the lake, and some go to sea and come back.',ramp:[[-1,'#2f3a24'],[-.7,'#50603a'],[-.32,'#868c5c'],[.05,'#b3ab7c'],[.42,'#cfc6a0'],[.75,'#e3dcc4'],[1,'#f0ece0']],head:'#5b6440',fin:'#94804f',fin2:'#b98a4e',iris:'#cda84a',stripe:.1,red:'#c98468',slash:'rgba(222,84,34,.92)',even:1,dense:1},
+  dolly:{like:'brook',plain:1,name:'Dolly Varden',low:'Dolly Varden',about:'Really a char, like a brook trout: pale spots on a dark side, and white edges on its fins.',ramp:[[-1,'#27342f'],[-.7,'#3c4d45'],[-.3,'#5c6d61'],[.05,'#7f8a78'],[.35,'#a7a68c'],[.6,'#d0c3a2'],[.86,'#e6dcc6'],[1,'#f3eee2']],head:'#43544a',fin:'#8a7350',fin2:'#c0714a',iris:'#b59a58'},
+  steelhead:{like:'rainbow',name:'Steelhead',low:'steelhead',about:'A rainbow trout that went to sea and came home to spawn.',ramp:[[-1,'#27343d'],[-.72,'#465863'],[-.4,'#7f919a'],[-.05,'#bcc7cb'],[.35,'#dfe5e6'],[.7,'#f0f3f2'],[1,'#fafaf8']],head:'#51636b',fin:'#7d8a8c',fin2:'#a7aea8',iris:'#c9c08a',stripe:.34,red:'#cf8088'}};
 Object.keys(SP).forEach(function(k){SP[k].ramp=SP[k].ramp.map(function(a){return[a[0],hex(a[1])]})});
 var PALE=[[-1,hex('#e7c27a')],[-.5,hex('#f0d596')],[0,hex('#f8e6bd')],[.5,hex('#fcf2dc')],[1,hex('#fffaf0')]];
 function ramp(R,s,o){var i=0;while(i<R.length-2&&R[i+1][0]<s)i++;var a=clamp((s-R[i][0])/(R[i+1][0]-R[i][0]),0,1),p=R[i][1],q=R[i+1][1];o[0]=p[0]+(q[0]-p[0])*a;o[1]=p[1]+(q[1]-p[1])*a;o[2]=p[2]+(q[2]-p[2])*a}
@@ -80,10 +83,10 @@ function paint(w,sp,seed,morph,len){
   // tail
   var fk=sp==='brook'?.006:sp==='brown'?.004+.0*old:.024;
   fin(P(.95,-.98),P(.95,.98),[Q(1,-1,.030,-.012),Q(1,-1,.094,-.048),Q(1,-1,.146,-.070),Q(1,-1,.158,-.058),Q(1,0,.150-fk*.6,-.036),Q(1,0,.144-fk,0),Q(1,0,.150-fk*.6,.038),Q(1,1,.156,.060),Q(1,1,.144,.071),Q(1,1,.092,.048),Q(1,1,.030,.011)],
-    {rays:21,c0:mixc(bk,F0,.45),c1:mixc(F0,F1,.6),a1:.94,spots:spotty?70:sp==='brown'?9:0,ss:spotty?1.05:1.2,worm:sp==='brook'});
+    {rays:21,c0:mixc(bk,F0,.45),c1:mixc(F0,F1,.6),a1:.94,spots:spotty?70:sp==='brown'?9:0,ss:spotty?1.05:1.2,worm:sp==='brook'&&!o.plain});
   // dorsal, adipose
   fin(Q(.405,-.94,0,0),Q(.555,-.93,0,0),[Q(.405,-1,.016,-.022),Q(.41,-1,.036,-.074),Q(.41,-1,.062,-.094),Q(.45,-1,.078,-.078),Q(.50,-1,.078,-.045),Q(.555,-1,.036,-.010)],
-    {rays:12,c0:dors,c1:mixc(dors,F1,.4),spots:spotty?34:sp==='brown'?20:0,ss:1.05,worm:sp==='brook',tip:o.edge||(sp==='golden'?'rgba(252,238,190,.95)':0),tipTo:.5});
+    {rays:12,c0:dors,c1:mixc(dors,F1,.4),spots:spotty?34:sp==='brown'?20:0,ss:1.05,worm:sp==='brook'&&!o.plain,tip:o.edge||(sp==='golden'?'rgba(252,238,190,.95)':0),tipTo:.5});
   fin(Q(.80,-.9,0,0),Q(.835,-.9,0,0),[Q(.80,-1,.012,-.018),Q(.81,-1,.028,-.036),Q(.82,-1,.046,-.034),Q(.835,-1,.030,-.010)],{rays:3,c0:dors,c1:sp==='brown'?hex('#c2542a'):mixc(dors,F1,.3),spots:spotty?3:0});
   // anal and far pelvic
   fin(Q(.715,.9,0,0),Q(.80,.9,0,0),[Q(.715,1,.010,.022),Q(.72,1,.036,.070),Q(.73,1,.058,.074),Q(.76,1,.058,.046),Q(.80,1,.026,.010)],{rays:10,c0:F0,c1:F1,edge:o.edge||(sp==='brook'?white:sp==='golden'||sp==='brown'?'rgba(250,240,214,.85)':0)});
@@ -112,7 +115,7 @@ function paint(w,sp,seed,morph,len){
       // brook trout worm tracks on the back
       if(tiger&&!albino&&t>.1){var tw=Math.abs(N(t*52+N(t*22,s*4)*2,s*7.5+N(t*25+9,s*5)*1.7)-.5),ta=(1-smooth(.07,.16,tw))*(1-smooth(.42,.8,s))*.7*smooth(.1,.2,t);c[0]+=(222-c[0])*ta;c[1]+=(190-c[1])*ta;c[2]+=(118-c[2])*ta;
         var tk=smooth(.2,.3,tw)*(1-smooth(.35,.7,s))*.45;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk}
-      else if(sp==='brook'&&!albino&&t>.13&&s<-.12){var wv=Math.abs(N(t*62+N(t*26,s*5)*2.2,s*9+N(t*30+9,s*6)*1.8)-.5),wa=(1-smooth(.07,.15,wv))*smooth(-.1,-.34,s)*.72*smooth(.13,.2,t);c[0]+=(176-c[0])*wa;c[1]+=(178-c[1])*wa;c[2]+=(118-c[2])*wa}
+      else if(sp==='brook'&&!o.plain&&!albino&&t>.13&&s<-.12){var wv=Math.abs(N(t*62+N(t*26,s*5)*2.2,s*9+N(t*30+9,s*6)*1.8)-.5),wa=(1-smooth(.07,.15,wv))*smooth(-.1,-.34,s)*.72*smooth(.13,.2,t);c[0]+=(176-c[0])*wa;c[1]+=(178-c[1])*wa;c[2]+=(118-c[2])*wa}
       if(b0){var bc=mixc(cream,pinkish,.25+.4*n1*(1-Math.abs(s)));c[0]+=(bc[0]-c[0])*b0;c[1]+=(bc[1]-c[1])*b0;c[2]+=(bc[2]-c[2])*b0}
       // scales: a fine slanted lattice, strongest on the flank
       if(body>0){var a1=(t*BL+dy*.8)/(5.2*sc),a2=(t*BL-dy*.8)/(5.2*sc),sl=(Math.sin(a1*3.14)*Math.sin(a2*3.14))*.034*body*grain*(1-Math.pow(Math.abs(s),3));c[0]*=1+sl;c[1]*=1+sl;c[2]*=1+sl}
@@ -142,12 +145,14 @@ function paint(w,sp,seed,morph,len){
       scatter(Math.round(10+r()*9),15,function(t,s){return t>.23&&Math.abs(s-.12)<.34?.9:0},function(t,s){spot(t,s,sc*(3.6+r()*1.8),[190,52,28],[238,220,176],.8,.2)});
       scatter(Math.round(46+r()*34),11,function(t,s){return eyeZone(t,s)*(s<.42?1:.08)*(t<.22?.5:1-.45*t)},function(t,s){spot(t,s,sc*(3.8+r()*3.6)*(1-.25*t),ink,[232,206,146],.62,.14)})}
     if(sp==='rainbow')scatter(210,4.2,function(t,s){return eyeZone(t,s)*(s<.05?1:s<.4?.35:.02)*(t<.2?.55:1)},function(t,s){spot(t,s,sc*(1.7+r()*1.5),ink,0,0,.3)});
-    if(o.even)scatter(84,11,function(t,s){return eyeZone(t,s)*(s<.62?1:.1)*(t<.2?.6:1)},function(t,s){spot(t,s,sc*(3+r()*1.6),ink,0,0,.16)});
+    if(o.dense)scatter(170,6,function(t,s){return eyeZone(t,s)*(s<.7?1:.2)*(t<.2?.8:1)},function(t,s){spot(t,s,sc*(2.3+r()*1.9),ink,0,0,.18)});
+    else if(o.even)scatter(84,11,function(t,s){return eyeZone(t,s)*(s<.62?1:.1)*(t<.2?.6:1)},function(t,s){spot(t,s,sc*(3+r()*1.6),ink,0,0,.16)});
     else if(o.fine)scatter(230,4,function(t,s){return eyeZone(t,s)*(s<-.05?1:s<.15?.25:0)*(t<.2?.7:1)},function(t,s){spot(t,s,sc*(1.6+r()*1.2),ink,0,0,.28)});
     else if(o.bigspot)scatter(54,9,function(t,s){return eyeZone(t,s)*Math.pow(t,2)*(s<.5?1.3:.2)},function(t,s){spot(t,s,sc*(4.4+r()*2.6),ink,0,0,.13)});
     else if(sp==='cutthroat')scatter(96,7,function(t,s){return eyeZone(t,s)*Math.pow(t,1.7)*(s<.5?1.25:.25)},function(t,s){spot(t,s,sc*(2.9+r()*2.1),ink,0,0,.16)});
     if(sp==='golden')scatter(44,6,function(t,s){return t>.42&&s<-.08?Math.pow(t,3.2)*1.5:0},function(t,s){spot(t,s,sc*(2.5+r()*1.7),ink,0,0,.18)});
-    if(sp==='brook'&&!tiger){
+    if(o.plain)scatter(62,9,function(t,s){return t>.22&&s>-.72&&s<.42?1:0},function(t,s){spot(t,s,sc*(2.2+r()*2.1),r()<.45?[226,140,112]:[228,214,176],0,0,.45)});
+    else if(sp==='brook'&&!tiger){
       scatter(40,9,function(t,s){return t>.23&&s>-.42&&s<.42?1:0},function(t,s){spot(t,s,sc*(2.8+r()*2.1),[202,190,116],0,0,.5)});
       scatter(13,12,function(t,s){return t>.23&&Math.abs(s-.05)<.32?1:0},function(t,s){spot(t,s,sc*(2.4+r()*1),[206,44,40],[112,134,168],.8,.25)})}}
   g.putImageData(im,0,0);

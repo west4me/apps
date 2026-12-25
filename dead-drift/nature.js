@@ -80,6 +80,16 @@ function pine(R,seed,pp,pal,o){
   tuft(c0+ax*K,c0+ay*K,K*.15,K*.78,2);
   return render(f,function(k,L,x,y){var m=f.M[k],e=speck(x,y,seed);if(m===200)return mix([46,30,22],o.bark||[158,106,74],clamp(L*1.2,0,1));var du=(x+.5-c0)/K,dv=(y+.5-c0)/K;L=L*1.12+(du*LX+dv*LY)*.24+.03+(e-.5)*.13+(m-2.5)*.03;var p=tone(P,L);if(o.snow)p=mix(p,mix([178,198,220],[250,252,254],clamp(L*1.35,0,1)),smooth(.42,.6,L+(speck(x>>2,y>>2,seed)-.5)*.3)*.94);return p},{bump:.75,slope:.75,aok:1.5})}
 
+/* Big-leaved plants of the wet forest floor. Each leaf is a spread of overlapping lobes around a rib.
+   o.n leaves, o.lobes: 1 for a long paddle (skunk cabbage), more for a maple shape on a long stalk (devil's club), o.dot a flower in the middle */
+function rosette(R,seed,pp,pal,o){
+  var r=S.rng(seed),n=Math.round(2*R*1.24*pp),K=R*pp,c0=n/2,f=field(n),i,j,k,P=own(pal,r,.7),ph=r()*TAU,lob=o.lobes||1;
+  for(i=0;i<o.n;i++){var a=ph+i*2.4+(r()-.5)*.5,z=K*(.1+i/o.n*.45),L=K*(.72+r()*.32)*(1-i/o.n*.32),dx=Math.cos(a),dy=Math.sin(a),m=1+i%3;
+    if(lob===1){var st=Math.max(5,L/Math.max(1,pp*.8)|0),bend=(r()-.5)*.5;for(j=0;j<=st;j++){var t=j/st,b=a+bend*t,w=K*.2*Math.sin(Math.min(1,.1+t*.92)*3.05);ball(f,c0+Math.cos(b)*L*t,c0+Math.sin(b)*L*t,Math.max(.8,w),z+Math.sin(t*3)*K*.12,m,.1,seed+i,.4)}}
+    else{var q=.34+r()*.42,x=c0+dx*K*q*(i<2?.2:1),y=c0+dy*K*q*(i<2?.2:1),s=K*(.3+r()*.14);for(k=0;k<lob;k++){var g=a+(k/(lob-1)-.5)*4.2,l=s*(1-Math.abs(k/(lob-1)-.5)*.5);limb(f,x,y,x+Math.cos(g)*l,y+Math.sin(g)*l,s*.36,s*.08,z,z-K*.05,m)}}}
+  if(o.dot)ball(f,c0,c0,K*.17,K*.7,9,0,0,1);
+  return render(f,function(k,L,x,y){if(f.M[k]===9)return mix([150,110,10],[255,226,60],clamp(L*1.2,0,1));return tone(P,L*1.18+.04+(speck(x,y,seed)-.5)*.08+(f.M[k]-2)*.05)},{bump:.9,slope:.8,aok:1.4})}
+
 /* ---------- Bare trees ---------- */
 function bare(R,seed,pp,o){
   o=o||{};var r=S.rng(seed),n=Math.round(2*R*1.16*pp),K=R*pp,c0=n/2,f=field(n),col=hex(o.col||'#6d5d50'),dead=o.dead;
@@ -141,5 +151,5 @@ function log(len,w,an,seed,pp,o){
     var under=smooth(.52,.9,s); // the far end lies in the water: it darkens, then goes under
     if(under&&o.water)b=mix(b,[o.water[0]*.7,o.water[1]*.7,o.water[2]*.7],under*.62);return[b[0],b[1],b[2],1-under*.45]},{bump:1,slope:.8,aok:1.8,ao:Math.max(2,W*.9|0)})}
 
-root.Nature={crown:crown,conifer:conifer,pine:pine,bare:bare,rock:rock,log:log};
+root.Nature={crown:crown,conifer:conifer,rosette:rosette,pine:pine,bare:bare,rock:rock,log:log};
 })(this);
