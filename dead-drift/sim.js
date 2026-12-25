@@ -2,6 +2,9 @@
    World units: u runs downstream (0 to 1400), v runs across from the far bank (0) to the near bank (600). */
 (function(root){
 'use strict';
+/* How long to draw something alive, in river units, from its real length in inches. Trout have to be drawn about twice life size to be seen, so everything
+   shares this one curve: small things are helped along, big things less, and a longer animal is always drawn longer than a shorter one. */
+function drawn(inches){return 6.57*Math.pow(inches,.58)}
 var U=1400,V=600,C=10,NX=U/C,NY=V/C;
 
 function rng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);
@@ -378,7 +381,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
   if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1))return'fly';
   return null}
 
-var api={morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
