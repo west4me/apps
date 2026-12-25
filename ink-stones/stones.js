@@ -30,8 +30,10 @@ function makeRock(r,cx,base,w,type,flip){
  }
  const radius=t=>{const x=((t%TAU+TAU)%TAU)/TAU*N,k=Math.floor(x);return mix(radii[k%N],radii[(k+1)%N],x-k);};
  const points=radii.map((rho,k)=>{const t=k/N*TAU;return [cx+rx*Math.cos(t)*rho,ry*Math.sin(t)*rho];});
- const bottom=Math.max(...points.map(p=>p[1])),cy=base-bottom;
- points.forEach(p=>p[1]+=cy);
+ const bottom=Math.max(...points.map(p=>p[1])),foot=bottom-h*range(r,.085,.13),cy=base-foot;
+ // Cut a broad irregular resting plane into the shape. A rock should not balance
+ // on a lone low vertex unless deliberately posed that way.
+ points.forEach(p=>p[1]=Math.min(p[1],foot)+cy);
  const bounds=[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1])),Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))];
  return {shape,seed,cx,cy,base,w,h,rx,ry,points,bounds,radius,flip,phase,phase2};
 }
@@ -142,10 +144,15 @@ function hatch(c,bounds,tone,r,style){
  }
 }
 function ground(c,rock,r,detail){
- const cx=rock.cx+(rock.flip?-1:1)*rock.w*.16,cy=rock.base-3,rx=rock.w*.47,ry=Math.max(12,rock.h*.054);
- const bounds=[cx-rx,cy-ry,cx+rx,cy+ry],tone=(x,y)=>{const a=(x-cx)/rx,b=(y-cy)/ry;return 1-a*a-b*b+.10*noise(a*10,b*5,rock.seed);};
- hatch(c,bounds,tone,r,{angle:-42,gap:detail?3.6:5.5,width:1.55,threshold:.12,min:3});
- hatch(c,bounds,tone,r,{angle:40,gap:detail?4.8:6.2,width:1.4,threshold:.44,min:3});
+ const sign=rock.flip?-1:1,cy=rock.base-2;
+ const feet=rock.points.filter(p=>p[1]>rock.base-rock.h*.043),left=Math.min(...feet.map(p=>p[0])),right=Math.max(...feet.map(p=>p[0]));
+ const contact=(left+right)/2,footRx=Math.max(rock.w*.14,(right-left)*.62),footRy=Math.max(15,rock.h*.06);
+ const cx=contact+sign*rock.w*.16,rx=rock.w*.43,ry=Math.max(25,rock.h*.10);
+ const bounds=[Math.min(contact-footRx,cx-rx),cy-Math.max(footRy,ry),Math.max(contact+footRx,cx+rx),cy+Math.max(footRy,ry)];
+ const tone=(x,y)=>{const a=(x-cx)/rx,b=(y-cy)/ry,u=(x-contact)/footRx,v=(y-cy)/footRy;return Math.max(.8-a*a-b*b,1.25-u*u-v*v)+.11*noise(a*10,b*5,rock.seed);};
+ hatch(c,bounds,tone,r,{angle:-42,gap:detail?3.2:4.6,width:1.65,threshold:.12,min:3});
+ hatch(c,bounds,tone,r,{angle:40,gap:detail?3.7:5.8,width:1.55,threshold:.44,min:3});
+ hatch(c,bounds,tone,r,{angle:5,gap:4.8,width:1.5,threshold:.92,min:3});
 }
 function texture(c,rock,r,getTone,detail){
  // Tiny discontinuous marks, sparingly placed on illuminated surfaces.
@@ -180,7 +187,11 @@ function drawRock(c,rock,detail,outline,color,neighbors){
  if(!outline){
   const getTone=field(rock,neighbors),b=rock.bounds,angle=-48+range(r,-4,4);
   // Deliberately preserve the large paper highlights; dark values build in overlapping layers.
-  hatch(c,b,getTone,r,{angle,gap:detail?3.8:5.35,width:detail?1.65:1.95,threshold:.385,min:5});
+  const patch=(x,y)=>noise((x-rock.cx)/rock.rx*1.5,(y-rock.cy)/rock.ry*1.65,rock.seed^0x5566);
+  const main=(x,y)=>patch(x,y)<.31?getTone(x,y):-1;
+  const alternate=(x,y)=>patch(x,y)>=.25?getTone(x,y):-1;
+  hatch(c,b,main,r,{angle,gap:detail?3.8:5.35,width:detail?1.65:1.95,threshold:.385,min:5});
+  hatch(c,b,alternate,r,{angle:angle+range(r,27,65),gap:detail?4.4:6,width:detail?1.6:1.9,threshold:.37,min:4});
   hatch(c,b,getTone,r,{angle:angle+82,gap:detail?5:7,width:detail?1.5:1.8,threshold:.71,min:5});
   hatch(c,b,getTone,r,{angle:angle+34,gap:detail?4.4:6.9,width:detail?1.25:1.65,threshold:.91,min:4});
   // Shorter, sparse hatches along the broken edge of the midtone.
