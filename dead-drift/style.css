@@ -150,6 +150,13 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 #fishArt{margin-bottom:14px;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:12px 14px 8px}#fishArt .tr{width:100%;height:auto;display:block}#fishArt .tape{width:100%;display:block;margin-top:2px}
 #dFish h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
 #fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
+.dk{filter:brightness(.42) saturate(.75) hue-rotate(18deg)}
+.flag{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:16px;line-height:1.3}
+.lgn{color:var(--mu);font-size:15px;line-height:1.4;margin:4px 0 12px;max-width:74ch}.book .wh{margin-top:3px}.got .wh{color:#0a5243;font-weight:700}
+/* A friend's challenge */
+#dDuel{width:min(620px,calc(var(--w) - 24px))}#dDuel .db{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:center}#dDuel .db>div:only-of-type{min-width:0}#uPic{width:100%;height:auto;border-radius:var(--r);display:block}#uPic[hidden]+div{grid-column:1/-1}
+#uTitle{font-size:32px;letter-spacing:-.025em;line-height:1.05}#uText{margin:8px 0 16px;color:var(--mu)}
+@media (max-width:560px){body:not(.short) #dDuel .db{grid-template-columns:1fr}}
 #fSub,#eSub{margin:6px 0 16px;color:var(--mu)}
 #dEnd{width:min(780px,calc(var(--w) - 24px))}
 #eList{max-height:calc(var(--h)*.44);overflow:auto;margin-bottom:16px;border-bottom:1px solid var(--ln)}
@@ -236,3 +243,5 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .sideways dialog:not(#dInstall){position:fixed;right:auto;bottom:auto;max-width:none;top:50%;left:50%;margin:0;transform:translate(-50%,-50%) rotate(90deg)}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.short.slim .seg span{padding:0 8px;font-size:13px}.short.slim #uTitle{font-size:26px}.short.slim #dDuel .db{padding:14px;gap:14px}.short.slim #uText{font-size:15px;line-height:1.35;margin:4px 0 10px}

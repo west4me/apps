@@ -14,6 +14,7 @@ var B={
   caddis:{b:'#a88b5c',rib:'#83693f',tent:'#c8a878',hk:'#8a5f34',palmer:1,th:9},
   ocaddis:{b:'#e07a2a',rib:'#b3561a',tent:'#a87645',hk:'#8a4d22',palmer:1,th:13},
   hopper:{b:'#e3bd3f',rib:'#c0962a',tent:'#c98f4a',legs:1,th:15},
+  mouse:{b:'#5b4634',rib:'#3c2d20',th:15},
   midge:{b:'#2b2f35',rib:'#4b5058',spent:1,th:5}};
 function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
@@ -21,7 +22,7 @@ function css(c,a){return'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a===unde
 var WHITE=[255,255,255],BLACK=[14,16,18],Y=98; // Y: the hook shank
 
 /* The flies you tie on: few, solid shapes, so each one still reads at thumb size */
-function tie(g,id,r){
+function tie(g,id,r,alive){
   var INK=[29,40,46],i;g.lineCap=g.lineJoin='round';
   function P(d){return new Path2D(d)}
   function shade(p,col,y0,y1){var G=g.createLinearGradient(0,y0,0,y1);G.addColorStop(0,css(mix(col,WHITE,.3)));G.addColorStop(.45,css(col));G.addColorStop(1,css(mix(col,BLACK,.3)));g.fillStyle=G;g.fill(p)}
@@ -61,6 +62,14 @@ function tie(g,id,r){
     rusty:function(){spinner([190,84,44],[120,46,20],1.08)},
     caddis:function(){sedge([178,150,98],[122,96,56],[222,192,144],[128,86,50],[158,98,52],1)},
     ocaddis:function(){sedge([238,130,42],[178,78,18],[192,140,84],[92,56,30],[136,72,36],1.14)},
+    mouse:function(){var fur=[134,104,74],dk=[88,64,44],i,k;if(alive)line(P('M84 '+(Y+20)+'L70 '+(Y+48)+'M100 '+(Y+24)+'L98 '+(Y+52)+'M168 '+(Y+24)+'L182 '+(Y+50)+'M184 '+(Y+20)+'L206 '+(Y+40)),6,[196,140,112]);else hook(212);
+      line(P('M196 '+(Y-6)+'C226 '+(Y-14)+' 236 '+(Y+14)+' 268 '+(Y-10)),6,[176,120,92]);
+      var top='',n=20;for(i=0;i<=n;i++){var a=3.1416+i/n*3.1416,x=138+Math.cos(a)*76,y=Y+8+Math.sin(a)*58,q=alive?1:i%2?1:.86+r()*.06;top+=(i?'L':'M')+(138+(x-138)*q)+' '+(Y+8+(y-Y-8)*q)}
+      var p=P(top+'C214 '+(Y+26)+' 180 '+(Y+30)+' 138 '+(Y+28)+'C92 '+(Y+30)+' 62 '+(Y+24)+' 50 '+(Y+8)+'Z');shade(p,fur,Y-52,Y+30);
+      for(i=0;i<(alive?14:34);i++){k=r();x=78+r()*122;y=Y-34*Math.sin((x-62)/152*3.14)*(1-k)+14*k;line(P('M'+x+' '+y+'l'+(9+r()*7)+' '+(3+r()*4)),2.6,i%3?dk:mix(fur,WHITE,.28),.8)}
+      p=P('M66 '+(Y-22)+'C54 '+(Y-54)+' 86 '+(Y-60)+' 92 '+(Y-32)+'Z');shade(p,[196,140,112],Y-56,Y-20);line(p,3,dk);
+      g.fillStyle='#14100c';g.beginPath();g.arc(70,Y-6,5.6,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(68.4,Y-8,1.9,0,7);g.fill();
+      line(P('M56 '+(Y+8)+'L34 '+(Y-4)+'M56 '+(Y+11)+'L32 '+(Y+12)+'M56 '+(Y+14)+'L36 '+(Y+26)),2.4,[60,46,34])},
     hopper:function(){hook(196);
       line(P('M106 '+(Y+8)+'L88 '+(Y+34)+'L70 '+(Y+44)+'M116 '+(Y+8)+'L124 '+(Y+36)+'L112 '+(Y+50)),5,[150,84,30]);
       var p=P('M64 '+(Y-2)+'C64 '+(Y-22)+' 92 '+(Y-22)+' 120 '+(Y-20)+'L214 '+(Y-10)+'Q226 '+Y+' 214 '+(Y+9)+'L110 '+(Y+18)+'C80 '+(Y+20)+' 64 '+(Y+14)+' 64 '+(Y-2)+'Z');shade(p,[240,200,66],Y-20,Y+18);g.save();g.clip(p);for(i=0;i<5;i++)line(P('M'+(122+i*20)+' '+(Y-22)+'q8 22 0 44'),3,[190,138,32],.9);g.restore();
@@ -85,7 +94,7 @@ function paint(id,natural,K){
     if(o2.mott)for(k=0;k<34;k++){a=A+(r()-.5)*1;l=L*(.25+r()*.75);g.fillStyle=css(o2.mott,.5+r()*.3);g.beginPath();g.ellipse(b[0]+Math.cos(a)*l,b[1]+Math.sin(a)*l,2+r()*3,1.3+r()*1.6,a+1.5,0,7);g.fill()}
     g.restore();shape();g.strokeStyle=css(mix(col,BLACK,.45),.6);g.lineWidth=1.2;g.stroke()}
   var b=hex(o.b),rb=hex(o.rib);
-  if(natural)insect();else tie(g,id,r);
+  if(natural&&id!=='mouse')insect();else tie(g,id,r,natural);
 
   /* The real thing */
   function insect(){

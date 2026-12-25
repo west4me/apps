@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 function make(Ctx,isOn){
-  var ac=null,dry,wet,clicks,water,waterF,wind,noise,scene={season:'winter',t:0,speed:48},next={},live=true,reelT=0,made={},R=Math.random;
+  var ac=null,dry,wet,clicks,water,waterF,wind,noise,rain=null,scene={season:'winter',t:0,speed:48},next={},live=true,reelT=0,made={},R=Math.random;
   function rnd(a,b){return a+R()*(b-a)}
   function buf(sec,ch){return ac.createBuffer(ch||1,Math.round(ac.sampleRate*sec),ac.sampleRate)}
 
@@ -35,6 +35,7 @@ function make(Ctx,isOn){
     [6.7,4.3].forEach(function(s,i){function go(){waterBuffer(s,function(b){var n=ac.createBufferSource(),g=ac.createGain();n.buffer=b;n.loop=true;g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(i?.75:.9,ac.currentTime+(Ctx.sync?.02:1.4));n.connect(g);g.connect(waterF);n.start()})}
       if(Ctx.sync)go();else setTimeout(go,60+i*260)});
     wind=ac.createGain();wind.gain.value=0;var wf=ac.createBiquadFilter();wf.type='bandpass';wf.frequency.value=380;wf.Q.value=.6;var ws=ac.createBufferSource();ws.buffer=noise;ws.loop=true;ws.connect(wf);wf.connect(wind);wind.connect(dry);ws.start();
+    rain=ac.createGain();rain.gain.value=0;var rf=ac.createBiquadFilter();rf.type='highpass';rf.frequency.value=1500;var rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=7200;var rs=ac.createBufferSource();rs.buffer=noise;rs.loop=true;rs.playbackRate.value=.93;rs.connect(rf);rf.connect(rl);rl.connect(rain);rain.connect(dry);rs.start();
     settle(1.5)}
   function settle(tc){if(!ac)return;var k=scene.speed/48,t=ac.currentTime;water.gain.setTargetAtTime(.3*Math.pow(k,1.5),t,tc);waterF.frequency.setTargetAtTime(2300+1900*k*k,t,tc)}
 
@@ -71,6 +72,7 @@ function make(Ctx,isOn){
       var s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=noise;s.loop=true;f.type='bandpass';f.frequency.value=5200;f.Q.value=5;s.connect(f);f.connect(am);am.connect(g);g.connect(o);s.start(t);l.start(t);s.stop(t+D+.1);l.stop(t+D+.1)},
     bee:function(t,o){if(o.pan){var d=R()<.5?-1:1;o.pan.setValueAtTime(-d,t);o.pan.linearRampToValueAtTime(d,t+2.6)}var b=ac.createBiquadFilter();b.type='lowpass';b.frequency.value=1100;b.connect(o);var g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.05,t+1.3);g.gain.linearRampToValueAtTime(.0001,t+2.6);g.connect(b);
       [1,1.02].forEach(function(m){var s=ac.createOscillator();s.type='sawtooth';s.frequency.setValueAtTime(212*m,t);s.frequency.linearRampToValueAtTime(226*m,t+1.2);s.frequency.linearRampToValueAtTime(190*m,t+2.6);s.connect(g);s.start(t);s.stop(t+2.7)})}};
+  var NIGHT=[['crickets',0,1,[8,8.6],.3],['owl',0,1,[16,38],.8],['peepers',0,.5,[8,8.6],.7]];
   /* who you hear: [call, first hour, last hour as a share of the day, seconds between, distance] */
   var CAST={
     winter:[['chickadee',0,.85,[7,20],.25],['crow',.05,.9,[22,55],.75],['woodpecker',.1,.75,[26,60],.6],['owl',.84,1,[14,26],.8]],
@@ -83,10 +85,11 @@ function make(Ctx,isOn){
   return{
     init:init,calls:calls,sing:sing,ctx:function(){return ac},
     scene:function(season,t,speed){if(season!==scene.season||speed!==scene.speed){next={}}scene={season:season,t:t,speed:speed||48};settle(1)},
+    rain:function(k){if(!ac||!isOn()||ac.state!=='running')return;rain.gain.setTargetAtTime(.042*k,ac.currentTime,.8);if(k>.1&&R()<k*.22)drops(ac.currentTime+.02,3,.12,900,3400,.02,out(rnd(-.9,.9),rnd(.1,.6)))},
     call:function(n){if(ac&&isOn()&&ac.state==='running'&&calls[n])sing(n,.55)},
     tick:function(dt,t){if(!ac||!isOn()||ac.state!=='running')return;scene.t=t;var now=ac.currentTime;
       if(!next.wind||now>next.wind){next.wind=now+rnd(5,11);wind.gain.setTargetAtTime(rnd(.0,.055)*(scene.season==='winter'||scene.season==='fall'?1.5:1),now,2.6)}
-      CAST[scene.season].forEach(function(c){if(t<c[1]||t>c[2])return;if(next[c[0]]===undefined){next[c[0]]=now+rnd(.2,.8)*c[3][0];return}
+      (scene.season==='night'?NIGHT:CAST[scene.season]).forEach(function(c){if(t<c[1]||t>c[2])return;if(next[c[0]]===undefined){next[c[0]]=now+rnd(.2,.8)*c[3][0];return}
         if(now>=next[c[0]]){next[c[0]]=now+rnd(c[3][0],c[3][1]);sing(c[0],c[4])}})},
     rise:function(len,pan){if(!ac||!isOn())return;var t=ac.currentTime,k=len/20,o=fx(pan,.12);sine(t,[330-90*k,820-260*k],.07+.05*k,.1+.09*k,o,'sine',.004);hiss(t,.09+.1*k,.05+.09*k,[1700-500*k,700],1.1,o);drops(t+.04,2+Math.round(k*7),.2+.2*k,700,2600,.045,o)},
     plip:function(pan){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(pan,.08);sine(t,[1300,2100],.035,.05,o,'sine',.003);hiss(t,.03,.02,[3000,2000],1,o)},

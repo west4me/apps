@@ -217,8 +217,8 @@ function paint(c,a){ // c is already in river coordinates
       var u0=150+r()*500,vv=fn(u0)-34-r()*10;for(k=0;k<34;k++){u=u0+k*13;v=Math.min(vv+Math.sin(k*.3)*5,fn(u)-27);c.fillStyle='rgba(96,124,152,.5)';c.beginPath();c.ellipse(u,v+(k%2?2.2:-2.2),1.9,1.2,0,0,7);c.fill()}}}
 
   /* A downed log or two, half in the water */
-  var logs=[],nl=land.logs===undefined?(land.dens>.6?2:1):land.logs;for(i=0;i<nl;i++){u=nl>2?200+(i+r()*.7)*1000/nl:170+r()*300+i*(430+r()*200);if(R.rocks.every(function(o){return Math.hypot(o.u-u,o.v-R.far(u)-14)>o.r+46}))log(u,R.far(u)-2,.28+r()*.5,70+r()*46,5+r()*3.4)}
-  function log(u,v,an,len,w){logs.push(u);c.save();c.translate(u,v);c.rotate(an);c.fillStyle='rgba(6,24,28,.3)';c.beginPath();c.ellipse(5,w+3,len*.52,w*.95,0,0,7);c.fill();
+  var logs=[],tips=[],nl=land.logs===undefined?(land.dens>.6?2:1):land.logs;for(i=0;i<nl;i++){u=nl>2?200+(i+r()*.7)*1000/nl:170+r()*300+i*(430+r()*200);if(R.rocks.every(function(o){return Math.hypot(o.u-u,o.v-R.far(u)-14)>o.r+46}))log(u,R.far(u)-2,.28+r()*.5,70+r()*46,5+r()*3.4)}
+  function log(u,v,an,len,w){logs.push(u);tips.push({u:u+Math.cos(an)*len*.42,v:v+Math.sin(an)*len*.42,r:w+5,log:1});c.save();c.translate(u,v);c.rotate(an);c.fillStyle='rgba(6,24,28,.3)';c.beginPath();c.ellipse(5,w+3,len*.52,w*.95,0,0,7);c.fill();
     var g=c.createLinearGradient(0,-w,0,w);g.addColorStop(0,sn?'#f2f6fa':'#b09a7e');g.addColorStop(sn?.42:.35,sn?'#dfe8f0':'#8b745a');g.addColorStop(sn?.5:.6,'#6e5a45');g.addColorStop(1,'#3b2f25');c.fillStyle=g;c.beginPath();c.moveTo(-len/2,-w);c.quadraticCurveTo(0,-w*1.12,len/2,-w*.72);c.lineTo(len/2,w*.7);c.quadraticCurveTo(0,w*1.1,-len/2,w);c.closePath();c.fill();
     c.fillStyle='#c6ab84';c.beginPath();c.ellipse(-len/2,0,w*.38,w,0,0,7);c.fill();c.strokeStyle='rgba(90,66,40,.7)';c.lineWidth=.7;c.beginPath();c.ellipse(-len/2,0,w*.22,w*.6,0,0,7);c.stroke();
     c.strokeStyle='rgba(50,38,26,.45)';c.lineWidth=.8;for(var q=0;q<9;q++){var y=(q/8-.5)*w*1.5,x=-len*.44+r()*len*.4;c.beginPath();c.moveTo(x,y);c.lineTo(x+len*(.15+r()*.3),y+(r()-.5));c.stroke()}
@@ -310,7 +310,7 @@ function paint(c,a){ // c is already in river coordinates
     // a gabled roof from above: one slope in the light, one in shade
     function cabin(x,y,w,h,lit,dark,line){c.fillStyle='rgba(10,28,28,.36)';c.fillRect(x+8,y+9,w,h);quad(x,y,w,h/2,lit);quad(x,y+h/2,w,h/2,dark);c.strokeStyle=line;c.globalAlpha=sn?.14:.32;c.lineWidth=.8;for(var k=6;k<w;k+=6)ln(x+k,y,x+k,y+h);c.globalAlpha=1;c.lineWidth=1.4;ln(x,y+h/2,x+w,y+h/2);c.strokeStyle='rgba(20,20,18,.5)';c.lineWidth=1;c.strokeRect(x,y,w,h)}
   }
-  return{logs:logs}}
+  return{logs:logs,tips:tips,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
 
 root.Scene={paint:paint,land:landOf,LANDS:LANDS,rock:rock,crown:crown,css:css,mix:mix,hex:hex};
 })(this);

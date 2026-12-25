@@ -47,6 +47,29 @@ var RIVERS=[
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. Greenback cutthroat, the state fish, brought back from the brink.',
     speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[84,152,156]}];
+/* One old trout per river, always in the same lie (at) on the first run. The lies were picked by simulating thousands of casts: hard, but
+   about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
+   or night. It won't eat a fly it has already refused or broken off on. */
+var LEGENDS={
+  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[640,246]},
+  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[600,284]},
+  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[580,196]},
+  ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[500,170]},
+  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[600,176]},
+  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[820,202]},
+  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[500,176]},
+  henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[520,160]},
+  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[860,220]},
+  lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[560,296]},
+  crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[800,300]},
+  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[500,260]},
+  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[840,290]},
+  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[540,280]},
+  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[760,332]}};
+var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
+  gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
+function legendUp(L,season,t,sky,level){var w=L.when;if(season==='night')return w==='night'||w==='dusk'&&t<.2;
+  return w==='dawn'?t<.27:w==='noon'?t>.34&&t<.62:w==='dusk'?t>.74:w==='gray'?sky.cloud>.6:w==='peak'?level>.62:false}
 function riverById(id){for(var i=0;i<RIVERS.length;i++)if(RIVERS[i].id===id)return RIVERS[i];return null}
 
 function makeRiver(seed,o,shapeOnly){
@@ -116,7 +139,7 @@ function makeRiver(seed,o,shapeOnly){
 var SPECIES=['brown','rainbow','brook','cutthroat'];
 /* About one trout in 45 has lost some or all of its color */
 function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.007?'albino':x<.022?'piebald':''}
-function makeFish(R,seed,o){
+function makeFish(R,seed,o,lg){
   o=o||{};
   var r=rng(seed^0x5bd1e995),c=[],u,v,k=(o.speed||48)/48,fl=o.flat||0;
   for(u=420;u<=980;u+=14)for(v=100;v<=470;v+=10){
@@ -140,9 +163,16 @@ function makeFish(R,seed,o){
       state:'feed',t:0,down:0,refusals:0,ph:r()*6});
     out[out.length-1].morph=morphOf(out[out.length-1].seed);
   }
+  // A few more trout that only show themselves in the thick of a hatch
+  out.extra=[];
+  for(i=0;i<c.length&&out.extra.length<4;i++){ok=c[i].q>0;out.concat(out.extra).forEach(function(q){if(Math.abs(q.u-c[i].u)<62&&Math.abs(q.v-c[i].v)<40)ok=false});
+    if(ok){sp=out[Math.floor(r()*out.length)].sp;len=Math.round((lo+r()*(hi-lo)*.55)*4)/4;if(sp==='brook')len=Math.min(len,12);
+      out.extra.push({id:100+out.extra.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,morph:'',need:clamp((len<10.5?.3:.5)+(o.fussy||0),.2,.95),tol:22+(o.tol||0),state:'gone',t:0,down:0,refusals:0,ph:r()*6,guest:1})}}
+  if(lg){var at=lg.at?{u:lg.at[0],v:lg.at[1]}:null;if(at){for(i=out.length;i--;)if(Math.abs(out[i].u-at.u)<80&&Math.abs(out[i].v-at.v)<48)out.splice(i,1);
+    out.extra=out.extra.filter(function(q){return Math.abs(q.u-at.u)>=70||Math.abs(q.v-at.v)>=44});
+    out.push({id:200,u:at.u,v:at.v,x:at.u,y:at.v,len:lg.len,sp:lg.sp,seed:hash(lg.name)%1e6,morph:'',need:.5,tol:14.5+Math.max(0,o.tol||0)*.9,state:'lie',t:0,down:0,refusals:0,ph:2,legend:lg})}}
   return out;
 }
-
 /* ---------- Fly line ---------- */
 var N=40;
 function makeLine(tip,target,reach,r){
@@ -187,7 +217,8 @@ var FLIES=[
   {id:'rusty',name:'Rusty Spinner',size:16,note:'Rust-colored body, clear wings lying flat.'},
   {id:'caddis',name:'Elk Hair Caddis',size:16,note:'Tan tent-shaped wing swept over the back.'},
   {id:'ocaddis',name:'October Caddis',size:10,note:'Large orange body under a tent wing.'},
-  {id:'hopper',name:'Foam Hopper',size:8,note:'Big yellow foam body with kicking legs.'}];
+  {id:'hopper',name:'Foam Hopper',size:8,note:'Big yellow foam body with kicking legs.'},
+  {id:'mouse',name:'Deer Hair Mouse',size:4,night:1,note:'Fat, furry and dark. Let it swing and leave a wake.'}];
 var BUGS={
   midge:{name:'Midges',size:22,look:'Tiny dark specks in little clumps. You have to squint.',m:{gnat:1,trico:.6,bwo:.5,adams:.4}},
   bwo:{name:'Small mayflies',size:18,look:'Little sailboats. Upright gray wings, olive bodies.',m:{bwo:1,adams:.7,pmd:.55,gnat:.5}},
@@ -197,23 +228,38 @@ var BUGS={
   rusty:{name:'Spent spinners',size:16,look:'Rust-brown bodies, clear wings flat on the surface.',m:{rusty:1,trico:.5,pmd:.5,adams:.4}},
   caddis:{name:'Caddis',size:16,look:'Tan and moth-like. Wings folded like a pup tent.',m:{caddis:1,ocaddis:.5,adams:.45}},
   ocaddis:{name:'Big orange caddis',size:10,look:'Huge, tent-winged and pumpkin orange underneath.',m:{ocaddis:1,caddis:.6,hopper:.55}},
-  hopper:{name:'Grasshoppers',size:8,look:'Wind is blowing hoppers in off the grass. Big, yellow, kicking.',m:{hopper:1,ocaddis:.6,caddis:.45}}};
+  hopper:{name:'Grasshoppers',size:8,look:'Wind is blowing hoppers in off the grass. Big, yellow, kicking.',m:{hopper:1,ocaddis:.6,caddis:.45}},
+  mouse:{name:'Mice',size:4,look:'They slip off the bank and swim for it, dragging a V behind them.',m:{mouse:1,hopper:.5}}};
 var SEASONS={
   winter:{from:9,to:16.5,plan:[['midge',.3],['bwo',.74],['midge',1]]},
   spring:{from:8,to:19,plan:[['bwo',.33],['march',.68],['caddis',1]]},
   summer:{from:6,to:21,plan:[['trico',.26],['pmd',.5],['hopper',.76],['rusty',1]]},
-  fall:{from:8.5,to:18,plan:[['midge',.28],['bwo',.62],['ocaddis',1]]}};
+  fall:{from:8.5,to:18,plan:[['midge',.28],['bwo',.62],['ocaddis',1]]},
+  night:{from:21.5,to:26.5,plan:[['caddis',.24],['mouse',.62],['caddis',.76],['mouse',1]]}};
+function smooth(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
+/* How thick the hatch is, 0 to 1. Each one starts with a few bugs, builds, goes crazy for a while and tapers off. */
+function hatchLevel(season,t){var p=SEASONS[season].plan,a=0,i=0;while(i<p.length-1&&t>=p[i][1]){a=p[i][1];i++}
+  if(p[i][0]==='mouse')return .2;var k=(t-a)/(p[i][1]-a);return .16+.84*smooth(.34,.6,k)*(1-smooth(.84,.97,k))}
+/* The day's weather, from its seed, so today's water and a challenge look the same to everyone.
+   Clear about half the time; otherwise gray all day, or a shower that moves in and out. */
+function makeSky(seed,season){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()*.42,len=.2+r()*.14,wet=season==='winter'?0:1,kind=season==='night'||x<.46?'clear':x<.68?'gray':'shower',base=.12+r()*.25;
+  return{kind:kind,at:at,now:function(t){if(kind==='clear')return{cloud:base,rain:0};if(kind==='gray')return{cloud:.72+.16*Math.sin(t*9+at*20),rain:0};
+    var c=smooth(at-.09,at,t)*(1-smooth(at+len,at+len+.09,t)),q=smooth(at,at+.05,t)*(1-smooth(at+len-.05,at+len,t));return{cloud:base+(1-base)*c,rain:q*wet,snow:q*(1-wet)}}}}
+/* Clouds, rain and low light make trout bolder; so does a blizzard hatch. */
+function boldness(season,t,sky,level){if(season==='night')return 1;var low=Math.max(1-smooth(.08,.24,t),smooth(.78,.92,t));return clamp(Math.max(low*.7,sky.cloud>.5?sky.cloud:0,sky.rain)+(level>.62?.3:0),0,1.2)}
 function match(bug,fly){var m=BUGS[bug].m[fly];return m===undefined?.2:m}
-function hatchAt(season,t){var p=SEASONS[season].plan;for(var i=0;i<p.length;i++)if(t<p[i][1])return p[i][0];return p[p.length-1][0]}
+function hatchAt(season,t,rain){if(rain>.4&&season!=='night')return'bwo';var p=SEASONS[season].plan;for(var i=0;i<p.length;i++)if(t<p[i][1])return p[i][0];return p[p.length-1][0]}
 function seasonOf(d){var m=d.getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall'}
 
 /* What a trout thinks of the fly. Returns null for a take, or the reason it refused. */
-function judge(fish,bug,fly,drag){
-  if(drag>fish.tol)return'drag';
-  if(match(bug,fly)<fish.need)return'fly';
+function judge(fish,bug,fly,drag,bold){bold=bold||0;
+  // a mouse is supposed to wake, so drag never hurts it, and any trout out after dark will look at one
+  if(fly!=='mouse'&&drag>fish.tol+bold*4)return'drag';
+  if(fish.legend&&fish.burned===fly)return'again';
+  if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1))return'fly';
   return null}
 
 var api={morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
-  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
+  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,LEGENDS:LEGENDS,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
