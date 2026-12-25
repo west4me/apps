@@ -32,44 +32,45 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   <div><h2>Practice</h2><div class="nav"><button id="next" class="primary">New study <span aria-hidden="true">→</span></button><button id="prev" class="secondary"><span aria-hidden="true">←</span> Previous</button></div></div>
   <div class="rule"></div>
   <div><h2>Reference</h2><div class="controls">
-    <div class="field"><label for="subject">Subject</label><select id="subject"><option value="single">One stone</option><option value="pair">Two stones</option><option value="cluster">Boulder group</option><option value="mix">Random mix</option></select></div>
+    <div class="field"><label for="subject">Subject</label><select id="subject"><option value="single">One stone</option><option value="pair">Two stones</option><option value="cluster">Boulder group</option><option value="pile">Boulder pile</option><option value="mix">Random mix</option></select></div>
     <div class="field"><label for="detail">Ink detail</label><select id="detail"><option value="simple">Simple</option><option value="detailed">More crosshatching</option></select></div>
+    <div class="field"><label for="color">Ink color</label><select id="color"><option value="black">Black</option><option value="blue">Ballpoint blue</option><option value="wine">Burgundy</option></select></div>
     <div class="field viewfield"><label>View</label><div class="view-toggle" role="group" aria-label="Drawing view"><button id="ink" aria-pressed="true">Ink study</button><button id="outline" aria-pressed="false">Outline</button></div></div>
   </div></div>
   <div class="rule"></div>
-  <div><div class="save"><button class="secondary" id="download">Save PNG</button><button class="secondary" id="link">Copy link</button></div><p id="status" class="status" role="status"></p><p class="note">Start with the shape. Leave the light areas white, and use layers of crossing pen strokes to build shadows.</p></div>
+  <div><div class="save"><button class="secondary" id="download">Save PNG</button><button class="secondary" id="link">Copy link</button></div><p id="status" class="status" role="status"></p><p class="note">Start with the silhouette. Use parallel strokes for midtones, crosshatching for deep shadows, and leave the highlights white.</p></div>
   <p class="keyhint"><kbd>→</kbd> New &nbsp; <kbd>←</kbd> Previous</p>
 </aside>
 </main>
 </div>
-<script src="stones.js?v=1"></script>
+<script src="stones.js?v=2"></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('art'),ctx=canvas.getContext('2d');
-const subjects=['single','pair','cluster','mix'],details=['simple','detailed'],params=new URLSearchParams(location.search);
+const subjects=['single','pair','cluster','pile','mix'],details=['simple','detailed'],colors=['black','blue','wine'],params=new URLSearchParams(location.search);
 const randomSeed=()=>{if(globalThis.crypto&&crypto.getRandomValues)return crypto.getRandomValues(new Uint32Array(1))[0];return Math.floor(Math.random()*4294967296);};
 const seedText=params.get('seed');
 let seed=seedText!==null&&/^\d{1,10}$/.test(seedText)&&Number(seedText)<=4294967295?Number(seedText):randomSeed();
-let current={seed,subject:subjects.includes(params.get('subject'))?params.get('subject'):'single',detail:details.includes(params.get('detail'))?params.get('detail'):'simple'},history=[{...current}],index=0,isOutline=params.get('view')==='outline',focused=false;
-function updateUrl(){const url=new URL(location.href);url.searchParams.set('seed',String(current.seed));url.searchParams.set('subject',current.subject);url.searchParams.set('detail',current.detail);if(isOutline)url.searchParams.set('view','outline');else url.searchParams.delete('view');try{window.history.replaceState(null,'',url);}catch{}return url.href;}
+let current={seed,subject:subjects.includes(params.get('subject'))?params.get('subject'):'single',detail:details.includes(params.get('detail'))?params.get('detail'):'simple',color:colors.includes(params.get('color'))?params.get('color'):'black'},history=[{...current}],index=0,isOutline=params.get('view')==='outline',focused=false;
+function updateUrl(){const url=new URL(location.href);url.searchParams.set('seed',String(current.seed));url.searchParams.set('subject',current.subject);url.searchParams.set('detail',current.detail);if(current.color==='black')url.searchParams.delete('color');else url.searchParams.set('color',current.color);if(isOutline)url.searchParams.set('view','outline');else url.searchParams.delete('view');try{window.history.replaceState(null,'',url);}catch{}return url.href;}
 function draw(){
  if(!ctx||!globalThis.InkStones){$('status').textContent='Unable to draw. Please reload.';return;}
- $('subject').value=current.subject;$('detail').value=current.detail;$('ink').setAttribute('aria-pressed',String(!isOutline));$('outline').setAttribute('aria-pressed',String(isOutline));
- const data=InkStones.render(ctx,current.seed,{subject:current.subject,detail:current.detail,outline:isOutline});
+ $('subject').value=current.subject;$('detail').value=current.detail;$('color').value=current.color;$('ink').setAttribute('aria-pressed',String(!isOutline));$('outline').setAttribute('aria-pressed',String(isOutline));
+ const data=InkStones.render(ctx,current.seed,{subject:current.subject,detail:current.detail,color:current.color,outline:isOutline});
  $('study-title').textContent=data.title;$('study-type').textContent=isOutline?'Outline study':'Pen & ink study';$('lighting').textContent='Light: '+data.light.toLowerCase();
- canvas.setAttribute('aria-label',data.title+', '+(isOutline?'outline without shading':'black ink drawing with hatching and crosshatching')+', illuminated from the '+data.light.toLowerCase()+'.');
+ canvas.setAttribute('aria-label',data.title+', '+(isOutline?'outline without shading':(current.color==='black'?'black':current.color==='blue'?'blue':'burgundy')+' ink drawing with hatching and crosshatching')+', illuminated from the '+data.light.toLowerCase()+'.');
  $('prev').disabled=index===0;updateUrl();
 }
 function next(){if(index<history.length-1){current={...history[++index]};}else{let newSeed=randomSeed();if(newSeed===current.seed)newSeed=(newSeed+1)>>>0;current={...current,seed:newSeed};history.push({...current});index++;}draw();}
 function prev(){if(index>0){current={...history[--index]};draw();}}
-function settings(){current={...current,subject:$('subject').value,detail:$('detail').value};history.splice(index+1);history[index]={...current};draw();}
+function settings(){current={...current,subject:$('subject').value,detail:$('detail').value,color:$('color').value};history.splice(index+1);history[index]={...current};draw();}
 function view(value){isOutline=value;draw();}
 let timer;function message(text){clearTimeout(timer);$('status').textContent=text;timer=setTimeout(()=>$('status').textContent='',3000);}
 function focus(value){focused=value;document.body.classList.toggle('focus',value);$('focus').setAttribute('aria-pressed',String(value));$('focus-label').textContent=value?'Exit focus':'Focus';$('focus').title=value?'Return to study controls':'Show drawing without controls';if(value)window.scrollTo(0,0);}
-$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);$('subject').addEventListener('change',settings);$('detail').addEventListener('change',settings);
+$('next').addEventListener('click',next);$('prev').addEventListener('click',prev);$('subject').addEventListener('change',settings);$('detail').addEventListener('change',settings);$('color').addEventListener('change',settings);
 $('ink').addEventListener('click',()=>view(false));$('outline').addEventListener('click',()=>view(true));$('focus').addEventListener('click',()=>focus(!focused));
-$('download').addEventListener('click',()=>{canvas.toBlob(blob=>{if(!blob){message('Could not create image.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-and-stone-'+current.seed+(isOutline?'-outline':'')+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Image download started.');},'image/png');});
+$('download').addEventListener('click',()=>{canvas.toBlob(blob=>{if(!blob){message('Could not create image.');return;}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-and-stone-'+current.seed+(current.color==='black'?'':'-'+current.color)+(isOutline?'-outline':'')+'.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message('Image download started.');},'image/png');});
 $('link').addEventListener('click',async()=>{const url=updateUrl();try{await navigator.clipboard.writeText(url);message('Study link copied.');}catch{message('Copy the address in your browser.');}});
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||['SELECT','INPUT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();next();}else if(e.key==='ArrowLeft'){e.preventDefault();prev();}else if(e.key==='Escape'&&focused)focus(false);});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&focused)focus(false);});draw();
