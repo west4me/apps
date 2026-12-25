@@ -179,8 +179,11 @@ function paint(w,sp,seed,morph,len){
 
 /* Same fish, same size: paint once */
 var cache={},order=[];
+function skin(sp,seed,morph,len){var w=420,p=paint(w,sp,seed,morph,len),c=document.createElement('canvas'),g,i;c.width=160;c.height=64;g=c.getContext('2d');
+  for(i=0;i<160;i++){var t=.012+i/160*.965,x=w*.022+t*w*.815,a=prof(KT,t)*w*.815*.95,b=prof(KB,t)*w*.815*.93,y=w*.2;g.drawImage(p,x,y-a,1.5,a+b,i,32,1.2,32);g.save();g.translate(0,32);g.scale(1,-1);g.drawImage(p,x,y-a,1.5,a+b,i,0,1.2,32);g.restore()}p.width=p.height=0;return c}
+function girth(t){return prof(KT,clamp(t,0,1))}
 function url(w,sp,seed,morph,len){var k=[w,sp,seed,morph||'',len].join();if(!cache[k]){cache[k]=paint(w,sp,seed,morph,len).toDataURL();order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
 function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300;return'<img class="tr" src="'+url(w,sp,seed,opts.morph,opts.len)+'" width="'+w+'" height="'+Math.round(w*.4)+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={low:low,paint:paint,trout:trout,SP:SP,noise:noiseMaker};
+root.Fish={skin:skin,girth:girth,low:low,paint:paint,trout:trout,SP:SP,noise:noiseMaker};
 })(this);
