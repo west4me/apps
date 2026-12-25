@@ -38,5 +38,8 @@ for(const seed of [2026,74463998,2427493294])for(const subject of ['single','pai
 assert(!draw(current,74463998,{subject:'cluster'}).pixels.equals(draw(current,2427493294,{subject:'cluster'}).pixels));
 const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
 new Function(html.split('<script>')[1].split('</script>')[0]);
-assert(html.includes('stones.js?v=7'));
+assert(html.includes('stones.js?v=8'));
+assert.match(html,/id="about-link" href="#about"/);
+assert.match(html,/id="about" hidden/);
+for(const credit of ['Relevantcreature','r/penandink','r/drawing','r/Illustration','r/Inktober','aphantasia'])assert(html.includes(credit));
 console.log({rendered,unchanged,geometrySeeds:seeds.length,deterministic:true,outline:true,syntax:true});

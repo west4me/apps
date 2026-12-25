@@ -292,7 +292,7 @@ function hatch(c,box,test,r,opt){
      while(from<to-1){
       const finish=Math.min(to,from+maxLen*rnd(r,.62,1.4));
       const weight=opt.width*rnd(r,.80,1.22)*mix(.77,1.30,clamp(mean));
-      if(!opt.flow||[.25,.5,.75].every(f=>{const a=p(mix(from,finish,f));return test(a[0],a[1])>=threshold;}))
+      if(!opt.flow||[0,.15,.3,.45,.6,.75,.9,1].every(f=>{const a=p(from),b=p(finish),x=mix(a[0],b[0],f),y=mix(a[1],b[1],f),v=test(x,y);return v>=Math.max(.015,threshold-.06);}))
        pen(c,p(from),p(finish),r,weight,rnd(r,.25,1.1));
       from=finish+(opt.flow?rnd(r,2.5,10):rnd(r,1.0,4.7));
      }
@@ -301,7 +301,8 @@ function hatch(c,box,test,r,opt){
    start=null;sum=0;count=0;
   };
   for(let q=lo;q<=hi+step;q+=step){
-   const pnt=p(q),tone=q<=hi?test(pnt[0],pnt[1]):-1;
+   const pnt=p(q),value=q<=hi?test(pnt[0],pnt[1]):-1,
+    tone=opt.flow&&value>=0?value+noise(pnt[0]*.024,pnt[1]*.024,seed^0x91)*.085:value;
    if(tone>=threshold){if(start===null)start=q;sum+=tone;count++;}
    else drawRun(q-step);
   }
@@ -377,8 +378,13 @@ function weatheredMesh(rock){
   const block=mineral(x,y,z,seed,2.35),fine=mineral(x,y,z,seed^0x15d9,6.7),micro=mineral(x,y,z,seed^0x1e2b,15);
   const strata=(z*.78+(x*tAxis[0]+y*tAxis[1])*.47)*4.3+block*.55;
   const groove=Math.pow(Math.max(0,1-Math.abs(Math.sin(strata*Math.PI))),4);
-  const amp=round?(rock.groupStone?.165:.085):granite?(rock.groupStone?.185:.12):.15;
+  const amp=round?(rock.groupStone?.19:.085):granite?(rock.groupStone?.22:.12):.15;
   let offset=(block*amp+fine*amp*.34+micro*amp*.14-(round?.003:granite?.021:.046)*groove)*rock.scale*nearBase;
+  // Weathered hollows break up a broad face, without adding arbitrary cracks.
+  if(rock.groupStone){
+   const hollow=mineral(x,y,z,seed^0x2f8d,3.1);
+   offset-=rock.scale*(round?.07:.11)*Math.pow(clamp((-hollow-.12)*1.8),1.6)*nearBase;
+  }
   if(!round)for(const fault of rock.faults){const dist=Math.abs(faultField(fault,x,y,z));if(dist<.075&&faultGate(fault,x,y,z)>-.12)offset-=rock.scale*.042*fault.strength*Math.pow(1-dist/.075,2)*nearBase;}
   // Avoid altering the genuine planar bottom while weathering the rest.
   let p=add(origin,mul(dir,Math.max(rad*.7,rad+offset)));p[2]=Math.max(rock.z,p[2]);
@@ -486,6 +492,14 @@ function render(c,seed,options={}){
   const formPatch=o.groupStone?mineral(nx,ny,pz,o.seed^0x33cf,2.0)*.20:0;
   const rawLight=dot(norm,s.light)+broad*(o.groupStone?.24:.17)+fine*.052+formPatch,direct=clamp(rawLight);
   let shade=.61-.79*Math.pow(direct,.90)+Math.max(0,-rawLight)*(o.type>=2?.39:o.type===1?.25:.13);
+  if(o.groupStone){
+   // Reflected light lifts the outer shadow face a little; the crease and
+   // the cast shadow stay dark. Fine relief on the lit side receives only
+   // enough tone for sparse nib marks.
+   const pocket=mineral(nx,pz,ny,o.seed^0x2f8d,3.1);
+   shade+=.13*(1-direct)*Math.pow(clamp((-pocket-.06)*1.9),1.3);
+   shade+=.055*(1-direct)-.075*clamp(-rawLight)*clamp((p[2]-o.z)/o.height);
+  }
   if(o.pathTile&&norm[2]>.67)shade=.045+Math.max(0,.22-direct)*.4; // sunlit flat tops stay paper-white
   shade+=broad*(o.groupStone?.25:.13)+fine*(o.groupStone?.09:.045)+weather*.018;
   // Narrow dark lips adjacent to actual fracture paths, especially where
@@ -538,7 +552,7 @@ function render(c,seed,options={}){
     near=(x,y,b,d)=>x>=b[0]-d&&x<=b[2]+d&&y>=b[1]-d&&y<=b[3]+d,
     shadowValue=(x,y)=>{
      let v=0;const p=[x,y],edgeNoise=noise(x*.05,y*.07,seed);
-     for(const {a,b} of castBounds){if(!near(x,y,b,14))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.16+clamp(d/32)*.29+edgeNoise*.09);
+     for(const {a,b} of castBounds){if(!near(x,y,b,14))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.16+clamp(d/32)*(s.subject==='cluster'?.38:.29)+edgeNoise*.09);
        else if(d<13)v=Math.max(v,.15*(1-d/13)+edgeNoise*.07);}
      for(const {a,b} of footBounds){const fall=s.subject==='cluster'?35:28;if(!near(x,y,b,fall))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.99);else if(d<fall)v=Math.max(v,.99*Math.pow(1-d/fall,1.45));}
      return clamp(v);
@@ -548,8 +562,8 @@ function render(c,seed,options={}){
   const gs=3,sw=Math.ceil((box[2]-box[0])/gs)+1,sh=Math.ceil((box[3]-box[1])/gs)+1,shadowMap=new Uint8Array(sw*sh);
   for(let j=0;j<sh;j++)for(let i=0;i<sw;i++)shadowMap[j*sw+i]=Math.round(255*shadowValue(box[0]+i*gs,box[1]+j*gs));
   const shadow=(x,y)=>{const i=Math.round((x-box[0])/gs),j=Math.round((y-box[1])/gs);return i<0||j<0||i>=sw||j>=sh?0:shadowMap[j*sw+i]/255;};
-  hatch(c,box,shadow,r,{angle:-16,gap:detail?5.0:7.0,width:s.subject==='cluster'?1.65:1.95,threshold:s.subject==='cluster'?.30:.25,min:3,step:2.5,short:s.subject==='cluster'});
-  hatch(c,box,shadow,r,{angle:31,gap:detail?4.7:7.2,width:1.9,threshold:.52,min:3,step:2.5,short:s.subject==='cluster'});
+  hatch(c,box,shadow,r,{angle:-16,gap:detail?5.0:7.0,width:s.subject==='cluster'?1.65:1.95,threshold:s.subject==='cluster'?.30:.25,min:3,step:2.5,short:s.subject==='cluster',flow:s.subject==='cluster'});
+  hatch(c,box,shadow,r,{angle:31,gap:detail?4.7:7.2,width:1.9,threshold:.52,min:3,step:2.5,short:s.subject==='cluster',flow:s.subject==='cluster'});
   hatch(c,box,shadow,r,{angle:-37,gap:detail?3.6:5.4,width:1.8,threshold:.74,min:2.5,step:2.5});
   hatch(c,box,shadow,r,{angle:78,gap:detail?3.9:5.8,width:1.7,threshold:.90,min:2.5,step:2.5});
  }
@@ -572,16 +586,36 @@ function render(c,seed,options={}){
    // Layer shorter, irregularly lifted marks along the stone's plane.
    // Broad highlights are left as paper; dark recesses acquire genuinely
    // crossing marks rather than a screen-wide black diagonal pattern.
-   hatch(c,g.box,test,gr,{angle:gangle,gap:gap*1.6,width:1.25,threshold:.08,min:5,flow:true});
-   hatch(c,g.box,test,gr,{angle:gangle+rnd(gr,-9,9),gap,width:detail?1.8:2.05,threshold:.32,min:4,flow:true});
-   hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-13,13),gap:detail?4.8:6.2,width:1.8,threshold:.57,min:4,flow:true});
-   hatch(c,g.box,test,gr,{angle:gangle-35+rnd(gr,-9,9),gap:detail?3.4:4.9,width:2.05,threshold:.78,min:3,flow:true});
-   hatch(c,g.box,test,gr,{angle:gangle+12,gap:detail?2.7:3.7,width:2.5,threshold:.91,min:2.5,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle,gap:gap*1.65,width:1.05,threshold:.065,min:5,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+rnd(gr,-9,9),gap:gap*.92,width:detail?1.55:1.7,threshold:.25,min:4,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-13,13),gap:detail?4.6:6.0,width:1.6,threshold:.50,min:4,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle-35+rnd(gr,-9,9),gap:detail?3.5:4.7,width:1.85,threshold:.73,min:3,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+12,gap:detail?2.6:3.3,width:2.2,threshold:.90,min:2.5,flow:true});
   }else{
   hatch(c,g.box,test,gr,{angle:gangle,gap,width:g.rock.groupStone?(detail?1.82:1.95):detail?1.92:2.25,threshold:.202,min:3.4});
   hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-7,7),gap:detail?5.0:7.0,width:2.1,threshold:g.rock.groupStone?.668:.708,min:3.2});
   hatch(c,g.box,test,gr,{angle:gangle-30+rnd(gr,-6,6),gap:detail?3.6:5.4,width:2.2,threshold:.86,min:2.8});
   hatch(c,g.box,test,gr,{angle:gangle+9,gap:detail?2.5:4.0,width:2.4,threshold:.94,min:2.2});
+  }
+  if(cluster){
+   // A pen lifts off the page between small groups. Place these extra
+   // accents only in partial shade, especially at local recesses. This
+   // preserves paper-white highlights and avoids an even mesh of lines.
+   const pr=rng(g.seed^0x57c4ae),attempts=Math.ceil(g.pixels/(detail?245:480));
+   for(let i=0;i<attempts;i++){
+    const x=rnd(pr,g.box[0],g.box[2]),y=rnd(pr,g.box[1],g.box[3]),t=test(x,y);
+    if(t<.12||t>.86||pr()>t*.82+.08)continue;
+    const theta=(gangle+noise(x*.012,y*.012,g.seed)*27+rnd(pr,-13,13)+(t>.48&&pr()<.45?64:0))*Math.PI/180;
+    const sameRock=(x,y)=>{const id=lookup(x,y);return id&&faces[id-1].rock===g.rock?toneAt(x,y,id):-1;};
+    const u=[Math.cos(theta),Math.sin(theta)],v=[-u[1],u[0]],count=Math.floor(rnd(pr,3,7));
+    for(let j=0;j<count;j++){
+     const skew=(j-(count-1)/2)*rnd(pr,3.3,5.1),slide=rnd(pr,-6,6),
+       a=[x+v[0]*skew+u[0]*slide,y+v[1]*skew+u[1]*slide],
+       l=rnd(pr,4,t>.55?28:18),b=[a[0]+u[0]*l,a[1]+u[1]*l];
+     if([0,.25,.5,.75,1].every(k=>sameRock(mix(a[0],b[0],k),mix(a[1],b[1],k))>Math.max(.075,t-.22)))
+       pen(c,a,b,pr,rnd(pr,.75,1.45)*(t>.6?1.15:1),.7);
+    }
+   }
   }
   // Small grouped pen marks, chiefly near the light/shadow boundary and on
   // weathered highlights. The surrounding unmarked paper is deliberate.
@@ -723,7 +757,7 @@ function render(c,seed,options={}){
      const alt=lookup(x+dy/d*3,y-dx/d*3),id=one&&faces[one-1].rock===o?one:alt&&faces[alt-1].rock===o?alt:0;
      const tx=id===one?ix:x+dy/d*3,ty=id===one?iy:y-dx/d*3;
      let shade=outline?.35:id?toneAt(tx,ty,id):.45;
-     const weight=(outline?2.15:2.05+1.70*shade)*rnd(cr,.86,1.14);
+     const weight=(outline?2.15:o.groupStone?1.18+2.55*Math.pow(shade,.75):2.05+1.70*shade)*rnd(cr,.86,1.14);
      wire(c,[a[0]+dx*t,a[1]+dy*t],[a[0]+dx*end,a[1]+dy*end],cr,weight,.38);
     }
    }
