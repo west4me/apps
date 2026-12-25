@@ -146,7 +146,7 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 
 /* A caught fish, and the end of the day */
 #dFish{width:min(600px,calc(var(--w) - 24px))}
-#fishArt{margin-bottom:14px;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:12px 14px 8px}#fishArt .tr{width:100%;height:auto;display:block}#fishArt .tape{width:100%;display:block;margin-top:2px}
+#fishArt{margin-bottom:14px;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:12px 14px 8px}#fishArt .tr{width:100%;height:auto;display:block;filter:drop-shadow(0 7px 6px rgba(20,36,42,.26))}.tr{transition:opacity .25s}.tr[data-tr]{opacity:0}#fishArt .tape{width:100%;display:block;margin-top:2px}
 #dFish h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
 #fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
 .dk{filter:brightness(.42) saturate(.75) hue-rotate(18deg)}
@@ -213,7 +213,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short #dMenu{width:min(600px,calc(var(--w) - 20px - var(--l) - var(--rr)))}.short .menu button,.short #dMenu .acts button{min-height:46px}.short #dMenu h2{font-size:27px}.short #dMenu .dh{padding:10px 6px 9px 16px}
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
-.short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:74%;margin:0 0 1px}.short .book{gap:6px}
+.short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:96%;margin:0 auto 1px}.short .book{gap:6px}
 .short #dFish .db{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px;align-items:end;padding:18px}
 .short #fishArt{grid-row:1/5;align-self:center;margin:0}
 .short #dFish h2{grid-row:1;grid-column:2}.short #fRare{grid-row:2;grid-column:2;justify-self:start}.short #fSub{grid-row:3;grid-column:2;align-self:start;margin-bottom:12px}.short #dFish .acts{grid-row:4;grid-column:2}
