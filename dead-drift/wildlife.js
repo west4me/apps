@@ -199,7 +199,7 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
   function step(dt,t){if(!env)return;T+=dt;env.t=t;var i,o,A,far=env.river.far,near=env.river.near,F={u:0,v:0};
     // One visitor (or small group) at a time, then a quiet stretch with nobody around
     if(!bank.length&&!air.length&&!swim.length){next-=dt;if(next<0){next=rnd(58,110);var q=R();
-      if(q<.48)choose(region().air,addAir);else if(q<.64&&env.width>150)choose(region().swim,addSwim);else choose(region().land,addBank)}}
+      if(q<.48)choose(region().air,addAir);else if(q<.64&&env.width>150&&!env.noSwim)choose(region().swim,addSwim);else choose(region().land,addBank)}}
     for(i=bank.length;i--;){o=bank[i];A=o.A;o.t+=dt;var to=null;
       if(o.phase==='in'){to=o.stop;if((o.stop-o.u)*o.dir<2)o.phase='down'}
       else if(o.phase==='down'){o.stay-=dt;o.ddl=Math.min(1,o.ddl+dt*1.1);if(o.stay<0)o.phase='up'}

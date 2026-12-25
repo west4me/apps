@@ -35,11 +35,11 @@ var RIVERS=[
     speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[48,106,126]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[146,138,86]},
-  /* The first run is the spring branch itself; the rest are Little Piney Creek, below the bluff. Laid out from the USGS map and aerials:
-     both flow north, which is to the right here, so the bluff and the creek are on the far side and the spring and picnic ground on yours. */
-  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring branch first, thick with watercress, then Little Piney Creek under the bluff. Cold, clear and full of wild McCloud rainbows.',
-    scene:'littlepiney',speed:46,rocks:[2,4],rockR:[6,10],far:212,near:440,fish:[7,9],mix:{mccloud:1},big:[13,16.5],max:11,min:5,fussy:.05,tol:1,water:[106,118,64],
-    first:{scene:'lane',speed:35,flat:.3,rocks:[4,5],rockR:[12,18],far:238,near:430,cress:1,weeds:1,water:[112,116,24],pic:[215,150,640]}},
+  /* The first run is Lane Spring itself, drawn from aerial photos: it rises on the near side, runs left, hooks around, and comes back to the
+     right beside Little Piney Creek (north is to the right). The rest are the creek, below the bluff. */
+  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold, clear and full of wild McCloud rainbows.',
+    scene:'littlepiney',speed:46,rocks:[2,4],rockR:[6,10],far:212,near:440,fish:[7,9],mix:{mccloud:1},big:[13,16.5],max:11,min:5,fussy:.05,tol:1,water:[84,110,78],
+first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,108,58],pic:[70,40,800]}},
   {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[80,134,104]},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Browns, a few brook trout and, rarely, a wild tiger trout.',
@@ -59,34 +59,88 @@ var RIVERS=[
 function stretch(o,run){if(!o||run||!o.first)return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.first)q[k]=o.first[k];return q}
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
-/* One old trout per river, always in the same lie (at) on the first run. The lies were picked by simulating thousands of casts: hard, but
+/* One old trout per river, on the first run. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
    about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
    or night. It won't eat a fly it has already refused or broken off on. */
 var LEGENDS={
-  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[640,246]},
-  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[600,284]},
-  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[580,212]},
-  ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[500,170]},
-  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[600,176]},
-  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[820,202]},
-  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[500,176]},
-  henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[520,160]},
-  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[860,220]},
-  lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[560,270]},
-  crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[800,300]},
-  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[500,260]},
-  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[840,290]},
-  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[540,280]},
-  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[760,332]},
-  eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[660,270],not:['summer','night']}};
+  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[660,244],[760,234],[560,310],[860,234],[740,276]]},
+  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[660,262],[800,200],[660,304]]},
+  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[820,274],[560,222],[620,278],[720,236],[640,180]]},
+  ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[500,170],[820,160],[900,314]]},
+  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[540,188],[860,194],[660,180],[760,190],[500,150]]},
+  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[560,316],[900,194],[700,296],[840,170],[640,306]]},
+  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[580,234],[880,334],[500,174],[660,164],[780,184]]},
+  henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[700,150],[560,314],[800,272],[680,258],[520,258]]},
+  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[680,286],[800,328],[540,258],[800,230],[900,234]]},
+  lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
+  crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[860,384],[560,290],[900,318],[720,324],[520,378]]},
+  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[640,374],[880,336],[500,260],[800,388],[880,280]]},
+  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[540,372],[520,302],[840,290],[680,280],[900,290]]},
+  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[520,350],[880,378],[860,294],[780,368],[720,284]]},
+  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[640,338],[780,314],[880,310],[520,346],[720,356]]},
+  eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
   gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
 function legendUp(L,season,t,sky,level){var w=L.when;if(season==='night')return w==='night'||w==='dusk'&&t<.2;
   return w==='dawn'?t<.27:w==='noon'?t>.34&&t<.62:w==='dusk'?t>.74:w==='gray'?sky.cloud>.6:w==='peak'?level>.62:false}
 function riverById(id){for(var i=0;i<RIVERS.length;i++)if(RIVERS[i].id===id)return RIVERS[i];return null}
 
+/* ---------- A channel that doubles back ----------
+   A center line with a width, turned into a distance field. The current is solved the same way as in a straight river, from the spring at one
+   end to the edge of the map at the other. The bigger creek runs beside it along the top. far and near are the banks of the arm you fish. */
+var HOOK=[[1150,522,24],[1080,528,38],[960,522,42],[820,530,37],[680,522,44],[540,531,39],[410,522,46],[305,502,55],[222,448,63],[194,374,64],[238,306,62],[340,272,68],[470,268,75],[620,281,78],[780,267,73],[940,277,79],[1100,262,72],[1250,271,70],[1450,262,72]];
+function makeLoop(seed,o){
+  var r=rng(seed),P=[],i,k,t,len=0,ph=[r()*6,r()*6,r()*6,r()*6],R={seed:seed,rocks:[],loop:1};
+  function cat(a,b,c,d,t){return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)}
+  for(i=0;i<HOOK.length-1;i++)for(k=0;k<6;k++){var q=[-1,0,1,2].map(function(z){return HOOK[clamp(i+z,0,HOOK.length-1)]}),a=[0,1,2].map(function(z){return cat(q[0][z],q[1][z],q[2][z],q[3][z],k/6)});
+    if(P.length)len+=Math.hypot(a[0]-P[P.length-1].u,a[1]-P[P.length-1].v);P.push({u:a[0],v:a[1],h:a[2],len:len})}
+  var total=len,n=P.length;
+  P.forEach(function(p,i){var a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],d=Math.hypot(b.u-a.u,b.v-a.v);p.tu=(b.u-a.u)/d;p.tv=(b.v-a.v)/d;
+    // hl is the bank on the left hand going downstream, hr on the right
+    p.hl=p.h+4*Math.sin(p.len/47+ph[0])+3*Math.sin(p.len/19+ph[1]);p.hr=p.h+4*Math.sin(p.len/53+ph[2])+3*Math.sin(p.len/21+ph[3])});
+  // nearest point on the center line: s inside the bank, len along it, lat from -1 (left bank) to 1 (right)
+  function look(u,v,o,i0,i1){var b=1e9,j,e,f;for(j=i0;j<i1;j++){var p=P[j],w=P[j+1],du=w.u-p.u,dv=w.v-p.v,L2=du*du+dv*dv,f0=clamp(((u-p.u)*du+(v-p.v)*dv)/L2,0,1),x=p.u+du*f0-u,y=p.v+dv*f0-v,d=x*x+y*y;if(d<b){b=d;e=j;f=f0}}
+    var p=P[e],w=P[e+1],sd=(w.u-p.u)*(v-p.v)-(w.v-p.v)*(u-p.u)>0?1:-1,h=sd<0?lerp(p.hl,w.hl,f):lerp(p.hr,w.hr,f);b=Math.sqrt(b);o.s=h-b;o.lat=sd*b/h;o.len=lerp(p.len,w.len,f);o.i=e;return o}
+  var GX=NX*2+1,GY=NY*2+1,G=[],x,y,Q={};
+  for(y=0;y<GY;y++)for(x=0;x<GX;x++){look(x*5,y*5,Q,0,n-1);G.push(Q.s,Q.i)}
+  R.at=function(u,v,o){var g=(clamp(Math.round(v/5),0,GY-1)*GX+clamp(Math.round(u/5),0,GX-1))*2;return look(u,v,o,Math.max(0,G[g+1]-3),Math.min(n-1,G[g+1]+4))};
+  function sd(u,v){var gx=clamp(u/5,0,GX-1.001),gy=clamp(v/5,0,GY-1.001),x=gx|0,y=gy|0,a=gx-x,b=gy-y,k=(y*GX+x)*2;return(G[k]*(1-a)+G[k+2]*a)*(1-b)+(G[k+GX*2]*(1-a)+G[k+GX*2+2]*a)*b}
+  R.bank=sd;R.path=P;R.total=total;
+  R.creek=function(u){return 90+9*Math.sin(u/170+ph[1])+5*Math.sin(u/61+ph[2])}; // the near edge of the Little Piney
+  R.edges=[[],[]];var F=[],E=[];
+  for(x=0;x<=280;x++){var u=x*5,f=-1,e=-1;for(y=130;y<598;y++){var z=sd(u,y);if(f<0){if(z>0)f=y}else if(z<=0){e=y;break}}F.push(f);E.push(e<0&&f>0?590:e)}
+  for(x=280;x--;)if(F[x]<0){F[x]=F[x+1];E[x]=F[x]+2}
+  function edge(A,u){var g=clamp(u/5,0,279.99),x=g|0;return lerp(A[x],A[x+1],g-x)}
+  R.far=function(u){return edge(F,u)};R.near=function(u){return edge(E,u)};R.mid=function(){return .5};
+  // tufts of cress for the current to split around
+  [[560,.62],[770,.3],[905,.68],[660,.24]].forEach(function(q){var u=q[0]+(r()-.5)*50,v=lerp(R.far(u),R.near(u),q[1]);R.rocks.push({u:u,v:v,r:9+r()*5,s:r()*1000|0})});
+  var v,e,m=NX*NY,K=new Float32Array(m),D=new Float32Array(m),h=new Float64Array(m),X=new Float64Array(m),Y=new Float64Array(m),pin=new Uint8Array(m),slow=new Float32Array(m);
+  for(y=0;y<NY;y++)for(x=0;x<NX;x++){k=y*NX+x;u=(x+.5)*C;v=(y+.5)*C;var kk=1e-4,d=0,c=R.creek(u)-v;h[k]=1-(x+.5)/NX;slow[k]=1;
+    R.at(u,v,Q);
+    if(c>0){e=Math.min(1,c/26);d=e*.95;kk=e+.03;if(!x||x===NX-1)pin[k]=1}
+    else if(Q.s>0){t=Q.len/total;var hw=Q.s/(1.0001-Math.abs(Q.lat)),turn=smooth(.44,.5,t)*(1-smooth(.58,.64,t)),g=(Q.lat-(turn*-.4+(1-turn)*.34*Math.sin(Q.len/105+ph[0])))/.34;
+      e=Math.min(1,Q.s/(hw*.3));d=e*(.4+.6*Math.exp(-g*g*.6));kk=e*(.42+1*Math.exp(-g*g))+.03;h[k]=1-t;slow[k]=lerp(.46,1,smooth(.5,.7,t));
+      if(Q.len<16||x===NX-1){pin[k]=1;h[k]=Q.len<16?1:0}
+      for(i=0;i<R.rocks.length;i++){var b0=R.rocks[i],du=u-b0.u,dv=v-b0.v;if(Math.hypot(du,dv)<b0.r)kk=1e-4;else if(du>0){var L=b0.r*7,w=b0.r*(.9+du/L*.4),ws=Math.exp(-(dv*dv)/(w*w))*Math.max(0,1-du/L);kk*=1-.8*ws;d=Math.min(1,d+.35*ws)}}}
+    K[k]=kk;D[k]=d}
+  function hm(a,b){return 2*a*b/(a+b)}
+  for(y=0;y<NY;y++)for(x=0;x<NX;x++){k=y*NX+x;X[k]=x<NX-1?hm(K[k],K[k+1]):0;Y[k]=y<NY-1?hm(K[k],K[k+NX]):0}
+  for(var it=0;it<620;it++)for(k=0;k<m;k++){if(pin[k]||K[k]<.001)continue;x=k%NX;var e1=X[k],w1=x?X[k-1]:0,s1=Y[k],n1=k>=NX?Y[k-NX]:0,sum=e1+w1+s1+n1;
+    h[k]+=1.88*(((e1?e1*h[k+1]:0)+(w1?w1*h[k-1]:0)+(s1?s1*h[k+NX]:0)+(n1?n1*h[k-NX]:0))/sum-h[k])}
+  var fu=new Float32Array(m),fv=new Float32Array(m),tot=0,cnt=0,ct=0,cc=0;
+  for(k=0;k<m;k++){x=k%NX;y=k/NX|0;if(K[k]<.001)continue;var xe=x<NX-1?X[k]*(h[k]-h[k+1]):null,xw=x?X[k-1]*(h[k-1]-h[k]):null;if(xe===null)xe=xw;if(xw===null)xw=xe;
+    fu[k]=(xe+xw)/2*slow[k];fv[k]=((y<NY-1?Y[k]*(h[k]-h[k+NX]):0)+(y?Y[k-NX]*(h[k-NX]-h[k]):0))/2*slow[k];u=(x+.5)*C;v=(y+.5)*C;
+    if(v<R.creek(u)){ct+=fu[k];cc++}else if(u>420&&u<980&&v<400){tot+=fu[k];cnt++}}
+  var m1=(o.speed||40)/(tot/cnt),m2=40/(ct/cc);
+  for(k=0;k<m;k++){u=((k%NX)+.5)*C;var mm=((k/NX|0)+.5)*C<R.creek(u)?m2:m1;fu[k]=clamp(fu[k]*mm,-80,110);fv[k]=clamp(fv[k]*mm,-70,70)}
+  function samp(A,u,v){var gx=clamp(u/C-.5,0,NX-1.001),gy=clamp(v/C-.5,0,NY-1.001),x=gx|0,y=gy|0,a=gx-x,b=gy-y,k=y*NX+x;return(A[k]*(1-a)+A[k+1]*a)*(1-b)+(A[k+NX]*(1-a)+A[k+NX+1]*a)*b}
+  R.flow=function(u,v,out){out.u=samp(fu,u,v);out.v=samp(fv,u,v);return out};
+  R.speed=function(u,v){return Math.hypot(samp(fu,u,v),samp(fv,u,v))};
+  R.depth=function(u,v){return samp(D,u,v)};
+  R.wet=function(u,v,pad){pad=pad||0;if(sd(u,v)<=pad&&R.creek(u)-v<=pad)return false;for(var i=0;i<R.rocks.length;i++)if(Math.hypot(u-R.rocks[i].u,v-R.rocks[i].v)<R.rocks[i].r+pad)return false;return true};
+  return R}
 function makeRiver(seed,o,shapeOnly){
-  o=o||{};
+  o=o||{};if(o.loop)return makeLoop(seed,o);
   var r=rng(seed),p=[],i;
   for(i=0;i<8;i++)p.push(r()*6.283);
   var R={seed:seed,rocks:[]};
@@ -100,9 +154,6 @@ function makeRiver(seed,o,shapeOnly){
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
-  // rafts of watercress along both banks, solid enough to turn the current
-  if(o.cress)for(i=0;i<12;i++){var top=i%3!==2,eu=130+i*98+r()*56,er=14+r()*10,ev=top?R.far(eu)+er*.2:R.near(eu)-er*.2;if(!top&&eu>520&&eu<1000)continue;
-    if(R.rocks.every(function(q){return Math.hypot(q.u-eu,q.v-ev)>q.r+er+26}))R.rocks.push({u:eu,v:ev,r:er,s:r()*1000|0,edge:1})}
   if(shapeOnly)return R;
   var fl=o.flat||0,tw=.17*(1+fl*.9),base=.36+fl*.34,peak=1.05-fl*.55;
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
@@ -162,9 +213,12 @@ function makeFish(R,seed,o,lg){
     if(!R.wet(u,v,16))continue;
     var s=R.speed(u,v),f=Math.max(R.speed(u,v-28),R.speed(u,v+28));
     if(s<16*Math.min(1,k)||s>62*Math.max(1,k))continue;
-    c.push({u:u,v:v,q:(f-s)/40*(1-fl*.75)+R.depth(u,v)*(.5+fl*.5)+r()*(.45+fl*.9)});
+    if(R.loop&&(v>R.near(u)||v<R.far(u)))continue;
+    c.push({u:u,v:v,q:(f-s)/40*(1-fl*.75)+R.depth(u,v)*(.5+fl*.5)});
   }
-  c.sort(function(a,b){return b.q-a.q});
+  // Trout move around. Every decent lie is a possibility each day, and better ones only come up more often.
+  c.sort(function(a,b){return b.q-a.q});c.length=Math.ceil(c.length*.62);
+  c.forEach(function(p,i){p.k=-Math.log(1-r())/Math.pow(1.25-i/c.length,1.6)});c.sort(function(a,b){return a.k-b.k});
   var fc=o.fish||[5,7],out=[],n=fc[0]+Math.floor(r()*(fc[1]-fc[0]+1)),bg=o.big||[16.5,23],lo=o.min||7.5,hi=o.max||16.5;
   for(var i=0;i<c.length&&out.length<n;i++){
     var ok=true;for(var j=0;j<out.length;j++)if(Math.abs(out[j].u-c[i].u)<75&&Math.abs(out[j].v-c[i].v)<46)ok=false;
@@ -182,10 +236,10 @@ function makeFish(R,seed,o,lg){
   }
   // A few more trout that only show themselves in the thick of a hatch
   out.extra=[];
-  for(i=0;i<c.length&&out.extra.length<4;i++){ok=c[i].q>0;out.concat(out.extra).forEach(function(q){if(Math.abs(q.u-c[i].u)<62&&Math.abs(q.v-c[i].v)<40)ok=false});
+  for(i=0;i<c.length&&out.extra.length<4;i++){ok=true;out.concat(out.extra).forEach(function(q){if(Math.abs(q.u-c[i].u)<62&&Math.abs(q.v-c[i].v)<40)ok=false});
     if(ok){sp=out[Math.floor(r()*out.length)].sp;if(sp===o.bigSp)sp=out[out.length-1].sp;len=Math.round((lo+r()*(hi-lo)*.55)*4)/4;if(sp==='brook')len=Math.min(len,12);
       out.extra.push({id:100+out.extra.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,morph:'',need:clamp((len<10.5?.3:.5)+(o.fussy||0),.2,.95),tol:22+(o.tol||0),state:'gone',t:0,down:0,refusals:0,ph:r()*6,guest:1})}}
-  if(lg){var at=lg.at?{u:lg.at[0],v:lg.at[1]}:null;if(at){for(i=out.length;i--;)if(Math.abs(out[i].u-at.u)<80&&Math.abs(out[i].v-at.v)<48)out.splice(i,1);
+  if(lg){var q0=lg.at[Math.floor(rng(hash('lie'+seed))()*lg.at.length)],at={u:q0[0],v:q0[1]};if(at){for(i=out.length;i--;)if(Math.abs(out[i].u-at.u)<80&&Math.abs(out[i].v-at.v)<48)out.splice(i,1);
     out.extra=out.extra.filter(function(q){return Math.abs(q.u-at.u)>=70||Math.abs(q.v-at.v)>=44});
     out.push({id:200,u:at.u,v:at.v,x:at.u,y:at.v,len:lg.len,sp:lg.sp,seed:hash(lg.name)%1e6,morph:'',need:.5,tol:14.5+Math.max(0,o.tol||0)*.9,state:'lie',t:0,down:0,refusals:0,ph:2,legend:lg})}}
   return out;
