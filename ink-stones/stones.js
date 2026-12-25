@@ -118,6 +118,86 @@ function pathStones(r){
  }
  return rocks;
 }
+// A group is an arrangement of weathered boulders, not three unrelated
+// upright solids. Broad, asymmetric proportions are chosen together.
+function groupRock(r,scale,type,profile='main'){
+ const o=buildRock(r,type,scale),soft=type!==2,ry=rnd(r,.91,1.19);
+ const ratio=profile==='small'?rnd(r,.41,.65):type===0?rnd(r,.46,.70):type===1?rnd(r,.53,.77):rnd(r,.54,.79);
+ const target=o.width*ratio,sz=target/o.height,sx=rnd(r,.97,1.13);
+ const skewX=rnd(r,-.22,.22),skewY=rnd(r,-.13,.13);
+ const tr=([x,y,z])=>[sx*x+z*sz*skewX,y*ry+z*sz*skewY,z*sz];
+ o.faces=o.faces.map(f=>f.map(tr));
+ // The shoulders of granite and broken rock often have a knocked-off
+ // plane; a cut adds a real uneven slope, not a drawn fake facet.
+ if(type!==0){const n=randomNormal(r,.30,.88),vs=o.faces.flat(),d=Math.max(...vs.map(v=>dot(v,n)))-scale*rnd(r,.10,.23); const clipped=clipSolid(o.faces,n,d);if(clipped.length>=5)o.faces=clipped;}
+ o.verts=o.faces.flat();
+ const x=o.verts.map(p=>p[0]),y=o.verts.map(p=>p[1]);
+ o.width=Math.max(...x)-Math.min(...x);o.depth=Math.max(...y)-Math.min(...y);o.height=Math.max(...o.verts.map(p=>p[2]));
+ o.groupStone=true;o.groupSoft=soft;return o;
+}
+// Convex separating axes for a contact calculation. Each rock is still
+// defined by its full three-dimensional solid, including the flat underside.
+// We solve for the first contact along a horizontal approach, rather than
+// placing unrelated widths into fixed x/y slots.
+function contactData(o){
+ const vertices=unique(o.verts),cen=center(vertices),normals=[],edges=[],nk=new Set(),ek=new Set();
+ const direction=(p)=>{let a=unit(p);for(const v of a)if(Math.abs(v)>1e-5){if(v<0)a=mul(a,-1);break;}return a;};
+ const remember=(list,set,p)=>{if(len(p)<1e-6)return;const a=direction(p),k=a.map(v=>Math.round(v*160)).join(',');if(!set.has(k)){set.add(k);list.push(a);}};
+ for(const f of o.faces){remember(normals,nk,normalOf(f,cen));for(let i=0;i<f.length;i++)remember(edges,ek,sub(f[(i+1)%f.length],f[i]));}
+ return {vertices,normals,edges,soft:!!o.groupSoft};
+}
+function contactLimit(a,b,base,direction){
+ let lo=-Infinity,hi=Infinity;
+ const seen=new Set(),axes=a.normals.concat(b.normals);
+ if(!a.soft||!b.soft)for(const ea of a.edges)for(const eb of b.edges){const axis=cross(ea,eb);if(len(axis)>.065)axes.push(unit(axis));}
+ for(let n of axes){
+  for(const v of n)if(Math.abs(v)>1e-5){if(v<0)n=mul(n,-1);break;}
+  const key=n.map(v=>Math.round(v*120)).join(',');if(seen.has(key))continue;seen.add(key);
+  let amin=Infinity,amax=-Infinity,bmin=Infinity,bmax=-Infinity;
+  for(const p of a.vertices){let q=dot(p,n);if(q<amin)amin=q;if(q>amax)amax=q;}
+  const offset=dot(base,n);
+  for(const p of b.vertices){let q=dot(p,n)+offset;if(q<bmin)bmin=q;if(q>bmax)bmax=q;}
+  const speed=dot(direction,n);
+  if(Math.abs(speed)<1e-7){if(bmin>amax+1e-7||bmax<amin-1e-7)return -Infinity;continue;}
+  const t0=(amin-bmax)/speed,t1=(amax-bmin)/speed;
+  lo=Math.max(lo,Math.min(t0,t1));hi=Math.min(hi,Math.max(t0,t1));
+  if(lo>hi+1e-8)return -Infinity;
+ }
+ return hi>=0&&Number.isFinite(hi)?hi:-Infinity;
+}
+function boulderGroup(r){
+ const rocks=[],colliders=[],rounded=r()<.67,type=()=>rounded?(r()<.78?0:1):(r()<.72?2:1);
+ const addAt=(o,x,y)=>{place(o,x,y,0);rocks.push(o);colliders.push(contactData(o));return o;};
+ const initialType=type(),mainType=rounded?(r()<.69?1:initialType):2,primary=addAt(groupRock(r,1,mainType,'main'),0,.12);
+ // Approach the group from a variety of directions. Front and side stones
+ // nest against the anchor, avoiding both unphysical interpenetration and
+ // a repetitive, widely-spaced triangle.
+ function settle(o,anchor,angle,nesting=.045){
+  const dir=[Math.cos(angle),Math.sin(angle),0],base=[anchor.x,anchor.y,0],body=contactData(o);
+  let reach=-Infinity;for(const c of colliders)reach=Math.max(reach,contactLimit(c,body,base,dir));
+  if(!Number.isFinite(reach))reach=(anchor.width+o.width)*.40;
+  const t=Math.max(.05,reach-o.scale*nesting);
+  return addAt(o,base[0]+t*dir[0],base[1]+t*dir[1]);
+ }
+ const side=r()<.5?-1:1,sideAngle=side===1?rnd(r,.56,.99):Math.PI-rnd(r,.56,.99);
+ const secondType=rounded?(mainType===0?1:0):(mainType===2?1:2);
+ const secondary=settle(groupRock(r,rnd(r,.56,.76),secondType,'secondary'),primary,sideAngle,rnd(r,.045,.080));
+ // A smaller, lower stone in front, offset toward one side, not a ball
+ // planted directly in front of the two bigger rocks.
+ const frontAngle=side===1?rnd(r,-2.65,-2.03):rnd(r,-1.11,-.49);
+ const third=settle(groupRock(r,rnd(r,.54,.71),type(),'small'),r()<.83?primary:secondary,frontAngle,rnd(r,.045,.078));
+ // Occasionally include a fourth mid-size rock or a pair of small fragments.
+ if(r()<.48){
+  const angle=side===1?rnd(r,2.50,3.55):rnd(r,-.40,.60);
+  settle(groupRock(r,rnd(r,.32,.52),type(),'small'),primary,angle,rnd(r,.035,.068));
+ }
+ const fragments=r()<.78?1+(r()<.42?1:0):0;
+ for(let i=0;i<fragments;i++){
+  const anchor=r()<.55?third:secondary,angle=rnd(r,-2.76,-.38);
+  settle(groupRock(r,rnd(r,.14,.25),rounded?0:2,'small'),anchor,angle,rnd(r,.014,.040));
+ }
+ return rocks;
+}
 function scene(seed,subject='single'){
  const r=rng(seed),flip=r()<.5,light=unit([flip?.83:-.83,.22,1.48]),valid=['single','pair','cluster','pile','formation','path','mix'];
  subject=valid.includes(subject)?subject:'single';
@@ -128,8 +208,7 @@ function scene(seed,subject='single'){
  else if(subject==='pair'){
   const a=addRock(-.63,.12,1,Math.floor(r()*4)),b=buildRock(r,Math.floor(r()*4),rnd(r,.52,.79));place(b,a.x+a.width*.44+b.width*.43,-.12,0);rocks.push(b);
  }else if(subject==='cluster'){
-  addRock(-.55,.36,1,Math.floor(r()*3));addRock(.76,.12,rnd(r,.68,.87),Math.floor(r()*4));addRock(-.2,-.65,rnd(r,.53,.74),Math.floor(r()*4));
-  if(r()<.65)addRock(.48,-.8,.27,1);
+  return {rocks:boulderGroup(r),light:unit([flip?.90:-.90,.23,1.24]),flip,subject};
  }else if(subject==='pile'){
   const rounded=r()<.72,stoneType=()=>rounded?(r()<.88?0:1):(r()<.72?2:1),j=(a,b)=>rnd(r,a,b);
   // Tiered piles have variable base sizes, several middle stones, a crown,
@@ -196,7 +275,8 @@ function hatch(c,box,test,r,opt){
  for(let t=v0+rnd(r,0,opt.gap);t<v1;t+=opt.gap*rnd(r,.78,1.22)*(1+.16*noise(row*.18,1,seed)),row++){
   const tt=t+rnd(r,-.45,.45),threshold=opt.threshold+rnd(r,-.020,.020)+.028*noise(row*.17,0,seed);
   const lean=.044*noise(row*.11,3,seed)+rnd(r,-.007,.007),bow=rnd(r,-1.15,1.15),p=q=>{
-   const k=(q-lo)/(hi-lo||1),offset=tt+(q-(lo+hi)/2)*lean+Math.sin(k*Math.PI)*bow;
+   const k=(q-lo)/(hi-lo||1),offset=tt+(q-(lo+hi)/2)*lean+Math.sin(k*Math.PI)*bow+
+    (opt.flow?19*noise(q*.007,tt*.007,seed)+6*noise(q*.019,tt*.013,seed^0x58a):0);
    return [q*u[0]+offset*v[0],q*u[1]+offset*v[1]];
   };
   let start=null,sum=0,count=0;
@@ -208,12 +288,13 @@ function hatch(c,box,test,r,opt){
     // starts and stops irregularly, with occasional longer unbroken strokes.
     let from=start+rnd(r,.1,Math.min(8,length*.22)),to=end-rnd(r,.1,Math.min(8,length*.22));
     if(to>from){
-     const maxLen=length>48&&r()<.58?rnd(r,30,145):Infinity;
+     const maxLen=opt.flow?(r()<.19?rnd(r,55,112):rnd(r,14,65)):opt.short?rnd(r,14,42):length>48&&r()<.58?rnd(r,30,145):Infinity;
      while(from<to-1){
       const finish=Math.min(to,from+maxLen*rnd(r,.62,1.4));
       const weight=opt.width*rnd(r,.80,1.22)*mix(.77,1.30,clamp(mean));
-      pen(c,p(from),p(finish),r,weight,rnd(r,.25,1.1));
-      from=finish+rnd(r,1.0,4.7);
+      if(!opt.flow||[.25,.5,.75].every(f=>{const a=p(mix(from,finish,f));return test(a[0],a[1])>=threshold;}))
+       pen(c,p(from),p(finish),r,weight,rnd(r,.25,1.1));
+      from=finish+(opt.flow?rnd(r,2.5,10):rnd(r,1.0,4.7));
      }
     }
    }
@@ -254,10 +335,10 @@ function mineral(x,y,z,seed,f){
  return (noise((x+.42*z)*f,(y-.33*z)*f,seed)+noise((z-.43*y)*f,(x+.17*y)*f,seed^0x1841))*.5;
 }
 function faultsFor(rock){
- const r=rng(rock.seed^0xc1ea5e),c=[(rock.c[0]-rock.x)/rock.scale,(rock.c[1]-rock.y)/rock.scale,(rock.c[2]-rock.z)/rock.scale],count=rock.type===0?2:rock.type===1?3:4,out=[];
+ const r=rng(rock.seed^0xc1ea5e),c=[(rock.c[0]-rock.x)/rock.scale,(rock.c[1]-rock.y)/rock.scale,(rock.c[2]-rock.z)/rock.scale],count=rock.type===0||rock.groupSoft?2:rock.type===1?3:4,out=[];
  for(let i=0;i<count;i++){
   const az=rnd(r,0,TAU),axis=unit([Math.cos(az),Math.sin(az),rnd(r,-.92,.92)]),
-   offset=dot(c,axis)+rnd(r,-.39,.38),strength=rock.type===0?.27:rock.type===1?.64:1;
+   offset=dot(c,axis)+rnd(r,-.39,.38),strength=rock.type===0?.27:rock.groupSoft?.43:rock.type===1?.64:1;
   out.push({axis,offset,strength,seed:Math.floor(r()*4294967296)});
  }
  return out;
@@ -292,11 +373,11 @@ function weatheredMesh(rock){
   const nearBase=clamp((root[2]-rock.z)/(rock.height*.20));
   // Rounded river stones retain broad, soft shoulders. Fractured stone has
   // recessed geological bands and small chips, cut into one closed surface.
-  const blend=(round?.64:granite?.24:0)*nearBase,rad=mix(t,ell,blend);
+  const blend=(round?(rock.groupStone?.51:.64):granite?(rock.groupStone?.31:.24):0)*nearBase,rad=mix(t,ell,blend);
   const block=mineral(x,y,z,seed,2.35),fine=mineral(x,y,z,seed^0x15d9,6.7),micro=mineral(x,y,z,seed^0x1e2b,15);
   const strata=(z*.78+(x*tAxis[0]+y*tAxis[1])*.47)*4.3+block*.55;
   const groove=Math.pow(Math.max(0,1-Math.abs(Math.sin(strata*Math.PI))),4);
-  const amp=round?.085:granite?.12:.15;
+  const amp=round?(rock.groupStone?.165:.085):granite?(rock.groupStone?.185:.12):.15;
   let offset=(block*amp+fine*amp*.34+micro*amp*.14-(round?.003:granite?.021:.046)*groove)*rock.scale*nearBase;
   if(!round)for(const fault of rock.faults){const dist=Math.abs(faultField(fault,x,y,z));if(dist<.075&&faultGate(fault,x,y,z)>-.12)offset-=rock.scale*.042*fault.strength*Math.pow(1-dist/.075,2)*nearBase;}
   // Avoid altering the genuine planar bottom while weathering the rest.
@@ -320,7 +401,7 @@ function weatheredMesh(rock){
 }
 function render(c,seed,options={}){
  const s=scene(seed,options.subject),detail=options.detail==='detailed',outline=!!options.outline,ink=INK[options.color]||INK.black,r=rng((seed^0x8ab3f1)>>>0);
- const pathStudy=s.subject==='path',cy=pathStudy?.82:CY,cz=Math.sqrt(1-cy*cy),projectHere=p=>[p[0],-cy*p[1]-cz*p[2],-cz*p[1]+cy*p[2]];
+ const pathStudy=s.subject==='path',cy=pathStudy?.82:s.subject==='cluster'?.55:CY,cz=Math.sqrt(1-cy*cy),projectHere=p=>[p[0],-cy*p[1]-cz*p[2],-cz*p[1]+cy*p[2]];
  const shadowWorld=p=>[p[0]-s.light[0]*p[2]/s.light[2],p[1]-s.light[1]*p[2]/s.light[2],0];
  const all=s.rocks.flatMap(o=>o.verts.map(projectHere).concat(o.verts.map(p=>projectHere(shadowWorld(p))))),b=bounds(all),sc=pathStudy?237:Math.min(986/(b[2]-b[0]),675/(b[3]-b[1])),ox=pathStudy?W/2:W/2-sc*(b[0]+b[2])/2,oy=pathStudy?H*.52:H*.52-sc*(b[1]+b[3])/2;
  const project=p=>{const q=projectHere(p);return [ox+q[0]*sc,oy+q[1]*sc,q[2]];};
@@ -329,6 +410,12 @@ function render(c,seed,options={}){
  // model facet as a new ink pattern. Only truly different planes turn the
  // direction of the nib.
  function family(rock,n){
+  if(rock.groupSoft){
+   // Broad surface families: crown, shoulder and the turning side wall.
+   if(n[2]>.58)return 2;
+   if(Math.abs(n[0])>.63&&n[2]<.42)return 1;
+   return 0;
+  }
   if(rock.type===0)return 0;
   if(rock.pathTile)return n[2]>.60?2:1;
   if(rock.type===3&&n[2]>.58)return 2;
@@ -386,8 +473,8 @@ function render(c,seed,options={}){
   const fa=Math.abs(den)>1e-7?clamp(((b[1]-c[1])*(x+.5-c[0])+(c[0]-b[0])*(y+.5-c[1]))/den):.33;
   const fb=Math.abs(den)>1e-7?clamp(((c[1]-a[1])*(x+.5-c[0])+(a[0]-c[0])*(y+.5-c[1]))/den):.33,fc=clamp(1-fa-fb);
   const smooth=unit(add(add(mul(f.vertexNormals[0],fa),mul(f.vertexNormals[1],fb)),mul(f.vertexNormals[2],fc)));
-  const blend=o.type===0?.94:o.type===1?.68:.13;
-  const planeWeight=o.type>=2?.81:.49;const base=unit(add(mul(f.parentNormal,planeWeight),mul(n,1-planeWeight))),norm=unit(add(mul(base,1-blend),mul(smooth,blend)));
+  const blend=o.groupSoft?(o.type===0?.82:.48):o.type===0?.94:o.type===1?.68:.13;
+  const planeWeight=o.type>=2?.81:o.groupSoft?.59:.49;const base=unit(add(mul(f.parentNormal,planeWeight),mul(n,1-planeWeight))),norm=unit(add(mul(base,1-blend),mul(smooth,blend)));
   const nx=(p[0]-o.x)/o.scale,ny=(p[2]-o.z)/o.scale,pz=(p[1]-o.y)/o.scale;
   // Irregular patches of light flow across the surface. Domain-warped
   // multi-scale texture interrupts the terminator, but cannot turn a whole
@@ -396,26 +483,27 @@ function render(c,seed,options={}){
    broad=mineral(nx+warp*.32,ny-warp*.23,pz,o.seed,3.6),
    fine=mineral(nx,ny,pz,o.seed^0x1d57,10.6),
    weather=mineral(nx,ny,pz,o.seed^0x1234,24);
-  const rawLight=dot(norm,s.light)+broad*.17+fine*.052,direct=clamp(rawLight);
+  const formPatch=o.groupStone?mineral(nx,ny,pz,o.seed^0x33cf,2.0)*.20:0;
+  const rawLight=dot(norm,s.light)+broad*(o.groupStone?.24:.17)+fine*.052+formPatch,direct=clamp(rawLight);
   let shade=.61-.79*Math.pow(direct,.90)+Math.max(0,-rawLight)*(o.type>=2?.39:o.type===1?.25:.13);
   if(o.pathTile&&norm[2]>.67)shade=.045+Math.max(0,.22-direct)*.4; // sunlit flat tops stay paper-white
-  shade+=broad*.13+fine*.045+weather*.018;
+  shade+=broad*(o.groupStone?.25:.13)+fine*(o.groupStone?.09:.045)+weather*.018;
   // Narrow dark lips adjacent to actual fracture paths, especially where
   // the plane turns away from the key light.
   if(o.type!==0)for(const fault of o.faults){const value=faultField(fault,nx,pz,ny),d=Math.abs(value);if(d<.055&&faultGate(fault,nx,pz,ny)>-.10){shade+=.21*fault.strength*(1-d/.055);if(value>.015&&rawLight>.25)shade-=.08*fault.strength;}}
-  const foot=clamp(1-(p[2]-o.z)/(o.height*.15));shade+=.22*foot*foot;
+  const foot=clamp(1-(p[2]-o.z)/(o.height*(o.groupStone?.27:.15)));shade+=(o.groupStone?.35:.22)*foot*foot;
   let inShadow=false,contact=0;
   for(const oc of occluders){
    const other=oc.rock;if(o===other)continue;
    if(direct>.07&&!inShadow&&blocked(p[0]+norm[0]*.012,p[1]+norm[1]*.012,p[2]+norm[2]*.012,oc))inShadow=true;
-   const range=.105*o.scale,b=other.box;
+   const range=(o.groupStone?.16:.105)*o.scale,b=other.box;
    if(p[0]<b[0]-range||p[0]>b[2]+range||p[1]<b[1]-range||p[1]>b[3]+range||p[2]<other.z-range||p[2]>other.z+other.height+range)continue;
    let dist=-Infinity;
    for(const q of oc.coeff)dist=Math.max(dist,q[0]*p[0]+q[1]*p[1]+q[2]*p[2]-q[3]);
    contact=Math.max(contact,clamp(1-dist/range));
   }
   if(inShadow)shade=Math.max(shade,(o.pathTile&&norm[2]>.55?.57:.72)+broad*.075+fine*.025);
-  shade+=contact*.43;
+  shade+=contact*(o.groupStone?.48:.43);
   return clamp(shade);
  }
  // Half-resolution-independent light field. The geometry ID is still sampled
@@ -444,7 +532,7 @@ function render(c,seed,options={}){
   // compact contact zone around each ground-facing surface darkens the
   // junction, making it visibly load-bearing.
   const cast=s.rocks.map(o=>hull(o.verts.map(p=>project(shadowWorld(p))))),
-    feet=s.rocks.filter(o=>o.z<.001).map(o=>hull(o.verts.filter(p=>p[2]<o.z+.025).map(project))).filter(p=>p.length>=3);
+    feet=s.rocks.filter(o=>o.z<.001).map(o=>hull(o.verts.filter(p=>p[2]<o.z+(o.groupStone?o.height*.20:.025)).map(p=>project(o.groupStone?[p[0],p[1],0]:p)))).filter(p=>p.length>=3);
   const raw=bounds(cast.concat(feet).flat()),box=[raw[0]-18,raw[1]-13,raw[2]+18,raw[3]+13],
     castBounds=cast.map(a=>({a,b:bounds(a)})),footBounds=feet.map(a=>({a,b:bounds(a)})),
     near=(x,y,b,d)=>x>=b[0]-d&&x<=b[2]+d&&y>=b[1]-d&&y<=b[3]+d,
@@ -452,7 +540,7 @@ function render(c,seed,options={}){
      let v=0;const p=[x,y],edgeNoise=noise(x*.05,y*.07,seed);
      for(const {a,b} of castBounds){if(!near(x,y,b,14))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.16+clamp(d/32)*.29+edgeNoise*.09);
        else if(d<13)v=Math.max(v,.15*(1-d/13)+edgeNoise*.07);}
-     for(const {a,b} of footBounds){if(!near(x,y,b,28))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.99);else if(d<28)v=Math.max(v,.99*Math.pow(1-d/28,1.45));}
+     for(const {a,b} of footBounds){const fall=s.subject==='cluster'?35:28;if(!near(x,y,b,fall))continue;const d=distEdge(p,a);if(inPoly(p,a))v=Math.max(v,.99);else if(d<fall)v=Math.max(v,.99*Math.pow(1-d/fall,1.45));}
      return clamp(v);
     };
   // Cache the continuous ground tone at pen-tip resolution rather than
@@ -460,8 +548,8 @@ function render(c,seed,options={}){
   const gs=3,sw=Math.ceil((box[2]-box[0])/gs)+1,sh=Math.ceil((box[3]-box[1])/gs)+1,shadowMap=new Uint8Array(sw*sh);
   for(let j=0;j<sh;j++)for(let i=0;i<sw;i++)shadowMap[j*sw+i]=Math.round(255*shadowValue(box[0]+i*gs,box[1]+j*gs));
   const shadow=(x,y)=>{const i=Math.round((x-box[0])/gs),j=Math.round((y-box[1])/gs);return i<0||j<0||i>=sw||j>=sh?0:shadowMap[j*sw+i]/255;};
-  hatch(c,box,shadow,r,{angle:-16,gap:detail?5.0:7.0,width:1.95,threshold:.25,min:3,step:2.5});
-  hatch(c,box,shadow,r,{angle:31,gap:detail?4.7:7.2,width:1.9,threshold:.52,min:3,step:2.5});
+  hatch(c,box,shadow,r,{angle:-16,gap:detail?5.0:7.0,width:s.subject==='cluster'?1.65:1.95,threshold:s.subject==='cluster'?.30:.25,min:3,step:2.5,short:s.subject==='cluster'});
+  hatch(c,box,shadow,r,{angle:31,gap:detail?4.7:7.2,width:1.9,threshold:.52,min:3,step:2.5,short:s.subject==='cluster'});
   hatch(c,box,shadow,r,{angle:-37,gap:detail?3.6:5.4,width:1.8,threshold:.74,min:2.5,step:2.5});
   hatch(c,box,shadow,r,{angle:78,gap:detail?3.9:5.8,width:1.7,threshold:.90,min:2.5,step:2.5});
  }
@@ -478,11 +566,23 @@ function render(c,seed,options={}){
   // Light and midtone are intentionally almost all one-directional
   // marks. The second family is reserved for real shade and occlusion, and
   // tight third-pass strokes only for the deepest darks.
-  const gap=detail?4.15:6.5,gangle=g.angle;
-  hatch(c,g.box,test,gr,{angle:gangle,gap,width:detail?1.92:2.25,threshold:.202,min:3.4});
-  hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-7,7),gap:detail?5.0:7.0,width:2.1,threshold:.708,min:3.2});
+  const cluster=g.rock.groupStone,gap=cluster?(detail?4.0:5.4):detail?4.15:6.5,
+   gangle=cluster?g.angle+18*g.normal[0]+rnd(gr,-12,12):g.angle;
+  if(cluster){
+   // Layer shorter, irregularly lifted marks along the stone's plane.
+   // Broad highlights are left as paper; dark recesses acquire genuinely
+   // crossing marks rather than a screen-wide black diagonal pattern.
+   hatch(c,g.box,test,gr,{angle:gangle,gap:gap*1.6,width:1.25,threshold:.08,min:5,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+rnd(gr,-9,9),gap,width:detail?1.8:2.05,threshold:.32,min:4,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-13,13),gap:detail?4.8:6.2,width:1.8,threshold:.57,min:4,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle-35+rnd(gr,-9,9),gap:detail?3.4:4.9,width:2.05,threshold:.78,min:3,flow:true});
+   hatch(c,g.box,test,gr,{angle:gangle+12,gap:detail?2.7:3.7,width:2.5,threshold:.91,min:2.5,flow:true});
+  }else{
+  hatch(c,g.box,test,gr,{angle:gangle,gap,width:g.rock.groupStone?(detail?1.82:1.95):detail?1.92:2.25,threshold:.202,min:3.4});
+  hatch(c,g.box,test,gr,{angle:gangle+69+rnd(gr,-7,7),gap:detail?5.0:7.0,width:2.1,threshold:g.rock.groupStone?.668:.708,min:3.2});
   hatch(c,g.box,test,gr,{angle:gangle-30+rnd(gr,-6,6),gap:detail?3.6:5.4,width:2.2,threshold:.86,min:2.8});
   hatch(c,g.box,test,gr,{angle:gangle+9,gap:detail?2.5:4.0,width:2.4,threshold:.94,min:2.2});
+  }
   // Small grouped pen marks, chiefly near the light/shadow boundary and on
   // weathered highlights. The surrounding unmarked paper is deliberate.
   const count=Math.min(210,Math.floor(g.pixels/(detail?740:1680)));
@@ -511,7 +611,7 @@ function render(c,seed,options={}){
   // Broken cleavage lines on select broad planes. Deliberately asymmetric,
   // with small branches and a taper, not a polygonal cage.
   if(g.pixels>11000){
-   const n=Math.min(g.rock.type===0?2:3,Math.ceil(g.pixels/(g.rock.type===0?85000:59000)));
+   const n=Math.min(g.rock.type===0||g.rock.groupSoft?2:3,Math.ceil(g.pixels/(g.rock.type===0||g.rock.groupSoft?85000:59000)));
    for(let i=0;i<n;i++){
     const angle=rnd(gr,-1.9,1.9),l=Math.min(130,Math.sqrt(g.pixels)*rnd(gr,.25,.43));
     let x,y;for(let attempt=0;attempt<10;attempt++){x=rnd(gr,g.box[0],g.box[2]);y=rnd(gr,g.box[1],g.box[3]);if(test(x,y)>=0&&test(x,y)<.52)break;}
@@ -550,7 +650,7 @@ function render(c,seed,options={}){
   const fr=rng(seed^0x675fef);
   for(let gy=0;gy<fh-1;gy++)for(let gx=0;gx<fw-1;gx++){
    const i=gy*fw+gx,k=rid[i];if(!k||rid[i+1]!==k||rid[i+fw]!==k||rid[i+fw+1]!==k)continue;
-   const o=s.rocks[k-1],isRound=o.type===0,indices=[i,i+1,i+fw+1,i+fw],points=[[gx*FS,gy*FS],[(gx+1)*FS,gy*FS],[(gx+1)*FS,(gy+1)*FS],[gx*FS,(gy+1)*FS]];
+   const o=s.rocks[k-1],isRound=o.type===0||o.groupSoft,indices=[i,i+1,i+fw+1,i+fw],points=[[gx*FS,gy*FS],[(gx+1)*FS,gy*FS],[(gx+1)*FS,(gy+1)*FS],[gx*FS,(gy+1)*FS]];
    for(let fi=0;fi<o.faults.length;fi++){
     const f=o.faults[fi],gate=(gates[fi][i]+gates[fi][i+fw+1])*.5,shade=(lightness[i]+lightness[i+fw+1])*.5;
     if(gate<(isRound?.22:-.16)||shade>(isRound?.47:.70)||fr()<(isRound?.42:.12))continue;
@@ -612,8 +712,8 @@ function render(c,seed,options={}){
    // Split the closed loop before simplification; preserve the natural turns
    // along a silhouette rather than the stair steps of the raster grid.
    let mid=Math.floor(points.length/2);
-   const tolerance=o.type===0?1.7:2.5;let reduced=simplifyLine(points.slice(0,mid+1),tolerance).slice(0,-1).concat(simplifyLine(points.slice(mid),tolerance));
-   if(o.type===0&&reduced.length>4){const closed=reduced.slice(0,-1),smooth=[];for(let j=0;j<closed.length;j++){const a=closed[j],b=closed[(j+1)%closed.length];smooth.push([mix(a[0],b[0],.19),mix(a[1],b[1],.19)],[mix(a[0],b[0],.81),mix(a[1],b[1],.81)]);}reduced=smooth.concat([smooth[0]]);}
+   const tolerance=o.type===0||o.groupSoft?1.7:2.5;let reduced=simplifyLine(points.slice(0,mid+1),tolerance).slice(0,-1).concat(simplifyLine(points.slice(mid),tolerance));
+   if((o.type===0||o.groupSoft)&&reduced.length>4){const closed=reduced.slice(0,-1),smooth=[];for(let j=0;j<closed.length;j++){const a=closed[j],b=closed[(j+1)%closed.length];smooth.push([mix(a[0],b[0],.19),mix(a[1],b[1],.19)],[mix(a[0],b[0],.81),mix(a[1],b[1],.81)]);}reduced=smooth.concat([smooth[0]]);}
    for(let i=0;i<reduced.length-1;i++){
     const a=reduced[i],b=reduced[i+1],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);if(d<2)continue;
     const l=d<14?1:Math.ceil(d/rnd(cr,16,36));
@@ -632,7 +732,7 @@ function render(c,seed,options={}){
  // Unique edges: strong outlines, subtle discontinuous ridges. Visibility is
  // checked on both sides of each segment to suppress hidden edges.
  const edges=new Map(),key=p=>p.map(v=>v.toFixed(5)).join(',');
- for(const f of faces)if(visible[f.id]>2&&f.rock.type!==0)for(let i=0;i<f.p.length;i++){
+ for(const f of faces)if(visible[f.id]>2&&f.rock.type!==0&&!f.rock.groupSoft)for(let i=0;i<f.p.length;i++){
   const j=(i+1)%f.p.length,pa=f.p[i],pb=f.p[j],k=[key(pa),key(pb)].sort().join('|');
   if(!edges.has(k))edges.set(k,{a:f.screen[i],b:f.screen[j],f:[]});edges.get(k).f.push(f);
  }
