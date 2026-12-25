@@ -184,8 +184,8 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
   function region(){return REGION[env.land]||REGION.def}
   function light(o,h){var c=Math.cos(-h),s=Math.sin(-h);o.lx=-.62*c+.72*s;o.ly=-.62*s-.72*c} // sun direction in the animal's own frame
   // somewhere open to drink, away from downed logs
-  function spotFor(){for(var i=0,x;i<9;i++){x=rnd(Math.max(env.u0+190,(env.wall||0)+80),env.u1-240);if((env.logs||[]).every(function(l){return Math.abs(l-x)>110}))return x}return x}
-  function addBank(id){var A=LAND[id];if(!A||!around(A))return false;var n=A.herd[0]+Math.floor(R()*(A.herd[1]-A.herd[0]+1)),dir=env.wall?-1:R()<.5?1:-1,u0=dir>0?env.u0-60:env.u1+60,stop=spotFor(),sd=R()*1e6|0,off=A.wade?-9:A.bird?17:Math.min(34,16+A.w*1.5);
+  function spotFor(){for(var i=0,x;i<9;i++){x=rnd(Math.max(env.u0+190,(env.wall||0)+80),env.wallR?env.wallR-90:env.u1-240);if((env.logs||[]).every(function(l){return Math.abs(l-x)>110}))return x}return x}
+  function addBank(id){var A=LAND[id];if(!A||!around(A))return false;var n=A.herd[0]+Math.floor(R()*(A.herd[1]-A.herd[0]+1)),dir=env.wall?-1:env.wallR?1:R()<.5?1:-1,u0=dir>0?env.u0-60:env.u1+60,stop=spotFor(),sd=R()*1e6|0,off=A.wade?-9:A.bird?17:Math.min(34,16+A.w*1.5);
     for(var i=0;i<n;i++)bank.push({A:A,id:id,dir:dir,u:u0-dir*i*(A.len*1.45+10),off:off+(i?rnd(-3,A.bird?16:13):0),stop:stop-dir*i*(A.len*1.5+8)+rnd(-6,6),stay:rnd(7,14)*(A.wade?1.8:1),phase:'in',step:R()*6,look:0,lookTo:0,t:R()*9,h:dir>0?0:Math.PI,male:i===0&&(A.rack!=='deer'||R()<.65)||id==='bison',seed:sd+i*77,sp:A.sp*rnd(.94,1.06),ddl:0});return true}
   function addAir(id){var A=AIR[id];if(!A||!around(A))return false;var fl=A.flock?A.flock[0]+Math.floor(R()*(A.flock[1]-A.flock[0]+1)):1,dir=R()<.5?1:-1,h=(dir>0?0:Math.PI)+rnd(-.32,.32),soar=A.soar&&R()<.6,cu=rnd(env.u0+240,env.u1-240),cv=rnd(110,330),lead={u:dir>0?env.u0-120:env.u1+120,v:A.low?env.river.near(700)*.5+env.river.far(700)*.5+rnd(-60,60):rnd(80,380)},ph=R()*6;
     for(var i=0;i<fl;i++){var k=A.vee?Math.ceil(i/2):0,sd=i%2?1:-1,bx=A.vee?-k*A.span*.62:-(i?rnd(8,40)*i*.7:0),by=A.vee?sd*k*A.span*.58:(i?rnd(-1,1)*(A.span+14)*1.1:0),c=Math.cos(h),s=Math.sin(h);
@@ -203,7 +203,7 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
     for(i=bank.length;i--;){o=bank[i];A=o.A;o.t+=dt;var to=null;
       if(o.phase==='in'){to=o.stop;if((o.stop-o.u)*o.dir<2)o.phase='down'}
       else if(o.phase==='down'){o.stay-=dt;o.ddl=Math.min(1,o.ddl+dt*1.1);if(o.stay<0)o.phase='up'}
-      else if(o.phase==='up'){o.ddl=Math.max(0,o.ddl-dt*1.1);if(!o.ddl){o.phase='out';if(env.wall)o.dir=1}}
+      else if(o.phase==='up'){o.ddl=Math.max(0,o.ddl-dt*1.1);if(!o.ddl){o.phase='out';if(env.wall)o.dir=1;else if(env.wallR)o.dir=-1}}
       else to=o.dir>0?env.u1+160:env.u0-160;
       o.moving=to!==null;var wantH=o.dir>0?0:Math.PI,turn=A.wade?.2:.95; // turn toward the water to drink
       var th=(o.dir>0?0:Math.PI)+(o.dir>0?1:-1)*turn*o.ddl,dh=Math.atan2(Math.sin(th-o.h),Math.cos(th-o.h));o.h+=dh*Math.min(1,dt*4);

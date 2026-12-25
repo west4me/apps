@@ -35,8 +35,11 @@ var RIVERS=[
     speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[48,106,126]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[146,138,86]},
-  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'Little Piney Creek south of Rolla, where the spring comes in. Cold, clear and full of wild McCloud rainbows.',
-    speed:42,rocks:[3,5],rockR:[7,12],far:248,near:460,fish:[7,9],mix:{mccloud:1},big:[13,17],max:12,min:6,fussy:.05,tol:1,water:[34,152,158]},
+  /* The first run is the spring branch itself; the rest are Little Piney Creek, below the bluff. Laid out from the USGS map and aerials:
+     both flow north, which is to the right here, so the bluff and the creek are on the far side and the spring and picnic ground on yours. */
+  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring branch first, thick with watercress, then Little Piney Creek under the bluff. Cold, clear and full of wild McCloud rainbows.',
+    scene:'littlepiney',speed:46,rocks:[2,4],rockR:[6,10],far:212,near:440,fish:[7,9],mix:{mccloud:1},big:[13,16.5],max:11,min:5,fussy:.05,tol:1,water:[106,118,64],
+    first:{scene:'lane',speed:35,flat:.3,rocks:[4,5],rockR:[12,18],far:238,near:430,cress:1,weeds:1,water:[112,116,24],pic:[215,150,640]}},
   {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[80,134,104]},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Browns, a few brook trout and, rarely, a wild tiger trout.',
@@ -52,6 +55,8 @@ var RIVERS=[
   {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water from Luck Lake to the sea, on Prince of Wales Island. Cutthroat, Dolly Varden and, in spring, steelhead.',
     speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],
     by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
+// A river as it is on one of its runs: some have a first run unlike the rest
+function stretch(o,run){if(!o||run||!o.first)return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.first)q[k]=o.first[k];return q}
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
 /* One old trout per river, always in the same lie (at) on the first run. The lies were picked by simulating thousands of casts: hard, but
@@ -60,14 +65,14 @@ function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o
 var LEGENDS={
   rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[640,246]},
   slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[600,284]},
-  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[580,196]},
+  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[580,212]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[500,170]},
   madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[600,176]},
   platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[820,202]},
   battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[500,176]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[520,160]},
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[860,220]},
-  lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[560,296]},
+  lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[560,270]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[800,300]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[500,260]},
   black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[840,290]},
@@ -95,6 +100,9 @@ function makeRiver(seed,o,shapeOnly){
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
+  // rafts of watercress along both banks, solid enough to turn the current
+  if(o.cress)for(i=0;i<12;i++){var top=i%3!==2,eu=130+i*98+r()*56,er=14+r()*10,ev=top?R.far(eu)+er*.2:R.near(eu)-er*.2;if(!top&&eu>520&&eu<1000)continue;
+    if(R.rocks.every(function(q){return Math.hypot(q.u-eu,q.v-ev)>q.r+er+26}))R.rocks.push({u:eu,v:ev,r:er,s:r()*1000|0,edge:1})}
   if(shapeOnly)return R;
   var fl=o.flat||0,tw=.17*(1+fl*.9),base=.36+fl*.34,peak=1.05-fl*.55;
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
@@ -222,32 +230,80 @@ var FLIES=[
   {id:'bwo',name:'Blue-Winged Olive',size:18,note:'Small olive body, upright dun-gray wing.'},
   {id:'pmd',name:'Pale Morning Dun',size:16,note:'Pale yellow body, light upright wing.'},
   {id:'march',name:'March Brown',size:12,note:'Big tan mayfly with mottled brown wings.'},
+  {id:'drake',name:'Drake Dun',size:10,note:'The biggest mayfly in the box. Long yellow-olive body, dark wings.'},
+  {id:'stone',name:'Little Black Stone',size:16,note:'Thin black body, smoky wings folded flat.'},
+  {id:'sally',name:'Yellow Sally',size:14,note:'Slim yellow stonefly with pale wings folded flat.'},
   {id:'trico',name:'Trico Spinner',size:22,note:'Tiny black body, clear wings lying flat.'},
   {id:'rusty',name:'Rusty Spinner',size:16,note:'Rust-colored body, clear wings lying flat.'},
   {id:'caddis',name:'Elk Hair Caddis',size:16,note:'Tan tent-shaped wing swept over the back.'},
   {id:'ocaddis',name:'October Caddis',size:10,note:'Large orange body under a tent wing.'},
+  {id:'ant',name:'Flying Ant',size:16,note:'Two shiny black bumps, a thin waist and glassy wings.'},
   {id:'hopper',name:'Foam Hopper',size:8,note:'Big yellow foam body with kicking legs.'},
   {id:'mouse',name:'Deer Hair Mouse',size:4,night:1,note:'Fat, furry and dark. Let it swing and leave a wake.'}];
 var BUGS={
-  midge:{name:'Midges',size:22,look:'Tiny dark specks in little clumps. You have to squint.',m:{gnat:1,trico:.6,bwo:.5,adams:.4}},
+  midge:{name:'Midges',size:22,look:'Tiny dark specks in little clumps. You have to squint.',m:{gnat:1,trico:.6,bwo:.5,stone:.45,adams:.4}},
   bwo:{name:'Small mayflies',size:18,look:'Little sailboats. Upright gray wings, olive bodies.',m:{bwo:1,adams:.7,pmd:.55,gnat:.5}},
-  march:{name:'Large mayflies',size:12,look:'Big tan mayflies with speckled brown wings standing up.',m:{march:1,adams:.65,rusty:.4}},
+  march:{name:'Large mayflies',size:12,look:'Big tan mayflies with speckled brown wings standing up.',m:{march:1,drake:.65,adams:.65,rusty:.4}},
   pmd:{name:'Pale mayflies',size:16,look:'Butter-yellow bodies with light upright wings.',m:{pmd:1,adams:.6,bwo:.6,rusty:.5}},
   trico:{name:'Tiny spent spinners',size:22,look:'Tiny black mayflies, dead on the water with clear wings out flat.',m:{trico:1,gnat:.65,rusty:.45}},
   rusty:{name:'Spent spinners',size:16,look:'Rust-brown bodies, clear wings flat on the surface.',m:{rusty:1,trico:.5,pmd:.5,adams:.4}},
-  caddis:{name:'Caddis',size:16,look:'Tan and moth-like. Wings folded like a pup tent.',m:{caddis:1,ocaddis:.5,adams:.45}},
+  caddis:{name:'Caddis',size:16,look:'Tan and moth-like. Wings folded like a pup tent.',m:{caddis:1,sally:.6,ocaddis:.5,adams:.45}},
   ocaddis:{name:'Big orange caddis',size:10,look:'Huge, tent-winged and pumpkin orange underneath.',m:{ocaddis:1,caddis:.6,hopper:.55}},
+  drake:{name:'Drakes',size:10,look:'The biggest mayflies of the year. Long olive-yellow bodies and tall dark wings.',m:{drake:1,march:.65,adams:.5,ocaddis:.4}},
+  stone:{name:'Little black stoneflies',size:16,look:'Skinny black bugs, wings folded flat, skittering over the water.',m:{stone:1,gnat:.6,caddis:.5,bwo:.4,adams:.4}},
+  sally:{name:'Little yellow stoneflies',size:14,look:'Slim and lemon yellow, with pale wings lying flat down the back.',m:{sally:1,caddis:.65,pmd:.55,adams:.4}},
+  ant:{name:'Flying ants',size:16,look:'Shiny black, pinched at the waist, stuck fast in the surface.',m:{ant:1,gnat:.55,stone:.5,trico:.4,adams:.35}},
   hopper:{name:'Grasshoppers',size:8,look:'Wind is blowing hoppers in off the grass. Big, yellow, kicking.',m:{hopper:1,ocaddis:.6,caddis:.45}},
   mouse:{name:'Mice',size:4,look:'They slip off the bank and swim for it, dragging a V behind them.',m:{mouse:1,hopper:.5}}};
+/* box: the ten patterns packed for the season. fit: how likely each bug is early, late morning, afternoon and evening. */
 var SEASONS={
-  winter:{from:9,to:16.5,plan:[['midge',.3],['bwo',.74],['midge',1]]},
-  spring:{from:8,to:19,plan:[['bwo',.33],['march',.68],['caddis',1]]},
-  summer:{from:6,to:21,plan:[['trico',.26],['pmd',.5],['hopper',.76],['rusty',1]]},
-  fall:{from:8.5,to:18,plan:[['midge',.28],['bwo',.62],['ocaddis',1]]},
-  night:{from:21.5,to:26.5,plan:[['caddis',.24],['mouse',.62],['caddis',.76],['mouse',1]]}};
+  winter:{from:9,to:16.5,box:['adams','gnat','bwo','stone','pmd','march','caddis','rusty','trico','ocaddis'],
+    fit:{midge:[1,.5,.6,1],bwo:[.4,1,1,.35],stone:[.5,1,1,.4],caddis:[0,.3,.4,.1]}},
+  spring:{from:8,to:19,box:['adams','gnat','bwo','pmd','march','drake','stone','sally','caddis','rusty'],
+    fit:{midge:[1,.4,.2,.4],bwo:[1,.9,.7,.4],march:[.25,1,1,.3],pmd:[.1,.7,.8,1],stone:[.4,.8,.6,.1],sally:[.05,.6,1,.6],caddis:[.35,.5,.9,1.2],drake:[0,.2,.6,1],rusty:[.3,.05,.1,1]}},
+  summer:{from:6,to:21,box:['adams','bwo','pmd','drake','sally','trico','rusty','caddis','ant','hopper'],
+    fit:{trico:[1.3,.4,0,0],bwo:[.6,.4,.2,.3],pmd:[.35,1.1,.4,.6],sally:[.2,.8,.8,.5],drake:[.1,.6,.2,1],caddis:[.7,.3,.3,1.1],ant:[.1,.8,1,.3],hopper:[0,.5,1.3,.4],rusty:[.7,.1,0,1]}},
+  fall:{from:8.5,to:18,box:['adams','gnat','bwo','drake','trico','rusty','caddis','ocaddis','ant','hopper'],
+    fit:{midge:[1,.4,.4,.9],bwo:[.5,1,1.1,.4],trico:[1,.4,0,0],caddis:[.3,.6,.9,.9],ocaddis:[.05,.2,.8,1.2],ant:[.05,1,.9,.1],hopper:[0,.6,1,.1],drake:[.05,.3,.7,.8],rusty:[.3,.1,.1,1]}},
+  night:{from:21.5,to:26.5,box:['adams','bwo','pmd','drake','rusty','sally','caddis','ocaddis','hopper','mouse'],
+    fit:{caddis:[1,.8,.6,.5],drake:[1,.4,0,0],rusty:[.7,.3,.1,0],mouse:[.5,1,1,1]}}};
+/* Which bugs each water is known for, by season, and how much of each. Written as bug, weight. Anything not listed uses def. */
+var HATCH={
+  def:{winter:'midge 1 bwo 1 stone .6',spring:'bwo 1 march .9 caddis 1 midge .4 stone .4 pmd .5 rusty .3',summer:'trico .8 pmd 1 caddis .8 hopper 1 ant .7 rusty .7 sally .5 bwo .3',fall:'midge .7 bwo 1.2 ocaddis .8 caddis .5 ant .5 hopper .4 trico .4 rusty .3'},
+  rapidan:{winter:'midge .8 bwo .5 stone 1.2',spring:'bwo 1 march 1.3 stone .5 caddis .7 pmd .6 sally .7',summer:'sally 1.1 pmd .6 ant 1.2 caddis .7 rusty .4 bwo .3',fall:'bwo 1 caddis .7 ant .9 midge .6 rusty .3'},
+  slough:{spring:'bwo 1 midge .6 caddis .9 march .6',summer:'pmd 1.1 drake .9 caddis .7 hopper 1.2 ant .8 trico .3 rusty .6 sally .3',fall:'bwo 1.2 hopper .7 ant .5 midge .6 drake .5'},
+  northfork:{winter:'midge 1 bwo .8 stone .7 caddis .3',spring:'caddis 1.3 march .9 bwo .8 pmd .7 stone .3 sally .3',summer:'caddis 1.1 pmd .7 hopper .9 ant .7 sally .5 trico .4 rusty .4',fall:'bwo 1 caddis 1 midge .7 ant .5 hopper .4'},
+  ausable:{winter:'midge 1 stone 1 bwo .5',spring:'bwo 1 march 1.4 stone .5 caddis .8 pmd .7 drake .5',summer:'drake 1.2 trico 1.1 pmd .6 ant .8 hopper .9 caddis .5 rusty .8',fall:'bwo 1.3 trico .4 ant .6 caddis .6 midge .6 rusty .3'},
+  madison:{winter:'midge 1.2 bwo .6 stone .4',spring:'bwo 1 caddis 1.6 midge .7 march .8',summer:'caddis 1.1 pmd 1.1 sally 1 hopper 1.2 ant .7 rusty .6',fall:'bwo 1.4 ocaddis .7 midge .6 hopper .6 ant .4'},
+  platte:{winter:'midge 1.6 bwo .7 stone .3',spring:'bwo 1.5 midge .9 caddis .9 march .3',summer:'trico 1.4 pmd 1.2 sally .7 caddis .8 hopper .5 ant .5 drake .3 rusty .5',fall:'bwo 1.4 trico .7 midge 1 caddis .4'},
+  battenkill:{winter:'midge 1 stone .9 bwo .5',spring:'march 1.5 bwo .9 caddis 1 pmd .8 stone .4 rusty .4',summer:'trico 1.1 pmd 1 ant 1 caddis .6 rusty .8 drake .4 bwo .4',fall:'bwo 1.3 ant .7 caddis .6 midge .7 trico .3'},
+  henrysfork:{winter:'midge 1.5 bwo .5',spring:'bwo 1.2 caddis 1 midge .7 march .7',summer:'pmd 1.3 drake 1.3 ant .9 trico .8 caddis .7 rusty 1 hopper .5',fall:'bwo 1.4 trico .6 ant .5 hopper .4 midge .6 rusty .4'},
+  kern:{winter:'midge 1 stone .6 bwo .5',spring:'bwo 1 caddis 1 midge .6 march .4 stone .3',summer:'caddis 1.1 ant 1 hopper 1 pmd .6 sally .9 rusty .4',fall:'caddis .7 ant .8 bwo 1 hopper .7 midge .6 ocaddis .3'},
+  lane:{winter:'midge 1.2 bwo 1 stone .7 caddis .2',spring:'bwo 1.1 caddis 1.2 march .8 pmd .7 midge .5 stone .3',summer:'caddis 1 hopper 1.1 ant 1.1 pmd .6 bwo .4 trico .4 sally .4',fall:'drake .9 bwo 1.2 caddis .8 midge .8 hopper .6 ant .5'},
+  crane:{winter:'midge 1.2 bwo 1 stone .7',spring:'bwo 1 caddis 1.2 pmd .7 march .6 midge .5',summer:'hopper 1.3 ant 1.1 caddis .8 trico .6 pmd .4 rusty .3',fall:'bwo 1.1 midge .9 caddis .7 hopper .7 ant .5'},
+  timber:{winter:'midge 1.4 bwo .5 stone .6',spring:'bwo 1.3 caddis 1.3 march .9 pmd .6 midge .5',summer:'trico 1.2 pmd .9 hopper 1 ant 1 caddis .6 rusty .5',fall:'bwo 1.3 trico .5 midge .8 ant .6 hopper .5'},
+  black:{winter:'midge 1 stone .8 bwo .5',spring:'caddis 1 bwo 1 march .4 midge .6',summer:'hopper 1.3 ant 1 caddis 1 sally .6 pmd .4',fall:'hopper .8 bwo 1 caddis .7 ant .6 midge .6'},
+  willow:{winter:'midge 1 stone .9 bwo .4',spring:'caddis 1 bwo 1 stone .6 midge .5',summer:'ant 1.1 hopper .9 caddis 1.1 sally .8',fall:'caddis .8 ant .8 bwo .9 midge .6 hopper .5'},
+  herman:{spring:'midge 1 bwo 1 stone .6 caddis .5',summer:'sally 1 caddis 1 pmd .7 drake .6 ant .9 hopper .4',fall:'bwo 1 caddis .7 ant .6 midge .8'},
+  eagle:{winter:'midge 1 stone .8 bwo .4',spring:'bwo 1 midge .8 stone .6 caddis .8 march .4',summer:'caddis 1.2 sally .8 bwo .8 pmd .4 rusty .3',fall:'midge .9 bwo 1 ocaddis .7 caddis .7'}};
+function pool(id,season){if(season==='night')return{caddis:1,drake:.5,rusty:.4,mouse:1};var w=((HATCH[id]||{})[season]||HATCH.def[season]).split(' '),o={};for(var i=0;i<w.length;i+=2)o[w[i]]=+w[i+1];return o}
+/* The day's bugs, from its seed: three to five hatches, drawn from what that water has and what flies at that hour. Gray days favor olives. */
+function makePlan(seed,season,id,kind){
+  var S0=SEASONS[season],P=pool(id,season),r=rng(hash('bugs'+seed+season+(id||''))),n=season==='winter'?2+(r()*2.4|0):3+(r()*2|0),out=[],t=0,i,k,used={};
+  for(i=0;i<n;i++){
+    var end=i===n-1?1:(i+1)/n+(r()-.5)*.34/n,c=(t+end)/2*4-.5,a=clamp(Math.floor(c),0,3),b=Math.min(3,a+1),f=clamp(c-a,0,1),W=[],sum=0;
+    for(k in P){var ft=S0.fit[k];if(!ft||i&&out[i-1][0]===k)continue;var w=P[k]*(ft[a]*(1-f)+ft[b]*f)*(used[k]?.2:1);
+      if(kind==='gray')w*=k==='bwo'?2:k==='hopper'||k==='trico'?.35:1;W.push([k,w]);sum+=w}
+    var x=r()*sum;for(k=0;k<W.length-1&&(x-=W[k][1])>0;k++);
+    out.push([W[k][0],end]);used[W[k][0]]=1;t=end}
+  // rain brings olives more often than not, but it also drowns ants and knocks caddis down
+  var wet='bwo',q=r();if(q>.62&&P.ant&&season==='summer')wet='ant';else if(q>.8&&P.caddis)wet='caddis';
+  /* What you happen to have tied on. Now and then it's right; mostly it's close, so it pays to look. */
+  var first=BUGS[out[0][0]].m,L=S0.box.filter(function(f){return first[f]!==1&&f!=='mouse'&&(first[f]||f==='caddis')}),fly=r()<.22&&out[0][0]!=='mouse'?S0.box.filter(function(f){return first[f]===1})[0]:L[r()*L.length|0];
+  return{list:out,wet:wet,fly:fly||'adams',mouse:season==='night'}}
 function smooth(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
 /* How thick the hatch is, 0 to 1. Each one starts with a few bugs, builds, goes crazy for a while and tapers off. */
-function hatchLevel(season,t){var p=SEASONS[season].plan,a=0,i=0;while(i<p.length-1&&t>=p[i][1]){a=p[i][1];i++}
+function hatchLevel(plan,t){var p=plan.list,a=0,i=0;while(i<p.length-1&&t>=p[i][1]){a=p[i][1];i++}
   if(p[i][0]==='mouse')return .2;var k=(t-a)/(p[i][1]-a);return .16+.84*smooth(.34,.6,k)*(1-smooth(.84,.97,k))}
 /* The day's weather, from its seed, so today's water and a challenge look the same to everyone.
    Clear about half the time; otherwise gray all day, or a shower that moves in and out. */
@@ -257,7 +313,7 @@ function makeSky(seed,season,rainy){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()
 /* Clouds, rain and low light make trout bolder; so does a blizzard hatch. */
 function boldness(season,t,sky,level){if(season==='night')return 1;var low=Math.max(1-smooth(.08,.24,t),smooth(.78,.92,t));return clamp(Math.max(low*.7,sky.cloud>.5?sky.cloud:0,sky.rain)+(level>.62?.3:0),0,1.2)}
 function match(bug,fly){var m=BUGS[bug].m[fly];return m===undefined?.2:m}
-function hatchAt(season,t,rain){if(rain>.4&&season!=='night')return'bwo';var p=SEASONS[season].plan;for(var i=0;i<p.length;i++)if(t<p[i][1])return p[i][0];return p[p.length-1][0]}
+function hatchAt(plan,t,rain){if(rain>.4&&!plan.mouse)return plan.wet;var p=plan.list;for(var i=0;i<p.length;i++)if(t<p[i][1])return p[i][0];return p[p.length-1][0]}
 function seasonOf(d){var m=d.getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall'}
 
 /* What a trout thinks of the fly. Returns null for a take, or the reason it refused. */
@@ -269,6 +325,6 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
   return null}
 
 var api={morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
-  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
+  stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
