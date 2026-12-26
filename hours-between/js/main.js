@@ -1,4 +1,4 @@
-import {World,spawnFor,allowed} from "./world.js?v=4";
+import {World,spawnFor,allowed} from "./world.js?v=5";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
@@ -19,7 +19,7 @@ const fallbackHotspots={
 };
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch{}}
 function clearSave(){try{localStorage.removeItem(STORAGE)}catch{}}
-function setCamera(place,from){if(!world)return;world.select(place);world.setActors(state);const sp=spawnFor(place,from);world.camera.position.set(...sp.p);yaw=sp.yaw;pitch=0;look()}
+function setCamera(place,from){if(!world)return;world.select(place);world.setActors(state);const sp=spawnFor(place,from);world.camera.position.set(...sp.p);world.camera.fov=world.camera.aspect<1?70:61;world.camera.updateProjectionMatrix();yaw=sp.yaw;pitch=0;look()}
 function look(){if(!world)return;world.camera.rotation.order="YXZ";world.camera.rotation.set(pitch,yaw,0)}
 function items(){let list=world?world.getHotspots():fallbackHotspots[state.place].map(([id,label])=>({id,label}));return list.filter(h=>visible(state,h.id))}
 function updateHUD(){
@@ -58,7 +58,7 @@ function onChoice(choice){
  if(before!==state.place){travel(before);return}
  if(result.response)showDialogue("response",{speaker:id==="phone"?"The voice on the line":id==="arthur"?"Arthur Bell":id==="eleanor"?"Eleanor Vale":"Thomas",text:result.response,choices:[{id:"continue",label:"Continue"}]});
 }
-function travel(from){transitioning=true;$("fade").style.opacity=1;setTimeout(()=>{setCamera(state.place,from);updateHUD();$("fade").style.opacity=0;transitioning=false},reduceMotion?0:460)}
+function travel(from){transitioning=true;show("nearby",false);show("interact",false);$("fade").style.opacity=1;setTimeout(()=>{setCamera(state.place,from);updateHUD();$("fade").style.opacity=0;transitioning=false;show("nearby")},reduceMotion?0:460)}
 function appMenu(kind){
  modal=kind;keys.clear();closeLook();show("overlay");const p=$("panel");p.replaceChildren();
  const add=(tag,text,cls)=>{let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
@@ -75,7 +75,7 @@ function closeMenu(){if(phase==="resume"){appMenu("resume");return}modal=null;sh
 function finish(){
  if(ended)return;ended=true;phase="ending";dialogue=null;setPlayUI(false);show("dialogue",false);closeLook();
  const end=ENDINGS[state.ending];$("endingTitle").textContent=end.title;$("endingText").textContent=end.text;
- if(world){world.select("diner");world.setActors(state,true);if(state.ending==="alone"){world.actors.eleanor.visible=false;world.actors.arthur.visible=true}if(state.ending==="silence"){world.actors.eleanor.visible=false;world.actors.arthur.visible=true}}
+ if(world){world.select("diner");world.setActors(state,true)}
  introStart=performance.now();show("ending",false);if(reduceMotion||!world)show("ending");
 }
 $("skipIntro").onclick=finishIntro;$("journal").onclick=()=>appMenu("journal");$("pause").onclick=()=>appMenu("pause");$("endingJournal").onclick=()=>appMenu("journal");$("restart").onclick=confirmNew;
@@ -86,7 +86,7 @@ $("interact").onclick=()=>{if(closest)interact(closest.id)};
 const canMove=()=>phase==="play"&&!modal&&!dialogue&&!transitioning;
 const keyMap={w:"forward",a:"left",s:"back",d:"right",arrowup:"up",arrowdown:"down",arrowleft:"turnleft",arrowright:"turnright"};
 window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(k==="escape"){e.preventDefault();if(modal)closeMenu();else if(dialogue)closeDialogue();else if(lookOpen)closeLook();else if(phase==="play")appMenu("pause");else if(phase==="intro")finishIntro();return}if(k==="j"&&phase==="play"){e.preventDefault();if(modal==="journal")closeMenu();else if(!modal)appMenu("journal");return}if(k==="e"&&canMove()&&closest){e.preventDefault();interact(closest.id);return}if(canMove()&&keyMap[k]&&!(e.target instanceof HTMLButtonElement&&k.startsWith("arrow"))){e.preventDefault();keys.add(keyMap[k])}});
-window.addEventListener("keyup",e=>keys.delete(keyMap[e.key.toLowerCase()]));window.addEventListener("blur",()=>{keys.clear();drag=null});
+window.addEventListener("keyup",e=>keys.delete(keyMap[e.key.toLowerCase()]));window.addEventListener("blur",()=>{keys.clear();drag=null});document.addEventListener("visibilitychange",()=>{keys.clear();drag=null});
 for(const b of document.querySelectorAll("[data-move]")){const k=b.dataset.move;b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k)});for(const event of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(event,()=>keys.delete(k))}
 $("viewport").tabIndex=0;$("viewport").addEventListener("pointerdown",e=>{if(!canMove())return;drag={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,id:e.pointerId};$("viewport").setPointerCapture(e.pointerId)});
 $("viewport").addEventListener("pointermove",e=>{if(!drag||!canMove()||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.005;pitch=Math.max(-1.08,Math.min(1.08,pitch-(e.clientY-drag.y)*.005));drag.x=e.clientX;drag.y=e.clientY;look()});

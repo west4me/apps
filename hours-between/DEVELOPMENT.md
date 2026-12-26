@@ -20,7 +20,7 @@ Do not treat the opening as a separate menu or a gallery of paintings. The playe
 2. Daniel warns Thomas not to go home. Eleanor disappears and leaves key.
 3. Cross the street to the Marlowe; room 12 contains receipt, photo, note.
 4. Hale Printing holds original 1931 telegram and negative.
-5. Return to Phillips. Arthur admits the publication was suppressed; Eleanor identifies Pier 16. Thomas chooses company, solitude, or inaction.
+5. Return to Phillies. Arthur admits the publication was suppressed; Eleanor identifies Pier 16. Thomas chooses company, solitude, or inaction.
 6. Pull out to street view. Chapter I complete. Continuation point is Pier 16.
 
 ## Next chapters (not implemented)
@@ -47,8 +47,19 @@ Do not treat the opening as a separate menu or a gallery of paintings. The playe
 - Validate direct URL and Apps listing after deployment. Update status in this file with findings and new commit.
 - Use atomic commits, do not change shared deploy configuration or other apps.
 - Keep state/story separated from presentation. Add location hotspots to world.js and matching action IDs to story.js. Add fallback names in main.js. Move to a single data registry if the location count grows.
-- Add browser automation (Playwright) when a real browser runtime is available. The local shell environment at checkpoint had a Chromium launcher but no browser binary. Node story tests are validated; live visual testing is a separate check.
+- Add browser automation (Playwright) when a real browser runtime is available. The local shell environment at checkpoint had a Chromium launcher but no browser binary, so the Playwright smoke script is not locally executed. Its equivalent walkthrough was performed via the live cloud Chromium browser; see QA findings below.
 
 ## Resume from here
 
 Use this folder as the source of truth. Read README.md, then this file, then js/story.js. Run tests before modifying. Start with the next highest visual issue from live QA or implement Chapter II. Do not rebuild the project from scratch. Preserve existing user save and the web deployment path.
+
+
+## Live QA findings and status (2026-12-26)
+
+- Public app path and catalog card verified: https://williamcunningham.me/apps/hours-between/ and https://williamcunningham.me/apps/.
+- Initial live render exposed a JavaScript name collision (`function window` shadowed the browser global). Fixed in the second commit, then confirmed actual WebGL canvas rendering.
+- Inspected original opening, first-person diner and chapter ending in desktop Chromium. Improved diner curve, view angle, character proportions, patron positions, lighting, glass, and softened light spill based on those observations.
+- Completed the live story from letter/wait through telephone, key, hotel lobby, Room 12 (receipt, photo, note), print shop (telegram, negative), diner and Arthur's testimony. Chose "Ask Eleanor and Arthur to come with you", observed "Not alone" final screen, and opened notebook with 10 entries. Save recovery at opening observed after reloading an earlier session.
+- All 28 Node regressions pass. Added optional Playwright smoke script for repeatable browser checks; local browser binary unavailable. Script syntax checked, but not executed in the local runtime.
+- Remaining validation: actual mobile/Safari rendering and gesture controls, longer free-walk interaction checks, sound output and performance, full browser walkthrough of other endings. No production secrets or other app files modified except the root app catalog and README.
+- Next art pass: improve fine facial detail, uneven painterly brush texture, real windows/reflections, idle gestures, and texture/lighting contrast. Chapter II is the next story milestone. Current models are intentionally stylized; do not claim the exact painting or a finished 3–5 hour experience.

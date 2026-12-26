@@ -11,7 +11,7 @@ A first-person narrative mystery set in a fictional New York neighborhood, Octob
 - Five navigable spaces: Phillies diner, street, Marlowe lobby, Room 12, Hale Printing.
 - Evidence notebook, story clock, conversation choices, and three chapter outcomes.
 - Autosave in localStorage (including ending); no accounts, personal data, backend, API key, downloads, or CDN.
-- Twenty-two dependency-free story regression cases. A non-WebGL fallback preserves all story interactions, without the 3D experience.
+- Twenty-eight dependency-free regression cases covering the story and scene bounds. A non-WebGL fallback preserves all story interactions, without the 3D experience.
 
 ## Run
 
@@ -48,8 +48,8 @@ Drag to look; WASD to move; arrow keys to turn/look; E to interact with the near
 
 ## Save compatibility
 
-Save key: `hours-between.save.v1`; schema version: 1. Keep existing clue IDs and place IDs stable. If extending the story, migrate the save schema explicitly and maintain old progress. No save is written until the game actually starts. "Begin again" explicitly confirms reset. Version static asset URLs when releasing a new build.
+Save key: `hours-between.save.v1`; schema version: 1. Keep existing clue IDs and place IDs stable. If extending the story, migrate the save schema explicitly and maintain old progress. No save is written until the game actually starts. "Begin again" explicitly confirms reset. Version static asset URLs when releasing a new build. The non-mutating `?preview=1` URL displays the opening composition for visual QA without loading or writing a save.
 
 ## Tests and limitations
 
-The Node suite verifies gates, alternate key route, evidence ordering and idempotency, all chapter endings, invalid choices, cross-location actions, and save recovery. It is not a substitute for visual, browser, input, or device testing. Character geometry and the environment are stylized low-poly paintings-in-3D, not high-detail photoreal assets. Visual polish, animation breadth, full voice work, and later chapters remain future work.
+The Node suite verifies gates, alternate key route, evidence ordering and idempotency, all chapter endings, invalid choices, cross-location actions, save recovery, spawn points and movement bounds. The equivalent of the optional Playwright smoke path was manually exercised on the live site in desktop Chromium, including all five locations, ten notebook entries and one ending. The script at `tests/browser_smoke.py` is available for a future automated browser environment (installation instructions are in its docstring). It is not a substitute for visual, browser, input, or device testing. Character geometry and the environment are stylized low-poly paintings-in-3D, not high-detail photoreal assets. Visual polish, animation breadth, full voice work, and later chapters remain future work.

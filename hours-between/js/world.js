@@ -35,7 +35,7 @@ function paper(g,x,y,z,w=.27,d=.19,rot=.12){const o=box(g,x,y,z,w,.012,d,mat(0xd
 function telephone(g,x,y,z){const q=group(g,x,y,z),m=mat(0x262b27);box(q,0,.055,0,.25,.10,.21,m);cyl(q,0,.11,0,.078,.084,.025,mat(0x867f61));cyl(q,0,.125,0,.034,.034,.01,m);box(q,0,.15,-.06,.22,.045,.058,m);ell(q,-.108,.15,-.06,.04,.055,.05,m);ell(q,.108,.15,-.06,.04,.055,.05,m);return q}
 function stool(g,x,z){const m=mat(0x715848);cyl(g,x,.045,z,.19,.23,.09,mat(0x666e64));cyl(g,x,.43,z,.046,.065,.8,mat(0x777d6d));cyl(g,x,.87,z,.24,.23,.12,mat(0x924f3e));const ring=mesh(g,new T.TorusGeometry(.14,.015,7,24),m,x,.35,z);ring.rotation.x=Math.PI/2}
 function human(g,x,z,{coat=0x33403f,skin=0xc7a27d,hair=0x553b2c,hat=true,standing=false,turn=0,woman=false,apron=false}={}){
- const q=group(g,x,0,z);q.rotation.y=turn;const c=figureMat(coat),shade=figureMat(new T.Color(coat).multiplyScalar(.77).getHex()),face=figureMat(skin),shirt=figureMat(0xe1d3b1),shoe=figureMat(0x242b28),hairM=figureMat(hair);
+ const q=group(g,x,0,z);q.rotation.y=turn;q.userData.turn=turn;const c=figureMat(coat),shade=figureMat(new T.Color(coat).multiplyScalar(.77).getHex()),face=figureMat(skin),shirt=figureMat(0xe1d3b1),shoe=figureMat(0x242b28),hairM=figureMat(hair);
  const hip=standing?.81:.9,shoulder=standing?1.43:1.37,headY=shoulder+.29;
  sculpt(q,[[.01,-.10],[.17,-.06],[.22,.035],[woman?.165:.20,.18],[woman?.185:.215,.32],[woman?.20:.238,.43],[.19,.50],[.10,.54],[.035,.55]],0,hip,0,1,.62,c);
  ell(q,0,hip,.018,.205,.11,.137,shade,20);
@@ -92,7 +92,7 @@ export class World{
   building(g,0,-7.2,13,9.4,3.6,0x404b46);
   for(let x=-24;x<32;x+=8){building(g,x,28,7.8,7+rnd()*5,6,0x314440)}
   door(g,-13.7,-.79,1.3,2.35,0,"MARLOWE");door(g,-22,-.89,1.15,2.25,0,"HALE");
-  lamp(g,-17.9,3.8);lamp(g,9.6,3.8);lamp(g,-6.8,4.15);
+  lamp(g,-17.9,3.8);lamp(g,9.6,3.8);lamp(g,-8.6,3.9);
   // Corner diner, arranged from scratch with broad window panes and a curved counter.
   const d=group(g);
   const facade=[[-6.43,-4.25],[-6.43,1.92]];
@@ -146,6 +146,10 @@ export class World{
   this.actors.eleanor=human(d,1.78,-1.92,{coat:0xa63d34,hair:0x96552c,skin:0xd0a17c,hat:false,woman:true,turn:Math.PI+.15});
   this.actors.arthur=human(d,2.99,-1.92,{coat:0x3a4340,skin:0xbd9874,turn:Math.PI-.32});
   this.actors.frank=human(d,-.25,-2.23,{coat:0xded3aa,skin:0xbc9570,hair:0x5b4b3c,hat:false,standing:true,apron:true,turn:Math.PI});
+  this.actors.endThomas=human(d,5.5,4.95,{coat:0x263f47,hair:0x39352c,standing:true,turn:Math.PI/2});
+  this.actors.endEleanor=human(d,4.1,2.78,{coat:0xa63d34,hair:0x96552c,skin:0xd0a17c,hat:false,woman:true,standing:true,turn:-Math.PI/2});
+  this.actors.endArthur=human(d,3.27,2.78,{coat:0x3a4340,skin:0xbd9874,standing:true,turn:-Math.PI/2});
+
   // Broad light from the diner on the sidewalk; subtle transparent amber geometry.
   const lightCanvas=document.createElement("canvas");lightCanvas.width=256;lightCanvas.height=128;const lc=lightCanvas.getContext("2d"),gradient=lc.createRadialGradient(128,12,6,128,12,150);gradient.addColorStop(0,"rgba(236,208,134,.29)");gradient.addColorStop(.48,"rgba(208,179,110,.13)");gradient.addColorStop(1,"rgba(190,159,93,0)");lc.fillStyle=gradient;lc.fillRect(0,0,256,128);const lt=new T.CanvasTexture(lightCanvas);lt.colorSpace=T.SRGBColorSpace;const spill=new T.Mesh(new T.PlaneGeometry(15,7),new T.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));spill.rotation.x=-Math.PI/2;spill.position.set(.25,.116,7.1);g.add(spill);
   // Hotspots use world coordinates and labels; no invisible walls are tied to narrative.
@@ -170,9 +174,21 @@ export class World{
   [["notice","Original telegram / Job 413",-1.9,.9,-2.64],["negative","Film sleeve",-2.9,.9,1.22],["press","Letterpress",1.9,1.2,-.4],["officeExit","Print shop door",0,1.42,3.56]].forEach(a=>this.addHot("office",...a))
  }
  select(place){this.place=place;for(const [k,g] of Object.entries(this.groups))g.visible=k===(place==="diner"?"street":place);this.scene.fog.density=place==="street"||place==="diner"?.014:.003}
- setActors(state,cinematic=false){this.actors.thomas.visible=cinematic;this.actors.eleanor.visible=!state.clues.includes("call")||state.clues.includes("notice");this.actors.key.visible=state.clues.includes("call")&&!state.clues.includes("key")}
- render(t=0){for(const [i,s] of this.steams.entries()){s.position.y=1.47+Math.sin(t*.001+i)*.035;s.rotation.z=Math.sin(t*.0007+i)*.12}this.renderer.render(this.scene,this.camera)}
- introPose(progress){const t=progress<.19?0:Math.min(1,(progress-.19)/.81);const e=t*t*(3-2*t);const start=V(-9.6,2.65,12.9);const mid=V(-3.9,2.25,7.0);const end=V(-2.93,1.60,2.45);this.camera.position.copy(start).lerp(mid,Math.min(1,e*1.65));if(e>.54)this.camera.position.copy(mid).lerp(end,(e-.54)/.46);let target=V(-1.9,2.10,.20).lerp(V(-1.15,1.49,-1.65),e);this.camera.lookAt(target);this.camera.fov=50+e*11;this.camera.updateProjectionMatrix()}
+ setActors(state,cinematic=false){
+  const ending=cinematic?state.ending:null;this.actors.thomas.visible=cinematic&&(!ending||ending==="silence");
+  this.actors.eleanor.visible=(!state.clues.includes("call")||state.clues.includes("notice"))&&!ending;
+  this.actors.arthur.visible=ending!=="together";this.actors.endThomas.visible=ending==="alone"||ending==="together";this.actors.endEleanor.visible=ending==="together";this.actors.endArthur.visible=ending==="together";this.actors.key.visible=state.clues.includes("call")&&!state.clues.includes("key")
+ }
+ render(t=0){for(const [i,s] of this.steams.entries()){s.position.y=1.47+Math.sin(t*.001+i)*.035;s.rotation.z=Math.sin(t*.0007+i)*.12}
+  for(const [i,q] of Object.values(this.actors).entries())if(Number.isFinite(q.userData.turn)&&q.visible)q.rotation.y=q.userData.turn+.014*Math.sin(t*.0006+i*1.7);
+  this.renderer.render(this.scene,this.camera)
+ }
+ introPose(progress){const t=progress<.19?0:Math.min(1,(progress-.19)/.81);const e=t*t*(3-2*t);
+  const aspect=this.camera.aspect;const scale=aspect<1?Math.min(1.62,1/aspect):1;
+  const start=V(-1.9+(-9.6+1.9)*scale,2.65,12.9*scale);const mid=V(-3.9,2.25,7.0);const end=V(-2.93,1.60,2.45);
+  this.camera.position.copy(new T.CatmullRomCurve3([start,mid,end]).getPoint(e));
+  let target=V(-1.9,2.10,.20).lerp(V(-1.15,1.49,-1.65),e);this.camera.lookAt(target);this.camera.fov=50+e*11+(aspect<1?9:0);this.camera.updateProjectionMatrix()
+ }
  getHotspots(){return this.hotspots[this.place]||[]}
  project(h){const v=h.position.clone().project(this.camera);return{x:(v.x*.5+.5)*this.el.clientWidth,y:(-.5*v.y+.5)*this.el.clientHeight,visible:v.z>=-1&&v.z<=1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&h.position.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(V(0,0,0)))>0}}
 }
