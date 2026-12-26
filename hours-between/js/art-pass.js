@@ -19,19 +19,19 @@ export class ArtPass{
    uniform float strength;
    uniform float hdr;
    varying vec2 uvScreen;
-   float luminance(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+   float pigmentLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
    float noise(vec2 p){return fract(sin(dot(p,vec2(123.34,456.21)))*43758.54);}
    void main(){
     vec2 st=uvScreen;vec2 pixel=1.0/resolution;
     vec3 base=texture2D(sceneColor,st).rgb;
-    float lum=luminance(base);
+    float lum=pigmentLuma(base);
     // Respect contrast boundaries: strokes follow planes, not indiscriminate blur.
     vec2 b=vec2(1.9,1.1)*pixel;
     vec3 sum=base*2.5;float weight=2.5;
     for(int i=0;i<4;i++){
      vec2 direction=i==0?vec2(b.x,b.y):i==1?vec2(-b.x,b.y):i==2?vec2(b.x,-b.y):vec2(-b.x,-b.y);
      vec3 sampleColor=texture2D(sceneColor,st+direction).rgb;
-     float w=exp(-abs(luminance(sampleColor)-lum)*12.0);
+     float w=exp(-abs(pigmentLuma(sampleColor)-lum)*12.0);
      sum+=sampleColor*w;weight+=w;
     }
     vec3 c=mix(base,sum/weight,.44*strength);
@@ -44,7 +44,7 @@ export class ArtPass{
     }
     c+=halo*(.024*strength);
     // Cool muted ultramarine and viridian shadows; ivory and ochre light.
-    float l=luminance(c);float shadow=1.0-smoothstep(.045,.48,l);
+    float l=pigmentLuma(c);float shadow=1.0-smoothstep(.045,.48,l);
     c*=mix(vec3(1.035,1.007,.940),vec3(.83,.99,1.105),shadow*.76);
     c=mix(c,vec3(l),.025+shadow*.045);
     float edge=length((st-.5)*vec2(.86,1.0));

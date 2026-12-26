@@ -1,6 +1,6 @@
 import * as T from "../../timewalk/three.module.min.js";
 import {human} from "./figures.js?v=1";
-import {ArtPass} from "./art-pass.js?v=1";
+import {ArtPass} from "./art-pass.js?v=2";
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const palette={night:0x142427,wall:0xc4bb8f,cream:0xe5d6a0,green:0x36524b,dark:0x263b39,red:0x923e37,wood:0x75513b,brass:0xb6a06b};
 let seed=842;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
