@@ -1,4 +1,4 @@
-import {World,spawnFor,allowed} from "./world.js?v=5";
+import {World,spawnFor,allowed} from "./world.js?v=6";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
@@ -19,7 +19,7 @@ const fallbackHotspots={
 };
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch{}}
 function clearSave(){try{localStorage.removeItem(STORAGE)}catch{}}
-function setCamera(place,from){if(!world)return;world.select(place);world.setActors(state);const sp=spawnFor(place,from);world.camera.position.set(...sp.p);world.camera.fov=world.camera.aspect<1?70:61;world.camera.updateProjectionMatrix();yaw=sp.yaw;pitch=0;look()}
+function setCamera(place,from){if(!world)return;world.select(place);world.setActors(state);const sp=spawnFor(place,from);world.camera.position.set(...sp.p);world.camera.fov=world.camera.aspect<1?70:57;world.camera.updateProjectionMatrix();yaw=sp.yaw;pitch=0;look()}
 function look(){if(!world)return;world.camera.rotation.order="YXZ";world.camera.rotation.set(pitch,yaw,0)}
 function items(){let list=world?world.getHotspots():fallbackHotspots[state.place].map(([id,label])=>({id,label}));return list.filter(h=>visible(state,h.id))}
 function updateHUD(){
