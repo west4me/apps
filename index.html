@@ -122,17 +122,10 @@
   @media (max-width:560px){
     .grid{grid-template-columns:1fr}
   }
-  /* The Hours Between: original diner-lit city emblem */
-  .hours-art{background:linear-gradient(168deg,#1d3335 0 62%,#3e4c45 62% 76%,#17282b 76%)}
-  .hours-building{position:absolute;width:73%;height:60%;left:19%;top:10%;background:#435c4b;transform:skewY(-4deg);box-shadow:-15px 11px 0 #243f3e,0 20px 24px #d7be7022}
-  .hours-sign{height:22%;color:#cfb879;background:#75623e;text-align:center;font:700 clamp(9px,2vw,12px)/1.8 Georgia,serif;letter-spacing:.16em}
-  .hours-window{height:62%;background:#e4d49b;display:flex;align-items:end;justify-content:space-around;padding:0 8%;border-left:5px solid #66785d;border-right:5px solid #66785d;box-shadow:inset 0 -16px #aa8153}
-  .hours-window i{width:13%;height:49%;border-radius:45% 45% 4px 4px;background:#30403d;position:relative;transform:translateY(-18%)}
-  .hours-window i:before{content:"";position:absolute;width:65%;height:46%;border-radius:50%;background:#b2926d;top:-30%;left:18%}
-  .hours-window i:nth-child(2){background:#993f35}.hours-window i:nth-child(2):before{background:#93532e}
-  .hours-window i:nth-child(4){background:#c9c3a0}.hours-sill{height:16%;background:#48634f;border-top:3px solid #73856c}
-  .hours-title{position:absolute;bottom:7%;left:7%;color:#e8d5aa;font:italic 20px Georgia,serif;text-shadow:0 2px 5px #142123}
-  :is(.card:hover,.card:focus-visible,.card.live) .hours-building{transform:skewY(-4deg) scale(1.09)}
+  /* The Hours Between: actual rendered scene from the game. */
+  .hours-art{background:#142627;overflow:hidden}
+  .hours-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .5s ease}
+  :is(.card:hover,.card:focus-visible,.card.live) .hours-art img{transform:scale(1.045)}
 </style>
 </head>
 <body>
@@ -155,10 +148,7 @@
   <ul class="grid" id="tools">
     <li data-kind="game">
       <a class="card" href="hours-between/">
-        <div class="art hours-art" aria-hidden="true">
-          <div class="hours-building"><div class="hours-sign">PHILLIES · COFFEE</div><div class="hours-window"><i></i><i></i><i></i><i></i></div><div class="hours-sill"></div></div>
-          <span class="hours-title">The Hours Between</span>
-        </div>
+        <div class="art hours-art" aria-hidden="true"><img src="hours-between/assets/cover.webp" alt="" loading="lazy" width="1000" height="571"></div>
         <div class="body">
           <div class="meta"><span class="new">New</span> Game · Narrative mystery</div>
           <h2>The Hours Between</h2>
