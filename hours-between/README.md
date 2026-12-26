@@ -1,8 +1,8 @@
 # The Hours Between
 
-A first-person narrative mystery set in a fictional New York neighborhood, October 1942. Inspired by the emotional language of Edward Hopper's urban paintings, but with original 3D environments, characters, story, and sound. No painting image is used as a texture or background.
+A first-person narrative mystery set in a fictional New York neighborhood, October 1942. Inspired by the emotional language of Edward Hopper's urban paintings, but with original Three.js environments, painterly directional character artwork, story, and sound. No painting image is used as a texture or background.
 
-## Current checkpoint (0.1.0, December 26, 2026)
+## Current checkpoint (0.2.0, December 26, 2026)
 
 **Chapter I: The Letter is playable from beginning to end.** This is the foundation of the planned full night, not the finished 3–5 hour game.
 
@@ -11,7 +11,7 @@ A first-person narrative mystery set in a fictional New York neighborhood, Octob
 - Five navigable spaces: Phillies diner, street, Marlowe lobby, Room 12, Hale Printing.
 - Evidence notebook, story clock, conversation choices, and three chapter outcomes.
 - Autosave in localStorage (including ending); no accounts, personal data, backend, API key, downloads, or CDN.
-- Twenty-eight dependency-free regression cases covering the story and scene bounds. A non-WebGL fallback preserves all story interactions, without the 3D experience.
+- Thirty-three dependency-free regression cases covering story, scene bounds, directional art, and locally hosted image assets. A non-WebGL fallback preserves all story interactions, without the 3D experience.
 
 ## Run
 
@@ -36,10 +36,13 @@ npm test
 |---|---|
 | index.html / style.css | Minimal diegetic-inspired overlay, responsive controls, dialogue, notebook, chapter ending |
 | js/world.js | Original procedural geometry, materials, scene composition, hotspots, camera, spawn points and collision boundaries |
+| js/figures.js / js/painted-actors.js | Original sculpted character geometry and orientation-aware painted actor layers; full mesh fallback |
+| js/art-pass.js | Directional brush treatment, contact occlusion, color grading, and subtle practical-light halation |
+| assets/ | Original generated character, material, and evidence art as compressed local WebP files |
 | js/story.js | Pure state machine, interactions, choices, clues, access gates, clock, save validation, chapter outcomes |
 | js/main.js | Browser orchestration, input, camera control, scene transitions, menus, autosave |
 | js/audio.js | Opt-in synthesized room tone, ringing phone, footsteps (no music) |
-| tests/story.test.mjs | Dependency-free state regression tests |
+| tests/*.test.mjs | Dependency-free story, movement, actor-direction, and asset regression tests |
 | DEVELOPMENT.md | Story bible, design priorities, remaining scope, QA checklist, continuation instructions |
 
 ## Player controls
@@ -52,4 +55,4 @@ Save key: `hours-between.save.v1`; schema version: 1. Keep existing clue IDs and
 
 ## Tests and limitations
 
-The Node suite verifies gates, alternate key route, evidence ordering and idempotency, all chapter endings, invalid choices, cross-location actions, save recovery, spawn points and movement bounds. The equivalent of the optional Playwright smoke path was manually exercised on the live site in desktop Chromium, including all five locations, ten notebook entries and one ending. The script at `tests/browser_smoke.py` is available for a future automated browser environment (installation instructions are in its docstring). It is not a substitute for visual, browser, input, or device testing. Character geometry and the environment are stylized low-poly paintings-in-3D, not high-detail photoreal assets. Visual polish, animation breadth, full voice work, and later chapters remain future work.
+The Node suite verifies gates, alternate key route, evidence ordering and idempotency, all chapter endings, invalid choices, cross-location actions, save recovery, spawn points and movement bounds. The equivalent of the optional Playwright smoke path was manually exercised on the live site in desktop Chromium, including all five locations, ten notebook entries and one ending. The script at `tests/browser_smoke.py` is available for a future automated browser environment (installation instructions are in its docstring). It is not a substitute for visual, browser, input, or device testing. The game uses a deliberate hybrid rendering approach: original painted directional character sprites are depth-tested in the real 3D scene, with sculpted meshes available at very close range or if an image fails to load. The original environment artwork is texture-mapped onto continuous geometry. It is not a flat image or a copy of Hopper’s painting. Full voice work and later chapters remain future work.

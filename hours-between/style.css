@@ -22,3 +22,41 @@ button,a{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(-
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}.opening-credit{opacity:1}}
 #viewport.fallback{background:radial-gradient(ellipse at 70% 42%,#b9a574 0%,#847e58 22%,#263b38 48%,#121f25 75%)}#viewport.fallback[data-place=street]{background:linear-gradient(150deg,#18262c,#35433c 65%,#111c20)}#viewport.fallback[data-place=room],#viewport.fallback[data-place=office],#viewport.fallback[data-place=hotel]{background:radial-gradient(ellipse at 25% 40%,#9a875b,#313c32 56%,#1c2624)}
 #objective.ringing{color:#f5c779}
+
+/* The portraits are original painted actor artwork, not generic avatars. The
+   scene remains visible during conversation, rather than replacing gameplay. */
+#dialogue.has-portrait{width:min(800px,calc(100% - 32px));}
+.dialogue-body{display:block}
+.has-portrait .dialogue-body{display:grid;grid-template-columns:clamp(104px,17vw,169px) 1fr;gap:22px;align-items:center;margin:14px 0 17px}
+.has-portrait #dialogueText{margin:0;font-size:clamp(18px,1.8vw,23px)}
+#portrait{display:block;width:100%;aspect-ratio:1;background-image:url("assets/character-portraits.webp");background-size:200% 200%;background-repeat:no-repeat;box-shadow:0 4px 16px #0005,inset 0 0 0 1px #b9a57a38;border:1px solid #9f87604a}
+#portrait[data-person="thomas"]{background-position:left top}
+#portrait[data-person="eleanor"]{background-position:right top}
+#portrait[data-person="arthur"]{background-position:left bottom}
+#portrait[data-person="frank"]{background-position:right bottom}
+@media(max-width:620px){
+ .has-portrait .dialogue-body{grid-template-columns:82px 1fr;gap:12px;margin:10px 0 14px;align-items:start}
+ .has-portrait #dialogueText{font-size:17px;line-height:1.5}
+ #dialogue.has-portrait{width:calc(100% - 24px)}
+}
+@media(max-height:480px){.has-portrait .dialogue-body{grid-template-columns:78px 1fr;gap:12px;margin:8px 0 10px}}
+
+#cinemaFade{position:absolute;inset:0;background:#101919;z-index:2;pointer-events:none;opacity:0}
+#dialogue.has-artifact{width:min(820px,calc(100% - 32px))}
+.has-artifact .dialogue-body{display:grid;grid-template-columns:minmax(190px,46%) 1fr;gap:20px;align-items:center;margin:14px 0 18px}
+.has-artifact #dialogueText{margin:0;font-size:clamp(17px,1.65vw,21px)}
+#evidenceArt,.notebook-image{overflow:hidden;background:#d4c29e;padding:5px;box-shadow:0 4px 20px #0007}
+#evidenceArt img,.notebook-image img{display:block;width:100%;object-fit:cover;object-position:left center}
+.cropped-photo img{aspect-ratio:1.21}
+.full-negative img{aspect-ratio:1.5}
+.notebook-image{max-width:440px;margin:10px 0 13px}
+@media(max-width:620px){
+ .has-artifact .dialogue-body{grid-template-columns:1fr;gap:10px}
+ #evidenceArt{max-width:min(100%,260px);margin:0 auto}
+ .has-artifact #dialogueText{font-size:17px}
+}
+
+#portrait[data-person="clerk"]{background-image:url("assets/supporting-cast.webp");background-position:left top;background-color:#384137}
+#artLoading{position:absolute;z-index:9;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#101f1f;color:#e2ce99;font-family:Georgia,serif}
+#artLoading span{font-size:clamp(22px,5vw,38px);font-style:italic;font-weight:normal}
+#artLoading small{font:11px Arial,sans-serif;letter-spacing:.13em;color:#9ca69a}

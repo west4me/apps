@@ -71,3 +71,19 @@ This is an art-only milestone, not Chapter II. Chapter I story, save schema, cho
 The opening still remains fully rendered 3D, not a hand-painted plate. There is more to do before it fully captures the emotional and painterly quality of the reference: richer human anatomy, fabric folds and natural gestures, even more controlled composition and indirect light, street reflections, and less uniform modeling. The next milestone should be artistic approval, before new story chapters. Review the unobstructed scene live with `?preview=1`.
 
 Technical validation: all 29 Node tests pass, including the added side-entry walkability regression. Recovered a local headless Chromium to inspect actual WebGL frames and caught and repaired a GLSL function name conflict. Local screenshots confirmed the compositional changes. Re-run the existing chapter walkthrough after further art changes, and test portrait/Safari; visual fidelity remains a subjective review gate.
+
+## Art production milestone 0.2.0, December 26, 2026
+
+The art was rebuilt as a hybrid of original generated painterly art and real Three.js geometry. No reproduction of Nighthawks is embedded. The four diner characters have a coherent original character design; the sprite atlas depicts visible poses from the opening and playing viewpoint, and a second atlas gives side and rear views of Eleanor, Arthur and Frank. Sprite layers are anchored in the world, alpha/depth-tested, and dissolve between orientation sectors. The full sculpted meshes remain for legs, very close camera distances, texture failures, and unusual angles. The hotel clerk and three standing ending figures use additional original painted sprites. Portraits also appear in conversations. Artwork assets are compressed, self-hosted WebP files, not remote URLs.
+
+Original generated artwork files:
+- `assets/character-portraits.webp`: four fictional character portraits, quadrant atlas.
+- `assets/character-actors.webp`: four waist-up cutouts for the diner, quadrant atlas.
+- `assets/character-directions.webp`: front-to-side/rear coverage for Arthur, Eleanor and Frank, three columns by two rows.
+- `assets/supporting-cast.webp`: night clerk and three standing ending figures.
+- `assets/material-atlas.webp`: original painted brick, dark green painted timber, ivory plaster and mahogany. Extracted into diffuse maps at runtime and normalized to maintain the scene's curated palette.
+- `assets/loading-dock.webp`: fictional archival evidence photo. The Room 12 photo visibly crops out the right edge; the film sleeve reveals the uncropped view. Both images are available in the notebook only after the respective clues have been collected.
+
+Rendering: `art-pass.js` uses edge-directed brush sampling, real scene-depth contact occlusion, a restrained palette grade and halation. The environment now has a curved diner frontage, original storefront textures, reflected glazing, period light fixtures, varnished counter, more authentic hotel furniture and a letterpress wheel visible from the entrance. The portrait intro is reframed separately from the wide shot; the first-person handoff uses a brief cinematic blink. The opening waits for the primary painted materials and actor atlas, with a bounded fallback in case an asset fails.
+
+All 33 Node regressions pass. Local Chromium visual inspection of the actual WebGL scene covered the opening, multiple dolly points, diner interior, hotel lobby, Room 12, print shop, and a portrait viewport. This review led to a corrected street spawn, portrait opening framing, hotel room window and letterpress details. The story schema remains v1, all prior saves are compatible; no additional chapters were created. The user’s next approval should be about the artwork and mood; subsequent work can build Chapter II on this foundation without reverting the art system. Actual Safari/physical-phone performance still needs device testing.

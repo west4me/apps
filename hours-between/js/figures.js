@@ -61,30 +61,84 @@ function hairstyle(g,hair,woman=false){
   surface(g,[[.035,0,.035,.109,.067],[.074,0,.015,.112,.092],[.117,0,.005,.103,.100],[.148,0,0,.067,.075],[.155,0,0,.006,.009]],dark,null,36)
  }
 }
-function head(parent,x,y,z,{skin,hair,hat=true,woman=false,capOn=false,hatColor,turn=0,tilt=0,pitch=0}){
+// Model facial planes, eye sockets, lips, individual noses, necks and ears.
+// Face color is intrinsic to the mesh: thin cool half-tones across the jaw,
+// warm cheeks, and subtle age variation. It holds up in a moving camera.
+const gauss=(x,w)=>Math.exp(-x*x/(w*w));
+function head(parent,x,y,z,{skin,hair,hat=true,woman=false,capOn=false,hatColor,turn=0,tilt=0,pitch=0,identity="thomas"}){
  const g=part(parent,x,y,z);g.rotation.y=turn;g.rotation.z=tilt;g.rotation.x=pitch;
- const flesh=m(skin,{rough:.83});const darker=m(new T.Color(skin).multiplyScalar(.62).getHex(),{rough:.88}),lip=m(woman?0x974c44:0x8e5e50),eye=m(0xc9bd9f),iris=m(0x3f3930);
- // A shaped anatomical profile, with cheekbones, chin, brow, and integrated nose bridge.
- const profile=[[-.160,0,-.015,.006,.010],[-.147,0,-.018,.047,.050],[-.120,0,-.009,.079,.076],[-.084,0,.001,.097,.091],[-.035,0,0,.109,.104],[.010,0,.001,.111,.112],[.044,0,.004,.108,.108],[.082,0,.004,.104,.105],[.115,0,.007,.087,.091],[.141,0,.008,.054,.061],[.153,0,.010,.004,.009]];
- surface(g,profile,flesh,([x,y,z],a)=>{const front=Math.max(0,-Math.cos(a));const nose=Math.exp(-(x*x)/.00037)*Math.exp(-((y+.005)**2)/.0011)*front**5;const cheek=Math.exp(-((Math.abs(x)-.065)**2)/.0004)*Math.exp(-((y+.036)**2)/.002)*front;return[x,y,z-.034*nose-.006*cheek]},40);
- for(let s of [-1,1]){
-  const e=orb(g,s*.107,-.019,.005,.015,.031,.022,flesh);e.rotation.z=s*.14;orb(g,s*.112,-.018,-.002,.004,.018,.010,darker);
-  // Narrow eyes set in the brow; subdued highlights instead of oversized cartoon pupils.
-  orb(g,s*.042,.035,-.100,.019,.0058,.004,eye);orb(g,s*.043,.0345,-.103,.006,.0055,.0025,iris);
-  ribbon(g,[[s*.023,.038,-.105],[s*.041,.042,-.106],[s*.061,.037,-.095]],.0027,darker);
-  ribbon(g,[[s*.024,.055,-.103],[s*.043,.062,-.105],[s*.064,.054,-.094]],.0037,m(hair));
-  // Nose wing and lower eyelid cast subtle warm planes.
-  orb(g,s*.020,-.024,-.114,.011,.009,.011,flesh);
-  orb(g,s*.012,-.031,-.119,.004,.003,.003,darker);
+ const id=identity,older=id==="arthur",broad=id==="frank"||id==="clerk";
+ const sex=woman?.93:1,faceWidth=(broad?1.06:older?.93:1)*sex;
+ const flesh=m(skin,{rough:.83}),darker=m(new T.Color(skin).multiplyScalar(.49).getHex(),{rough:.91}),rim=m(new T.Color(skin).multiplyScalar(.77).getHex()),lip=m(woman?0x924e43:0x79504a),eye=m(0xb7b5a0),iris=m(0x495247);
+ // The forehead, bridge, cheekbone, recessed orbit and tapered jaw have
+ // different silhouettes. Rings are dense enough for a deliberately shaped face.
+ let baseProfile=[[-.144,0,-.021,.010,.018],[-.135,0,-.021,.042,.047],[-.115,0,-.010,.065,.066],[-.090,0,.002,.083,.081],[-.067,0,.003,.097,.089],[-.037,0,.002,.105,.100],[-.012,0,.003,.108,.104],[.012,0,.005,.105,.107],[.034,0,.006,.106,.107],[.058,0,.008,.107,.110],[.079,0,.010,.103,.107],[.104,0,.011,.089,.091],[.126,0,.012,.060,.072],[.143,0,.013,.025,.035],[.149,0,.012,.003,.004]];
+ const prof=baseProfile.map(([yy,cx,cz,rx,rz])=>[yy,cx,cz,rx*faceWidth,rz]);
+ const faceMaterial=flesh.clone();faceMaterial.vertexColors=true;faceMaterial.color.setHex(0xffffff);
+ const sculpted=surface(g,prof,faceMaterial,([xx,yy,zz],a)=>{
+   const front=Math.max(0,-Math.cos(a));const ax=Math.abs(xx),noseWidth=woman?.016:broad?.022:.018;
+   const socket=gauss(ax-.041,.025)*gauss(yy-.027,.018)*front**4;
+   const brow=gauss(ax-.040,.038)*gauss(yy-.057,.019)*front**5;
+   const cheek=gauss(ax-.065,.030)*gauss(yy+.022,.032)*front**4;
+   const jaw=gauss(ax-.075,.026)*gauss(yy+.087,.035)*front**2;
+   const bridge=gauss(xx,noseWidth)*gauss(yy-.025,.049)*front**8;
+   const tip=gauss(xx,noseWidth*1.25)*gauss(yy+.012,.017)*front**9;
+   const mouth=gauss(xx,.039)*gauss(yy+.061,.013)*front**6;
+   return [xx,yy,zz+.011*socket-.0065*brow-.0085*cheek+.004*jaw-.026*bridge-(woman?.018:older?.026:.022)*tip-.006*mouth]
+ },64);
+ const P=sculpted.geometry.getAttribute("position"),col=[];
+ const base=new T.Color(skin);
+ for(let i=0;i<P.count;i++){
+  const xx=P.getX(i),yy=P.getY(i),zz=P.getZ(i),ax=Math.abs(xx),front=T.MathUtils.clamp((-zz-.025)/.065,0,1);
+  let c=base.clone();
+  const cheek=gauss(ax-.062,.030)*gauss(yy+.025,.045)*front;
+  const nose=gauss(xx,.025)*gauss(yy+.012,.047)*front;
+  const underEye=gauss(ax-.044,.031)*gauss(yy-.009,.013)*front;
+  const jaw=gauss(yy+.096,.047)*(woman?.10:.27)*front;
+  const temple=gauss(ax-.093,.019)*gauss(yy-.045,.05)*front;
+  const variation=.033*Math.sin(xx*101+yy*61)*Math.sin(zz*44+yy*34);
+  c.lerp(new T.Color(woman?0xca896e:0xb78969),cheek*.44+nose*.18);
+  c.lerp(new T.Color(older?0x776f60:0x777b69),underEye*(older?.32:.20)+jaw+temple*.12);
+  c.multiplyScalar(1+variation+.045*gauss(yy-.072,.035)*front);
+  col.push(c.r,c.g,c.b)
  }
- ribbon(g,[[-.032,-.071,-.092],[-.012,-.073,-.101],[.012,-.073,-.101],[.032,-.071,-.092]],.0031,lip);
- orb(g,0,-.080,-.094,.024,.005,.007,m(new T.Color(skin).multiplyScalar(.82).getHex()));
+ sculpted.geometry.setAttribute("color",new T.Float32BufferAttribute(col,3));
+ // Almond-shaped eyes recessed into the sculpt. Upper and lower lids hide
+ // the eyeball edges; pupils remain small and follow the conversational pose.
+ for(const side of [-1,1]){
+  const cx=side*.040*faceWidth,ey=.028,ez=-.092;
+  const e=orb(g,side*.104*faceWidth,-.018,.008,.016,.030,.024,flesh);e.rotation.z=side*.16;
+  orb(g,side*.113*faceWidth,-.020,.001,.0045,.016,.014,rim);
+  ribbon(g,[[side*.111,-.044,-.002],[side*.117,-.027,-.006],[side*.115,-.004,.004],[side*.108,.004,.013]],.0023,darker);
+  const eyeQ=part(g,cx,ey,ez);eyeQ.rotation.y=side*-.13;
+  const eyeW=woman?.019:.0175,eyeH=older?.0037:.0046;
+  orb(eyeQ,0,0,0,eyeW,eyeH,.009,eye);
+  orb(eyeQ,woman?.001:-.001,0,-.0075,.006,eyeH*.92,.0027,iris);
+  orb(eyeQ,0,0,-.0093,.0029,eyeH*.7,.0014,m(0x292b24));
+  orb(eyeQ,-.0015,.0015,-.0104,.0013,.0010,.0009,m(0xd1c5a5));
+  ribbon(eyeQ,[[-eyeW,.0,0],[-eyeW*.65,eyeH*.87,-.004],[0,eyeH*1.04,-.008],[eyeW*.66,eyeH*.70,-.004],[eyeW,0,0]],.0020,darker);
+  ribbon(eyeQ,[[-eyeW,0,0],[-eyeW*.44,-eyeH*.68,-.003],[0,-eyeH*.85,-.007],[eyeW*.65,-eyeH*.52,-.003],[eyeW,0,0]],.0018,rim);
+  const browY=older?.052:.056;const browM=m(older?0x6d6254:hair);
+  ribbon(g,[[side*.020,browY,-.103],[side*.037,browY+.005,-.104],[side*.057,browY+.003,-.099],[side*.069,browY-.005,-.090]],woman?.003:.004,browM);
+  orb(g,side*.017,-.023,-.118,.009,.007,.012,flesh);
+  orb(g,side*.012,-.030,-.122,.0041,.0024,.0029,darker);
+  if(older||broad){ribbon(g,[[side*.027,-.034,-.111],[side*.033,-.045,-.108],[side*.038,-.064,-.100]],.0018,rim)}
+  if(older)ribbon(g,[[side*.027,.012,-.096],[side*.046,.008,-.097],[side*.064,.013,-.090]],.0016,rim);
+ }
+ const mw=woman?.030:broad?.034:.029,lipZ=-.100;
+ // Two unequal curved lips around an occlusion line, mouth corners buried.
+ ribbon(g,[[-mw,-.061,lipZ+.010],[-mw*.35,-.058,lipZ],[0,-.061,lipZ-.004],[mw*.35,-.058,lipZ],[mw,-.061,lipZ+.010]],.0025,lip);
+ ribbon(g,[[-mw*.88,-.063,lipZ+.009],[0,-.066,lipZ-.005],[mw*.88,-.063,lipZ+.009]],.00165,darker);
+ orb(g,0,-.070,lipZ+.001,.018,.0038,.004,rim);
  hairstyle(g,hair,woman);
  if(hat)fedora(g,hatColor??0x43535a,tilt*.6);else if(capOn)cap(g,m(0xe6e4cd,{cloth:true}));
+ // Smaller adult head proportions than the previous figurine-like model.
+ g.scale.setScalar(woman?.91:.92);
+ g.userData.rest=[turn,tilt,pitch];parent.userData.head=g;
  return g
 }
-export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=true,standing=false,turn=0,woman=false,apron=false,pose="normal",hatColor,headTurn=0}={}){
- const g=part(parent,x,0,z);g.rotation.y=turn;g.userData.turn=turn;
+export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=true,standing=false,turn=0,woman=false,apron=false,pose="normal",hatColor,headTurn=0,identity="thomas"}={}){
+ const g=part(parent,x,0,z);g.rotation.y=turn;g.userData.turn=turn;g.userData.identity=identity;
  const cloth=m(coat,{cloth:true}),shadow=m(new T.Color(coat).multiplyScalar(.68).getHex(),{cloth:true}),light=m(new T.Color(coat).multiplyScalar(1.34).getHex(),{cloth:true});
  const line=m(new T.Color(coat).multiplyScalar(.44).getHex(),{cloth:true}),skinM=m(skin,{rough:.83}),shirt=m(0xdad6b9,{cloth:true}),shoe=m(0x1b2527,{rough:.68});
  const open=woman||apron,hip=standing?.88:.86,shoulder=standing?1.47:1.40,lean=pose==="lean"?.22:standing?.035:.105,headY=shoulder+.24-(pose==="lean"?.08:0);
@@ -93,13 +147,14 @@ export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=
  let width=woman?.83:1;
  surface(g,[[hip-.11,0,.016,.055,.056],[hip-.059,0,.005,.196*width,.111],[hip+.015,0,-.012,.210*width,.132],[hip+.145,0,-lean*.40,.178*width,.135],[shoulder-.21,0,-lean*.70,.187*width,.125],[shoulder-.07,0,-lean,.235*width,.118],[shoulder+.025,0,-lean,.201*width,.092],[shoulder+.055,0,-lean,.085,.075],[shoulder+.061,0,-lean,.050,.046]],cloth,([x,y,z],a,i)=>[x*(1+.021*Math.sin(a*5+i)),y,z+.007*Math.sin(a*6+i*.9)],36);
  // Two continuous trouser legs or a narrow seated skirt with visible stockings.
- for(let s of [-1,1]){
+ const firstLeg=g.children.length;for(let s of [-1,1]){
   const xx=s*(woman?.094:.112);
   if(!woman){if(standing)limb(g,[[xx,hip,.005,.100],[xx,.71,.005,.094],[xx,.47,.004,.082],[xx,.25,-.014,.067],[xx,.10,-.018,.061]],shadow);
    else limb(g,[[xx,hip,.005,.105],[xx,.835,-.14,.103],[xx,.785,-.30,.089],[xx,.70,-.36,.073],[xx,.39,-.303,.063],[xx,.12,-.29,.053]],shadow);
   }else{if(standing)limb(g,[[xx,.61,0,.068],[xx,.36,-.01,.050],[xx,.105,-.025,.032]],skinM);else limb(g,[[xx,.79,-.09,.079],[xx,.74,-.31,.067],[xx,.44,-.34,.045],[xx,.13,-.31,.031]],skinM)}
   const foot=orb(g,xx,.077,standing?-.073:-.382,woman?.055:.073,.052,woman?.141:.155,shoe);foot.rotation.y=s*.11;
  }
+ g.userData.lowerBody=g.children.slice(firstLeg);
  if(woman){surface(g,[[standing?.57:.721,0,standing?0:-.24,.181,.104],[hip-.055,0,-.04,.207,.14],[hip+.06,0,0,.18,.129]],cloth,null,32)}
  // Neck and actual garment opening.
  limb(g,[[0,shoulder-.015,-lean,.057],[0,shoulder+.095,-lean-.018,.051],[0,headY-.12,-lean-.035,.049]],skinM);
@@ -118,6 +173,13 @@ export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=
   if(!apron){const tie=m(0x544136,{side:T.DoubleSide});triangle(g,[[-.019,shoulder+.005,front-.006],[.019,shoulder+.005,front-.006],[0,shoulder-.033,front-.014]],tie);triangle(g,[[0,shoulder-.023,front-.014],[-.024,shoulder-.203,front+.023],[0,shoulder-.245,front+.027]],tie);triangle(g,[[0,shoulder-.023,front-.014],[0,shoulder-.245,front+.027],[.021,shoulder-.2,front+.025]],tie)}
   for(let i=0;i<2;i++)orb(g,.01,shoulder-.30-i*.105,-.142-lean*.27,.008,.008,.004,line)
  }
+ if(!woman&&!apron){
+  ribbon(g,[[0,shoulder+.04,-lean+.075],[0,shoulder-.10,-lean+.117],[0,shoulder-.28,-lean*.6+.135],[0,hip+.035,.127]],.0032,line);
+  for(const side of [-1,1]){
+   ribbon(g,[[side*.135,shoulder-.063,-lean+.09],[side*.180,shoulder-.125,-lean+.10],[side*.130,shoulder-.242,-lean*.66+.119]],.004,shadow);
+   ribbon(g,[[side*.165,hip+.016,.115],[side*.145,hip+.092,.129],[side*.112,hip+.13,.138]],.003,light);
+  }
+ }
  if(apron){const apronM=m(0xd6d0b5,{cloth:true,side:T.DoubleSide});triangle(g,[[-.164,hip+.072,-.137],[.164,hip+.072,-.137],[.138,shoulder-.14,front+.009]],apronM);triangle(g,[[-.164,hip+.072,-.137],[.138,shoulder-.14,front+.009],[-.138,shoulder-.14,front+.009]],apronM)}
  // Natural forearm and hand placement, tailored cuff seam, subtle elbow folds.
  for(let side of [-1,1]){
@@ -127,8 +189,14 @@ export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=
   const wx=side*(raised?.102:.172),wy=raised?1.47:isStanding?1.01:1.117,wz=raised?-lean-.20:isStanding?-.08:-.53;
   if(woman){limb(g,[[sx,sy,sz,.081,.075],[side*.232,sy-.085,sz-.03,.069],[side*.240,sy-.143,sz-.08,.061]],cloth);limb(g,[[side*.240,sy-.139,sz-.08,.055],[ex,ey,ez,.050],[ex*.94,ey-.004,ez-.025,.050],[wx,wy,wz,.028]],skinM)}
   else{limb(g,[[sx,sy,sz,.083,.080],[side*.244,sy-.09,sz-.04,.078],[ex,ey,ez,.068],[ex*.94,ey-.010,ez-.04,.062],[wx,wy,wz,.043]],cloth);limb(g,[[wx,wy,wz+.025,.043],[wx,wy,wz-.016,.039]],shirt)}
-  hand(g,wx,wy-.006,wz-.013,skinM,raised,side)
+  hand(g,wx,wy-.006,wz-.013,skinM,raised,side);
+  // Subtle seams run with the cloth tension, mostly along the inside elbow.
+  const fold=m(new T.Color(coat).multiplyScalar(.88).getHex(),{cloth:true});
+  if(!woman){
+   ribbon(g,[[sx*.98,sy-.03,sz+.06],[side*.235*width,sy-.10,sz-.012],[ex,ey+.065,ez+.024]],.0031,fold);
+   ribbon(g,[[ex*.91,ey+.007,ez-.045],[ex*.83,ey+.018,ez-.095],[ex*.72,ey+.018,ez-.13]],.0028,fold);
+  }
  }
- head(g,0,headY,-lean-.037,{skin,hair,hat:hat&&!apron,woman,capOn:apron,hatColor,turn:headTurn,tilt:woman?-.035:pose==="lean"?.04:0,pitch:pose==="lean"?-.15:pose==="thoughtful"?-.04:.025});
+ head(g,0,headY,-lean-.037,{skin,hair,hat:hat&&!apron,woman,capOn:apron,hatColor,identity,turn:headTurn,tilt:woman?-.035:pose==="lean"?.04:0,pitch:pose==="lean"?-.15:pose==="thoughtful"?-.04:.025});
  return g
 }

@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111d20">
 <title>The Hours Between | Chapter I</title>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main id="game" aria-label="The Hours Between">
   <div id="viewport" aria-label="Interactive first-person city scene"></div>
+  <div id="artLoading" hidden role="status" aria-live="polite"><span>The Hours Between</span><small>Preparing the night…</small></div>
   <div class="grain" aria-hidden="true"></div>
-  <div id="fade" aria-hidden="true"></div>
+  <div id="fade" aria-hidden="true"></div><div id="cinemaFade" aria-hidden="true"></div>
   <div id="intro" class="intro">
     <div class="opening-credit"><span>NEW YORK CITY</span><span>OCTOBER 1942</span></div>
     <button id="skipIntro" class="quiet">Skip opening</button>
@@ -41,7 +42,7 @@
   </div>
   <section id="dialogue" hidden aria-live="polite" aria-label="Interaction">
     <div class="dialogue-top"><span id="speaker"></span><button id="closeDialogue" aria-label="Close interaction">×</button></div>
-    <p id="dialogueText"></p><div id="choices"></div>
+    <div class="dialogue-body"><div id="portrait" hidden aria-hidden="true"></div><div id="evidenceArt" hidden><img alt="" decoding="async"></div><p id="dialogueText"></p></div><div id="choices"></div>
   </section>
   <div id="toast" role="status" hidden></div>
   <section id="overlay" hidden role="dialog" aria-modal="true" aria-label="Game menu">
@@ -52,6 +53,6 @@
   </div>
   <noscript>This game needs JavaScript enabled.</noscript>
 </main>
-<script type="module" src="js/main.js?v=10"></script>
+<script type="module" src="js/main.js?v=11"></script>
 </body>
 </html>

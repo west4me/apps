@@ -1,5 +1,6 @@
-/* Filmic oil-paint finish. The scene remains fully rendered 3D; this pass
- * only treats the light and the fine surface grain, keeping edges legible. */
+/* Real-time painterly rendering. No flat painting is pasted over the game:
+ * the color, brush directions and occlusion respond to the moving 3D scene.
+ * Deliberately avoids hard posterization and artificial edge outlines. */
 import * as T from "../../timewalk/three.module.min.js";
 export class ArtPass{
  constructor(renderer){
@@ -7,62 +8,80 @@ export class ArtPass{
   const type=renderer.extensions.has("EXT_color_buffer_float")?T.HalfFloatType:T.UnsignedByteType;
   this.target=new T.WebGLRenderTarget(1,1,{type,format:T.RGBAFormat,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true,stencilBuffer:false});
   this.target.texture.colorSpace=T.LinearSRGBColorSpace;
-  // Small multisample buffer only on GPUs with a floating-point color target.
+  this.target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
+  this.target.depthTexture.minFilter=T.NearestFilter;this.target.depthTexture.magFilter=T.NearestFilter;
   this.target.samples=type===T.HalfFloatType?2:0;
-  this.uniforms={sceneColor:{value:this.target.texture},resolution:{value:new T.Vector2(1,1)},strength:{value:1},hdr:{value:type===T.HalfFloatType?1:0}};
+  this.uniforms={sceneColor:{value:this.target.texture},sceneDepth:{value:this.target.depthTexture},resolution:{value:new T.Vector2(1,1)},strength:{value:1},hdr:{value:type===T.HalfFloatType?1:0},nearPlane:{value:.05},farPlane:{value:100}};
   this.material=new T.ShaderMaterial({uniforms:this.uniforms,depthWrite:false,depthTest:false,toneMapped:true,vertexShader:`
    varying vec2 uvScreen;
    void main(){uvScreen=uv;gl_Position=vec4(position.xy,0.0,1.0);}
   `,fragmentShader:`
    uniform sampler2D sceneColor;
+   uniform sampler2D sceneDepth;
    uniform vec2 resolution;
-   uniform float strength;
-   uniform float hdr;
+   uniform float strength,hdr,nearPlane,farPlane;
    varying vec2 uvScreen;
    float pigmentLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
    float noise(vec2 p){return fract(sin(dot(p,vec2(123.34,456.21)))*43758.54);}
+   float distanceAt(vec2 p){float d=texture2D(sceneDepth,p).x;return nearPlane*farPlane/(farPlane-d*(farPlane-nearPlane));}
+   vec3 readColor(vec2 p){return texture2D(sceneColor,p).rgb;}
    void main(){
-    vec2 st=uvScreen;vec2 pixel=1.0/resolution;
-    // A low-amplitude, stable brush displacement gives straight CG boundaries
-    // a slightly irregular painted contour without distorting the architecture.
-    vec2 pp=st*resolution;
-    vec2 brushCell=floor(pp/vec2(9.0,4.0));
-    vec2 brushJitter=vec2(noise(brushCell),noise(brushCell+vec2(27.0,83.0)))-.5;
-    vec2 brushUV=st+brushJitter*pixel*vec2(2.8,1.3)*strength;
-    vec3 base=mix(texture2D(sceneColor,st).rgb,texture2D(sceneColor,brushUV).rgb,.60);
+    vec2 st=uvScreen,px=1.0/resolution,p=st*resolution;
+    vec3 base=readColor(st);
     float lum=pigmentLuma(base);
-    // Respect contrast boundaries: strokes follow planes, not indiscriminate blur.
-    vec2 b=vec2(3.8,1.7)*pixel;
-    vec3 sum=base*2.5;float weight=2.5;
-    for(int i=0;i<4;i++){
-     vec2 direction=i==0?vec2(b.x,b.y):i==1?vec2(-b.x,b.y):i==2?vec2(b.x,-b.y):vec2(-b.x,-b.y);
-     vec3 sampleColor=texture2D(sceneColor,st+direction).rgb;
-     float w=exp(-abs(pigmentLuma(sampleColor)-lum)*15.0);
-     sum+=sampleColor*w;weight+=w;
-    }
-    vec3 c=mix(base,sum/weight,.69*strength);
-    // A tight warm halation around practical lights, not a neon bloom.
-    vec3 halo=vec3(0.0);float threshold=mix(.65,.93,hdr);
+    vec3 r=readColor(st+vec2(px.x*2.0,0.0)),l=readColor(st-vec2(px.x*2.0,0.0));
+    vec3 u=readColor(st+vec2(0.0,px.y*2.0)),d=readColor(st-vec2(0.0,px.y*2.0));
+    vec2 grad=vec2(pigmentLuma(r)-pigmentLuma(l),pigmentLuma(u)-pigmentLuma(d));
+    float contrast=length(grad);
+    // Brush strokes follow the direction of the form and taper in dark areas.
+    vec2 tangent=normalize(vec2(-grad.y,grad.x)+vec2(.00085,.00025));
+    float orient=noise(floor(p/vec2(24.0,16.0)))*.6-.30;
+    vec2 quiet=normalize(vec2(1.0,orient));
+    tangent=normalize(mix(quiet,tangent,smoothstep(.015,.19,contrast)));
+    vec2 normal=vec2(-tangent.y,tangent.x);
+    float size=1.3+noise(floor(p/vec2(12.0,7.0)))*1.3;
+    vec3 sum=base*3.8;float weight=3.8;
     for(int i=0;i<8;i++){
-     float a=6.2831853*float(i)/8.0;vec2 o=vec2(cos(a),sin(a))*pixel*9.5;
-     vec3 q=texture2D(sceneColor,st+o).rgb;
+      float fi=float(i);float along=i<4?(fi-1.5)*size:(fi<6.0?-1.6:1.6);
+      float across=i<4?0.0:(mod(fi,2.0)-.5)*2.2;
+      vec3 q=readColor(st+(tangent*along+normal*across)*px);
+      float w=exp(-abs(pigmentLuma(q)-lum)*17.0);
+      sum+=q*w;weight+=w;
+    }
+    vec3 c=mix(base,sum/weight,.66*strength);
+    // Real geometry-aware contact occlusion. Limits are in world-space depth,
+    // which prevents a fake black halo around the silhouette of a window or hat.
+    float depth=distanceAt(st),ao=0.0;
+    if(depth<40.0){
+     for(int i=0;i<8;i++){
+      float a=6.2831853*float(i)/8.0;
+      float radius=i<4?4.0:8.0;
+      float diff=depth-distanceAt(st+vec2(cos(a),sin(a))*px*radius);
+      ao+=smoothstep(.012,.065,diff)*(1.0-smoothstep(.18+.025*depth,.44+.03*depth,diff));
+     }
+    }
+    c*=1.0-.18*ao/8.0;
+    // Gentle practical-light halation. Never turns a cream wall into a neon sign.
+    vec3 halo=vec3(0.0);float threshold=mix(.65,.93,hdr);
+    for(int i=0;i<6;i++){
+     float a=6.2831853*float(i)/6.0;
+     vec3 q=readColor(st+vec2(cos(a),sin(a))*px*8.0);
      halo+=max(q-vec3(threshold),vec3(0.0));
     }
-    c+=halo*(.024*strength);
-    // Cool muted ultramarine and viridian shadows; ivory and ochre light.
-    float l=pigmentLuma(c);float shadow=1.0-smoothstep(.045,.48,l);
-    c*=mix(vec3(1.035,1.007,.940),vec3(.83,.99,1.105),shadow*.76);
-    c=mix(c,vec3(l),.025+shadow*.045);
-    float edge=length((st-.5)*vec2(.86,1.0));
-    c*=1.0-.12*smoothstep(.27,.70,edge)*strength;
-    // Fine, static canvas tooth and broad irregular pigment density.
-    vec2 p=st*resolution;
-    float tooth=noise(floor(p*.8))-.5;
-    float weave=sin(p.x*1.76)*sin(p.y*1.86);
-    float pigment=noise(floor(p/vec2(6.0,3.0)))-.5;
-    float loadedBrush=noise(floor((p+vec2(p.y*.37,0.0))/vec2(18.0,5.0)))-.5;
-    float broadPigment=noise(floor((p+vec2(0.0,p.x*.13))/vec2(37.0,16.0)))-.5;
-    c*=1.0+(tooth*.044+weave*.022+pigment*.043+loadedBrush*.052+broadPigment*.027)*strength;
+    c+=halo*.020;
+    // Deliberate night palette: green-blue masses in shade, golden ochre and
+    // ivory in lamplight, and a very low reflected blue in the deepest blacks.
+    float light=pigmentLuma(c),shadow=1.0-smoothstep(.035,.38,light);
+    c*=mix(vec3(1.075,1.019,.904),vec3(.87,1.045,1.045),shadow*.84);
+    c+=vec3(.0015,.0038,.0031)*shadow;
+    c=mix(c,vec3(pigmentLuma(c)),.012+shadow*.022);
+    float v=length((st-.5)*vec2(.80,1.0));
+    c*=1.0-.075*smoothstep(.37,.84,v)*strength;
+    // Screen-scale paint tooth and broad layering remain subtle and steady.
+    float weave=sin(p.x*1.75)*sin(p.y*1.87),tooth=noise(floor(p*.85))-.5;
+    float stroke=noise(floor((p+vec2(p.y*.41,0.0))/vec2(17.0,3.4)))-.5;
+    float broad=noise(floor((p+vec2(0.0,p.x*.14))/vec2(39.0,15.0)))-.5;
+    c*=1.0+(weave*.022+tooth*.038+stroke*.044+broad*.032)*strength;
     gl_FragColor=vec4(max(c,0.0),1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -72,7 +91,8 @@ export class ArtPass{
  }
  resize(){this.renderer.getDrawingBufferSize(this.size);this.target.setSize(this.size.x,this.size.y);this.uniforms.resolution.value.copy(this.size)}
  render(scene,camera){
-  const r=this.renderer;r.setRenderTarget(this.target);r.render(scene,camera);r.setRenderTarget(null);r.render(this.scene,this.camera)
+  const r=this.renderer;this.uniforms.nearPlane.value=camera.near;this.uniforms.farPlane.value=camera.far;
+  r.setRenderTarget(this.target);r.render(scene,camera);r.setRenderTarget(null);r.render(this.scene,this.camera)
  }
  dispose(){this.target.dispose();this.quad.geometry.dispose();this.material.dispose()}
 }
