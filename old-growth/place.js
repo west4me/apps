@@ -1,0 +1,73 @@
+/* One place at a time: loads its geometry and baked light, draws it, and answers "what is under my feet". */
+import * as T from './three.module.min.js?v=4';
+import { U, V3, custom, loadPack, tex, COMMON } from './gfx.js?v=4';
+export const NAMES = ['floor', 'cobble', 'rock', 'sand', 'cedar', 'spruce', 'wood'], SC = [1 / .6, 1 / .95, 1 / 1.9, 1 / 1.2, 1 / .6, 1 / .6, 1 / .6], RG = [.8, .42, .62, .5, .85, .85, .75];
+const lib = {}; export const getTex = n => lib[n] || (lib[n] = tex('tex/' + n + '.webp', { aniso: 6 }));
+const VS = `attribute vec4 mat;attribute vec3 lit;uniform vec3 uLo,uEx;varying vec3 vW,vN,vL;varying vec2 vU;varying vec4 vM;void main(){vec3 p=position*uEx+uLo;vW=p;vN=normal;vU=uv*81.9175;vL=lit*lit*4.;vL.yz/=1.+vL.yz*vec2(.12,.62);vM=mat;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+const FS = `varying vec3 vW,vN,vL;varying vec2 vU;varying vec4 vM;uniform sampler2D tA,tAn,tB,tBn,tM,tMn;uniform float sA,sB,rA,rB,uWetK,uMossK;uniform vec3 uMossT,uFill;
+// tilt the surface by a stored slope, without needing extra data on the mesh
+vec3 bend(vec3 n,vec2 ux,vec2 uy,vec2 s){vec3 dx=dFdx(vW),dy=dFdy(vW);vec3 a=cross(dy,n),b=cross(n,dx);vec3 t=a*ux.x+b*uy.x,q=a*ux.y+b*uy.y;float m=inversesqrt(max(max(dot(t,t),dot(q,q)),1e-20));return normalize(n+(t*s.x+q*s.y)*m);}
+void main(){vec3 n0=normalize(vN),V=cameraPosition-vW;float dist=length(V);V/=dist;vec3 qx=dFdx(vW),qy=dFdy(vW),an0=abs(n0)+vec3(0.,.16,.05)*(fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))-.5);bool top=an0.y>.62,sid=an0.x>an0.z;vec2 pu=top?vW.xz:sid?vW.zy:vW.xy,px=top?qx.xz:sid?qx.zy:qx.xy,py=top?qy.xz:sid?qy.zy:qy.xy;
+ #ifdef PLAN
+ vec2 U0=pu,Ux=px,Uy=py;
+ #else
+ vec2 U0=vU,Ux=dFdx(vU),Uy=dFdy(vU);
+ #endif
+ vec2 ua=U0*sA;vec4 a=textureGrad(tA,ua,Ux*sA,Uy*sA);vec3 an=textureGrad(tAn,ua,Ux*sA,Uy*sA).rgb;vec4 wide=textureGrad(tA,ua*.173+.31,Ux*sA*.173,Uy*sA*.173);float rough=rA;
+ vec3 c=a.rgb*a.rgb*(.55+.9*wide.g);float h=a.a;vec2 s=an.xy*2.-1.;float ao=an.z;
+ #ifdef TWO
+ if(vM.z>.01){vec2 ub=U0*sB;vec4 b=textureGrad(tB,ub,Ux*sB,Uy*sB);vec3 bn=textureGrad(tBn,ub,Ux*sB,Uy*sB).rgb;float w=smoothstep(-.12,.12,(b.a-h)*.5+(vM.z*2.-1.)*.8);c=mix(c,b.rgb*b.rgb,w);s=mix(s,bn.xy*2.-1.,w);ao=mix(ao,bn.z,w);h=mix(h,b.a,w);rough=mix(rough,rB,w);}
+ #endif
+ c*=vM.w*2.;vec2 um=pu*2.3,gx=px*2.3,gy=py*2.3;vec4 m=textureGrad(tM,um,gx,gy);vec3 mn=textureGrad(tMn,um,gx,gy).rgb;float mw=smoothstep(.36,.62,vM.x*1.05*uMossK+(m.a-.5)*.34-(h-.5)*.22);vec3 mc=mix(m.rgb*m.rgb,vec3(dot(m.rgb*m.rgb,vec3(.3,.6,.1))),.38)*uMossT*(.55+.9*textureGrad(tM,um*.21,gx*.21,gy*.21).g*1.4);c=mix(c,mc,mw);s=mix(s,mn.xy*2.-1.,mw);ao=mix(ao,mn.z*mn.z*1.25,mw);c*=mix(1.,.55+.75*m.a,mw);
+ float wet=clamp(vM.y*uWetK*1.5,0.,1.)*(1.-mw*.75);float pud=smoothstep(.55,.95,vM.y*uWetK+(.5-h)*.5)*smoothstep(.90,.985,n0.y)*(1.-mw);c*=mix(1.,.55,wet*.8);rough=mix(rough,.24,wet*.75);rough=mix(rough,.05,pud);
+ vec3 n=bend(n0,mix(Ux,px,mw),mix(Uy,py,mw),s*(1.-pud*.93)*(1.15+.55*mw));
+ vec3 L=vL;vec3 wd=warmDir(vW);float k0=dot(n0,uKeyD),k1=dot(n,uKeyD),w0=dot(n0,wd),w1=dot(n,wd);float kf=clamp((k1+.35)/(max(k0,-.1)+.35),0.,2.2),wf=clamp((w1+.35)/(max(w0,-.1)+.35),0.,2.4);
+ vec3 amb=mix(uGnd,uSky,n.y*.5+.5)*L.x;vec3 col=c*(amb*(.35+.65*ao)+uKeyC*L.y*kf*(.55+.45*ao)+uWarmC*L.z*wf*(.55+.45*ao));
+ // wet shine: the two lights, and the air itself mirrored
+ col+=c*uFill*exp(-dot(vW-uSq,vW-uSq)*.55)*(.5+.5*n.y)*ao;
+ float F=.03+.60*pow(1.-max(dot(n,V),0.),5.);vec3 r=reflect(-V,n);float g=1.-rough,ex=exp2(1.+g*g*9.5),nm=(ex+8.)*.022;vec3 hk=normalize(uKeyD+V),hw=normalize(wd+V);
+ col+=uKeyC*min(L.y*1.4,1.5)*pow(max(dot(n,hk),0.),ex)*nm*(.04+.96*pow(1.-max(dot(V,hk),0.),5.))*(.4+g)*max(k1,0.)*3.;
+ col+=uWarmC*min(L.z*2.4,1.6)*pow(max(dot(n,hw),0.),ex)*nm*(.04+.96*pow(1.-max(dot(V,hw),0.),5.))*(.4+g)*3.2;
+ col+=airCol(normalize(r+vec3(0.,.12,0.)))*F*g*g*(1.6+pud*1.2)*clamp(L.x*1.5+L.z,0.08,1.2)*ao;
+ float sd=1.-.62*exp(-dot(vW-uSq,vW-uSq)/(uSqR*uSqR)*.62);col*=sd;col+=c*uFlash*L.x*vec3(.7,.9,1.)*2.;
+ gl_FragColor=vec4(fogged(col,vW),1.);}`;
+const LV = `uniform float uT;uniform vec3 uSq;attribute vec4 iP,iR;attribute vec3 iL;uniform float uWind;varying vec2 vU;varying vec3 vW,vN,vL;varying float vT,vH;
+void main(){float cy=cos(iP.w),sy=sin(iP.w),cp=cos(iR.y),sp=sin(iR.y),cr=cos(iR.w),sr=sin(iR.w);mat3 Y=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy),X=mat3(1.,0.,0.,0.,cp,sp,0.,-sp,cp),Z=mat3(cr,sr,0.,-sr,cr,0.,0.,0.,1.);mat3 M=Y*X*Z;vec3 p=M*(position*iR.x)+iP.xyz;float b=dot(position,position);
+ p.x+=sin(uT*1.3+iP.x*.9+iP.z*.7+p.y)*.020*b*uWind*iR.x;p.z+=cos(uT*1.05+iP.x*.6-iP.z*.8)*.015*b*uWind*iR.x;p.y+=sin(uT*1.9+iP.x*3.+position.x*4.)*.006*b*uWind;
+ vec3 d=p-uSq;float q=exp(-dot(d,d)*26.);p+=normalize(vec3(d.x,0.,d.z)+1e-4)*q*.07*min(b*4.,1.);vW=p;vN=normalize(M*normal);vU=uv;vL=iL;vL.yz/=1.+vL.yz*vec2(.12,.62);vT=iR.z;vH=b;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+const LF = `varying vec2 vU;varying vec3 vW,vN,vL;varying float vT,vH;uniform sampler2D tL;uniform vec3 uLeafT;void main(){vec4 t=texture2D(tL,vU);float al=(t.a-.42)/max(fwidth(t.a),.0001)+.5;if(al<.35)discard;float nr=length(cameraPosition-vW);if(nr<1.05&&smoothstep(.35,1.05,nr)<fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))discard;vec3 n=normalize(vN),V=normalize(cameraPosition-vW);if(dot(n,V)<0.)n=normalize(n-1.4*dot(n,V)*V);vec3 c=t.rgb*t.rgb*vT*uLeafT;c=mix(c,vec3(dot(c,vec3(.3,.6,.1))),.25);vec3 wd=warmDir(vW);float k=dot(n,uKeyD),w=dot(n,wd);float occ=mix(.45,1.,smoothstep(0.,.5,vH));
+ vec3 col=c*occ*(mix(uGnd,uSky,n.y*.5+.5)*vL.x*1.1+uKeyC*vL.y*(.35+.9*max(k,0.))+uWarmC*vL.z*(.35+.9*max(w,0.)));
+ // light coming through the leaf from behind
+ col+=c*vec3(1.15,1.05,.55)*occ*(uKeyC*vL.y*pow(max(dot(-V,uKeyD),0.),3.)*1.8+uWarmC*vL.z*pow(max(dot(-V,wd),0.),3.)*1.1);
+ float F=pow(1.-max(dot(n,V),0.),4.);vec3 hk=normalize(uKeyD+V);col+=(uKeyC*vL.y*pow(max(dot(n,hk),0.),22.)*.12+airCol(reflect(-V,n))*vL.x*(.015+.10*F))*uWet*occ;col+=c*uFlash*vL.x*vec3(.7,.9,1.)*2.;
+ gl_FragColor=vec4(fogged(col,vW),1.);}`;
+let plants = null;
+export async function loadPlace(scene, name, look) {
+  if (!plants) plants = loadPack('lv/plants.pack'); const [pk, pl, leaf, mossC, mossN] = await Promise.all([loadPack('lv/' + name + '.pack'), plants, getTex('leaf'), getTex('moss_c'), getTex('moss_n')]), M = pk.meta, root = new T.Group(), junk = []; leaf.anisotropy = 2; scene.add(root);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pk.pos, 4, true)); g.setAttribute('normal', new T.BufferAttribute(pk.nor, 4, true)); g.setAttribute('uv', new T.BufferAttribute(pk.uv, 2, true)); g.setAttribute('mat', new T.BufferAttribute(pk.mat, 4, true)); g.setAttribute('lit', new T.BufferAttribute(pk.lit, 4, true)); const index = new T.BufferAttribute(pk.idx, 1);
+  const lo = new V3(...M.lo), ex = new V3(...M.hi).sub(lo), used = [...new Set(M.groups.map(q => q[0]))], B2 = look.second ?? 1, need = new Set([...used, B2]), tx = {}; await Promise.all([...need].flatMap(b => ['_c', '_n'].map(async s => { tx[b + s] = await getTex(NAMES[b] + s); })));
+  const v = t => ({ value: t }), mats = {}; for (const b of used) mats[b] = custom(VS, (b < 4 ? '#define TWO\n' : '') + (b === 2 ? '#define PLAN\n' : '') + FS, { uLo: v(lo), uEx: v(ex), tA: v(tx[b + '_c']), tAn: v(tx[b + '_n']), tB: v(tx[B2 + '_c']), tBn: v(tx[B2 + '_n']), tM: v(mossC), tMn: v(mossN), sA: v(SC[b]), sB: v(SC[B2]), rA: v(RG[b]), rB: v(RG[B2]), uWetK: v(look.wet ?? 1), uMossK: v(look.moss ?? 1), uMossT: v(new T.Color(...(look.mossT || [1, 1, 1]))) }, { side: T.DoubleSide }), junk.push(mats[b]);
+  const chunks = []; for (const [b, st, n, ...bb] of M.groups) { const q = new T.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(index); q.setDrawRange(st, n); q.boundingBox = new T.Box3(new V3(bb[0], bb[1], bb[2]), new V3(bb[3], bb[4], bb[5])); q.boundingSphere = q.boundingBox.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(q, mats[b]); m.matrixAutoUpdate = false; root.add(m); chunks.push(m); junk.push(q); }
+  // plants, in clumps along the path so whole clumps can be skipped
+  const lm = custom(LV, LF, { tL: v(leaf), uLeafT: v(new T.Color(...(look.leafT || [1, 1, 1]))) }, { side: T.DoubleSide }); junk.push(lm);
+  for (const k in M.plants) { const A = pk['pl_' + k], n = M.plants[k], by = {}; for (let i = 0; i < n; i++) { const c = Math.floor(A[i * 11 + 2] / 9) * 3 + (A[i * 11] < 0 ? 0 : 1); (by[c] || (by[c] = [])).push(i); } for (const c in by) { const L = by[c], q = new T.InstancedBufferGeometry(); q.setAttribute('position', new T.BufferAttribute(pl[k + '_p'], 3)); q.setAttribute('normal', new T.BufferAttribute(pl[k + '_n'], 3)); q.setAttribute('uv', new T.BufferAttribute(pl[k + '_u'], 2)); q.setIndex(new T.BufferAttribute(pl[k + '_i'], 1)); const P = new Float32Array(L.length * 4), R = new Float32Array(L.length * 4), I = new Float32Array(L.length * 3), box = new T.Box3(); L.forEach((i, j) => { P.set(A.subarray(i * 11, i * 11 + 4), j * 4); R.set(A.subarray(i * 11 + 4, i * 11 + 8), j * 4); I.set(A.subarray(i * 11 + 8, i * 11 + 11), j * 3); _v.set(P[j * 4], P[j * 4 + 1], P[j * 4 + 2]); box.expandByPoint(_v); }); q.setAttribute('iP', new T.InstancedBufferAttribute(P, 4)); q.setAttribute('iR', new T.InstancedBufferAttribute(R, 4)); q.setAttribute('iL', new T.InstancedBufferAttribute(I, 3)); q.instanceCount = L.length; q.boundingBox = box.expandByScalar(1.2); q.boundingSphere = box.getBoundingSphere(new T.Sphere()); const m = new T.Mesh(q, lm); m.matrixAutoUpdate = false; m.renderOrder = 1; m.plant = true; root.add(m); chunks.push(m); junk.push(q); } }
+  // the air
+  const dome = new T.Mesh(new T.SphereGeometry(1, 32, 20), custom('varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position*10.,1.);gl_Position=p.xyww;}', 'varying vec3 vD;' + (look.sky || 'vec3 skyAt(vec3 d){return airCol(d);}') + 'void main(){gl_FragColor=vec4(skyAt(normalize(vD)),1.);}', {}, { side: T.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = 2; root.add(dome); junk.push(dome.geometry, dome.material);
+  const hull = new Hull(pk, lo, ex); return { name, meta: M, root, hull, dome, mats, leaf: lm, chunks, cull(p, far) { for (const m of chunks) { const b = m.geometry.boundingBox; m.visible = b.distanceToPoint(p) < far * (m.plant ? .72 : 1); } }, dispose() { scene.remove(root); junk.forEach(j => j.dispose()); g.dispose(); } };
+}
+const _v = new V3();
+/* A bounding tree over the solid triangles, for walking, landing and the camera */
+export class Hull {
+  constructor(pk, lo, ex) {
+    const n = pk.idx.length / 3, tri = []; for (let i = 0; i < n; i++) if (pk.solid[i]) tri.push(i); const N = pk.pos.length / 4, P = this.P = new Float32Array(N * 3); for (let i = 0; i < N; i++) { P[i * 3] = pk.pos[i * 4] / 65535 * ex.x + lo.x; P[i * 3 + 1] = pk.pos[i * 4 + 1] / 65535 * ex.y + lo.y; P[i * 3 + 2] = pk.pos[i * 4 + 2] / 65535 * ex.z + lo.z; }
+    const I = this.I = pk.idx, m = tri.length, id = this.id = new Uint32Array(tri), C = new Float32Array(m * 3), at = new Uint32Array(n); this.lit = pk.lit; for (let j = 0; j < m; j++) { const t = id[j] * 3; at[id[j]] = j; for (let k = 0; k < 3; k++) C[j * 3 + k] = (P[I[t] * 3 + k] + P[I[t + 1] * 3 + k] + P[I[t + 2] * 3 + k]) / 3; }
+    const B = this.B = new Float32Array(m * 6), S = this.S = new Int32Array(m * 2); this.n = 1; const build = (nd, s, e) => { let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9; for (let j = s; j < e; j++) for (let k = 0; k < 3; k++) { const v = I[id[j] * 3 + k] * 3, x = P[v], y = P[v + 1], z = P[v + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } B[nd * 6] = x0; B[nd * 6 + 1] = y0; B[nd * 6 + 2] = z0; B[nd * 6 + 3] = x1; B[nd * 6 + 4] = y1; B[nd * 6 + 5] = z1; if (e - s <= 6) { S[nd * 2] = s; S[nd * 2 + 1] = e - s; return; }
+      const a = x1 - x0 > y1 - y0 ? (x1 - x0 > z1 - z0 ? 0 : 2) : (y1 - y0 > z1 - z0 ? 1 : 2); let sum = 0; for (let j = s; j < e; j++) sum += C[at[id[j]] * 3 + a]; const mid = sum / (e - s); let q = s; for (let j = s; j < e; j++) if (C[at[id[j]] * 3 + a] < mid) { const t = id[j]; id[j] = id[q]; id[q] = t; q++; } if (q === s || q === e) q = (s + e) >> 1; const c = this.n; this.n += 2; S[nd * 2] = c; S[nd * 2 + 1] = 0; build(c, s, q); build(c + 1, q, e); }; build(0, 0, m); this.st = new Int32Array(80); this.r = { t: 0, p: new V3(), n: new V3(), tri: 0, u: 0, v: 0 };
+  }
+  ray(o, d, max, r = this.r) { // nearest hit, normal faces the ray
+    const { P, I, B, S, id, st } = this, ix = 1 / (d.x || 1e-9), iy = 1 / (d.y || 1e-9), iz = 1 / (d.z || 1e-9); let sp = 0, best = max, hit = -1; st[sp++] = 0; while (sp) { const nd = st[--sp], b = nd * 6; let a = (B[b] - o.x) * ix, c = (B[b + 3] - o.x) * ix, t0 = Math.min(a, c), t1 = Math.max(a, c); a = (B[b + 1] - o.y) * iy; c = (B[b + 4] - o.y) * iy; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); a = (B[b + 2] - o.z) * iz; c = (B[b + 5] - o.z) * iz; t0 = Math.max(t0, Math.min(a, c), 0); t1 = Math.min(t1, Math.max(a, c), best); if (t0 > t1 + 1e-6) continue; const n = S[nd * 2 + 1], s = S[nd * 2]; if (!n) { st[sp++] = s; st[sp++] = s + 1; continue; }
+      for (let j = s; j < s + n; j++) { const t = id[j] * 3, A = I[t] * 3, E = I[t + 1] * 3, G = I[t + 2] * 3, ax = P[A], ay = P[A + 1], az = P[A + 2], e1x = P[E] - ax, e1y = P[E + 1] - ay, e1z = P[E + 2] - az, e2x = P[G] - ax, e2y = P[G + 1] - ay, e2z = P[G + 2] - az, px = d.y * e2z - d.z * e2y, py = d.z * e2x - d.x * e2z, pz = d.x * e2y - d.y * e2x, det = e1x * px + e1y * py + e1z * pz; if (det < 1e-13) continue; const q = 1 / det, sx = o.x - ax, sy = o.y - ay, sz = o.z - az, u = (sx * px + sy * py + sz * pz) * q; if (u < 0 || u > 1) continue; const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x, v = (d.x * qx + d.y * qy + d.z * qz) * q; if (v < 0 || u + v > 1) continue; const w = (e2x * qx + e2y * qy + e2z * qz) * q; if (w > 1e-5 && w < best) { best = w; hit = id[j]; r.u = u; r.v = v; r.n.set(e1y * e2z - e1z * e2y, e1z * e2x - e1x * e2z, e1x * e2y - e1y * e2x); } } }
+    if (hit < 0) return null; r.t = best; r.tri = hit; r.n.normalize(); if (r.n.x * d.x + r.n.y * d.y + r.n.z * d.z > 0) r.n.negate(); r.p.copy(o).addScaledVector(d, best); return r;
+  }
+  light(r, out) { const t = r.tri * 3, L = this.lit, w = 1 - r.u - r.v, I = this.I; for (let k = 0; k < 3; k++) { const a = L[I[t] * 4 + k] / 255, b = L[I[t + 1] * 4 + k] / 255, c = L[I[t + 2] * 4 + k] / 255, v = a * w + b * r.u + c * r.v; const q = v * v * 4; out.setComponent(k, k === 2 ? q / (1 + q * .62) : q); } return out; }
+}

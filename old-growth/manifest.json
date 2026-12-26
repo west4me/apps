@@ -1,13 +1,13 @@
 {
   "name": "Old Growth",
   "short_name": "Old Growth",
-  "description": "Be a flying squirrel in the rainforest of Prince of Wales Island, Alaska.",
+  "description": "The salmon haven't come, and the river is gone. A flying squirrel goes looking for it across Prince of Wales Island, Alaska.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#0c2329",
-  "theme_color": "#0c2329",
+  "background_color": "#04090c",
+  "theme_color": "#04090c",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}

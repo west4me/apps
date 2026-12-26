@@ -117,15 +117,16 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 
 ## Old Growth
 
-`old-growth/` is a 3D mystery about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the National Park font are in the folder). Play it with a phone held sideways, or with a keyboard and mouse.
+`old-growth/` is a 3D adventure about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the Spectral font are in the folder). The salmon haven't come and the river has vanished; a dipper leads the squirrel through five places to find it: forest, dry river, marble mountain, cave, beach. Play it with a phone held sideways, or with a keyboard and mouse.
 
-- `game.js`: movement, camera, truffles, the owl, field notes, input and saving. Top speeds are `RUN` and `CLIMB`; swimming speed is in `physics()`. Progress is kept in the visitor's browser (localStorage, `old-growth-2`).
-- `story.js`: the mystery. Clue text and drawings (`CLUES`, `ART`), the two questions (`Q1`, `Q2`), June, the raven, the storm run (`RUN_TIME`, in seconds) and the ending. `save.step` runs 0 to 5: porch, clues, sinkhole, nest, storm run, done.
-- `world.js`: terrain, water, trees, plants and the cabin, all placed from a fixed seed. `height()` is the ground, `water()` the water surface, `surf()` whatever is underfoot. The ground beside the creek and the muskeg is kept above the water line, so water only shows where the squirrel can swim. `SWIM` is how deep it floats.
-- `squirrel.js`: the animal, rebuilt every frame from `POSE` (one row per pose) and drawn with layered fur.
-- `mat.js` and `tex.js`: lighting and textures. `audio.js`: all sound, made in the browser.
-- Add `#test` to the address to expose `window.__og` for scripted checks.
-- After a change, bump the `?v=` number on every import and link so browsers fetch the new files together.
+- `main.js`: input, menu, loading, saving (localStorage, keys start with `og5.`) and the main loop. Resolution drops by itself if the frame rate does.
+- `story.js`: what happens in each place, in order: every line of text, the bear, the eagle, the flood, the salmon run and the ending.
+- `mover.js`: how the squirrel runs, climbs, leaps, glides and swims, and the follow camera.
+- `looks.js`: the light, fog and color of each place. `place.js` loads and draws a place, `gfx.js` holds shared shader code and the final image pass, `water.js` the water.
+- `squirrel.js` and `beasts.js`: the animals. `sound.js`: all sound, made in the browser.
+- `lv/*.pack`, `*.pack`: the sculpted places and animals with their baked light, gzipped. They are made by Python tools kept outside this repo, so don't edit them by hand.
+- Add `?test` to the address to stop the loop and step it from a script.
+- After a change, bump the `?v=` number on every import, link and file load so browsers fetch the new files together.
 
 ## Dead Drift
 
