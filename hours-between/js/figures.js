@@ -15,7 +15,7 @@ function clothTexture(){
  fabric=new T.CanvasTexture(c);fabric.colorSpace=T.SRGBColorSpace;return fabric
 }
 function m(color,{cloth=false,rough=.91,side=T.FrontSide}={}){let key=[color,cloth,rough,side].join("|");if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color,roughness:rough,metalness:0,side,map:cloth?clothTexture():null}));return materials.get(key)}
-function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}
+function mesh(g,geo,material,x=0,y=0,z=0){const o=new T.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=false;g.add(o);return o}
 function part(g,x=0,y=0,z=0){const q=new T.Group();q.position.set(x,y,z);g.add(q);return q}
 function orb(g,x,y,z,rx,ry,rz,material){let o=mesh(g,new T.SphereGeometry(1,20,14),material,x,y,z);o.scale.set(rx,ry,rz);return o}
 function triangle(g,vertices,material){const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(vertices.flat(),3));geo.computeVertexNormals();return mesh(g,geo,material)}
@@ -40,7 +40,7 @@ function hand(g,x,y,z,skin,raised=false,side=1){
  for(let i=0;i<4;i++){const xx=(i-1.5)*.015,ln=.038+(.020*(1-Math.abs(i-1.5)/2));orb(q,xx,-.007,-.066-ln*.36,.008,.010,ln*.60,skin)}
  const thumb=orb(q,side*.035,-.004,-.029,.013,.013,.032,skin);thumb.rotation.y=side*.38;return q
 }
-function fedora(g,color=0x43535a,tilt=0){
+function fedora(g,color=0x43555d,tilt=0){
  const q=part(g,0,.104,.01);q.rotation.z=tilt;q.rotation.x=-.07;const felt=m(color,{cloth:true});const band=m(new T.Color(color).multiplyScalar(.43).getHex(),{cloth:true});
  // Flared, asymmetric brim with the familiar dipped front and raised back.
  surface(q,[[0,0,0,.106,.099],[-.011,0,0,.157,.181],[-.005,0,0,.180,.215],[.006,0,0,.180,.215],[.015,0,0,.153,.177],[.011,0,0,.106,.098]],felt,([x,y,z],a,i)=>[x,y+.016*Math.cos(a)+.009*Math.sin(a*2),z],48);
@@ -80,7 +80,7 @@ function head(parent,x,y,z,{skin,hair,hat=true,woman=false,capOn=false,hatColor,
  ribbon(g,[[-.032,-.071,-.092],[-.012,-.073,-.101],[.012,-.073,-.101],[.032,-.071,-.092]],.0031,lip);
  orb(g,0,-.080,-.094,.024,.005,.007,m(new T.Color(skin).multiplyScalar(.82).getHex()));
  hairstyle(g,hair,woman);
- if(hat)fedora(g,hatColor??0x43535a,tilt*.6);else if(capOn)cap(g,m(0xd8d7be,{cloth:true}));
+ if(hat)fedora(g,hatColor??0x43535a,tilt*.6);else if(capOn)cap(g,m(0xe6e4cd,{cloth:true}));
  return g
 }
 export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=true,standing=false,turn=0,woman=false,apron=false,pose="normal",hatColor,headTurn=0}={}){
@@ -115,7 +115,7 @@ export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=
    triangle(g,[[s*.055,shoulder+.046,front+.021],[s*.152,shoulder-.055,front+.002],[s*.085,shoulder-.13,front-.031]],lap);
    triangle(g,[[s*.152,shoulder-.055,front+.004],[s*.085,shoulder-.13,front-.031],[0,shoulder-.26,front+.034]],lap)
   }
-  if(!apron){const tie=m(0x544136,{side:T.DoubleSide});triangle(g,[[-.019,shoulder+.005,front-.006],[.019,shoulder+.005,front-.006],[0,shoulder-.033,front-.014]],tie);triangle(g,[[0,shoulder-.023,front-.014],[-.024,shoulder-.203,front+.023],[0,shoulder-.245,front+.027],[.021,shoulder-.2,front+.025]],tie)}
+  if(!apron){const tie=m(0x544136,{side:T.DoubleSide});triangle(g,[[-.019,shoulder+.005,front-.006],[.019,shoulder+.005,front-.006],[0,shoulder-.033,front-.014]],tie);triangle(g,[[0,shoulder-.023,front-.014],[-.024,shoulder-.203,front+.023],[0,shoulder-.245,front+.027]],tie);triangle(g,[[0,shoulder-.023,front-.014],[0,shoulder-.245,front+.027],[.021,shoulder-.2,front+.025]],tie)}
   for(let i=0;i<2;i++)orb(g,.01,shoulder-.30-i*.105,-.142-lean*.27,.008,.008,.004,line)
  }
  if(apron){const apronM=m(0xd6d0b5,{cloth:true,side:T.DoubleSide});triangle(g,[[-.164,hip+.072,-.137],[.164,hip+.072,-.137],[.138,shoulder-.14,front+.009]],apronM);triangle(g,[[-.164,hip+.072,-.137],[.138,shoulder-.14,front+.009],[-.138,shoulder-.14,front+.009]],apronM)}
@@ -123,8 +123,8 @@ export function human(parent,x,z,{coat=0x293940,skin=0xb68e6e,hair=0x42352b,hat=
  for(let side of [-1,1]){
   const raised=pose==="thoughtful"&&side===-1,isStanding=standing&&pose!=="lean";
   const sx=side*.20*width,sy=shoulder-.045,sz=-lean;
-  const ex=side*.245*width,ey=isStanding?1.13:1.16,ez=isStanding?-.015:-.30;
-  const wx=side*(raised?.102:.172),wy=raised?1.47:isStanding?1.01:1.205,wz=raised?-lean-.20:isStanding?-.08:-.53;
+  const ex=side*.245*width,ey=isStanding?1.13:1.095,ez=isStanding?-.015:-.30;
+  const wx=side*(raised?.102:.172),wy=raised?1.47:isStanding?1.01:1.117,wz=raised?-lean-.20:isStanding?-.08:-.53;
   if(woman){limb(g,[[sx,sy,sz,.081,.075],[side*.232,sy-.085,sz-.03,.069],[side*.240,sy-.143,sz-.08,.061]],cloth);limb(g,[[side*.240,sy-.139,sz-.08,.055],[ex,ey,ez,.050],[ex*.94,ey-.004,ez-.025,.050],[wx,wy,wz,.028]],skinM)}
   else{limb(g,[[sx,sy,sz,.083,.080],[side*.244,sy-.09,sz-.04,.078],[ex,ey,ez,.068],[ex*.94,ey-.010,ez-.04,.062],[wx,wy,wz,.043]],cloth);limb(g,[[wx,wy,wz+.025,.043],[wx,wy,wz-.016,.039]],shirt)}
   hand(g,wx,wy-.006,wz-.013,skinM,raised,side)

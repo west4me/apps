@@ -34,7 +34,7 @@ export class ArtPass{
      float w=exp(-abs(pigmentLuma(sampleColor)-lum)*12.0);
      sum+=sampleColor*w;weight+=w;
     }
-    vec3 c=mix(base,sum/weight,.44*strength);
+    vec3 c=mix(base,sum/weight,.57*strength);
     // A tight warm halation around practical lights, not a neon bloom.
     vec3 halo=vec3(0.0);float threshold=mix(.65,.93,hdr);
     for(int i=0;i<8;i++){
@@ -54,7 +54,7 @@ export class ArtPass{
     float tooth=noise(floor(p*.8))-.5;
     float weave=sin(p.x*1.76)*sin(p.y*1.86);
     float pigment=noise(floor(p/vec2(6.0,3.0)))-.5;
-    c*=1.0+(tooth*.032+weave*.011+pigment*.018)*strength;
+    c*=1.0+(tooth*.042+weave*.018+pigment*.028)*strength;
     gl_FragColor=vec4(max(c,0.0),1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

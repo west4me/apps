@@ -1,6 +1,6 @@
 import * as T from "../../timewalk/three.module.min.js";
-import {human} from "./figures.js?v=1";
-import {ArtPass} from "./art-pass.js?v=2";
+import {human} from "./figures.js?v=3";
+import {ArtPass} from "./art-pass.js?v=3";
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const palette={night:0x142427,wall:0xc4bb8f,cream:0xe5d6a0,green:0x36524b,dark:0x263b39,red:0x923e37,wood:0x75513b,brass:0xb6a06b};
 let seed=842;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -11,7 +11,7 @@ function painted(kind="plain"){
  x.fillStyle="#eeeae0";x.fillRect(0,0,256,256);
  // Layer broad brush marks, transitions and fine pigment tooth. Texture is
  // grayscale so the base material and warm or cool scene light set the hue.
- for(let i=0;i<520;i++){const n=205+rnd()*44,px=rnd()*264-4,py=rnd()*264-4;x.strokeStyle="rgba("+n+","+n+","+Math.max(0,n-4)+","+(0.035+rnd()*.10)+")";x.lineCap="round";x.lineWidth=1+rnd()*11;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+4+rnd()*12,py+(rnd()-.5)*5,px+10+rnd()*39,py+(rnd()-.5)*9);x.stroke()}
+ for(let i=0;i<520;i++){const n=192+rnd()*59,px=rnd()*264-4,py=rnd()*264-4;x.strokeStyle="rgba("+n+","+n+","+Math.max(0,n-4)+","+(0.07+rnd()*.16)+")";x.lineCap="round";x.lineWidth=1+rnd()*16;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+4+rnd()*12,py+(rnd()-.5)*5,px+10+rnd()*39,py+(rnd()-.5)*9);x.stroke()}
  for(let i=0;i<2800;i++){const n=175+rnd()*80;x.fillStyle="rgba("+n+","+n+","+n+",.11)";x.fillRect(rnd()*256,rnd()*256,.4+rnd()*1.4,.4+rnd()*1.4)}
  if(kind==="wood"){for(let i=0;i<65;i++){let y=rnd()*256;x.strokeStyle="rgba(72,53,45,"+(.025+rnd()*.045)+")";x.lineWidth=.5+rnd()*1.25;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(96,y+(rnd()-.5)*7,175,y+(rnd()-.5)*7,256,y+1);x.stroke()}}
  if(kind==="brick"){for(let row=0;row<16;row++){for(let col=-1;col<9;col++){let px=col*32+(row%2)*16,py=row*16,n=218+rnd()*22;x.fillStyle="rgba("+n+","+n+","+n+",.23)";x.fillRect(px+1,py+1,30,14)}}x.strokeStyle="#999c9580";x.lineWidth=.7;for(let y=0;y<=256;y+=16){x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();for(let z=(y/16%2)*16;z<256;z+=32){x.beginPath();x.moveTo(z,y);x.lineTo(z,y+16);x.stroke()}}}
@@ -21,7 +21,7 @@ function painted(kind="plain"){
 }
 const mats={};
 function mat(color,kind="plain",emissive=0){
- const key=[color,kind,emissive].join();if(!mats[key])mats[key]=new T.MeshStandardMaterial({color,roughness:kind==="wood"?.69:kind==="metal"?.43:.93,metalness:kind==="metal"?.33:0,flatShading:false,map:painted(kind),emissive:color,emissiveIntensity:emissive});return mats[key]
+ const key=[color,kind,emissive].join();if(!mats[key])mats[key]=new T.MeshStandardMaterial({color,roughness:kind==="wood"?.86:kind==="metal"?.58:.95,metalness:kind==="metal"?.33:0,flatShading:false,map:painted(kind),emissive:color,emissiveIntensity:emissive});return mats[key]
 }
 function basic(color,opacity=1){return new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,depthWrite:opacity===1,side:T.DoubleSide})}
 function mesh(g,geo,m,x,y,z){let o=new T.Mesh(geo,m);o.position.set(x,y,z);o.receiveShadow=true;o.castShadow=!m.transparent&&!m.isMeshBasicMaterial;g.add(o);return o}
@@ -34,6 +34,19 @@ function rectShape(w,d,r=.3){const s=new T.Shape();s.moveTo(-w/2+r,-d/2);s.lineT
 function rounded(g,x,y,z,w,d,h,r,m){let geo=new T.ExtrudeGeometry(rectShape(w,d,r),{depth:h,bevelEnabled:false,curveSegments:8});geo.rotateX(-Math.PI/2);return mesh(g,geo,m,x,y,z)}
 function footprint(g,points,y,height,m){const s=new T.Shape();points.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();const geo=new T.ExtrudeGeometry(s,{depth:height,bevelEnabled:false});geo.rotateX(-Math.PI/2);return mesh(g,geo,m,0,y,0)}
 function panel(g,a,b,y,h,depth,m){let dx=b[0]-a[0],dz=b[1]-a[1];let o=box(g,(a[0]+b[0])/2,y,(a[1]+b[1])/2,Math.hypot(dx,dz)+.014,h,depth,m);o.rotation.y=-Math.atan2(dz,dx);return o}
+function glazing(g,points,y0,y1,material){
+ const pos=[],uv=[],indices=[];
+ for(let i=0;i<points.length;i++){const [x,z]=points[i];pos.push(x,y0,z,x,y1,z);uv.push(i/(points.length-1),0,i/(points.length-1),1)}
+ for(let i=0;i<points.length-1;i++){const a=i*2;indices.push(a,a+2,a+1,a+1,a+2,a+3)}
+ const geo=new T.BufferGeometry();geo.setAttribute("position",new T.Float32BufferAttribute(pos,3));geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));geo.setIndex(indices);geo.computeVertexNormals();return mesh(g,geo,material,0,0,0)
+}
+let steamMap;
+function steam(g,x,y,z){
+ if(!steamMap){const c=document.createElement("canvas");c.width=96;c.height=192;const ctx=c.getContext("2d");ctx.lineCap="round";
+ for(let i=0;i<7;i++){ctx.strokeStyle="rgba(239,236,209,"+(.025+i*.011)+")";ctx.lineWidth=8+i*1.6;ctx.filter="blur("+(2+i*.5)+"px)";ctx.beginPath();ctx.moveTo(44+i*1.2,185);ctx.bezierCurveTo(80-i*3,142,11+i*2,103,45+i*2,60);ctx.bezierCurveTo(63-i*3,38,34+i*2,20,51+i*2,1);ctx.stroke()}
+ steamMap=new T.CanvasTexture(c);steamMap.colorSpace=T.SRGBColorSpace}
+ const q=group(g,x,y,z);const plume=new T.Sprite(new T.SpriteMaterial({map:steamMap,transparent:true,opacity:.52,depthWrite:false}));plume.position.set(0,.15,0);plume.scale.set(.22,.36,1);q.add(plume);return q
+}
 function figureMat(color){const key="figure"+color;if(!mats[key]){mats[key]=mat(color).clone();mats[key].flatShading=false}return mats[key]}
 function sculpt(g,profile,x,y,z,sx,sz,m){const o=mesh(g,new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),24),m,x,y,z);o.scale.set(sx,1,sz);return o}
 function label(g,text,x,y,z,w,h,{bg="#26332e",fg="#e8d8aa",size=48,font="Georgia",border=false,angle=0,glow=0}={}){
@@ -100,7 +113,7 @@ function batchStatic(root,dynamic){
 }
 export class World{
  constructor(el){
-  this.el=el;this.renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;el.appendChild(this.renderer.domElement);this.camera=new T.PerspectiveCamera(57,1,.05,100);this.scene=new T.Scene();this.scene.background=new T.Color(0x101f28);this.scene.fog=new T.FogExp2(0x13252c,.011);this.hemi=new T.HemisphereLight(0x91bac0,0x514f3d,.80);this.scene.add(this.hemi);this.fill=new T.DirectionalLight(0x8cbdc2,.54);this.fill.position.set(-5,7,12);this.scene.add(this.fill);this.groups={};this.hotspots={};this.actors={};this.steams=[];this.buildStreet();this.buildHotel();this.buildRoom();this.buildOffice();const dynamic=new Set([...Object.values(this.actors),...this.steams]);for(const g of Object.values(this.groups))batchStatic(g,dynamic);this.select("diner");this.art=new ArtPass(this.renderer);this.resize();window.addEventListener("resize",()=>this.resize())
+  this.el=el;this.renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance",alpha:false});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.3));this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.08;this.renderer.shadowMap.enabled=true;this.renderer.shadowMap.type=T.PCFSoftShadowMap;el.appendChild(this.renderer.domElement);this.camera=new T.PerspectiveCamera(57,1,.05,100);this.scene=new T.Scene();this.scene.background=new T.Color(0x101f28);this.scene.fog=new T.FogExp2(0x13252c,.011);this.hemi=new T.HemisphereLight(0x91bac0,0x514f3d,.86);this.scene.add(this.hemi);this.fill=new T.DirectionalLight(0x8cbdc2,.61);this.fill.position.set(-5,7,12);this.scene.add(this.fill);this.groups={};this.hotspots={};this.actors={};this.steams=[];this.buildStreet();this.buildHotel();this.buildRoom();this.buildOffice();const dynamic=new Set([...Object.values(this.actors),...this.steams]);for(const g of Object.values(this.groups))batchStatic(g,dynamic);this.select("diner");this.art=new ArtPass(this.renderer);this.resize();window.addEventListener("resize",()=>this.resize())
  }
  resize(){const w=this.el.clientWidth,h=this.el.clientHeight;this.renderer.setPixelRatio(Math.max(.78,Math.min(devicePixelRatio,1.35,Math.sqrt(1050000/(w*h)))));this.renderer.setSize(w,h,false);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.art?.resize()}
  addHot(place,id,label,x,y,z){(this.hotspots[place]??=[]).push({id,label,position:V(x,y,z)})}
@@ -109,7 +122,21 @@ export class World{
   // The dark masonry behind the diner is a backdrop, not a competing attraction.
   building(g,-13.7,-3.7,10.2,10.0,5.6,0x674737,"THE MARLOWE");
   building(g,-22,-3.5,6,8.1,5,0x635044,"HALE PRINTING");
-  building(g,11,-4.8,8.8,10.6,6,0x3b4c48,"PHARMACY");
+  // Narrow, unlit shop abutting the hotel: visible historical street frontage.
+  const storefront=group(g,-8.92,0,-.45);
+  box(storefront,0,5.1,-1.65,2.64,10.2,3.36,mat(0x734a38,"brick",.018));
+  box(storefront,0,1.38,.048,2.64,2.76,.21,mat(0x2e4945,"plain",.055));
+  box(storefront,0,1.53,.178,2.30,1.89,.065,mat(0x142b32,"plain",.025));
+  box(storefront,0,.50,.19,2.36,.61,.07,mat(0x39574e,"wood",.035));
+  for(const xx of [-1.17,0,1.17])box(storefront,xx,1.52,.225,.075,1.96,.08,mat(0x446458,"wood",.04));
+  box(storefront,0,2.60,.24,2.71,.23,.22,mat(0x263e3c,"wood",.045));
+  box(storefront,0,.91,.22,2.35,.075,.10,mat(0x456055,"wood",.045));
+  // Boxed goods silhouetted in the display, catching reflected diner light.
+  for(let i=0;i<4;i++){let h=.18+rnd()*.24;box(storefront,-.86+i*.29,.96+h/2,.216,.25,h,.06,mat(0x746049,"wood",.035))}
+  for(let y=3.9;y<9.6;y+=2.45){modelWindow(storefront,-.63,y,.08,.57,1.42,false);modelWindow(storefront,.60,y,.08,.57,1.42,false)}
+  box(storefront,0,3.02,.17,2.75,.10,.17,mat(0x705a42,"plain",.045));
+
+  building(g,11,-4.8,8.8,10.6,6,0x3b4c48);
   building(g,19,-5.4,6,12,7,0x394345);
   building(g,0,-5.9,13.0,11.5,4.5,0x55483e);
   for(let x=-24;x<32;x+=8)building(g,x,28,7.8,9+rnd()*5,6,0x253b43);
@@ -124,32 +151,31 @@ export class World{
   footprint(d,facade,.015,.13,mat(0xaaa06d,"tile",.055));
   // A yellow ivory ceiling and a dark blue-green fascia, with a small faded period sign.
   footprint(d,facade,2.94,.19,mat(0xe3d5a0,"plain",.19));
-  footprint(d,facade,3.13,.46,mat(0x263b3c,"plain",.01));
-  footprint(d,facade,3.59,.27,mat(0x50392c));
-  const glass=basic(0x8bbeb0,.034);
+  footprint(d,facade,3.13,.46,mat(0x32494a,"plain",.085));
+  footprint(d,facade,3.59,.27,mat(0x5d4134,"plain",.085));
+  const glass=basic(0x8bbeb0,.011);glazing(d,facade,.78,2.925,glass);
   for(let i=0;i<facade.length-1;i++){
    const a=facade[i],b=facade[i+1];
-   panel(d,a,b,.285,.40,.135,mat(0x243d3e,"tile"));
-   panel(d,a,b,.488,.065,.21,mat(0x2b6258,"metal"));
-   panel(d,a,b,.527,.029,.225,mat(0x659481,"metal"));
-   panel(d,a,b,1.76,2.43,.008,glass);
-   panel(d,a,b,2.94,.10,.18,mat(0x3d625b,"metal"));
-   panel(d,a,b,3.20,.058,.21,mat(0x263b40,"metal"));
-   panel(d,a,b,3.57,.07,.18,mat(0x263b40,"metal"));
+   panel(d,a,b,.413,.655,.135,mat(0x284a49,"tile",.085));
+   panel(d,a,b,.753,.065,.21,mat(0x356e61,"plain",.11));
+   panel(d,a,b,.792,.029,.225,mat(0x5c9d85,"plain",.10));
+   panel(d,a,b,2.94,.10,.18,mat(0x46746a,"plain",.12));
+   panel(d,a,b,3.20,.058,.21,mat(0x314a50,"plain",.085));
+   panel(d,a,b,3.57,.07,.18,mat(0x314a50,"plain",.085));
   }
   // Just three prominent seams; glazing is otherwise nearly invisible.
-  const mullion=mat(0x4b8a78,"metal");
-  for(const x of [-4.20,1.25,5.86])box(d,x,1.74,2.82,.056,2.46,.074,mullion);
-  for(const z of [-2.8,.53])box(d,-5.86,1.75,z,.082,2.46,.047,mullion);
-  box(d,6.0,1.74,1.3,.079,2.46,.052,mullion);
-  label(d,"P H I L L I E S",.15,3.725,2.885,5.1,.26,{bg:"#50382b",fg:"#b6a26b",size:48,glow:.045});
-  label(d,"COFFEE   ·   CIGARS",4.75,3.725,2.885,2.2,.26,{bg:"#50382b",fg:"#9c895a",size:32,glow:.03});
+  const mullion=mat(0x4b8a78,"plain",.10);
+  for(const x of [-4.20,1.25,5.86])box(d,x,1.875,2.82,.056,2.14,.074,mullion);
+  for(const z of [-2.8,.53])box(d,-5.86,1.875,z,.082,2.14,.047,mullion);
+  box(d,6.0,1.875,1.3,.079,2.14,.052,mullion);
+  label(d,"P H I L L I E S",.15,3.725,2.885,5.1,.26,{bg:"#50382b",fg:"#b6a26b",size:48,glow:.20});
+  label(d,"COFFEE   ·   CIGARS",4.75,3.725,2.885,2.2,.26,{bg:"#50382b",fg:"#9c895a",size:32,glow:.095});
   // Diner entrance around the far right edge; it doesn't interrupt the curved window.
   const entrance=door(d,5.99,.18,.95,2.34,Math.PI/2,"OPEN");entrance.rotation.y=Math.PI/2;
   // Back wall: deep shadow and street reflections on the large rear windows, with
   // a sharply illuminated cream service section. This is the major composition contrast.
   box(d,0,1.54,-3.57,11.68,2.79,.16,mat(0x384744));
-  box(d,-1.55,1.72,-3.455,8.50,2.29,.040,mat(0x152c39,"plain",.027));
+  box(d,-1.55,1.72,-3.455,8.50,2.29,.040,mat(0x1b3545,"plain",.065));
   box(d,-1.55,.54,-3.39,8.54,.11,.080,mat(0x37594f,"metal"));
   box(d,-1.55,2.87,-3.39,8.54,.065,.075,mat(0x54796b));
   for(const xx of [-5.68,-3.54,-.92,2.70]){
@@ -158,8 +184,8 @@ export class World{
   // Broad, barely legible reflected shapes on the back glass.
   const reflection=group(d,-1.55,1.73,-3.423);
   for(let k=0;k<5;k++){
-   const px=-3.32+k*1.47;box(reflection,px,.18,.0,.59,1.50,.008,basic(k%2?0x6d8277:0x385e68,.055));
-   box(reflection,px,-.55,.001,.84,.09,.008,basic(0x7c9982,.065))
+   const px=-3.32+k*1.47;box(reflection,px,.18,.0,.59,1.50,.008,basic(k%2?0x6d8277:0x385e68,.018));
+   box(reflection,px,-.55,.001,.84,.09,.008,basic(0x7c9982,.025))
   }
   box(d,4.40,1.54,-3.40,3.10,2.79,.15,mat(0xe0d4a0,"plain",.20));
   box(d,5.90,1.54,-1.73,.17,2.79,3.6,mat(0xdad29e,"plain",.15));
@@ -173,6 +199,8 @@ export class World{
   keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.bias=-.0004;keyLight.shadow.normalBias=.015;keyLight.shadow.camera.near=.10;keyLight.shadow.camera.far=9;keyLight.shadow.radius=3;
   d.add(keyLight,keyLight.target);this.keyLight=keyLight;
   for(const [xx,zz,power] of [[-3.8,.2,8.4],[3.65,-1.4,13.0],[.8,-1.5,6]]){const l=new T.PointLight(0xffe8bc,power,7,1.65);l.position.set(xx,2.65,zz);d.add(l)}
+  for(const xx of [-2.0,2.65]){const bounce=new T.PointLight(0xffc18f,2.6,5.3,1.4);bounce.position.set(xx,1.88,2.47);d.add(bounce)}
+  const soft=new T.PointLight(0xffe3b4,2.4,4.5,1.6);soft.position.set(2.1,2.0,.13);d.add(soft);
   // Horseshoe counter with a hollow service aisle. Rich red/brown varnished wood;
   // subtle plinth, raised panels and a narrow lighter beveled edge.
   const bar=[ [4.65,.99],[-3.34,.99] ];
@@ -180,31 +208,31 @@ export class World{
   bar.push([4.65,-1.23],[4.65,-.61],[-3.19,-.61]);
   for(let i=1;i<=16;i++){let a=3*Math.PI/2-i*Math.PI/16;bar.push([-3.19+.51*Math.cos(a),-.10+.51*Math.sin(a)])}
   bar.push([4.65,.41]);
-  footprint(d,bar,.15,.92,mat(0x65352b,"wood",.005));
-  footprint(d,bar,1.07,.105,mat(0x9a4f34,"wood",.025));
-  footprint(d,bar,1.175,.026,mat(0xa96641,"wood",.018));
+  footprint(d,bar,.15,.83,mat(0x87452f,"wood",.085));
+  footprint(d,bar,.98,.105,mat(0x9a4f34,"wood",.025));
+  footprint(d,bar,1.085,.026,mat(0xa96641,"wood",.018));
   // Warm dark moldings follow shallow panels around the front face.
   for(let xx=-3.08;xx<4.55;xx+=1.03){
-   box(d,xx,.67,1.001,.94,.49,.023,mat(0x73402e,"wood"));
-   box(d,xx,.936,1.022,.96,.032,.037,mat(0xa36140,"wood"));
-   box(d,xx,.420,1.022,.96,.029,.035,mat(0x482b25,"wood"));
-   box(d,xx-.455,.68,1.018,.023,.46,.030,mat(0x4c2a24,"wood"));
+   box(d,xx,.67,1.001,.94,.49,.023,mat(0x814531,"wood",.075));
+   box(d,xx,.846,1.022,.96,.032,.037,mat(0xa36140,"wood"));
+   box(d,xx,.420,1.022,.96,.029,.035,mat(0x50302a,"wood",.055));
+   box(d,xx-.455,.68,1.018,.023,.46,.030,mat(0x603529,"wood",.055));
    box(d,xx+.455,.68,1.018,.023,.46,.030,mat(0x9b5d3a,"wood"))
   }
-  box(d,.60,.255,1.012,7.90,.105,.05,mat(0x442b28,"wood"));
-  box(d,.60,1.092,1.018,7.92,.050,.061,mat(0xb77548,"wood"));
-  for(let xx=-3.45;xx<4.55;xx+=1.12){stool(d,xx,1.57);contact(d,xx,1.57,.31,.29,.22,.151)}
-  stool(d,.70,-1.76);stool(d,1.48,-1.76);
-  for(const xx of [-2.33,-.08,2.27]){cup(d,xx,1.201,.73);const steam=group(d,xx,1.345,.73);for(let i=0;i<4;i++)ell(steam,(rnd()-.5)*.026,i*.062,0,.019+i*.007,.045,.019+i*.007,basic(0xe7e5cb,.027));this.steams.push(steam)}
-  cup(d,.63,1.201,-.97);cup(d,1.65,1.201,-.97);
-  paper(d,.93,1.209,-.86,.34,.25,.04);paper(d,-1.97,1.209,.72,.24,.16,-.19);
+  box(d,.60,.255,1.012,7.90,.105,.05,mat(0x52322b,"wood",.06));
+  box(d,.60,1.002,1.018,7.92,.050,.061,mat(0xb77548,"wood"));
+  for(let xx=-3.04;xx<4.55;xx+=1.12){stool(d,xx,1.57);contact(d,xx,1.57,.31,.29,.22,.151)}
+  stool(d,1.03,-1.76);stool(d,1.80,-1.76);
+  for(const xx of [-3.04,-.08,2.27]){cup(d,xx,1.111,.73);this.steams.push(steam(d,xx,1.25,.73))}
+  cup(d,.96,1.111,-.97);cup(d,1.97,1.111,-.97);
+  paper(d,1.26,1.119,-.86,.34,.25,.04);paper(d,-2.73,1.119,.72,.24,.16,-.19);
   // Condiment holders, napkins, glass sugar shakers.
   for(let xx of [-3.00,-.67,2.85]){
-   const q=group(d,xx,1.201,.64);sculpt(q,[[.04,0],[.057,.02],[.054,.107],[.045,.136],[.035,.14]],0,0,0,1,1,mat(0xb8cdc0,"metal",.015));cyl(q,0,.15,0,.048,.048,.023,mat(0x889b95,"metal"),24);
+   const q=group(d,xx,1.111,.64);sculpt(q,[[.04,0],[.057,.02],[.054,.107],[.045,.136],[.035,.14]],0,0,0,1,1,mat(0xb8cdc0,"metal",.015));cyl(q,0,.15,0,.048,.048,.023,mat(0x889b95,"metal"),24);
    box(q,.16,.054,-.06,.105,.108,.13,mat(0xb6bdab,"metal"));box(q,.16,.113,-.06,.071,.018,.097,mat(0xe0dfc3))
   }
-  const till=group(d,4.18,1.201,.66);box(till,0,.065,0,.36,.13,.31,mat(0x394d47,"metal"));box(till,0,.185,-.045,.34,.14,.18,mat(0x6c8376,"metal"));for(let yy=0;yy<3;yy++)for(let xx=0;xx<6;xx++)cyl(till,-.123+xx*.049,.142,.105-yy*.036,.012,.012,.015,mat(0xc0b69a),10);
-  const key=group(d,1.67,1.22,-.86);cyl(key,0,0,0,.045,.045,.012,mat(0xbda76c,"metal"));box(key,.068,0,0,.11,.013,.020,mat(0xbda76c,"metal"));box(key,.117,0,.019,.025,.015,.045,mat(0xbda76c,"metal"));this.actors.key=key;
+  const till=group(d,4.18,1.111,.66);box(till,0,.065,0,.36,.13,.31,mat(0x394d47,"metal"));box(till,0,.185,-.045,.34,.14,.18,mat(0x6c8376,"metal"));for(let yy=0;yy<3;yy++)for(let xx=0;xx<6;xx++)cyl(till,-.123+xx*.049,.142,.105-yy*.036,.012,.012,.015,mat(0xc0b69a),10);
+  const key=group(d,1.98,1.13,-.86);cyl(key,0,0,0,.045,.045,.012,mat(0xbda76c,"metal"));box(key,.068,0,0,.11,.013,.020,mat(0xbda76c,"metal"));box(key,.117,0,.019,.025,.015,.045,mat(0xbda76c,"metal"));this.actors.key=key;
   // Cream wall, polished service cabinet, and gleaming coffee urns.
   box(d,4.22,.67,-2.95,3.12,1.05,.82,mat(0x738774,"wood"));
   box(d,4.22,1.24,-2.95,3.21,.10,.87,mat(0xb5b49a,"metal"));
@@ -213,9 +241,9 @@ export class World{
   telephone(d,5.30,1.30,-2.81);clock(d,5.0,2.57,-3.303);
   label(d,"COFFEE  5¢\nPIE  10¢",3.52,2.61,-3.308,1.05,.43,{bg:"#b8b08a",fg:"#546052",size:26,border:true});
   // Characters each have a deliberate, distinct pose, not a stock model.
-  this.actors.thomas=human(d,-2.33,1.57,{coat:0x233d4a,hair:0x403326,skin:0xc09975,hat:true,hatColor:0x445b60,turn:.09,headTurn:-.08});
-  this.actors.arthur=human(d,.70,-1.76,{coat:0x203649,skin:0xc39c79,hair:0x413b2e,hatColor:0x50646b,turn:Math.PI-.08,headTurn:-.10});
-  this.actors.eleanor=human(d,1.48,-1.76,{coat:0xa64638,hair:0x733d27,skin:0xcf9d7b,hat:false,woman:true,turn:Math.PI+.09,pose:"thoughtful",headTurn:.13});
+  this.actors.thomas=human(d,-3.04,1.57,{coat:0x233d4a,hair:0x403326,skin:0xc09975,hat:true,hatColor:0x445b60,turn:.09,headTurn:-.08});
+  this.actors.arthur=human(d,1.03,-1.76,{coat:0x203649,skin:0xc39c79,hair:0x413b2e,hatColor:0x50646b,turn:Math.PI-.08,headTurn:-.10});
+  this.actors.eleanor=human(d,1.80,-1.76,{coat:0xa64638,hair:0x733d27,skin:0xcf9d7b,hat:false,woman:true,turn:Math.PI+.09,pose:"thoughtful",headTurn:.13});
   this.actors.frank=human(d,3.30,-.10,{coat:0xd9d8bf,skin:0xc69b78,hair:0x857b63,hat:false,standing:true,apron:true,pose:"lean",turn:Math.PI/2,headTurn:-.11});
   this.actors.endThomas=human(d,6.75,1.90,{coat:0x233d4a,hair:0x403326,standing:true,turn:Math.PI/2});
   this.actors.endEleanor=human(d,4.92,2.02,{coat:0xa64638,hair:0x733d27,skin:0xcf9d7b,hat:false,woman:true,standing:true,turn:-Math.PI/2});
@@ -223,12 +251,12 @@ export class World{
   // Painted light on the street. Asymmetric translucent polygons, not a visible
   // rectangular decal: pale jade near the curved window, warm ochre farther out.
   const lc=document.createElement("canvas");lc.width=1024;lc.height=640;const ctx=lc.getContext("2d");
-  const grad=ctx.createLinearGradient(0,0,150,640);grad.addColorStop(0,"rgba(167,201,174,.63)");grad.addColorStop(.32,"rgba(161,188,150,.43)");grad.addColorStop(.66,"rgba(104,151,126,.20)");grad.addColorStop(1,"rgba(46,91,85,0)");
+  const grad=ctx.createLinearGradient(0,0,150,640);grad.addColorStop(0,"rgba(156,187,160,.47)");grad.addColorStop(.32,"rgba(145,177,144,.34)");grad.addColorStop(.66,"rgba(94,142,121,.16)");grad.addColorStop(1,"rgba(46,91,85,0)");
   ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(210,0);ctx.lineTo(830,0);ctx.lineTo(998,508);ctx.lineTo(650,625);ctx.lineTo(85,471);ctx.lineTo(21,270);ctx.closePath();ctx.fill();
-  let g2=ctx.createLinearGradient(140,25,470,480);g2.addColorStop(0,"rgba(210,205,152,.33)");g2.addColorStop(1,"rgba(150,174,140,0)");ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(255,0);ctx.lineTo(480,0);ctx.lineTo(340,425);ctx.lineTo(65,370);ctx.closePath();ctx.fill();
+  let g2=ctx.createLinearGradient(140,25,470,480);g2.addColorStop(0,"rgba(197,194,146,.23)");g2.addColorStop(1,"rgba(150,174,140,0)");ctx.fillStyle=g2;ctx.beginPath();ctx.moveTo(255,0);ctx.lineTo(480,0);ctx.lineTo(340,425);ctx.lineTo(65,370);ctx.closePath();ctx.fill();
   const tex=new T.CanvasTexture(lc);tex.colorSpace=T.SRGBColorSpace;let spill=mesh(g,new T.PlaneGeometry(23,10.8),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}),.8,.119,7.90);spill.rotation.x=-Math.PI/2;
   // Near the camera, darkness has very little competing detail.
-  [["letter","Letter in your pocket",-1.97,1.24,.72],["coffee","Your coffee",-2.33,1.32,.73],["frank","Frank, the night attendant",3.30,1.59,-.1],["eleanor","Woman in red",1.48,1.59,-1.76],["arthur","Man with the newspaper",.70,1.59,-1.76],["phone","Ringing telephone",5.30,1.48,-2.81],["key","Brass key",1.67,1.28,-.86],["dinerExit","Diner door",5.91,1.40,.18],["finish","Consider the notice",-2.00,1.30,.72]].forEach(a=>this.addHot("diner",...a));
+  [["letter","Letter in your pocket",-2.73,1.15,.72],["coffee","Your coffee",-3.04,1.25,.73],["frank","Frank, the night attendant",3.30,1.59,-.1],["eleanor","Woman in red",1.80,1.59,-1.76],["arthur","Man with the newspaper",1.03,1.59,-1.76],["phone","Ringing telephone",5.30,1.48,-2.81],["key","Brass key",1.98,1.18,-.86],["dinerExit","Diner door",5.91,1.40,.18],["finish","Consider the notice",-2.73,1.21,.72]].forEach(a=>this.addHot("diner",...a));
   [["dinerDoor","Phillies diner",6.16,1.40,.18],["hotelDoor","The Marlowe Hotel",-13.7,1.5,-.72],["officeDoor","Hale Printing",-22,1.5,-.82],["streetlamp","Streetlamp",-17.9,2,3.8]].forEach(a=>this.addHot("street",...a));
  }
  buildHotel(){
@@ -248,31 +276,31 @@ export class World{
   const press=group(g,1.90,0,-.4);const iron=mat(0x34453e);box(press,0,.12,0,1.7,.24,1.65,iron);box(press,-.55,.79,0,.32,1.3,1.3,iron);box(press,.55,.79,0,.32,1.3,1.3,iron);box(press,0,1.18,0,1.4,.18,1.47,iron);box(press,0,.69,.10,1.35,.11,1.23,mat(0x76806a));for(let i=0;i<3;i++) {let r=cyl(press,0,.94,-.4+i*.38,.12,.12,1.2,mat(0x313c34));r.rotation.z=Math.PI/2}let wheel=mesh(press,new T.TorusGeometry(.58,.075,9,24),iron,.91,.74,0);wheel.rotation.y=Math.PI/2;for(let i=0;i<6;i++){let a=i*Math.PI/3;beam(press,[.91,.74,0],[.91,.74+Math.cos(a)*.54,Math.sin(a)*.54],.034,iron)}desk(g,-2.9,1.3,1.2,1);paper(g,-2.9,.83,1.22,.35,.25);for(let j=0;j<5;j++)box(g,2.8,.05+j*.11,2.4,1.05,.11,.72,mat(0xb9ad86));shade(g,-.7,2.92,0);shade(g,1.7,2.95,-.9);
   [["notice","Original telegram / Job 413",-1.9,.9,-2.64],["negative","Film sleeve",-2.9,.9,1.22],["press","Letterpress",1.9,1.2,-.4],["officeExit","Print shop door",0,1.42,3.56]].forEach(a=>this.addHot("office",...a))
  }
- select(place){this.place=place;for(const [k,g] of Object.entries(this.groups))g.visible=k===(place==="diner"?"street":place);this.scene.fog.density=place==="street"||place==="diner"?.010:.003;this.hemi.intensity=place==="street"||place==="diner"?.80:1.05;this.fill.intensity=place==="street"||place==="diner"?.54:.35}
+ select(place){this.place=place;for(const [k,g] of Object.entries(this.groups))g.visible=k===(place==="diner"?"street":place);this.scene.fog.density=place==="street"||place==="diner"?.010:.003;this.hemi.intensity=place==="street"||place==="diner"?.86:1.05;this.fill.intensity=place==="street"||place==="diner"?.61:.35}
  setActors(state,cinematic=false){
   const ending=cinematic?state.ending:null;this.actors.thomas.visible=cinematic&&(!ending||ending==="silence");
   this.actors.eleanor.visible=(!state.clues.includes("call")||state.clues.includes("notice"))&&!ending;
   this.actors.arthur.visible=ending!=="together";this.actors.endThomas.visible=ending==="alone"||ending==="together";this.actors.endEleanor.visible=ending==="together";this.actors.endArthur.visible=ending==="together";this.actors.key.visible=state.clues.includes("call")&&!state.clues.includes("key")
  }
- render(t=0){for(const [i,s] of this.steams.entries()){s.position.y=1.345+Math.sin(t*.001+i)*.026;s.rotation.z=Math.sin(t*.0007+i)*.12}
+ render(t=0){for(const [i,s] of this.steams.entries()){s.position.y=1.25+Math.sin(t*.001+i)*.026;s.rotation.z=Math.sin(t*.0007+i)*.12}
   for(const [i,q] of Object.values(this.actors).entries())if(Number.isFinite(q.userData.turn)&&q.visible)q.rotation.y=q.userData.turn+.014*Math.sin(t*.0006+i*1.7);
   this.art.render(this.scene,this.camera)
  }
  introPose(progress){
   const t=progress<.19?0:Math.min(1,(progress-.19)/.81),e=t*t*(3-2*t);const aspect=this.camera.aspect;
   const scale=aspect<1?Math.min(1.70,1/aspect):1;
-  const start=V(-1.8+(-7.4+1.8)*scale,2.01,9.60*scale);const mid=V(-3.45,1.91,5.30);const end=V(-2.33,1.58,2.12);
-  this.camera.position.copy(new T.CatmullRomCurve3([start,mid,end]).getPoint(e));let target=V(-1.8,1.86,.53).lerp(V(.38,1.49,-1.36),e);this.camera.lookAt(target);
-  const initial=aspect<1?Math.min(74,49+25*(1-aspect)):Math.max(32,Math.min(53,2*Math.atan(Math.tan(36*Math.PI/180)/aspect)*180/Math.PI));this.camera.fov=initial+e*((aspect<1?70:57)-initial);this.camera.updateProjectionMatrix()
+  const start=V(-2.75+(-7.65+2.75)*scale,1.99,9.15*scale);const mid=V(-3.45,1.91,5.30);const end=V(-3.04,1.58,2.12);
+  this.camera.position.copy(new T.CatmullRomCurve3([start,mid,end]).getPoint(e));let target=V(-2.75,1.77,.44).lerp(V(.38,1.49,-1.36),e);this.camera.lookAt(target);
+  const initial=aspect<1?Math.min(74,49+25*(1-aspect)):Math.max(29,Math.min(48,2*Math.atan(Math.tan(30*Math.PI/180)/aspect)*180/Math.PI));this.camera.fov=initial+e*((aspect<1?70:57)-initial);this.camera.updateProjectionMatrix()
  }
  getHotspots(){return this.hotspots[this.place]||[]}
  project(h){const v=h.position.clone().project(this.camera);return{x:(v.x*.5+.5)*this.el.clientWidth,y:(-.5*v.y+.5)*this.el.clientHeight,visible:v.z>=-1&&v.z<=1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&h.position.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(V(0,0,0)))>0}}
 }
-export const SPAWNS={diner:{p:[-2.33,1.58,2.12],yaw:-.66},street:{p:[6.62,1.67,.42],yaw:Math.PI/2},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
+export const SPAWNS={diner:{p:[-3.04,1.58,2.12],yaw:-.74},street:{p:[6.62,1.67,.42],yaw:Math.PI/2},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
 export function spawnFor(place,from){if(place==="street"){if(from==="hotel")return{p:[-13.7,1.67,1.3],yaw:Math.PI};if(from==="office")return{p:[-22,1.67,1.3],yaw:Math.PI}}if(place==="hotel"&&from==="room")return{p:[2.6,1.65,-2.4],yaw:Math.PI};return SPAWNS[place]}
 export function allowed(place,x,z){
  if(place==="diner")return x>-5.55&&x<5.72&&z>-2.15&&z<2.63&&(z>1.29||x>4.92||x< -4.63)&&!(x< -4.20&&z>1.15&&Math.hypot(x+4.20,z-1.15)>1.42);
- if(place==="street")return x>-24&&x<16&&z>-.35&&z<12&&!(x>-6.08&&x<6.24&&z<3.10);
+ if(place==="street")return x>-24&&x<16&&z>-.35&&z<12&&!(x>-6.08&&x<6.24&&z<3.10)&&!(x>-10.3&&x< -7.55&&z<.15);
  if(place==="hotel")return x>-3.68&&x<3.68&&z>-3.1&&z<3.08&&!(x>-3.45&&x<1.40&&z>-2.4&&z< -1.2);
  if(place==="room")return x>-2.92&&x<2.92&&z>-2.92&&z<2.92&&!(x>-2.72&&x<-.65&&z>-1.95&&z<1.03)&&!(x>.55&&x<2.92&&z<-1.79)&&!(x>2.2&&z>-.1&&z<1.55);
  if(place==="office")return x>-3.4&&x<3.4&&z>-3.4&&z<3.4&&!(x>.88&&x<3.1&&z>-1.4&&z<.6)&&!(x<-1&&z<-2.25)&&!(x<-2.18&&z>.7&&z<1.9);
