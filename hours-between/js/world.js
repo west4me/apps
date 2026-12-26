@@ -95,12 +95,12 @@ export class World{
   lamp(g,-17.9,3.8);lamp(g,9.6,3.8);lamp(g,-6.8,4.15);
   // Corner diner, arranged from scratch with broad window panes and a curved counter.
   const d=group(g);
-  const facade=[[-6.43,3.8],[4.55,3.8]];
-  for(let i=1;i<=10;i++){let a=(Math.PI/2)*(1-i/10);facade.push([4.55+1.88*Math.cos(a),1.92+1.88*Math.sin(a)])}
-  facade.push([6.43,-4.25]);
-  const fp=[[-6.43,-4.25],...facade];
+  const facade=[[-6.43,-4.25],[-6.43,1.92]];
+  for(let i=1;i<=10;i++){let a=Math.PI-(Math.PI/2)*i/10;facade.push([-4.55+1.88*Math.cos(a),1.92+1.88*Math.sin(a)])}
+  facade.push([6.43,3.8],[6.43,-4.25]);
+  const fp=[...facade];
   footprint(d,fp,0,.22,mat(0xa7a180,"tile"));
-  box(d,0,1.92,-4.25,12.8,3.8,.18,mat(0xbcb287,"plain",.07));box(d,-6.43,1.93,-.25,.18,3.8,8.1,mat(0xa7a27b));
+  box(d,0,1.92,-4.25,12.8,3.8,.18,mat(0xbcb287,"plain",.07));
   footprint(d,fp,3.73,.34,mat(0x827b59,"plain",.12));
   footprint(d,fp,4.07,.55,mat(0x695a41));
   // Ribbons of curved green tile, clear panes and the rounded copper fascia.
@@ -115,26 +115,26 @@ export class World{
    panel(d,a,b,4.45,.085,.28,mat(0x65583f));
   }
   // Only structural mullions, keeping the large expanse of glass open.
-  for(const x of [-6.43,-4.45,-1.34,1.75,4.55])box(d,x,2.30,3.8,.065,2.83,.11,mat(0x75856a));
-  for(const k of [4,7,11]){const [x,z]=facade[k];box(d,x,2.30,z,.079,2.83,.079,mat(0x75856a))}
-  for(let z=-3.95;z<1.7;z+=2.65)box(d,6.43,2.3,z,.12,2.83,.065,mat(0x75856a));
-  label(d,"P H I L L I E S   ·   C O F F E E",-.8,4.19,3.92,10.3,.43,{bg:"#7b6844",fg:"#e4ce95",size:41});
-  label(d,"PHILLIES",6.55,4.16,-1.12,5.75,.40,{bg:"#796542",fg:"#e5ce9b",size:52,angle:Math.PI/2});
-  door(d,-5.45,3.91,.84,2.60,0,"OPEN");
+  for(const x of [-4.55,-1.34,1.75,4.45,6.43])box(d,x,2.30,3.8,.065,2.83,.11,mat(0x75856a));
+  for(const k of [1,4,8,11]){const [x,z]=facade[k];box(d,x,2.30,z,.079,2.83,.079,mat(0x75856a))}
+  for(let z=-3.95;z<1.7;z+=2.65){box(d,6.43,2.3,z,.12,2.83,.065,mat(0x75856a));box(d,-6.43,2.3,z,.12,2.83,.065,mat(0x75856a))}
+  label(d,"P H I L L I E S   ·   C O F F E E",1.0,4.19,3.92,10.3,.43,{bg:"#7b6844",fg:"#e4ce95",size:41});
+  label(d,"PHILLIES",-6.55,4.16,-1.12,5.75,.40,{bg:"#796542",fg:"#e5ce9b",size:52,angle:-Math.PI/2});
+  door(d,5.45,3.91,.84,2.60,0,"OPEN");
   // Warm continuous ceiling strips and interior wall surfaces.
   box(d,0,3.65,-.8,10.7,.065,.18,basic(0xffe5a1));box(d,0,3.65,2.15,10.2,.065,.14,basic(0xffe8a4));
   for(let x=-4;x<6;x+=3.3){const l=new T.PointLight(0xffe5b4,14,10,1.65);l.position.set(x,3.3,-.1);d.add(l)}
-  box(d,0,.62,-4.11,12.7,1.15,.1,mat(0x66735a));box(d,0,1.2,-4.04,12.7,.085,.13,mat(0xa8a17c));box(d,0,3.25,-4.10,12.7,.105,.085,mat(0xa59d76));box(d,-6.31,.67,-.25,.1,1.05,8.05,mat(0x697b60,"tile"));
+  box(d,0,.62,-4.11,12.7,1.15,.1,mat(0x66735a));box(d,0,1.2,-4.04,12.7,.085,.13,mat(0xa8a17c));box(d,0,3.25,-4.10,12.7,.105,.085,mat(0xa59d76));
   // Long wrap-around polished mahogany counter.
   rounded(d,.15,.19,-.25,9.85,2.58,.98,.77,mat(0x765338,"wood"));rounded(d,.15,1.17,-.25,10.2,2.76,.11,.83,mat(0xad8454,"wood",.04));rounded(d,.15,1.285,-.25,10.18,2.74,.035,.8,mat(0xb8915e,"wood",.04));
   for(let x=-4.1;x<4.7;x+=1.18)stool(d,x,1.9);
-  stool(d,5.55,-.15);stool(d,5.55,-1.3);
-  for(const x of [-2.94,-.75,1.50,3.40]){cup(d,x,1.32,.82);const steam=group(d,x,1.48,.82);for(let i=0;i<4;i++){let p=ell(steam,(rnd()-.5)*.03,i*.075,0,.028+i*.009,.055,.028+i*.009,basic(0xe7dfbe,.035));p.userData.i=i}this.steams.push(steam)}
-  paper(d,2.8,1.332,.69,.39,.23);paper(d,-2.5,1.332,.73,.24,.15);
+  stool(d,1.78,-1.92);stool(d,2.99,-1.92);stool(d,5.55,-.15);stool(d,5.55,-1.3);
+  cup(d,1.57,1.32,-1.19);cup(d,3.27,1.32,-1.19);for(const x of [-2.94,-.75]){cup(d,x,1.32,.82);const steam=group(d,x,1.48,.82);for(let i=0;i<4;i++){let p=ell(steam,(rnd()-.5)*.03,i*.075,0,.028+i*.009,.055,.028+i*.009,basic(0xe7dfbe,.035));p.userData.i=i}this.steams.push(steam)}
+  paper(d,2.8,1.332,-1.19,.39,.23);paper(d,-2.5,1.332,.73,.24,.15);
   for(let i of [-3.9,.5,4.1]){const s=group(d,i,1.32,-.13);cyl(s,0,.074,0,.051,.064,.146,mat(0xc9c2a3));cyl(s,0,.155,0,.055,.055,.023,mat(0x9ba698));box(s,.16,.06,0,.15,.12,.10,mat(0xa49b7d));box(s,.16,.14,0,.11,.058,.06,mat(0xcfccac))}
   const till=group(d,4.8,1.32,-.15);box(till,0,.09,0,.38,.18,.31,mat(0x35483c));box(till,0,.24,-.04,.37,.18,.19,mat(0x778069));for(let y=0;y<3;y++)for(let x=0;x<6;x++)cyl(till,-.125+x*.05,.198,.11-y*.04,.015,.015,.02,mat(0xc6b690),10);
   box(d,0,1.51,-4.0,11.9,.08,.19,mat(0x8d8968));
-  const key=group(d,1.64,1.34,.86);cyl(key,0,0,0,.055,.055,.016,mat(0xb7a069));box(key,.09,0,0,.15,.017,.027,mat(0xc7a96d));box(key,.155,0,.024,.035,.018,.06,mat(0xc7a96d));this.actors.key=key;
+  const key=group(d,1.64,1.34,-1.14);cyl(key,0,0,0,.055,.055,.016,mat(0xb7a069));box(key,.09,0,0,.15,.017,.027,mat(0xc7a96d));box(key,.155,0,.024,.035,.018,.06,mat(0xc7a96d));this.actors.key=key;
   // Service area and coffee urns.
   box(d,0,.92,-3.3,11.4,.96,.91,mat(0x53614e));box(d,0,1.43,-3.3,11.6,.11,1,mat(0x9a9c7e));
   for(const x of [-3.2,-2.2]){cyl(d,x,1.70,-3.35,.23,.225,.52,mat(0x859087));cyl(d,x,1.98,-3.35,.25,.25,.055,mat(0x909a8b));cyl(d,x,2.04,-3.35,.055,.055,.08,mat(0x3d463b));beam(d,[x,1.55,-3.12],[x,1.55,-2.93],.037,mat(0x7a8171))}
@@ -143,14 +143,14 @@ export class World{
   label(d,"COFFEE     PIE     SANDWICHES\n5¢          10¢          15¢",.2,2.74,-4.13,4.8,.85,{bg:"#b4aa7d",fg:"#514936",size:30,border:true});
   clock(d,4.65,2.82,-4.13);
   this.actors.thomas=human(d,-2.93,1.91,{coat:0x263f47,hair:0x39352c,hat:true,turn:.05});
-  this.actors.eleanor=human(d,1.78,1.91,{coat:0xa63d34,hair:0x96552c,skin:0xd0a17c,hat:false,woman:true,turn:.15});
-  this.actors.arthur=human(d,2.99,1.91,{coat:0x3a4340,skin:0xbd9874,turn:-.12});
-  this.actors.frank=human(d,-.05,-2.31,{coat:0xded3aa,skin:0xbc9570,hair:0x5b4b3c,hat:false,standing:true,apron:true,turn:Math.PI});
+  this.actors.eleanor=human(d,1.78,-1.92,{coat:0xa63d34,hair:0x96552c,skin:0xd0a17c,hat:false,woman:true,turn:Math.PI+.15});
+  this.actors.arthur=human(d,2.99,-1.92,{coat:0x3a4340,skin:0xbd9874,turn:Math.PI-.32});
+  this.actors.frank=human(d,-.25,-2.23,{coat:0xded3aa,skin:0xbc9570,hair:0x5b4b3c,hat:false,standing:true,apron:true,turn:Math.PI});
   // Broad light from the diner on the sidewalk; subtle transparent amber geometry.
-  const spill=new T.Mesh(new T.PlaneGeometry(12.4,4.1),basic(0xc6b072,.11));spill.rotation.x=-Math.PI/2;spill.position.set(.1,.11,5.65);g.add(spill);
+  const lightCanvas=document.createElement("canvas");lightCanvas.width=256;lightCanvas.height=128;const lc=lightCanvas.getContext("2d"),gradient=lc.createRadialGradient(128,12,6,128,12,150);gradient.addColorStop(0,"rgba(236,208,134,.29)");gradient.addColorStop(.48,"rgba(208,179,110,.13)");gradient.addColorStop(1,"rgba(190,159,93,0)");lc.fillStyle=gradient;lc.fillRect(0,0,256,128);const lt=new T.CanvasTexture(lightCanvas);lt.colorSpace=T.SRGBColorSpace;const spill=new T.Mesh(new T.PlaneGeometry(15,7),new T.MeshBasicMaterial({map:lt,transparent:true,depthWrite:false}));spill.rotation.x=-Math.PI/2;spill.position.set(.25,.116,7.1);g.add(spill);
   // Hotspots use world coordinates and labels; no invisible walls are tied to narrative.
-  [["letter","Letter in your pocket",-2.5,1.36,.72],["coffee","Your coffee",-2.94,1.42,.82],["frank","Frank, the night attendant",-.05,1.68,-2.31],["eleanor","Woman in red",1.78,1.65,1.91],["arthur","Man with the newspaper",2.99,1.65,1.91],["phone","Ringing telephone",4.65,1.66,-3.28],["key","Brass key",1.64,1.40,.86],["dinerExit","Diner door",-5.45,1.4,3.79],["finish","Consider the notice",-2.4,1.42,.85]].forEach(a=>this.addHot("diner",...a));
-  [["dinerDoor","Phillies diner",-5.45,1.5,3.95],["hotelDoor","The Marlowe Hotel",-13.7,1.5,-.72],["officeDoor","Hale Printing",-22,1.5,-.82],["streetlamp","Streetlamp",-17.9,2,3.8]].forEach(a=>this.addHot("street",...a));
+  [["letter","Letter in your pocket",-2.5,1.36,.72],["coffee","Your coffee",-2.94,1.42,.82],["frank","Frank, the night attendant",-.25,1.68,-2.23],["eleanor","Woman in red",1.78,1.65,-1.92],["arthur","Man with the newspaper",2.99,1.65,-1.92],["phone","Ringing telephone",4.65,1.66,-3.28],["key","Brass key",1.64,1.40,-1.14],["dinerExit","Diner door",5.45,1.4,3.79],["finish","Consider the notice",-2.4,1.42,.85]].forEach(a=>this.addHot("diner",...a));
+  [["dinerDoor","Phillies diner",5.45,1.5,3.95],["hotelDoor","The Marlowe Hotel",-13.7,1.5,-.72],["officeDoor","Hale Printing",-22,1.5,-.82],["streetlamp","Streetlamp",-17.9,2,3.8]].forEach(a=>this.addHot("street",...a));
  }
  buildHotel(){
   const g=this.groups.hotel=group(this.scene);baseInterior(g,8,7,{wall:0x95835e,floor:0x67533d});const rug=box(g,0,.012,0,3,.025,4.8,mat(0x665044));box(g,0,.025,0,2.8,.01,4.6,mat(0x7c6750));
@@ -172,14 +172,14 @@ export class World{
  select(place){this.place=place;for(const [k,g] of Object.entries(this.groups))g.visible=k===(place==="diner"?"street":place);this.scene.fog.density=place==="street"||place==="diner"?.014:.003}
  setActors(state,cinematic=false){this.actors.thomas.visible=cinematic;this.actors.eleanor.visible=!state.clues.includes("call")||state.clues.includes("notice");this.actors.key.visible=state.clues.includes("call")&&!state.clues.includes("key")}
  render(t=0){for(const [i,s] of this.steams.entries()){s.position.y=1.47+Math.sin(t*.001+i)*.035;s.rotation.z=Math.sin(t*.0007+i)*.12}this.renderer.render(this.scene,this.camera)}
- introPose(progress){const t=progress<.19?0:Math.min(1,(progress-.19)/.81);const e=t*t*(3-2*t);const start=V(10.3,3.0,14.7);const mid=V(4.1,2.3,8.3);const end=V(-2.93,1.60,2.45);this.camera.position.copy(start).lerp(mid,Math.min(1,e*1.65));if(e>.54)this.camera.position.copy(mid).lerp(end,(e-.54)/.46);let target=V(-.2,2.10,.25).lerp(V(-1.15,1.49,-1.65),e);this.camera.lookAt(target);this.camera.fov=54+e*7;this.camera.updateProjectionMatrix()}
+ introPose(progress){const t=progress<.19?0:Math.min(1,(progress-.19)/.81);const e=t*t*(3-2*t);const start=V(-9.6,2.65,12.9);const mid=V(-3.9,2.25,7.0);const end=V(-2.93,1.60,2.45);this.camera.position.copy(start).lerp(mid,Math.min(1,e*1.65));if(e>.54)this.camera.position.copy(mid).lerp(end,(e-.54)/.46);let target=V(-1.9,2.10,.20).lerp(V(-1.15,1.49,-1.65),e);this.camera.lookAt(target);this.camera.fov=50+e*11;this.camera.updateProjectionMatrix()}
  getHotspots(){return this.hotspots[this.place]||[]}
  project(h){const v=h.position.clone().project(this.camera);return{x:(v.x*.5+.5)*this.el.clientWidth,y:(-.5*v.y+.5)*this.el.clientHeight,visible:v.z>=-1&&v.z<=1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&h.position.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(V(0,0,0)))>0}}
 }
-export const SPAWNS={diner:{p:[-2.93,1.6,2.45],yaw:-.42},street:{p:[-5.4,1.67,5.8],yaw:Math.PI/2},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
+export const SPAWNS={diner:{p:[-2.93,1.6,2.45],yaw:-.42},street:{p:[5.4,1.67,5.8],yaw:Math.PI/2},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
 export function spawnFor(place,from){if(place==="street"){if(from==="hotel")return{p:[-13.7,1.67,1.3],yaw:Math.PI};if(from==="office")return{p:[-22,1.67,1.3],yaw:Math.PI}}if(place==="hotel"&&from==="room")return{p:[2.6,1.65,-2.4],yaw:Math.PI};return SPAWNS[place]}
 export function allowed(place,x,z){
- if(place==="diner")return x>-5.85&&x<5.9&&z>1.40&&z<3.45&&!(x>4.55&&z>1.92&&Math.hypot(x-4.55,z-1.92)>1.63);
+ if(place==="diner")return x>-5.85&&x<5.9&&z>1.40&&z<3.45&&!(x< -4.55&&z>1.92&&Math.hypot(x+4.55,z-1.92)>1.63);
  if(place==="street")return x>-24&&x<16&&z>-.35&&z<12&&!(x>-6.65&&x<6.65&&z<4.14);
  if(place==="hotel")return x>-3.68&&x<3.68&&z>-3.1&&z<3.08&&!(x>-3.45&&x<1.40&&z>-2.4&&z< -1.2);
  if(place==="room")return x>-2.92&&x<2.92&&z>-2.92&&z<2.92&&!(x>-2.72&&x<-.65&&z>-1.95&&z<1.03)&&!(x>.55&&x<2.92&&z<-1.79)&&!(x>2.2&&z>-.1&&z<1.55);
