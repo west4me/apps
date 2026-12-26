@@ -1,4 +1,4 @@
-import {World,spawnFor,allowed} from "./world.js?v=2";
+import {World,spawnFor,allowed} from "./world.js?v=3";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
@@ -8,6 +8,7 @@ let world;
 try{world=new World($("viewport"))}catch(error){console.error("3D renderer unavailable; using accessible story mode",error);$("viewport").replaceChildren();$("viewport").classList.add("fallback");}
 const audio=new Atmosphere();
 let state=newGame(),phase="intro",modal=null,dialogue=null,yaw=0,pitch=0,keys=new Set(),last=performance.now(),introStart=last,stepAt=0,toastTimer,lookOpen=false,transitioning=false,closest=null,drag=null,ended=false;
+let renderAt=0;
 let stored=null;try{stored=loadGame(localStorage.getItem(STORAGE))}catch{}
 const fallbackHotspots={
  diner:[["letter","Letter in your pocket"],["coffee","Your coffee"],["frank","Frank"],["eleanor","Woman in red"],["arthur","Man with the newspaper"],["phone","Ringing telephone"],["key","Brass key"],["dinerExit","Diner door"],["finish","Consider the notice"]],
@@ -105,14 +106,14 @@ function target(){
 }
 function animate(now){
  const dt=Math.min(.06,(now-last)/1000);last=now;
- if(phase==="intro"){
+ if(phase==="preview"){if(world)world.introPose(0)}else if(phase==="intro"){
    const progress=(now-introStart)/10500;if(world)world.introPose(Math.min(1,progress));
    if(progress>.90&&world)world.actors.thomas.visible=false;
    if(progress>=1||reduceMotion)finishIntro();
  }else if(phase==="ending"){
    let p=reduceMotion?1:Math.min(1,(now-introStart)/6500);if(world)world.introPose(1-p);if(p>.75)show("ending");
  }else if(phase==="play"){move(dt);target();if(ringing(state))audio.ring()}
- if(world)world.render(now);requestAnimationFrame(animate)
+ if(world&&now-renderAt>(modal||dialogue?120:32)){world.render(now);renderAt=now}requestAnimationFrame(animate)
 }
-if(stored){phase="resume";if(world){world.introPose(0);world.setActors(stored,true)}appMenu("resume")}else if(world){world.introPose(0);world.setActors(state,true)}else finishIntro();
+if(new URLSearchParams(location.search).has("preview")&&world){phase="preview";show("intro",false);world.introPose(0);world.setActors(newGame(),true)}else if(stored){phase="resume";if(world){world.introPose(0);world.setActors(stored,true)}appMenu("resume")}else if(world){world.introPose(0);world.setActors(state,true)}else finishIntro();
 requestAnimationFrame(animate);
