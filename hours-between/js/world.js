@@ -1,6 +1,6 @@
 import * as T from "../../timewalk/three.module.min.js";
 import {human} from "./figures.js?v=5";
-import {ArtPass} from "./art-pass.js?v=5";
+import {ArtPass} from "./art-pass.js?v=6";
 import {PaintedActors} from "./painted-actors.js?v=2";
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const palette={night:0x142427,wall:0xc4bb8f,cream:0xe5d6a0,green:0x36524b,dark:0x263b39,red:0x923e37,wood:0x75513b,brass:0xb6a06b};
@@ -189,7 +189,7 @@ function urn(g,x,y,z){
 }
 function modelWindow(g,x,y,z,w,h,lit=false){box(g,x,y,z,w+.13,h+.12,.10,mat(0x514f43));box(g,x,y,z+.064,w,h,.045,lit?basic(0x797d65):mat(0x20382f,"plain",.04));box(g,x,y,z+.096,.035,h,.04,mat(0x5e6556));box(g,x,y+.08,z+.096,w,.036,.04,mat(0x5e6556));box(g,x,y-h/2-.06,z+.07,w+.25,.085,.20,mat(0x625c4b))}
 function building(g,x,z,w,h,d,clr,sign){box(g,x,h/2,z,w,h,d,mat(clr,"brick"));for(let y=3.6;y<h-.45;y+=2.1){for(let col=-w/2+.85;col<w/2-.3;col+=1.7)modelWindow(g,x+col,y,z+d/2,.86,1.25,rnd()<.055)}box(g,x,2.57,z+d/2+.03,w,.2,.19,mat(0x4d4b3d));box(g,x,h-.1,z,w+.23,.17,d+.25,mat(0x3c463e));for(let i=0;i<Math.floor(w/2);i++){let dx=x-w/2+1+2*i;box(g,dx,1.27,z+d/2+.061,1.55,2.08,.11,mat(0x15292b));box(g,dx,1.27,z+d/2+.132,.045,2.08,.075,mat(0x3c463d));box(g,dx,1.82,z+d/2+.132,1.55,.045,.075,mat(0x3c463d))}if(sign)label(g,sign,x,2.71,z+d/2+.15,w-.4,.48,{bg:"#27352e",fg:"#c4b282",size:56,border:true})}
-function lamp(g,x,z){cyl(g,x,1.65,z,.035,.053,3.3,mat(0x303d38));box(g,x,3.36,z,.27,.15,.28,mat(0x3c473d));cyl(g,x,3.24,z,.15,.13,.22,basic(0xd8c68a));cyl(g,x,3.42,z,.08,.19,.14,mat(0x3f463c));let l=new T.PointLight(0xffda8c,8,7,1.6);l.position.set(x,3.1,z);g.add(l)}
+function lamp(g,x,z,emit=true){cyl(g,x,1.65,z,.035,.053,3.3,mat(0x303d38));box(g,x,3.36,z,.27,.15,.28,mat(0x3c473d));cyl(g,x,3.24,z,.15,.13,.22,basic(0xd8c68a));cyl(g,x,3.42,z,.08,.19,.14,mat(0x3f463c));if(emit){let l=new T.PointLight(0xffda8c,8,7,1.6);l.position.set(x,3.1,z);g.add(l)}}
 function pavement(g){
  box(g,0,-.115,5,80,.20,60,mat(0x343e37,"plain",.018));
  box(g,-1,.01,-1,45,.19,11,mat(0x656a55,"plain",.015));
@@ -244,7 +244,7 @@ function fabricCurtain(g,x,y,z,w,h,color){
 }
 function bedLinen(g,x,y,z,w,d){
  const cloth=mat(0x65705a,"plain"),geo=new T.PlaneGeometry(w+.19,d,32,32),a=geo.attributes.position;
- for(let i=0;i<a.count;i++){let u=a.getX(i)/(w+.19),v=a.getY(i)/d;let drape=Math.max(0,(Math.abs(u)-.43)/.07);a.setZ(i,.032*Math.sin(v*15+u*5)+.012*Math.sin(u*42)-.19*drape); }
+ for(let i=0;i<a.count;i++){let u=a.getX(i)/(w+.19),v=a.getY(i)/d;let drape=Math.max(0,(Math.abs(a.getX(i))-w/2-.012)/.083);a.setZ(i,.012*Math.sin(v*15+u*5)+.007*Math.sin(u*42)-.17*drape); }
  geo.rotateX(-Math.PI/2);geo.computeVertexNormals();cloth.side=T.DoubleSide;mesh(g,geo,cloth,x,y,z)
 }
 // Batch static geometry by material to keep draw calls low even on mobile GPUs.
@@ -297,7 +297,27 @@ export class World{
   building(g,11,-4.8,8.8,10.6,6,0x3b4c48);
   building(g,19,-5.4,6,12,7,0x394345);
   building(g,0,-5.9,13.0,11.5,4.5,0x55483e);
-  for(let x=-24;x<32;x+=8)building(g,x,28,7.8,9+rnd()*5,6,0x253b43);
+  // Continue the actual street past the interactive block. All distant
+  // frontages face the street; no blank back wall or empty horizon.
+  for(let x=-43;x<=35;x+=7.8){
+   const across=group(g,x,0,17.8);across.rotation.y=Math.PI;
+   const height=8.1+rnd()*3.8,colors=[0x3a4d44,0x493e38,0x3b473d,0x495149];
+   building(across,0,0,7.66,height,6.2,colors[Math.abs(Math.round(x))%colors.length]);
+   // Muted store window framing gives the block a convincing street-side facade.
+   for(let j=-1;j<=1;j++){const bx=j*2.15;box(across,bx,.53,3.21,1.82,.60,.06,mat(0x344638,"greenpaint",.038));box(across,bx,2.30,3.24,1.84,.12,.12,mat(0x52604b,"wood",.025))}
+  }
+  for(let x=-39;x<-25;x+=6.7)building(g,x,-3.9,6.55,8.8+rnd()*3,6.1,0x5f4836);
+  for(let z of [5.9,13.1,20.3]){
+   const block=group(g,-36.9,0,z);block.rotation.y=Math.PI/2;building(block,0,0,7.06,9.0+rnd()*3,6.0,0x415047);
+  }
+  box(g,-42.4,5.7,10,4.4,11.4,22,mat(0x283e3b,"brick",.035));
+  // Opposite sidewalk and distant lamp pools; no modern cars or billboards.
+  box(g,-1,.008,15.15,84,.184,3.42,mat(0x566050,"plain",.023));
+  box(g,-1,.045,13.45,84,.13,.22,mat(0x78806a,"plain",.025));
+  for(const xx of [-29, -9, 10, 28])lamp(g,xx,13.68,false);
+  lamp(g,-30.5,4.0);
+  // Slight warm reflected illumination against the frontages, never neon.
+  const roadBounce=new T.SpotLight(0xa9b297,11,24,.75,.9,1.55);roadBounce.position.set(-2.1,4.4,7.6);roadBounce.target.position.set(-12,1.6,14.6);g.add(roadBounce,roadBounce.target);
   door(g,-13.7,-.79,1.3,2.35,0,"MARLOWE");door(g,-22,-.89,1.15,2.25,0,"HALE");
   lamp(g,-17.9,3.8);lamp(g,11.5,3.8);
   // The narrow corner is curved, with uninterrupted expanses of glazing.
@@ -431,7 +451,7 @@ export class World{
   [["dinerDoor","Phillies diner",6.16,1.40,.18],["hotelDoor","The Marlowe Hotel",-13.7,1.5,-.72],["officeDoor","Hale Printing",-22,1.5,-.82],["streetlamp","Streetlamp",-17.9,2,3.8]].forEach(a=>this.addHot("street",...a));
  }
  buildHotel(){
-  const g=this.groups.hotel=group(this.scene);baseInterior(g,8,7,{wall:0x95835e,floor:0x67533d});const rug=box(g,0,.012,0,3,.025,4.8,mat(0x665044));box(g,0,.025,0,2.8,.01,4.6,mat(0x7c6750));panelling(g,8,7);wovenRug(g,0,0,3,4.8);
+  const g=this.groups.hotel=group(this.scene);baseInterior(g,8,7,{wall:0x95835e,floor:0x67533d});panelling(g,8,7);wovenRug(g,0,0,3,4.8,"#765b46");
   box(g,-1, .59,-1.8,4.5,1.18,.9,mat(0x644630,"wood"));box(g,-1,1.21,-1.8,4.62,.10,1.03,mat(0x9a7652,"wood"));lampDesk(g,-2.2,1.28,-1.8);paper(g,-.5,1.278,-1.64,.42,.28,.12,"register");telephone(g,-2.9,1.28,-1.8);this.actors.clerk=human(g,-1.1,-2.76,{coat:0x4e5144,skin:0xbc9a74,identity:"clerk",standing:true,hat:false,turn:Math.PI});label(g,"THE MARLOWE",-.9,2.4,-3.4,3.3,.42,{bg:"#63543a",fg:"#dfce9a",border:true});clock(g,1.6,2.35,-3.39);door(g,2.7,-3.38,1.02,2.36,0,"12");door(g,0,3.38,1.15,2.4,Math.PI,"STREET");
   // Hotel desk in dark stained timber, brass edges and room-key pigeonholes.
   for(let xx=-3.1;xx<1.1;xx+=.79){box(g,xx,.59,-1.33,.69,.79,.035,mat(0x916846,"wood",.035));box(g,xx,.965,-1.30,.72,.035,.06,mat(0xba9360,"wood"));box(g,xx,.22,-1.31,.72,.035,.06,mat(0x48392e,"wood"))}
@@ -447,7 +467,7 @@ export class World{
   box(g,-.74,1.37,-3.012,.54,.19,.015,basic(0xc2b482));box(g,-.74,1.48,-3.001,.54,.025,.015,basic(0x57745d));fabricCurtain(g,-1.86,1.78,-2.99,.60,1.85,0x81715a);fabricCurtain(g,-.14,1.78,-2.99,.59,1.85,0x81715a);beam(g,[-2.24,2.75,-2.96],[.24,2.75,-2.96],.026,mat(0x8d7750,"metal"));desk(g,1.73,-2.55,2.2,1);lampDesk(g,2.40,.82,-2.7);const chair=group(g,2.13,0,-2.05);
   rounded(chair,0,.40,0,.40,.42,.065,.055,mat(0x715238,"wood"));for(const a of [-1,1])for(const b of [-1,1])box(chair,a*.17,.20,b*.15,.038,.40,.038,mat(0x553f2b,"wood"));
   for(const a of [-1,1])box(chair,a*.17,.73,.17,.044,.62,.051,mat(0x624b33,"wood"));box(chair,0,.96,.17,.37,.115,.045,mat(0x806041,"wood"));
-  paper(g,1.4,.828,-2.38,.36,.26,.12,"receipt");dockPhoto(g,1.87,.829,-2.37,.27,.21,-.18);box(g,-1.67,.33,-.45,1.75,.40,2.75,mat(0x604e36,"wood"));box(g,-1.67,.61,-.45,1.75,.18,2.72,mat(0xcbc2a0));box(g,-1.67,.70,.10,1.73,.12,1.75,mat(0x65745e));bedLinen(g,-1.67,.768,.10,1.73,1.75);box(g,-1.67,.89,-1.90,1.90,.90,.18,mat(0x655139,"wood"));const pillowGroup=group(g,-1.67,.755,-1.51);
+  paper(g,1.4,.828,-2.38,.36,.26,.12,"receipt");dockPhoto(g,1.87,.829,-2.37,.27,.21,-.18);box(g,-1.67,.33,-.45,1.75,.40,2.75,mat(0x604e36,"wood"));box(g,-1.67,.61,-.45,1.75,.18,2.72,mat(0xcbc2a0));box(g,-1.67,.70,.10,1.73,.12,1.75,mat(0x65745e));bedLinen(g,-1.67,.802,.10,1.73,1.75);box(g,-1.67,.89,-1.90,1.90,.90,.18,mat(0x655139,"wood"));const pillowGroup=group(g,-1.67,.755,-1.51);
   const pg=new T.SphereGeometry(1,28,18),pp=pg.getAttribute("position");
   for(let i=0;i<pp.count;i++){let x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i);pp.setXYZ(i,Math.sign(x)*Math.pow(Math.abs(x),.62)*.71,y*.116,Math.sign(z)*Math.pow(Math.abs(z),.69)*.35)}
   pg.computeVertexNormals();mesh(pillowGroup,pg,mat(0xd7ceb2,"plain"),0,.034,0);
@@ -496,7 +516,7 @@ export class World{
  getHotspots(){return this.hotspots[this.place]||[]}
  project(h){const v=h.position.clone().project(this.camera);return{x:(v.x*.5+.5)*this.el.clientWidth,y:(-.5*v.y+.5)*this.el.clientHeight,visible:v.z>=-1&&v.z<=1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05&&h.position.clone().sub(this.camera.position).dot(this.camera.getWorldDirection(V(0,0,0)))>0}}
 }
-export const SPAWNS={diner:{p:[-3.04,1.58,2.12],yaw:-.74},street:{p:[6.82,1.67,3.65],yaw:1.83},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
+export const SPAWNS={diner:{p:[-3.04,1.58,2.12],yaw:-.74},street:{p:[6.82,1.67,3.75],yaw:1.67},hotel:{p:[0,1.65,2.4],yaw:0},room:{p:[0,1.65,2.4],yaw:0},office:{p:[0,1.65,2.65],yaw:0}};
 export function spawnFor(place,from){if(place==="street"){if(from==="hotel")return{p:[-13.7,1.67,1.3],yaw:Math.PI};if(from==="office")return{p:[-22,1.67,1.3],yaw:Math.PI}}if(place==="hotel"&&from==="room")return{p:[2.6,1.65,-2.4],yaw:Math.PI};return SPAWNS[place]}
 export function allowed(place,x,z){
  if(place==="diner")return x>-5.55&&x<5.72&&z>-2.15&&z<2.63&&(z>1.29||x>4.92||x< -4.63)&&!(x< -4.20&&z>1.15&&Math.hypot(x+4.20,z-1.15)>1.42);

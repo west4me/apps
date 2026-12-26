@@ -1,4 +1,4 @@
-import {World,spawnFor,allowed} from "./world.js?v=11";
+import {World,spawnFor,allowed} from "./world.js?v=12";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;

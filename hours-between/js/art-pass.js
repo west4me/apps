@@ -10,7 +10,7 @@ export class ArtPass{
   this.target.texture.colorSpace=T.LinearSRGBColorSpace;
   this.target.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType);
   this.target.depthTexture.minFilter=T.NearestFilter;this.target.depthTexture.magFilter=T.NearestFilter;
-  this.target.samples=type===T.HalfFloatType?2:0;
+  this.target.samples=type===T.HalfFloatType&&renderer.capabilities.maxSamples>=2&&!matchMedia("(pointer: coarse)").matches?2:0;
   this.uniforms={sceneColor:{value:this.target.texture},sceneDepth:{value:this.target.depthTexture},resolution:{value:new T.Vector2(1,1)},strength:{value:1},hdr:{value:type===T.HalfFloatType?1:0},nearPlane:{value:.05},farPlane:{value:100}};
   this.material=new T.ShaderMaterial({uniforms:this.uniforms,depthWrite:false,depthTest:false,toneMapped:true,vertexShader:`
    varying vec2 uvScreen;
