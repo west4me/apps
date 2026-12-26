@@ -1,6 +1,6 @@
 import * as T from "../../timewalk/three.module.min.js";
 import {human} from "./figures.js?v=3";
-import {ArtPass} from "./art-pass.js?v=3";
+import {ArtPass} from "./art-pass.js?v=4";
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const palette={night:0x142427,wall:0xc4bb8f,cream:0xe5d6a0,green:0x36524b,dark:0x263b39,red:0x923e37,wood:0x75513b,brass:0xb6a06b};
 let seed=842;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
@@ -101,6 +101,37 @@ function baseInterior(g,w,d,{wall=0x9c9271,floor=0x594839}={}){box(g,0,-.09,0,w,
 function shade(g,x,y,z){cyl(g,x,y-.15,z,.10,.23,.23,mat(0x9b8b55,"plain",.12));cyl(g,x,y-.28,z,.185,.185,.018,basic(0xf1d991));let light=new T.PointLight(0xffd28a,9,5,1.5);light.position.set(x,y-.35,z);g.add(light)}
 function desk(g,x,z,w=1.7,d=.65){const q=group(g,x,0,z);box(q,0,.75,0,w,.12,d,mat(0x72513a,"wood"));for(const a of [-1,1])for(const b of [-1,1])box(q,a*(w/2-.11),.36,b*(d/2-.10),.1,.72,.1,mat(0x574230,"wood"));box(q,0,.59,0,w*.6,.17,d*.95,mat(0x694a34,"wood"));return q}
 function lampDesk(g,x,y,z){cyl(g,x,y+.03,z,.105,.12,.06,mat(0x958653));cyl(g,x,y+.22,z,.025,.025,.35,mat(0xb7a16b));cyl(g,x,y+.38,z,.09,.19,.18,mat(0x47634f));let l=new T.PointLight(0xffd8a0,2.2,3,1.5);l.position.set(x,y+.30,z);g.add(l)}
+// Interior detailing remains against existing surfaces, preserving the navigation mesh.
+function panelling(g,w,d,paletteColor=0x574938){
+ const trim=mat(paletteColor,"wood"),inset=mat(0x6b5942,"wood"),light=mat(0x8d7654,"wood");
+ for(const side of [-1,1]){
+  box(g,side*(w/2-.11),.93,0,.095,.08,d-.2,trim);
+  box(g,0,.93,side*(d/2-.11),w-.22,.08,.095,trim);
+  box(g,side*(w/2-.10),.50,0,.055,.73,d-.2,inset);
+  box(g,0,.50,side*(d/2-.10),w-.2,.73,.055,inset);
+  for(let z=-d/2+.42;z<d/2-.25;z+=.72)box(g,side*(w/2-.15),.52,z,.038,.72,.036,trim);
+  for(let x=-w/2+.42;x<w/2-.25;x+=.72)box(g,x,.52,side*(d/2-.15),.036,.72,.038,trim);
+  box(g,side*(w/2-.17),.973,0,.035,.025,d-.2,light);
+  box(g,0,.973,side*(d/2-.17),w-.2,.025,.035,light);
+ }
+}
+function wovenRug(g,x,z,w,d,base="#55453c"){
+ const c=document.createElement("canvas");c.width=384;c.height=512;let k=c.getContext("2d");k.fillStyle=base;k.fillRect(0,0,384,512);
+ for(let i=0;i<9;i++){k.strokeStyle=i%3===0?"#a58d63":i%3===1?"#433c31":"#78694f";k.lineWidth=3;k.strokeRect(9+i*3,9+i*3,366-i*6,494-i*6)}
+ k.strokeStyle="#b29b6f88";k.lineWidth=1.7;for(let yy=63;yy<489;yy+=38)for(let xx=56;xx<345;xx+=34){k.beginPath();k.moveTo(xx,yy-10);k.lineTo(xx+9,yy);k.lineTo(xx,yy+10);k.lineTo(xx-9,yy);k.closePath();k.stroke();k.fillStyle="#8c785355";k.fill()}
+ for(let i=0;i<4400;i++){k.fillStyle=rnd()>.5?"#c5b08a16":"#251f1b22";k.fillRect(rnd()*384,rnd()*512,1+rnd()*2,1)}
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let o=mesh(g,new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:tex,roughness:1}),x,.037,z);o.rotation.x=-Math.PI/2
+}
+function fabricCurtain(g,x,y,z,w,h,color){
+ const cloth=mat(color,"plain"),geo=new T.PlaneGeometry(w,h,24,28),a=geo.attributes.position;
+ for(let i=0;i<a.count;i++){let u=a.getX(i)/w+.5,v=a.getY(i)/h+.5;a.setZ(i,.038*Math.cos(u*Math.PI*12)*(1+.25*(1-v)));a.setX(i,a.getX(i)*(1+.15*(1-v)));}
+ geo.computeVertexNormals();cloth.side=T.DoubleSide;mesh(g,geo,cloth,x,y,z)
+}
+function bedLinen(g,x,y,z,w,d){
+ const cloth=mat(0x65705a,"plain"),geo=new T.PlaneGeometry(w+.19,d,32,32),a=geo.attributes.position;
+ for(let i=0;i<a.count;i++){let u=a.getX(i)/(w+.19),v=a.getY(i)/d;let drape=Math.max(0,(Math.abs(u)-.43)/.07);a.setZ(i,.032*Math.sin(v*15+u*5)+.012*Math.sin(u*42)-.19*drape); }
+ geo.rotateX(-Math.PI/2);geo.computeVertexNormals();cloth.side=T.DoubleSide;mesh(g,geo,cloth,x,y,z)
+}
 // Batch static geometry by material to keep draw calls low even on mobile GPUs.
 function batchStatic(root,dynamic){
  root.updateMatrixWorld(true);const batches=new Map();const rootInverse=root.matrixWorld.clone().invert();
@@ -260,20 +291,28 @@ export class World{
   [["dinerDoor","Phillies diner",6.16,1.40,.18],["hotelDoor","The Marlowe Hotel",-13.7,1.5,-.72],["officeDoor","Hale Printing",-22,1.5,-.82],["streetlamp","Streetlamp",-17.9,2,3.8]].forEach(a=>this.addHot("street",...a));
  }
  buildHotel(){
-  const g=this.groups.hotel=group(this.scene);baseInterior(g,8,7,{wall:0x95835e,floor:0x67533d});const rug=box(g,0,.012,0,3,.025,4.8,mat(0x665044));box(g,0,.025,0,2.8,.01,4.6,mat(0x7c6750));
+  const g=this.groups.hotel=group(this.scene);baseInterior(g,8,7,{wall:0x95835e,floor:0x67533d});const rug=box(g,0,.012,0,3,.025,4.8,mat(0x665044));box(g,0,.025,0,2.8,.01,4.6,mat(0x7c6750));panelling(g,8,7);wovenRug(g,0,0,3,4.8);
   box(g,-1, .59,-1.8,4.5,1.18,.9,mat(0x644630,"wood"));box(g,-1,1.21,-1.8,4.62,.10,1.03,mat(0x9a7652,"wood"));lampDesk(g,-2.2,1.28,-1.8);paper(g,-.5,1.278,-1.64,.42,.28);telephone(g,-2.9,1.28,-1.8);human(g,-1.1,-2.76,{coat:0x4e5144,skin:0xbc9a74,standing:true,hat:false,turn:Math.PI});label(g,"THE MARLOWE",-.9,2.4,-3.4,3.3,.42,{bg:"#63543a",fg:"#dfce9a",border:true});clock(g,1.6,2.35,-3.39);door(g,2.7,-3.38,1.02,2.36,0,"12");door(g,0,3.38,1.15,2.4,Math.PI,"STREET");
-  for(let x=-3.4;x<3.8;x+=1.2)box(g,x,.45,3.24,.7,.8,.40,mat(0x485e50));shade(g,0,2.9,.4);
+  // Hotel desk in dark stained timber, brass edges and room-key pigeonholes.
+  for(let xx=-3.1;xx<1.1;xx+=.79){box(g,xx,.59,-1.33,.69,.79,.035,mat(0x916846,"wood",.035));box(g,xx,.965,-1.30,.72,.035,.06,mat(0xba9360,"wood"));box(g,xx,.22,-1.31,.72,.035,.06,mat(0x48392e,"wood"))}
+  const mail=group(g,-1.01,1.74,-3.28);box(mail,0,0,0,2.2,.88,.23,mat(0x604c37,"wood"));for(let i=0;i<8;i++)for(let j=0;j<2;j++){box(mail,-.96+i*.275,-.20+j*.40,.126,.24,.35,.025,mat(0x312e27));box(mail,-.96+i*.275,-.365+j*.40,.153,.22,.04,.05,mat(0x9e8050,"metal"))}
+  for(let x of [-2.95,-1.82,1.82,2.95]){rounded(g,x,.22,3.17,.93,.48,.31,.06,mat(0x5c6651,"wood"));rounded(g,x,.53,3.30,.94,.24,.36,.06,mat(0x69715a));for(let side of [-1,1])box(g,x+side*.43,.19,3.17,.055,.37,.47,mat(0x604b34,"wood"))}
+  shade(g,0,2.9,.4);
   [["register","Hotel register",-.5,1.35,-1.64],["clerk","Night clerk",-1.1,1.75,-2.76],["roomDoor","Room 12",2.7,1.42,-3.30],["hotelExit","Hotel entrance",0,1.42,3.29]].forEach(a=>this.addHot("hotel",...a))
  }
  buildRoom(){
-  const g=this.groups.room=group(this.scene);baseInterior(g,6.5,6.5,{wall:0xa39b77,floor:0x6c5c45});door(g,0,3.11,1,2.34,Math.PI,"HALL");modelWindow(g,-1.0,1.8,-3.12,1.8,1.65,true);box(g,-1.98,1.8,-3.0,.28,1.85,.14,mat(0x75614b));box(g,-.03,1.8,-3.0,.28,1.85,.14,mat(0x75614b));desk(g,1.73,-2.55,2.2,1);lampDesk(g,2.40,.82,-2.7);paper(g,1.4,.828,-2.38,.36,.26);paper(g,1.87,.829,-2.37,.27,.21,-.18);box(g,-1.67,.33,-.45,1.75,.40,2.75,mat(0x604e36,"wood"));box(g,-1.67,.61,-.45,1.75,.18,2.72,mat(0xcbc2a0));box(g,-1.67,.70,.10,1.73,.12,1.75,mat(0x65745e));box(g,-1.67,.89,-1.90,1.90,.90,.18,mat(0x655139,"wood"));ell(g,-1.67,.76,-1.51,.72,.16,.38,mat(0xd7ceb2));paper(g,-1.5,.77,.55,.25,.18);box(g,2.84,1.1,.72,.70,2.2,1.3,mat(0x67523a,"wood"));box(g,2.47,1.09,.72,.035,2.0,1.16,mat(0x796147,"wood"));shade(g,.3,2.97,.1);const rug=box(g,.3,.014,.45,1.0,.018,3.1,mat(0x875a48));
+  const g=this.groups.room=group(this.scene);baseInterior(g,6.5,6.5,{wall:0xa39b77,floor:0x6c5c45});panelling(g,6.5,6.5,0x75674b);door(g,0,3.11,1,2.34,Math.PI,"HALL");modelWindow(g,-1.0,1.8,-3.12,1.8,1.65,true);fabricCurtain(g,-1.86,1.78,-2.99,.60,1.85,0x81715a);fabricCurtain(g,-.14,1.78,-2.99,.59,1.85,0x81715a);beam(g,[-2.24,2.75,-2.96],[.24,2.75,-2.96],.026,mat(0x8d7750,"metal"));desk(g,1.73,-2.55,2.2,1);lampDesk(g,2.40,.82,-2.7);paper(g,1.4,.828,-2.38,.36,.26);paper(g,1.87,.829,-2.37,.27,.21,-.18);box(g,-1.67,.33,-.45,1.75,.40,2.75,mat(0x604e36,"wood"));box(g,-1.67,.61,-.45,1.75,.18,2.72,mat(0xcbc2a0));box(g,-1.67,.70,.10,1.73,.12,1.75,mat(0x65745e));bedLinen(g,-1.67,.768,.10,1.73,1.75);box(g,-1.67,.89,-1.90,1.90,.90,.18,mat(0x655139,"wood"));ell(g,-1.67,.76,-1.51,.72,.16,.38,mat(0xd7ceb2));paper(g,-1.5,.77,.55,.25,.18);box(g,2.84,1.1,.72,.70,2.2,1.3,mat(0x67523a,"wood"));box(g,2.47,1.09,.72,.035,2.0,1.16,mat(0x796147,"wood"));shade(g,.3,2.97,.1);wovenRug(g,.3,.45,1.04,3.11,"#765343");
   [["receipt","Receipt on the writing desk",1.4,.90,-2.38],["photo","Photograph on the desk",1.87,.90,-2.37],["notebook","Torn page on the bed",-1.5,.83,.55],["window","Hotel window",-1,1.8,-3.07],["roomExit","Door to the hallway",0,1.4,3.07]].forEach(a=>this.addHot("room",...a))
  }
  buildOffice(){
-  const g=this.groups.office=group(this.scene);baseInterior(g,7.5,7.5,{wall:0x7f856e,floor:0x5d5d4d});door(g,0,3.61,1.12,2.35,Math.PI,"STREET");modelWindow(g,1.9,2,-3.62,1.5,1.55,false);desk(g,-1.9,-2.8,2.1,.82);lampDesk(g,-2.65,.82,-2.9);paper(g,-1.9,.83,-2.64,.39,.3);
+  const g=this.groups.office=group(this.scene);baseInterior(g,7.5,7.5,{wall:0x7f856e,floor:0x5d5d4d});panelling(g,7.5,7.5,0x51503f);door(g,0,3.61,1.12,2.35,Math.PI,"STREET");modelWindow(g,1.9,2,-3.62,1.5,1.55,false);desk(g,-1.9,-2.8,2.1,.82);lampDesk(g,-2.65,.82,-2.9);paper(g,-1.9,.83,-2.64,.39,.3);
   for(let x=-3;x<.7;x+=.8){box(g,x,1.07,-3.28,.72,2.12,.46,mat(0x675c41,"wood"));for(let y=.28;y<2.05;y+=.38){box(g,x,y,-3.03,.65,.29,.065,mat(0x827358,"wood"));box(g,x,y,-2.98,.15,.038,.03,mat(0xb1a170));label(g,"1931",x+.19,y+.06,-2.986,.19,.09,{bg:"#a99f7d",fg:"#453e32",size:50})}}
   // Letterpress with heavy flywheel, stacked paper, and an ink roller.
-  const press=group(g,1.90,0,-.4);const iron=mat(0x34453e);box(press,0,.12,0,1.7,.24,1.65,iron);box(press,-.55,.79,0,.32,1.3,1.3,iron);box(press,.55,.79,0,.32,1.3,1.3,iron);box(press,0,1.18,0,1.4,.18,1.47,iron);box(press,0,.69,.10,1.35,.11,1.23,mat(0x76806a));for(let i=0;i<3;i++) {let r=cyl(press,0,.94,-.4+i*.38,.12,.12,1.2,mat(0x313c34));r.rotation.z=Math.PI/2}let wheel=mesh(press,new T.TorusGeometry(.58,.075,9,24),iron,.91,.74,0);wheel.rotation.y=Math.PI/2;for(let i=0;i<6;i++){let a=i*Math.PI/3;beam(press,[.91,.74,0],[.91,.74+Math.cos(a)*.54,Math.sin(a)*.54],.034,iron)}desk(g,-2.9,1.3,1.2,1);paper(g,-2.9,.83,1.22,.35,.25);for(let j=0;j<5;j++)box(g,2.8,.05+j*.11,2.4,1.05,.11,.72,mat(0xb9ad86));shade(g,-.7,2.92,0);shade(g,1.7,2.95,-.9);
+  const press=group(g,1.90,0,-.4);const iron=mat(0x34453e);box(press,0,.12,0,1.7,.24,1.65,iron);box(press,-.55,.79,0,.32,1.3,1.3,iron);box(press,.55,.79,0,.32,1.3,1.3,iron);box(press,0,1.18,0,1.4,.18,1.47,iron);box(press,0,.69,.10,1.35,.11,1.23,mat(0x76806a));for(let i=0;i<3;i++) {let r=cyl(press,0,.94,-.4+i*.38,.12,.12,1.2,mat(0x313c34));r.rotation.z=Math.PI/2}let wheel=mesh(press,new T.TorusGeometry(.58,.075,9,24),iron,.91,.74,0);wheel.rotation.y=Math.PI/2;for(let i=0;i<6;i++){let a=i*Math.PI/3;beam(press,[.91,.74,0],[.91,.74+Math.cos(a)*.54,Math.sin(a)*.54],.034,iron)}cyl(press,.91,.74,0,.155,.155,.23,mat(0x657465,"metal")).rotation.z=Math.PI/2;
+  for(let j=0;j<12;j++){let a=j*Math.PI/6;box(press,.93,.74+.58*Math.cos(a),.58*Math.sin(a),.11,.05,.05,mat(0x4e6257,"metal"))}
+  box(press,0,1.27,-.13,1.18,.035,.91,mat(0x8e987f,"metal"));paper(press,0,1.30,-.12,.60,.44);
+  for(let j=0;j<4;j++){box(g,2.94,1.0+j*.39,-2.7,1.2,.08,.62,mat(0x635b42,"wood"));for(let k=0;k<5;k++)box(g,2.48+k*.18,1.16+j*.39,-2.7,.13,.23,.44,mat([0x81765a,0x695948,0xa09878][(j+k)%3],"wood"))}
+  desk(g,-2.9,1.3,1.2,1);paper(g,-2.9,.83,1.22,.35,.25);for(let j=0;j<5;j++)box(g,2.8,.05+j*.11,2.4,1.05,.11,.72,mat(0xb9ad86));shade(g,-.7,2.92,0);shade(g,1.7,2.95,-.9);
   [["notice","Original telegram / Job 413",-1.9,.9,-2.64],["negative","Film sleeve",-2.9,.9,1.22],["press","Letterpress",1.9,1.2,-.4],["officeExit","Print shop door",0,1.42,3.56]].forEach(a=>this.addHot("office",...a))
  }
  select(place){this.place=place;for(const [k,g] of Object.entries(this.groups))g.visible=k===(place==="diner"?"street":place);this.scene.fog.density=place==="street"||place==="diner"?.010:.003;this.hemi.intensity=place==="street"||place==="diner"?.86:1.05;this.fill.intensity=place==="street"||place==="diner"?.61:.35}

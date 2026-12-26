@@ -23,18 +23,24 @@ export class ArtPass{
    float noise(vec2 p){return fract(sin(dot(p,vec2(123.34,456.21)))*43758.54);}
    void main(){
     vec2 st=uvScreen;vec2 pixel=1.0/resolution;
-    vec3 base=texture2D(sceneColor,st).rgb;
+    // A low-amplitude, stable brush displacement gives straight CG boundaries
+    // a slightly irregular painted contour without distorting the architecture.
+    vec2 pp=st*resolution;
+    vec2 brushCell=floor(pp/vec2(9.0,4.0));
+    vec2 brushJitter=vec2(noise(brushCell),noise(brushCell+vec2(27.0,83.0)))-.5;
+    vec2 brushUV=st+brushJitter*pixel*vec2(2.8,1.3)*strength;
+    vec3 base=mix(texture2D(sceneColor,st).rgb,texture2D(sceneColor,brushUV).rgb,.60);
     float lum=pigmentLuma(base);
     // Respect contrast boundaries: strokes follow planes, not indiscriminate blur.
-    vec2 b=vec2(1.9,1.1)*pixel;
+    vec2 b=vec2(3.8,1.7)*pixel;
     vec3 sum=base*2.5;float weight=2.5;
     for(int i=0;i<4;i++){
      vec2 direction=i==0?vec2(b.x,b.y):i==1?vec2(-b.x,b.y):i==2?vec2(b.x,-b.y):vec2(-b.x,-b.y);
      vec3 sampleColor=texture2D(sceneColor,st+direction).rgb;
-     float w=exp(-abs(pigmentLuma(sampleColor)-lum)*12.0);
+     float w=exp(-abs(pigmentLuma(sampleColor)-lum)*15.0);
      sum+=sampleColor*w;weight+=w;
     }
-    vec3 c=mix(base,sum/weight,.57*strength);
+    vec3 c=mix(base,sum/weight,.69*strength);
     // A tight warm halation around practical lights, not a neon bloom.
     vec3 halo=vec3(0.0);float threshold=mix(.65,.93,hdr);
     for(int i=0;i<8;i++){
@@ -54,7 +60,9 @@ export class ArtPass{
     float tooth=noise(floor(p*.8))-.5;
     float weave=sin(p.x*1.76)*sin(p.y*1.86);
     float pigment=noise(floor(p/vec2(6.0,3.0)))-.5;
-    c*=1.0+(tooth*.042+weave*.018+pigment*.028)*strength;
+    float loadedBrush=noise(floor((p+vec2(p.y*.37,0.0))/vec2(18.0,5.0)))-.5;
+    float broadPigment=noise(floor((p+vec2(0.0,p.x*.13))/vec2(37.0,16.0)))-.5;
+    c*=1.0+(tooth*.044+weave*.022+pigment*.043+loadedBrush*.052+broadPigment*.027)*strength;
     gl_FragColor=vec4(max(c,0.0),1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
