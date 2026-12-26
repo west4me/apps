@@ -1,11 +1,11 @@
-import {World,spawnFor,allowed} from "./world.js";
+import {World,spawnFor,allowed} from "./world.js?v=2";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
 const STORAGE="hours-between.save.v1";
 const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let world;
-try{world=new World($("viewport"))}catch(error){console.error("3D renderer unavailable; using accessible story mode",error);$("viewport").classList.add("fallback");}
+try{world=new World($("viewport"))}catch(error){console.error("3D renderer unavailable; using accessible story mode",error);$("viewport").replaceChildren();$("viewport").classList.add("fallback");}
 const audio=new Atmosphere();
 let state=newGame(),phase="intro",modal=null,dialogue=null,yaw=0,pitch=0,keys=new Set(),last=performance.now(),introStart=last,stepAt=0,toastTimer,lookOpen=false,transitioning=false,closest=null,drag=null,ended=false;
 let stored=null;try{stored=loadGame(localStorage.getItem(STORAGE))}catch{}
