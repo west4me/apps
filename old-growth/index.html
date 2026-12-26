@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Old Growth</title>
+<meta name="claude:search" content="A 3D exploration game. You are a flying squirrel in the temperate rainforest of Prince of Wales Island, Alaska: run over moss and logs, climb old spruce, leap and glide between trees, find four lost den-mates and lead them home to a hollow cedar. Moody, misty, close third-person or first-person view, in the vein of a small-animal adventure.">
+<meta name="description" content="Be a flying squirrel in the old-growth rainforest of Prince of Wales Island, Alaska.">
+<meta name="theme-color" content="#0c2329">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Old Growth">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body class="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.500 12C5 7.500 8.300 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-5.800 6.500-9.500 6.500S5 16.500 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-behind" viewBox="0 0 24 24"><path d="M7 19c0-5 1.500-9 5-9s5 4 5 9zM9 10L8 6l3 2M15 10l1-4-3 2M17 18c4 0 5-3 3.500-6"/></symbol>
+<symbol id="i-leap" viewBox="0 0 24 24"><path d="M12 4v13M4 8c3-1 5-1.500 8-1.500S17 7 20 8c-1 4-3.500 7.500-8 9-4.500-1.500-7-5-8-9zM12 17v4"/></symbol>
+<symbol id="i-sniff" viewBox="0 0 24 24"><path d="M4 9c2.500-3 5-3 7.500 0s5 3 8.500 0M4 15c2.500-3 5-3 7.500 0s5 3 8.500 0"/></symbol>
+<symbol id="i-dig" viewBox="0 0 24 24"><path d="M3 11h5l2 5h4l2-5h5M8 5v3M12 3v6M16 5v3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 4.700v13.600C7 18.100 10 18.600 12 20c2-1.400 5-1.900 8.500-1.700V4.700C17 4.500 14 5 12 6.500zM12 6.500V20"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.500a2.800 2.800 0 1 1 4.200 2.500c-1 .6-1.500 1.200-1.500 2.300M12 17.300v.1"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-climb" viewBox="0 0 24 24"><path d="M6 3v18M10 3v18M18 20V8M14 12l4-4 4 4"/></symbol>
+<symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100M7.500 3v4.200h4.200"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</defs></svg>
+<canvas id="cv" tabindex="0" role="application" aria-label="The forest. W A S D or arrow keys move and climb, Space leaps and glides, E sniffs or digs, V changes the view, mouse looks around."></canvas>
+<p id="live" class="sr" aria-live="polite"></p>
+<div id="fade"></div>
+
+<div id="hud" hidden>
+  <div class="read"><b id="hMates">0 of 4 found</b><span id="hPlace">Old snag</span></div>
+  <div class="hbtns">
+    <button type="button" id="bView"></button>
+    <button type="button" id="bMenu" aria-label="Menu" title="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+</div>
+<p id="coach" hidden></p>
+<p id="toast" hidden></p>
+<div id="pad" hidden aria-hidden="true"><i id="stick"><u></u></i></div>
+<div id="acts" hidden>
+  <button type="button" id="aSniff"><svg class="ic" aria-hidden="true"><use href="#i-sniff"/></svg><span>Sniff</span></button>
+  <button type="button" id="aLeap"><svg class="ic" aria-hidden="true"><use href="#i-leap"/></svg><span>Leap</span></button>
+</div>
+
+<main id="home" aria-busy="true">
+  <h1>Old Growth</h1>
+  <p class="lede">The storm took your den tree. Somewhere in these woods are your four den-mates, and a hollow cedar big enough for all of you.</p>
+  <div class="row" id="homeActs" hidden>
+    <button type="button" class="pri" id="goPlay">Start</button>
+    <button type="button" id="goHow">How to play</button>
+  </div>
+  <p id="load" role="status">Growing the forest</p>
+  <div class="links" id="homeLinks" hidden><button type="button" class="lnk" id="hNotes"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Field notes</button><button type="button" class="lnk snd"></button></div>
+</main>
+
+<div id="turn" role="status">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="ph"><rect x="65" y="34" width="70" height="132" rx="8" fill="#0d2c36" stroke="#fff" stroke-width="5"/><path d="M92 46h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+    <g fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 22A88 88 0 0 0 14 78"/><path d="M4 64l9 16 16-8"/></g></svg>
+  <p class="tt">Turn your phone sideways</p>
+  <p class="ts">There’s more forest that way.</p>
+  <button type="button" id="bUpright">Play it upright</button>
+</div>
+
+<dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><h2 id="tMenu">Paused</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><p id="mSum"></p><div class="menu"><button type="button" id="mNotes"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Field notes</span></button><button type="button" id="mHow"><svg class="ic" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" class="snd"></button><button type="button" id="mFull"><svg class="ic" aria-hidden="true"><use href="#i-full"/></svg><span>Full screen</span></button><button type="button" id="mUn"><svg class="ic" aria-hidden="true"><use href="#i-climb"/></svg><span>Back to the nearest tree</span></button><button type="button" id="mAgain"><svg class="ic" aria-hidden="true"><use href="#i-again"/></svg><span>Start over</span></button></div>
+  <div class="row"><button type="button" class="pri" data-close autofocus>Keep going</button></div></div></dialog>
+<dialog id="dHow" aria-labelledby="tHow"><div class="dh"><h2 id="tHow">How to play</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><ol class="how">
+    <li><svg class="ic" aria-hidden="true"><use href="#i-climb"/></svg><h3>Climb</h3><p>Run straight at any trunk and keep going. You’ll go right up it. Water’s fine too: it swims.</p></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-leap"/></svg><h3>Leap and glide</h3><p>Look where you want to go and leap. High enough up, your membrane opens on its own. Leap again in the air to fold it and drop.</p></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><h3>Steer</h3><p>Push forward to dive and pick up speed. Pull back to flatten out. You lose about one foot for every three you travel, so start high.</p></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-sniff"/></svg><h3>Sniff</h3><p>Gold scent drifts toward the nearest den-mate. Pale scent rises where a truffle is buried. Stand on it to dig.</p></li></ol>
+    <p class="keys noTouch"><b>Keyboard</b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and climb <kbd>Space</kbd> leap, glide <kbd>E</kbd> sniff, dig <kbd>V</kbd> view <kbd>M</kbd> sound. Drag the mouse to look, or click to lock it.</p>
+    <p class="keys onTouch"><b>Touch</b>Left thumb anywhere on the left side moves. Drag the right side to look around.</p>
+  </div></dialog>
+<dialog id="dNotes" aria-labelledby="tNotes"><div class="dh"><h2 id="tNotes">Field notes</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="notes"></div></dialog>
+<dialog id="dEnd" aria-labelledby="tEnd"><div class="db"><h2 id="tEnd">Five in the den</h2><p id="eText"></p><dl id="eStats"></dl><div class="row"><button type="button" class="pri" data-close autofocus>Keep exploring at dawn</button><button type="button" id="eAgain">Start over</button></div></div></dialog>
+<script type="module" src="game.js?v=2"></script>
+</body>
+</html>

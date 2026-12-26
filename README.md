@@ -115,6 +115,17 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 
 </details>
 
+## Old Growth
+
+`old-growth/` is a 3D exploration game about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the National Park font are in the folder). Play it with a phone held sideways, or with a keyboard and mouse.
+
+- `game.js`: movement, camera, den-mates, truffles, the owl, field notes, input and saving. Top speeds are `RUN` and `CLIMB`; swimming speed is in `physics()`. Progress is kept in the visitor's browser (localStorage, `old-growth`).
+- `world.js`: terrain, water, trees, plants and the cabin, all placed from a fixed seed. `height()` is the ground, `water()` the water surface, `surf()` whatever is underfoot. The ground beside the creek and the muskeg is kept above the water line, so water only shows where the squirrel can swim. `SWIM` is how deep it floats.
+- `squirrel.js`: the animal, rebuilt every frame from `POSE` (one row per pose) and drawn with layered fur.
+- `mat.js` and `tex.js`: lighting and textures. `audio.js`: all sound, made in the browser.
+- Add `#test` to the address to expose `window.__og` for scripted checks.
+- After a change, bump the `?v=` number on every import and link so browsers fetch the new files together.
+
 ## Dead Drift
 
 `dead-drift/` is a top-down dry-fly fishing game (no server code, no dependencies; the National Park font is self-hosted in `fonts/`, OFL license).

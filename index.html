@@ -101,6 +101,10 @@
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .lung{transform:scale(1);transition-duration:3.2s}
   :is(.card:hover,.card:focus-visible,.card.live) .e-breathe .word{opacity:1;transition-duration:1.4s}
 
+  /* Old Growth: squirrel glides across the moon */
+  .e-glide .fly{transform:translate(104px,58px) rotate(-16deg)}
+  :is(.card:hover,.card:focus-visible,.card.live) .e-glide .fly{transform:translate(206px,84px) rotate(10deg)}
+
   /* Dead Drift: line mends upstream, trout rises */
   .e-drift .mended,.e-drift .rise{opacity:0}
   .e-drift .rise{transform-origin:158px 85px;transform:scale(.3)}
@@ -153,6 +157,27 @@
       </a>
     </li>
 
+
+    <li data-kind="game">
+      <a class="card" href="old-growth/">
+        <div class="art" style="background:#2b6a70">
+          <svg class="e-glide" viewBox="0 0 320 180" aria-hidden="true">
+            <circle cx="212" cy="66" r="44" fill="#d9e4cf"/>
+            <path d="M96 0H112L116 180H92ZM262 0H274L278 180H258ZM150 0H158L160 180H148Z" fill="#1f545b"/>
+            <path d="M0 0H44C40 60 42 120 50 180H0ZM320 0H296C300 60 298 120 290 180H320Z" fill="#0c2a30"/>
+            <path d="M40 34C66 34 84 42 94 56C74 54 56 56 42 62ZM298 84C274 84 258 92 250 106C268 102 284 104 297 110Z" fill="#0c2a30"/>
+            <path d="M0 158C50 144 90 166 150 156S260 146 320 160V180H0Z" fill="#2f5a2c"/>
+            <g class="fly"><g transform="scale(.92)"><path d="M-5 24C-13 42-11 62 0 70C11 62 13 42 5 24Z" fill="#6b4c30"/><path d="M0 28V64" stroke="#8d6a45" stroke-width="2.4" stroke-linecap="round"/><path d="M-48-18C-30-21-14-20-8-15H8C14-20 30-21 48-18C39-5 35 12 38 28C25 23 14 25 6 30H-6C-14 25-25 23-38 28C-35 12-39-5-48-18Z" fill="#e6d3b0"/><path d="M-44-16C-28-18-14-17-8-12H8C14-17 28-18 44-16C35-4 31 11 33 23C23 19 13 22 5 27H-5C-13 22-23 19-33 23C-31 11-35-4-44-16Z" fill="#8a6239"/><path d="M0-14C12-10 14 14 5 28H-5C-14 14-12-10 0-14Z" fill="#a67a48"/><ellipse cx="-10" cy="-33" rx="5" ry="6.500" fill="#6b4c30"/><ellipse cx="10" cy="-33" rx="5" ry="6.500" fill="#6b4c30"/><ellipse cx="0" cy="-22" rx="14" ry="13" fill="#a67a48"/><path d="M-10-17C-7-9 7-9 10-17C5-20-5-20-10-17Z" fill="#e6d3b0"/><circle cx="-8.500" cy="-23" r="4.800" fill="#120d0a"/><circle cx="8.500" cy="-23" r="4.800" fill="#120d0a"/><circle cx="-7.300" cy="-24.600" r="1.400" fill="#fff"/><circle cx="9.700" cy="-24.600" r="1.400" fill="#fff"/><ellipse cx="0" cy="-15.500" rx="2" ry="1.500" fill="#7a3f38"/></g></g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="new">New</span> Game · Exploring</div>
+          <h2>Old Growth</h2>
+          <p>Be a flying squirrel in the rainforest of Prince of Wales Island, Alaska. Climb, glide and swim to find four lost den-mates and lead them home.</p>
+          <div class="go">Play <span aria-hidden="true">→</span></div>
+        </div>
+      </a>
+    </li>
 
     <li data-kind="game">
       <a class="card" href="dead-drift/">

@@ -1,0 +1,83 @@
+@font-face{font-family:"National Park";font-weight:500;font-display:swap;src:url(fonts/national-park-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"National Park";font-weight:700;font-display:swap;src:url(fonts/national-park-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"National Park";font-weight:800;font-display:swap;src:url(fonts/national-park-latin-800-normal.woff2) format("woff2")}
+/* Same family as Dead Drift: National Park type, deep-water panels, one yellow for the thing to press. */
+:root{--ink:#14242a;--pale:#f2f6f3;--mu:#b9d0d7;--deep:#0c2329;--mid:#173a43;--midh:#215059;--ln:rgba(255,255,255,.2);--set:#ffd23f;--r:4px;
+  --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--rr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0c2329;color:var(--pale);font:500 17px/1.45 "National Park",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#fade{position:fixed;inset:0;background:#050d10;opacity:1;transition:opacity .9s;pointer-events:none}
+#fade.clear{opacity:0}
+button{font:700 16px/1.15 "National Park",system-ui,sans-serif;color:var(--pale);background:var(--mid);border:1px solid transparent;border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;transition:background .15s ease-out}
+button:hover{background:var(--midh)}
+button.pri{background:var(--set);color:var(--ink)}button.pri:hover{background:#ffdf73}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#cv:focus-visible{outline:none}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.15;text-wrap:balance}
+h2{font-size:22px;font-weight:800;letter-spacing:-.01em}h3{font-size:17px;font-weight:700}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row button{flex:1 1 auto;min-height:50px}
+
+#hud{position:fixed;top:calc(8px + var(--t));left:calc(10px + var(--l));right:calc(10px + var(--rr));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.read,.hbtns button,#coach,#toast,#acts button{background:rgba(12,35,41,.82)}
+.read{border-radius:var(--r);height:46px;padding:0 12px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.2;color:#c3d8de;white-space:nowrap}
+.read b{font-size:17px;font-weight:800;color:#fff}
+.hbtns{display:flex;gap:6px;pointer-events:auto}
+.hbtns button{width:46px;height:46px;padding:0;display:grid;place-items:center}.hbtns button:hover{background:var(--midh)}
+#coach,#toast{position:fixed;left:50%;transform:translateX(-50%);border-radius:var(--r);width:max-content;text-align:center;font-weight:700;font-size:15px;line-height:1.3;pointer-events:none;text-wrap:balance}
+#coach{top:calc(8px + var(--t));max-width:min(430px,calc(100vw - 330px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:6px 16px}
+#toast{bottom:calc(18px + var(--b));max-width:min(420px,calc(100vw - 340px));padding:8px 16px;color:#cfe0e4}
+#toast b{color:var(--set)}
+@media (max-width:640px){#coach{top:calc(62px + var(--t));max-width:92vw}#toast{bottom:calc(190px + var(--b));max-width:88vw}}
+
+#acts{position:fixed;right:calc(18px + var(--rr));bottom:calc(18px + var(--b));display:flex;align-items:flex-end;gap:12px}
+#acts button{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;border-radius:50%;touch-action:none}
+#aLeap{width:92px;height:92px}#aSniff{width:68px;height:68px;margin-bottom:-4px}
+#acts #aLeap{background:rgba(255,210,63,.94);color:var(--ink)}#acts #aLeap.down{background:#ffe48a}#acts #aSniff.down{background:var(--midh)}
+#acts #aSniff.dig{background:var(--pale);color:var(--ink)}
+#aLeap .ic{width:30px;height:30px}
+body:not(.touch) #acts{display:none}
+#pad{position:fixed;inset:0;pointer-events:none}
+#stick{position:absolute;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:2px solid rgba(255,255,255,.34);background:rgba(12,35,41,.25);left:calc(100px + var(--l));bottom:calc(30px + var(--b))}
+#stick u{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:rgba(255,255,255,.72)}
+#stick.rest{opacity:.5}
+
+/* Start screen: the forest is the picture, words sit in the dark on the left */
+#home{position:fixed;left:0;top:0;bottom:0;width:min(760px,100%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px clamp(20px,24vw,270px) calc(clamp(16px,6vh,56px) + var(--b)) calc(clamp(20px,5vw,64px) + var(--l));background:linear-gradient(90deg,rgba(6,20,25,.88) 30%,rgba(6,20,25,.55) 62%,rgba(6,20,25,0))}
+h1{white-space:nowrap;font-size:clamp(46px,11vw,84px);font-weight:800;letter-spacing:-.04em;line-height:.88;margin-bottom:14px}
+.lede{font-size:18px;margin-bottom:18px;text-wrap:pretty;max-width:36ch}
+#load{color:var(--mu)}
+.links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:12px}
+.lnk{background:none;padding:0;display:inline-flex;align-items:center;gap:7px;font-size:15px}.lnk:hover{background:none;text-decoration:underline;text-underline-offset:4px}.lnk .ic{width:20px;height:20px}
+@media (orientation:portrait) and (max-width:760px){#home{top:auto;width:100%;padding:130px 20px calc(18px + var(--b));background:linear-gradient(rgba(6,20,25,0),rgba(6,20,25,.9) 130px)}}
+
+dialog{border:0;border-radius:5px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--pale);background:var(--deep);overscroll-behavior:contain;box-shadow:0 10px 40px rgba(0,8,12,.6)}
+dialog::backdrop{background:rgba(4,14,18,.55)}
+dialog[open]{animation:show .16s ease-out}@keyframes show{from{opacity:0}}
+.dh{position:sticky;top:0;z-index:2;background:var(--deep);min-height:56px;padding:0 6px 0 20px;display:flex;align-items:center}
+.x{margin-left:auto;width:44px;padding:0;background:none;display:grid;place-items:center}.dh :focus-visible{outline-offset:-3px}
+.db{padding:4px 20px 20px}#dEnd .db{padding-top:20px}
+#mSum{color:var(--mu);margin-bottom:12px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.menu button{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px}
+#dHow{width:min(860px,calc(100vw - 24px))}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 28px}
+.how li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-content:start}.how .ic{width:28px;height:28px;color:var(--set);grid-row:1/3}.how p{font-size:15px;line-height:1.4;color:var(--mu)}
+.keys{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:15px;color:var(--mu);line-height:1.9}.keys b{color:var(--pale);margin-right:10px}
+kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);border-radius:3px;padding:4px 7px;background:var(--mid);margin-left:10px}kbd+kbd{margin-left:2px}
+.onTouch{display:none}.touch .onTouch{display:block}.touch .noTouch{display:none}
+#dNotes{width:min(900px,calc(100vw - 24px))}
+#notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px}
+#notes div p{font-size:15px;line-height:1.42;color:var(--mu);margin-top:3px}#notes .no{opacity:.62}#notes h3 small{font-weight:500;font-size:14px;color:var(--mu)}
+#dEnd{width:min(560px,calc(100vw - 24px))}#tEnd{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05;margin-bottom:8px}#eText{color:var(--mu)}
+#eStats{display:grid;grid-template-columns:repeat(3,auto);gap:2px 24px;justify-content:start;margin:16px 0 18px}#eStats dt{font-size:14px;color:var(--mu);grid-row:2}#eStats dd{margin:0;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+
+#turn{display:none;position:fixed;inset:0;z-index:5;background:#0c2329;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}
+#turn svg{width:min(210px,52vw);margin-bottom:14px}#turn .ph{transform-origin:100px 100px;animation:turnit 2.6s ease-in-out infinite}@keyframes turnit{0%,25%{transform:none}65%,100%{transform:rotate(-90deg)}}
+.tt{font-size:24px;font-weight:800}.ts{color:var(--mu);margin-bottom:10px}
+@media (orientation:portrait) and (max-width:760px){body.touch:not(.upright) #turn{display:grid}}
+@media (prefers-reduced-motion:reduce){#turn .ph{animation:none}dialog[open]{animation:none}#fade{transition:none}}
