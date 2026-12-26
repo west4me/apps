@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Hours Between | art review</title>
+<style>html,body,#stage{margin:0;width:100%;height:100%;overflow:hidden;background:#202625}canvas{display:block;width:100%;height:100%}</style>
+<div id="stage"></div><script type="module">
+import {World} from '../js/world.js?v=13';
+const world=new World(document.querySelector('#stage'));await world.artReady;world.select('diner');world.setActors({clues:[],ending:null},true);
+const poses={
+ side:[[-4.9,1.62,-2.6],[3.2,1.4,-1.25],58],
+ rear:[[0,1.6,-2.92],[2.2,1.36,-1.22],58],
+ front:[[-1.95,1.64,2.41],[1.9,1.35,-.95],65],
+ door:[[3.45,1.64,2.4],[5.95,1.44,1.24],62],
+ service:[[4.15,1.65,-1.6],[4.4,1.87,-3.32],73],
+ head:[[.18,1.65,-.48],[1.15,1.62,-1.78],42],
+};
+function view(name){if(name==='opening'){world.select('street');world.introPose(0)}else{world.select('diner');const [p,t,f]=poses[name]||poses.side;world.camera.position.set(...p);world.camera.lookAt(...t);world.camera.fov=f;world.camera.updateProjectionMatrix()}world.render(100)}
+window.artReview={world,view};view(new URLSearchParams(location.search).get('view')||'side');document.documentElement.dataset.ready='true';window.addEventListener('resize',()=>view(new URLSearchParams(location.search).get('view')||'side'));
+</script></html>

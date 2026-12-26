@@ -1,4 +1,4 @@
-import {World,spawnFor,allowed} from "./world.js?v=12";
+import {World,spawnFor,allowed} from "./world.js?v=13";
 import {newGame,loadGame,inspect,choose,visible,clock,objective,ringing,CLUES,PLACES,ENDINGS} from "./story.js";
 import {Atmosphere} from "./audio.js";
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes;
@@ -51,11 +51,11 @@ function portraitFor(id,speaker){
  return null
 }
 function showDialogue(id,entry){
- dialogue={id,entry};keys.clear();show("dialogue");show("interact",false);closeLook();$("speaker").textContent=entry.speaker;const portrait=portraitFor(id,entry.speaker);$("portrait").hidden=!portrait;$("portrait").dataset.person=portrait||"";$("dialogue").classList.toggle("has-portrait",!!portrait);const photograph=id==="photo"||id==="negative";const art=$("evidenceArt");art.hidden=!photograph;art.className=id==="photo"?"cropped-photo":"full-negative";$("dialogue").classList.toggle("has-artifact",photograph);if(photograph){const pic=art.querySelector("img");pic.src="assets/loading-dock.webp";pic.alt=id==="photo"?"Cropped sepia photograph of workers waiting outside a warehouse.":"Uncropped sepia photograph of the same workers and warehouse doorway."}$("dialogueText").textContent=entry.text;$("choices").replaceChildren();
+ dialogue={id,entry};world?.focusActor(id);keys.clear();show("dialogue");show("interact",false);closeLook();$("speaker").textContent=entry.speaker;const portrait=portraitFor(id,entry.speaker);$("portrait").hidden=!portrait;$("portrait").dataset.person=portrait||"";$("dialogue").classList.toggle("has-portrait",!!portrait);const photograph=id==="photo"||id==="negative";const art=$("evidenceArt");art.hidden=!photograph;art.className=id==="photo"?"cropped-photo":"full-negative";$("dialogue").classList.toggle("has-artifact",photograph);if(photograph){const pic=art.querySelector("img");pic.src="assets/loading-dock.webp";pic.alt=id==="photo"?"Cropped sepia photograph of workers waiting outside a warehouse.":"Uncropped sepia photograph of the same workers and warehouse doorway."}$("dialogueText").textContent=entry.text;$("choices").replaceChildren();
  for(const choice of entry.choices){let b=document.createElement("button");b.textContent=choice.label;b.dataset.choice=choice.id;b.addEventListener("click",()=>onChoice(choice.id));$("choices").append(b)}
  $("choices").firstElementChild?.focus({preventScroll:true});
 }
-function closeDialogue(){dialogue=null;show("dialogue",false);if(!world){lookOpen=true;show("lookList");$("lookButton").setAttribute("aria-expanded","true")}else $("viewport").focus?.()}
+function closeDialogue(){dialogue=null;world?.focusActor(null);show("dialogue",false);if(!world){lookOpen=true;show("lookList");$("lookButton").setAttribute("aria-expanded","true")}else $("viewport").focus?.()}
 function onChoice(choice){
  if(!dialogue)return;
  const id=dialogue.id;
@@ -68,7 +68,13 @@ function onChoice(choice){
  if(before!==state.place){travel(before);return}
  if(result.response)showDialogue("response",{speaker:id==="phone"?"The voice on the line":id==="arthur"?"Arthur Bell":id==="eleanor"?"Eleanor Vale":id==="frank"?"Frank":"Thomas",text:result.response,choices:[{id:"continue",label:"Continue"}]});
 }
-function travel(from){transitioning=true;show("nearby",false);show("interact",false);$("fade").style.opacity=1;setTimeout(()=>{setCamera(state.place,from);updateHUD();$("fade").style.opacity=0;transitioning=false;show("nearby")},reduceMotion?0:460)}
+function travel(from){
+ transitioning=true;show("nearby",false);show("interact",false);
+ const dinerCrossing=(from==="diner"&&state.place==="street")||(from==="street"&&state.place==="diner");
+ if(dinerCrossing&&!reduceMotion)world?.swingEntrance(true);
+ const fade=()=>{$("fade").style.opacity=1;setTimeout(()=>{setCamera(state.place,from);updateHUD();world?.swingEntrance(false);$("fade").style.opacity=0;transitioning=false;show("nearby")},reduceMotion?0:460)};
+ if(dinerCrossing&&!reduceMotion)setTimeout(fade,250);else fade();
+}
 function appMenu(kind){
  modal=kind;keys.clear();closeLook();show("overlay");const p=$("panel");p.replaceChildren();
  const add=(tag,text,cls)=>{let e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;p.append(e);return e};
