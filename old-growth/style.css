@@ -29,10 +29,10 @@ h2{font-size:22px;font-weight:800;letter-spacing:-.01em}h3{font-size:17px;font-w
 .hbtns{display:flex;gap:6px;pointer-events:auto}
 .hbtns button{width:46px;height:46px;padding:0;display:grid;place-items:center}.hbtns button:hover{background:var(--midh)}
 #coach,#toast{position:fixed;left:50%;transform:translateX(-50%);border-radius:var(--r);width:max-content;text-align:center;font-weight:700;font-size:15px;line-height:1.3;pointer-events:none;text-wrap:balance}
-#coach{top:calc(8px + var(--t));max-width:min(430px,calc(100vw - 330px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:6px 16px}
+#coach{top:calc(62px + var(--t));max-width:min(460px,calc(100vw - 40px));min-height:46px;display:grid;place-items:center;padding:6px 16px}
 #toast{bottom:calc(18px + var(--b));max-width:min(420px,calc(100vw - 340px));padding:8px 16px;color:#cfe0e4}
 #toast b{color:var(--set)}
-@media (max-width:640px){#coach{top:calc(62px + var(--t));max-width:92vw}#toast{bottom:calc(190px + var(--b));max-width:88vw}}
+@media (max-width:640px){#coach{top:calc(116px + var(--t));max-width:92vw}#toast{bottom:calc(190px + var(--b));max-width:88vw}}
 
 #acts{position:fixed;right:calc(18px + var(--rr));bottom:calc(18px + var(--b));display:flex;align-items:flex-end;gap:12px}
 #acts button{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;border-radius:50%;touch-action:none}
@@ -73,7 +73,16 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 #dNotes{width:min(900px,calc(100vw - 24px))}
 #notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 28px}
 #notes div p{font-size:15px;line-height:1.42;color:var(--mu);margin-top:3px}#notes .no{opacity:.62}#notes h3 small{font-weight:500;font-size:14px;color:var(--mu)}
-#dEnd{width:min(560px,calc(100vw - 24px))}#tEnd{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05;margin-bottom:8px}#eText{color:var(--mu)}
+#hClues:not([hidden])+#hPlace::before{content:" · "}
+#timer{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);height:46px;min-width:236px;padding:6px 14px 0;border-radius:var(--r);background:rgba(12,35,41,.82);display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:baseline;font-size:14px;pointer-events:none}
+#timer b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}#timer i{grid-column:1/3;height:5px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}#tBar{display:block;height:100%;background:#7fc4d6;transform-origin:left}#timer.low b{color:#ffb39a}#timer.low #tBar{background:#ff8a66}
+#mark{position:fixed;left:0;top:0;pointer-events:none;will-change:transform}#mark i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:var(--set);border:2px solid var(--deep);transform:rotate(45deg);border-radius:2px}#mark span{position:absolute;top:13px;left:0;transform:translateX(-50%);font-size:14px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 8px #000}
+#dClue{width:min(660px,calc(100vw - 24px))}.clue{display:grid;grid-template-columns:150px 1fr;gap:22px;padding-top:20px}#cArt svg{width:100%;display:block;border-radius:var(--r);background:var(--mid)}#cText{margin:8px 0 10px}#cThink{color:var(--set);font-weight:700;margin-bottom:16px}
+#dThink{width:min(780px,calc(100vw - 24px))}.think{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;padding-top:20px}#kOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}#kOpts button{min-height:50px}#kOpts button:disabled{opacity:.45;cursor:default}#kHint{color:var(--set);font-weight:700;font-size:16px}#kKnow,#nCase ul{margin:6px 0 0;padding:0 0 0 18px;color:var(--mu);font-size:15px;line-height:1.38}#kKnow li,#nCase li{margin-bottom:5px}#nCase:not(:empty){padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--ln)}
+#dSay{margin:auto auto calc(14px + var(--b));width:min(720px,calc(100vw - 24px));background:rgba(12,35,41,.94)}#dSay::backdrop{background:none}#dSay .db{display:flex;align-items:center;gap:20px;padding:16px 16px 16px 20px}#dSay .db>div{flex:1}#sWho{color:var(--set);font-weight:800}#sText{font-size:18px;line-height:1.38;text-wrap:pretty}#sNext{min-width:92px;min-height:50px}
+@media (max-width:640px){.clue{grid-template-columns:1fr;gap:12px}#cArt{width:110px}.think{grid-template-columns:1fr;gap:16px}#kOpts{grid-template-columns:1fr}#dSay .db{flex-direction:column;align-items:stretch;gap:12px}}
+@media (max-height:460px){h1{font-size:clamp(40px,17vh,64px);margin-bottom:10px}.lede{font-size:16px;margin-bottom:12px;max-width:46ch}#home{padding-top:8px;padding-bottom:calc(10px + var(--b))}.links{margin-top:4px}.row button{min-height:46px}}
+#dEnd{width:min(620px,calc(100vw - 24px))}#tEnd{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05;margin-bottom:8px}#eText{color:var(--mu)}
 #eStats{display:grid;grid-template-columns:repeat(3,auto);gap:2px 24px;justify-content:start;margin:16px 0 18px}#eStats dt{font-size:14px;color:var(--mu);grid-row:2}#eStats dd{margin:0;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
 
 #turn{display:none;position:fixed;inset:0;z-index:5;background:#0c2329;place-content:center;justify-items:center;text-align:center;gap:10px;padding:24px}
@@ -81,3 +90,6 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 .tt{font-size:24px;font-weight:800}.ts{color:var(--mu);margin-bottom:10px}
 @media (orientation:portrait) and (max-width:760px){body.touch:not(.upright) #turn{display:grid}}
 @media (prefers-reduced-motion:reduce){#turn .ph{animation:none}dialog[open]{animation:none}#fade{transition:none}}
+
+@media (max-width:640px){#timer{top:calc(62px + var(--t))}}
+@media (max-height:330px){.clue,.think{padding-top:12px;padding-bottom:12px}#cText{margin:4px 0 6px}#cThink{margin-bottom:8px}.clue .row button{min-height:44px}#kKnow{font-size:14px;line-height:1.3}#kKnow li{margin-bottom:3px}}

@@ -117,9 +117,10 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 
 ## Old Growth
 
-`old-growth/` is a 3D exploration game about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the National Park font are in the folder). Play it with a phone held sideways, or with a keyboard and mouse.
+`old-growth/` is a 3D mystery about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the National Park font are in the folder). Play it with a phone held sideways, or with a keyboard and mouse.
 
-- `game.js`: movement, camera, den-mates, truffles, the owl, field notes, input and saving. Top speeds are `RUN` and `CLIMB`; swimming speed is in `physics()`. Progress is kept in the visitor's browser (localStorage, `old-growth`).
+- `game.js`: movement, camera, truffles, the owl, field notes, input and saving. Top speeds are `RUN` and `CLIMB`; swimming speed is in `physics()`. Progress is kept in the visitor's browser (localStorage, `old-growth-2`).
+- `story.js`: the mystery. Clue text and drawings (`CLUES`, `ART`), the two questions (`Q1`, `Q2`), June, the raven, the storm run (`RUN_TIME`, in seconds) and the ending. `save.step` runs 0 to 5: porch, clues, sinkhole, nest, storm run, done.
 - `world.js`: terrain, water, trees, plants and the cabin, all placed from a fixed seed. `height()` is the ground, `water()` the water surface, `surf()` whatever is underfoot. The ground beside the creek and the muskeg is kept above the water line, so water only shows where the squirrel can swim. `SWIM` is how deep it floats.
 - `squirrel.js`: the animal, rebuilt every frame from `POSE` (one row per pose) and drawn with layered fur.
 - `mat.js` and `tex.js`: lighting and textures. `audio.js`: all sound, made in the browser.

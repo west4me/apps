@@ -1,6 +1,6 @@
 /* Old Growth: every texture is made here when the game loads. No image files.
    Bark, moss, duff and rock are drawn by the graphics chip; leaves, fronds and boughs are painted on a canvas atlas. */
-import * as T from './three.module.min.js?v=2';
+import * as T from './three.module.min.js?v=3';
 
 const NOISE = `
 precision highp float; varying vec2 vUv;
@@ -20,19 +20,19 @@ const FRAG = {
     vec3 c=wor(w,vec2(9.,4.)),c2=wor(u*vec2(26.,13.)+wp*3.,vec2(26.,13.));float e=c.y-c.x,plate=smoothstep(.0,.42,e);float chip=smoothstep(.0,.3,c2.y-c2.x);float f=fbm(u*vec2(24.,12.),vec2(24.,12.)),g=fbm(u*vec2(80.,30.),vec2(80.,30.));
     float h=plate*(.34+.34*c.z)+chip*.20*(.5+c2.z)+f*.3+g*.16;
     vec3 col=mix(vec3(.05,.037,.03),mix(vec3(.115,.088,.07),vec3(.165,.14,.12),c2.z*.6+c.z*.4),smoothstep(.25,.75,h));col*=.5+f*1.;
-    float l=smoothstep(.54,.7,fbm(u*5.+9.,vec2(5.))*.75+g*.25);col=mix(col,vec3(.2,.225,.195)*(.5+g*.9),l*.7);
+    float l=smoothstep(.54,.7,fbm(u*5.+9.,vec2(5.))*.75+g*.25);col*=.62;col=mix(col,vec3(.105,.115,.085)*(.5+g*.9),l*.42);
     gl_FragColor=vec4(sqrt(col),h);}`,
   // Redcedar: long stringy strips
   cedar: `void main(){vec2 u=vUv;float wv=(vn(u*vec2(4.,3.),vec2(4.,3.))-.5)*.10;float s=vn(vec2((u.x+wv)*18.,u.y*4.),vec2(18.,4.)),s2=vn(vec2((u.x+wv)*52.,u.y*11.),vec2(52.,11.)),s3=vn(vec2((u.x+wv)*150.,u.y*34.),vec2(150.,34.));
     float r=1.-abs(s*2.-1.);float h=smoothstep(.0,.55,r)*.6+s2*.3+s3*.14;
-    vec3 col=mix(vec3(.03,.017,.012),vec3(.155,.088,.06),h);col=mix(col,vec3(.125,.112,.1)*(.5+h*.7),smoothstep(.42,.7,fbm(u*5.,vec2(5.)))*.7);
+    vec3 col=mix(vec3(.03,.017,.012),vec3(.155,.088,.06),h);col*=.8;col=mix(col,vec3(.105,.090,.075)*(.5+h*.7),smoothstep(.42,.7,fbm(u*5.,vec2(5.)))*.5);
     gl_FragColor=vec4(sqrt(col),h);}`,
   // Feather moss: little starry clumps over soft cushions
   moss: `void main(){vec2 u=vUv;vec3 a=wor(u*22.,vec2(22.)),b=wor(u*46.+vec2(.3),vec2(46.));float big=fbm(u*5.,vec2(5.)),fine=vn(u*150.,vec2(150.));
     float ang=atan(fract(u.y*46.)-.5,fract(u.x*46.)-.5);
     float h=(1.-a.x)*.5+(1.-b.x)*.34+fine*.16;h*=.6+big*.8;
-    vec3 col=mix(vec3(.014,.021,.007),vec3(.112,.112,.042),smoothstep(.2,.85,h));col=mix(col,vec3(.17,.165,.05),smoothstep(.62,.95,h)*.8);
-    col=mix(col,col*vec3(.55,.85,.6),smoothstep(.45,.65,vn(u*7.+2.,vec2(7.))));col*=.75+a.z*.5;
+    vec3 col=mix(vec3(.022,.034,.007),vec3(.135,.175,.028),smoothstep(.15,.80,h));col=mix(col,vec3(.235,.275,.045),smoothstep(.58,.95,h)*.8);
+    col=mix(col,col*vec3(.70,.88,.75),smoothstep(.45,.65,vn(u*7.+2.,vec2(7.))));col*=.75+a.z*.5;
     gl_FragColor=vec4(sqrt(col),h);}`,
   // Forest floor: needles, twigs, rot-red wood crumbs
   duff: `float nd(vec2 u,float n,float a,float sd){vec2 p=u*n;float m=0.;vec2 i=floor(p),f=fract(p);
@@ -78,7 +78,7 @@ export function gpuTextures(renderer, small) {
 }
 
 /* ---------- Painted leaves. Each cell has its stem at the bottom middle. ---------- */
-export const CELL = { hemlock: 0, spruce: 1, cedar: 2, fern: 3, club: 4, skunk: 5, berry: 6, beard: 7, bunch: 8, moss: 9, sedge: 10, cotton: 11, dead: 12, salmon: 13 };
+export const CELL = { hemlock: 0, spruce: 1, cedar: 2, fern: 3, club: 4, skunk: 5, berry: 6, beard: 7, bunch: 8, moss: 9, sedge: 10, cotton: 11, dead: 12, salmon: 13, trio: 14 };
 export function atlas(small) {
   const C = small ? 256 : 512, N = 4, cv = document.createElement('canvas'); cv.width = cv.height = C * N;
   const g = cv.getContext('2d', { willReadFrequently: true }); let seed = 7;
@@ -86,38 +86,45 @@ export function atlas(small) {
   const hsl = (h, s, l) => `hsl(${h},${s}%,${l}%)`;
   const line = (x, y, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); };
   const leaf = (x, y, a, len, wid, c, rib) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = c; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(wid, -len * .25, wid * .9, -len * .7, 0, -len); g.bezierCurveTo(-wid * .9, -len * .7, -wid, -len * .25, 0, 0); g.fill(); if (rib) { line(0, 0, 0, -len * .94, Math.max(1, wid * .08), rib); } g.restore(); };
+  // a leaf with a lit half, a shaded half, side veins and, if asked, a toothed edge
+  const blade = (x, y, a, len, wid, h, sat, l, teeth) => { g.save(); g.translate(x, y); g.rotate(a); const side = s => { g.beginPath(); g.moveTo(0, 0); const n = teeth ? 14 : 9; for (let i = 1; i <= n; i++) { const t = i / n, w = wid * Math.pow(Math.sin(Math.PI * Math.pow(t, .78)), .8) * (teeth && i % 2 ? .84 : 1); g.lineTo(s * w, -len * t); } g.closePath(); }; const lit = Math.sin(a) > 0 ? -1 : 1; g.fillStyle = hsl(h, sat, l - 4); side(-lit); g.fill(); g.fillStyle = hsl(h - 5, sat, l + 4); side(lit); g.fill(); if (len > 24) { g.strokeStyle = `hsla(${h - 14},40%,${l + 20}%,.5)`; g.lineWidth = Math.max(.8, len * .014); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -len * .95); if (len > 50) for (let i = 1; i < 6; i++) for (const s of [-1, 1]) { g.moveTo(0, -len * i / 7); g.lineTo(s * wid * .75, -len * (i / 7 + .16)); } g.stroke(); } g.restore(); };
   const D = {
-    hemlock() { needles(2.6, 8.5, [118, 22, 17], [96, 27, 30], .95, 15); },
-    spruce() { needles(2.6, 11, [140, 16, 17], [128, 18, 28], .8, 12); },
+    hemlock() { needles(3.0, 10, [100, 32, 18], [80, 42, 36], .95, 19); },
+    spruce() { needles(3.0, 13, [118, 24, 18], [92, 32, 31], .8, 15); },
     cedar() {
       const twig = (x, y, a, len, d) => { let px = x, py = y; const n = Math.max(3, len / [19, 13, 9][d] | 0); for (let i = 0; i < n; i++) { const q = i / n, s = len / n; a += .012 * (a > 0 ? 1 : -1) + R(-.05, .05); const nx = px + Math.sin(a) * s, ny = py - Math.cos(a) * s; line(px, py, nx, ny, d ? 4.6 * (1 - q * .5) : 6, hsl(92 + R(16), 26, 18 + 13 * q + R(6))); if (d < 2) for (const sd of [-1, 1]) if (R() < .88) twig(nx, ny, a + sd * R(.45, .85), len * (d ? .2 : .42) * (1 - q * .7) * R(.5, 1.1), d + 1); px = nx; py = ny; } };
       twig(256, 508, 0, 470, 0);
     },
-    fern() {
-      line(256, 512, 256, 20, 5, hsl(70, 35, 28));
-      for (let i = 0; i < 34; i++) { const q = i / 34, y = 480 - 460 * q, len = 215 * Math.pow(Math.sin(Math.PI * Math.min(1, .16 + q * .84)), .8) + 6; for (const s of [-1, 1]) { const a = s * (1.42 - q * .5); const n = Math.max(3, len / 9 | 0); for (let k = 0; k < n; k++) { const t = k / n, x = 256 + Math.sin(a) * len * t, yy = y - Math.cos(a) * len * t; for (const z of [-1, 1]) leaf(x, yy, a + z * 1.05, 17 * (1 - t * .75) * (1 - q * .45) + 3, 5.5, hsl(92 + R(16), 34, 19 + R(10) + 9 * t)); } line(256, y, 256 + Math.sin(a) * len, y - Math.cos(a) * len, 1.6, hsl(74, 40, 34)); } }
+    fern() { // lady fern: a tapered frond with daylight between the leaflets
+      const N2 = 31; for (let i = 0; i < N2; i++) { const q = i / N2, y = 486 - 470 * Math.pow(q, .94), len = 205 * Math.pow(Math.sin(Math.PI * Math.min(1, .20 + q * .80)), .85) + 5; for (const s of [-1, 1]) { let a = s * (1.40 - q * .55) + R(-.05, .05), x = 256, yy = y + s * 3; const n = Math.max(4, len / 6.5 | 0), st = len / n, h = 84 + R(14), l0 = 21 + 7 * q + R(5); for (let k = 0; k < n; k++) { const t = k / n, w = (13.5 - 6 * q) * Math.pow(1 - t, .55) + 1.6; a -= s * .012; for (const z of [-1, 1]) leaf(x, yy, a + z * .98, w, w * .30, hsl(h, 44, l0 + 10 * t + (z * s > 0 ? 3 : -2) + R(3))); const nx = x + Math.sin(a) * st, ny = yy - Math.cos(a) * st; line(x, yy, nx, ny, 1.7 * (1 - t) + .7, hsl(74, 42, 38)); x = nx; yy = ny; } } }
+      g.strokeStyle = hsl(62, 34, 34); g.lineWidth = 4; g.beginPath(); g.moveTo(256, 512); g.lineTo(256, 24); g.stroke();
     },
-    club() {
-      g.save(); g.translate(256, 300); const lobes = [[0, 225], [.72, 215], [-.72, 215], [1.42, 190], [-1.42, 190], [2.15, 150], [-2.15, 150]];
-      for (const [a, l] of lobes) { g.save(); g.rotate(a); g.fillStyle = hsl(76 + R(8), 38, 27 + R(5)); g.beginPath(); g.moveTo(0, 30); const st = 14; for (let i = 0; i <= st; i++) { const t = i / st, w = 82 * Math.sin(Math.PI * Math.min(1, .22 + t * .78)); g.lineTo(w + (i % 2 ? 9 : -3), -l * t); } g.lineTo(0, -l - 14); for (let i = st; i >= 0; i--) { const t = i / st, w = 82 * Math.sin(Math.PI * Math.min(1, .22 + t * .78)); g.lineTo(-w - (i % 2 ? 9 : -3), -l * t); } g.closePath(); g.fill(); g.restore(); }
-      for (const [a, l] of lobes) { g.save(); g.rotate(a); line(0, 0, 0, -l, 5, hsl(64, 46, 52)); for (let i = 1; i < 7; i++) for (const s of [-1, 1]) line(0, -l * i / 8, s * 46, -l * i / 8 - 38, 2, hsl(66, 42, 45)); g.restore(); }
-      for (let i = 0; i < 900; i++) { const a = R(6.28), r = R(210); g.fillStyle = `hsla(${50 + R(30)},50%,${R() < .5 ? 22 : 50}%,.22)`; g.beginPath(); g.arc(Math.sin(a) * r, Math.cos(a) * r, R(2, 7), 0, 7); g.globalCompositeOperation = 'source-atop'; g.fill(); } g.globalCompositeOperation = 'source-over'; g.restore();
+    club() { // devil's club: a wide maple-like leaf, toothed, puckered between the veins
+      g.save(); g.translate(256, 312); const lobes = [[0, 268, 1], [.80, 238, .95], [-.80, 238, .95], [1.56, 200, .85], [-1.56, 200, .85], [2.32, 138, .7], [-2.32, 138, .7]], o = [];
+      const rad = th => { let r = 128; for (const [a, l, w] of lobes) { let d = Math.abs(((th - a + 9.42478) % 6.28318) - 3.14159); r = Math.max(r, l * Math.pow(Math.max(0, 1 - Math.pow(d / (.60 * w), 1.7)), .55)); } return r; };
+      g.beginPath(); for (let i = 0; i <= 260; i++) { const th = i / 260 * 6.28318 - 3.14159, r = rad(th) * (1 + (i % 4 < 2 ? .026 : -.026)); g.lineTo(Math.sin(th) * r, -Math.cos(th) * r); } g.closePath(); const gr = g.createRadialGradient(0, 0, 10, 0, 0, 260); gr.addColorStop(0, hsl(84, 50, 34)); gr.addColorStop(.6, hsl(90, 46, 27)); gr.addColorStop(1, hsl(82, 46, 34)); g.fillStyle = gr; g.fill(); g.globalCompositeOperation = 'source-atop';
+      for (const [a, l] of lobes) { g.save(); g.rotate(a); for (let i = 1; i < 9; i++) for (const s of [-1, 1]) { const y = -l * i / 9.5; g.fillStyle = 'rgba(16,34,8,.20)'; g.beginPath(); g.ellipse(s * 26, y - 6, 24, 8, -s * .7, 0, 7); g.fill(); g.strokeStyle = 'rgba(176,196,104,.34)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(s * 22, y - 12, s * 52, y - 46); g.stroke(); } g.strokeStyle = 'rgba(186,204,116,.8)'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -l * .96); g.stroke(); g.restore(); }
+      for (let i = 0; i < 700; i++) { const a = R(6.28), r = R(250); g.fillStyle = `hsla(${70 + R(34)},44%,${R() < .5 ? 16 : 46}%,.12)`; g.beginPath(); g.arc(Math.sin(a) * r, Math.cos(a) * r, R(3, 12), 0, 7); g.fill(); } g.globalCompositeOperation = 'source-over'; g.restore();
     },
     skunk() {
       const gr = g.createLinearGradient(120, 0, 400, 0); gr.addColorStop(0, hsl(94, 36, 20)); gr.addColorStop(.48, hsl(86, 38, 31)); gr.addColorStop(.52, hsl(90, 38, 23)); gr.addColorStop(1, hsl(94, 36, 27));
       g.fillStyle = gr; g.beginPath(); g.moveTo(244, 510); g.bezierCurveTo(236, 400, 70, 330, 90, 190); g.bezierCurveTo(105, 90, 210, 30, 256, 8); g.bezierCurveTo(302, 30, 407, 90, 422, 190); g.bezierCurveTo(442, 330, 276, 400, 268, 510); g.fill();
-      line(256, 510, 256, 20, 9, hsl(76, 45, 56)); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) { g.strokeStyle = hsl(80, 44, 46); g.lineWidth = 2.2; g.beginPath(); const y = 400 - i * 32; g.moveTo(256, y); g.quadraticCurveTo(256 + s * 90, y - 20, 256 + s * (130 - Math.abs(i - 5) * 9), y - 84); g.stroke(); }
+      line(256, 510, 256, 20, 7, hsl(80, 38, 44)); for (let i = 0; i < 11; i++) for (const s of [-1, 1]) { g.strokeStyle = hsl(80, 44, 46); g.lineWidth = 2.2; g.beginPath(); const y = 400 - i * 32; g.moveTo(256, y); g.quadraticCurveTo(256 + s * 90, y - 20, 256 + s * (130 - Math.abs(i - 5) * 9), y - 84); g.stroke(); }
     },
-    berry() {
-      const br = (x, y, a, len, d) => { const n = 7; let px = x, py = y; for (let i = 0; i < n; i++) { a += R(-.16, .16); const nx = px + Math.sin(a) * len / n, ny = py - Math.cos(a) * len / n; line(px, py, nx, ny, d ? 3 : 6, hsl(24, 32, 24)); if (d || i > 1) for (const s of [-1, 1]) { const red = R() < .08; leaf(nx, ny, a + s * R(.6, 1.25), R(30, 46), 13, red ? hsl(18, 46, 30) : hsl(92 + R(20), 30, 21 + R(13)), 'rgba(200,215,140,.35)'); } if (!d && i > 0 && i < 6) br(nx, ny, a + (i % 2 ? 1 : -1) * R(.55, .9), len * .45, 1); if (d && R() < .06) { g.fillStyle = hsl(232, 34, 26); g.beginPath(); g.arc(nx, ny + 7, 6, 0, 7); g.fill(); } px = nx; py = ny; } };
-      br(256, 510, 0, 440, 0);
+    berry() { // huckleberry and blueberry: airy green twigs, small thin leaves
+      const br = (x, y, a, len, d) => { const n = d ? 8 : 9; let px = x, py = y; for (let i = 0; i < n; i++) { a += R(-.2, .2); const nx = px + Math.sin(a) * len / n, ny = py - Math.cos(a) * len / n; line(px, py, nx, ny, [5, 2.6, 1.6][d], hsl(48, 26, 25)); if (d || i > 4) for (const s of [-1, 1]) if (R() < .86) blade(nx, ny, a + s * R(.55, 1.2), R(19, 33), R(7, 10), 82 + R(24), 42, 27 + R(15)); if (d < 2 && i > (d ? 2 : 1)) br(nx, ny, a + (i % 2 ? 1 : -1) * R(.5, .95), len * (d ? .38 : .46), d + 1); px = nx; py = ny; } };
+      br(256, 510, -.12, 330, 0); br(256, 510, .30, 270, 1);
     },
-    beard() {   // hangs: top of the drape is the stem end
-      for (let i = 0; i < 46; i++) { let x = 256 + R(-150, 150), y = 510 - Math.pow(Math.abs(x - 256) / 150, 2) * 120 - R(50), a = R(-.1, .1); const len = Math.min(y - 8, R(110, 490) * (1 - Math.abs(x - 256) / 230)), n = 16, c = hsl(78 + R(16), 13, 38 + R(18)); for (let k = 0; k < n; k++) { a += R(-.24, .24); a *= .85; const nx = x + Math.sin(a) * len / n, ny = y - Math.cos(a) * len / n; line(x, y, nx, ny, 2.6 * (1 - k / n) + .8, c); if (k % 2) line(nx, ny, nx + R(-16, 16), ny - R(10, 24), 1.1, c); x = nx; y = ny; } }
+    beard() {   // hanging moss and lichen. The top of the drape is the stem end
+      for (let i = 0; i < 64; i++) { let x = 256 + R(-150, 150), y = 512 - R(26), a = R(-.1, .1); const len = Math.min(y - 8, R(110, 480) * Math.pow(1 - Math.abs(x - 256) / 200, .7)), n = 18, c = hsl(66 + R(18), 24, 17 + R(15)); for (let k = 0; k < n; k++) { a += R(-.22, .22); a *= .86; const q = k / n, nx = x + Math.sin(a) * len / n, ny = y - Math.cos(a) * len / n; line(x, y, nx, ny, 5.5 * (1 - q) + 1.4, c); if (k % 2) for (const s of [-1, 1]) line(nx, ny, nx + s * R(5, 15) * (1 - q * .5), ny - R(6, 16), 1.9, c); x = nx; y = ny; } }
     },
-    bunch() {
-      g.translate(256, 256); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + R(-.1, .1), c = hsl(94 + R(14), 42, 29 + R(8)); g.save(); g.rotate(a); leaf(0, 0, 0, 225, 86, c, hsl(80, 40, 50)); for (const s of [-1, 1]) for (const k of [22, 44]) { g.strokeStyle = 'rgba(190,210,130,.5)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -16); g.bezierCurveTo(s * k * 1.4, -70, s * k * 1.2, -150, 0, -212); g.stroke(); } g.restore(); }
-      for (let i = 0; i < 9; i++) { const a = R(6.28), r = R(24); g.fillStyle = hsl(6, 78, 40 + R(12)); g.beginPath(); g.arc(Math.sin(a) * r, Math.cos(a) * r, 15, 0, 7); g.fill(); g.fillStyle = 'rgba(255,220,200,.6)'; g.beginPath(); g.arc(Math.sin(a) * r - 4, Math.cos(a) * r - 5, 3.5, 0, 7); g.fill(); }
+    bunch() { // bunchberry: six leaves in a wheel, veins curving to the tip
+      g.translate(256, 256); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + R(-.14, .14); g.save(); g.rotate(a); blade(0, 0, 0, R(190, 226), 74, 92 + R(12), 40, 25 + R(9)); for (const s of [-1, 1]) for (const k of [20, 40]) { g.strokeStyle = 'rgba(160,184,104,.30)'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -16); g.bezierCurveTo(s * k * 1.4, -70, s * k * 1.2, -150, 0, -204); g.stroke(); } g.restore(); }
+      for (let i = 0; i < 9; i++) { const a = R(6.28), r = R(22); g.fillStyle = hsl(8, 70, 34 + R(12)); g.beginPath(); g.arc(Math.sin(a) * r, Math.cos(a) * r, 12, 0, 7); g.fill(); }
+    },
+    trio() { // oak fern: three small triangular fronds held flat
+      const fr = (x, y, a, L) => { const n = 9; for (let i = 0; i < n; i++) { const q = i / n, px = x + Math.sin(a) * L * q, py = y - Math.cos(a) * L * q, len = L * .40 * Math.pow(1 - q, .85) + 4; for (const s of [-1, 1]) { const b = a + s * 1.25, m = Math.max(3, len / 7 | 0); for (let k = 0; k < m; k++) { const t = k / m, X = px + Math.sin(b) * len * t, Y = py - Math.cos(b) * len * t; for (const z of [-1, 1]) leaf(X, Y, b + z * .9, 14 * (1 - t * .7) * (1 - q * .4) + 3, 4.6, hsl(82 + R(14), 46, 31 + R(9) + 6 * t)); } } } line(x, y, x + Math.sin(a) * L, y - Math.cos(a) * L, 2.4, hsl(70, 40, 40)); };
+      line(256, 512, 256, 330, 4, hsl(60, 30, 26)); fr(256, 300, 0, 270); fr(282, 318, 1.62, 205); fr(230, 318, -1.62, 205);
     },
     moss() {
       for (let i = 0; i < 30; i++) { const x = R(40, 472), h = R(190, 460) * (1 - Math.abs(x - 256) / 520); let a = R(-.3, .3), px = x, py = 512; const n = h / 13 | 0; for (let k = 0; k < n; k++) { const q = k / n; const nx = px + Math.sin(a) * 13, ny = py - Math.cos(a) * 13; const c = hsl(68 + R(18), 40, 13 + 20 * q + R(6)); line(px, py, nx, ny, 5, c); for (const s of [-1, 1]) leaf(nx, ny, a + s * R(.7, 1.1), 30 * (1 - q * .6), 6, c); a += R(-.09, .09); px = nx; py = ny; } }
@@ -126,8 +133,10 @@ export function atlas(small) {
     cotton() { for (let i = 0; i < 7; i++) { const x = 256 + R(-60, 60), a = R(-.4, .4), l = R(330, 440), ex = x + a * 220, ey = 512 - l; line(x, 512, ex, ey, 3, hsl(58, 32, 34)); for (let k = 0; k < 60; k++) { const b = R(6.28), r = R(12, 40); line(ex, ey, ex + Math.sin(b) * r, ey + Math.cos(b) * r * .8 + 8, 2.4, `hsla(48,30%,${80 + R(14)}%,.75)`); } } D.sedge0(); },
     sedge0() { for (let i = 0; i < 14; i++) { const x = 256 + R(-50, 50), a = R(-.6, .6); line(x, 512, x + a * 160, 512 - R(120, 240), 4, hsl(46 + R(20), 40, 30 + R(10))); } },
     dead() { const br = (x, y, a, len, w) => { let px = x, py = y; const n = 6; for (let i = 0; i < n; i++) { a += R(-.2, .2); const nx = px + Math.sin(a) * len / n, ny = py - Math.cos(a) * len / n; line(px, py, nx, ny, w * (1 - i / n * .7), hsl(40, 12, 36 + R(10))); if (w > 1.6) br(nx, ny, a + (i % 2 ? 1 : -1) * R(.5, 1), len * .42, w * .5); px = nx; py = ny; } }; br(256, 512, 0, 470, 11); },
-    salmon() { // salmonberry and foamflower: three-part leaves on an arching cane
-      line(256, 512, 256, 90, 6, hsl(28, 34, 30)); for (let i = 0; i < 9; i++) { const y = 470 - i * 46, s = i % 2 ? 1 : -1; const cx = 256 + s * 66, cy = y - 34; line(256, y, cx, cy, 3, hsl(60, 30, 34)); const c = hsl(88 + R(18), 34, 23 + R(11)); for (const a of [0, 1.05, -1.05]) leaf(cx, cy, s * .9 + a, 78, 26, c, 'rgba(200,220,150,.5)'); } leaf(256, 92, 0, 84, 28, hsl(86, 42, 36), 'rgba(200,220,150,.5)'); }
+    salmon() { // salmonberry: crinkled leaves in threes on an arching cane
+      line(256, 512, 256, 80, 5, hsl(34, 34, 30)); const tri = (x, y, a, k) => { for (const b of [1.0, -1.0, 0]) blade(x, y, a + b, (b ? 74 : 98) * k, (b ? 27 : 32) * k, 80 + R(18), 44, 26 + R(12), 1); };
+      for (let i = 0; i < 10; i++) { const y = 474 - i * 42, s = i % 2 ? 1 : -1, cx = 256 + s * R(46, 84), cy = y - R(20, 44); line(256, y, cx, cy, 2.4, hsl(66, 32, 36)); tri(cx, cy, s * R(.7, 1.25), R(.72, 1)); } tri(256, 88, 0, .75);
+    },
   };
   function needles(w, len, a, b, flat, nt) {
     const twig = (x, y, an, L, d) => {

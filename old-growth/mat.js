@@ -1,6 +1,6 @@
 /* Old Growth: one lighting model shared by everything in the forest.
    Low moon or sun behind the trees, light falling through canopy gaps, glow through leaves, wet shine, and layered mist. */
-import * as T from './three.module.min.js?v=2';
+import * as T from './three.module.min.js?v=3';
 const v3 = (x, y, z) => new T.Vector3(x, y, z);
 export const U = {
   uTime: { value: 0 }, uSun: { value: v3(.25, .5, -.83).normalize() }, uSunC: { value: v3(1, 1, 1) }, uSky: { value: v3(1, 1, 1) }, uGnd: { value: v3(1, 1, 1) },
@@ -53,7 +53,7 @@ const BODY = {
   // Trunks, limbs and logs. vC.r = darkness, vC.g = how much moss, vC.b = 1 for cedar bark
   wood: `void main(){vec3 n=normalize(vN);vec3 an=abs(n);
     vec4 t=texture2D(tA,vUv);vec3 nn=bump(n,vW,vUv,texture2D(tAn,vUv).xyz);
-    vec2 mu=an.y>.6?vW.xz*1.5:(an.x>an.z?vW.zy:vW.xy)*1.5;vec4 m=texture2D(tB,mu);vec3 mn=bump(n,vW,mu,texture2D(tBn,mu).xyz);
+    vec2 mu=an.y>.6?vW.xz*1.5:(an.x>an.z?vW.zy:vW.xy)*1.5;vec4 m=mix(texture2D(tB,mu),texture2D(tB,mu.yx*.61+.3),.45);vec3 mn=bump(n,vW,mu,texture2D(tBn,mu).xyz);
     float pat=texture2D(uGobo,vW.xz*.11+vW.y*.043).g+texture2D(uGobo,vW.zy*.31).b*.5;
     float k=smoothstep(.0,.35,vC.g*1.5+n.y*.95+(pat-.75)*1.5+(m.a-t.a)*.35-.62);
     vec3 alb=mix(t.rgb*t.rgb*(.8+vR*.5),m.rgb*m.rgb*1.15,k);nn=normalize(mix(nn,mn,k));
@@ -62,14 +62,14 @@ const BODY = {
   leaf: `void main(){vec4 t=texture2D(tA,vUv);vec2 sz=vec2(textureSize(tA,0));vec2 dx=dFdx(vUv*sz),dy=dFdy(vUv*sz);float mip=max(0.,.5*log2(max(dot(dx,dx),dot(dy,dy))));
     float a=t.a*(1.+mip*.13);a=clamp((a-.42)/max(fwidth(a),.02)+.5,0.,1.)*smoothstep(.3,1.1+NEARF,distance(vW,cameraPosition));{vec3 ab=uPl-cameraPosition;float h=clamp(dot(vW-cameraPosition,ab)/dot(ab,ab),0.,1.);if(h<.93)a*=smoothstep(.06,.34,distance(vW,cameraPosition+ab*h));}if(a<.08)discard;
     vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;n=normalize(n+vec3(0.,.35,0.));
-    vec3 alb=t.rgb*t.rgb*vC.rgb*(.75+vR*.5);alb*=mix(vec3(1.),vec3(1.12,.99,.82),step(.7,vR)*.6);
+    vec3 alb=t.rgb*t.rgb*vC.rgb*(.75+vR*.5);alb=mix(vec3(dot(alb,vec3(.33))),alb,.88);alb*=mix(vec3(1.),vec3(1.12,.99,.82),step(.7,vR)*.6);
     gl_FragColor=vec4(fogged(lit(alb,n,vW,TAO,TTR,TGL),vW),a);}`,
   // Forest floor: feather moss over needle duff, darker and barer near trunks. vC = duff, wet, dark, bog
-  ground: `void main(){vec3 n=normalize(vN);vec2 u=vW.xz;vec4 m=texture2D(tA,u*.55),m2=texture2D(tA,u*.13+.3),d=texture2D(tB,u*.62);
-    vec3 mn=bump(n,vW,u*.55,texture2D(tAn,u*.55).xyz),dn=bump(n,vW,u*.62,texture2D(tBn,u*.62).xyz);
+  ground: `void main(){vec3 n=normalize(vN);vec2 u=vW.xz;vec4 m=mix(texture2D(tA,u*.55),texture2D(tA,mat2(.8,.6,-.6,.8)*u*1.65),.62),m2=texture2D(tA,u*.13+.3),d=texture2D(tB,u*.62);
+    vec3 mn=bump(n,vW,u*1.3,mix(texture2D(tAn,u*1.3).xyz,texture2D(tAn,u*.42).xyz,.4)),dn=bump(n,vW,u*.62,texture2D(tBn,u*.62).xyz);
     float pat=texture2D(uGobo,u*.043).g*.65+texture2D(uGobo,u*.17+.4).b*.45;
-    float k=smoothstep(-.12,.16,pat-.62+vC.r*.75+(d.a-m.a)*.45);
-    vec3 ma=m.rgb*m.rgb*(.55+m2.a*1.1);ma=mix(ma,mix(vec3(.2,.075,.03),vec3(.22,.19,.05),m2.a)*(.4+m.a),vC.a*smoothstep(.35,.75,pat)*.9);
+    float k=smoothstep(-.10,.18,pat-.80+vC.r*.85+(d.a-m.a)*.45);
+    vec3 ma=m.rgb*m.rgb*(.66+m2.a*.62);ma=mix(vec3(dot(ma,vec3(.33))),ma,.86);ma*=mix(vec3(.84,.94,.92),vec3(1.16,1.04,.86),texture2D(uGobo,u*.031+.2).g);ma=mix(ma,mix(vec3(.2,.075,.03),vec3(.22,.19,.05),m2.a)*(.4+m.a),vC.a*smoothstep(.35,.75,pat)*.9);
     vec3 alb=mix(ma,d.rgb*d.rgb,k);n=normalize(mix(mn,dn,k));
     vec4 r=texture2D(tC,u*.7);alb=mix(alb,r.rgb*r.rgb*.42,vC.g);n=normalize(mix(n,bump(normalize(vN),vW,u*.7,texture2D(tCn,u*.7).xyz),vC.g));alb*=1.-vC.g*.35;
     {float dt=texture2D(tA,u*2.7).a;alb*=mix(1.,.42+1.15*dt,(1.-k)*(1.-vC.g));}float ao=shade(vW)*(1.-vC.b*.72)*(.45+.75*mix(mix(m.a,d.a,k),r.a,vC.g));
@@ -94,10 +94,10 @@ export const custom = (vs, fs, u, o) => new T.ShaderMaterial(Object.assign({ ver
 /* ---------- The hour. Dusk, then the moon, then dawn. ---------- */
 const S = (sun, az, el, sky, gnd, fa, fb, d, exp, warm, tint) => ({ sun, az, el, sky, gnd, fa, fb, d, exp, warm, tint });
 export const LIGHT = [
-  S([1.75, 1.35, .82], 2.82, .50, [.52, .78, .80], [.105, .125, .09], [.13, .27, .285], [.62, .52, .30], .0150, 1.18, 1.0, [1.0, 1.0, .97]),   // last light under cloud
-  S([1.0, 1.42, 1.62], 2.74, .56, [.30, .55, .68], [.055, .085, .09], [.052, .155, .20], [.30, .56, .62], .0155, 1.34, 1.5, [.94, 1.0, 1.03]),   // moon up
-  S([.92, 1.42, 1.75], 2.60, .66, [.25, .47, .64], [.045, .07, .085], [.036, .115, .165], [.28, .55, .68], .0150, 1.46, 1.8, [.92, 1.0, 1.05]),    // deep night
-  S([2.5, 1.55, .92], 2.90, .34, [.72, .80, .82], [.14, .14, .10], [.32, .36, .36], [1.15, .68, .36], .0135, 1.05, .6, [1.04, 1.0, .94])          // dawn
+  S([4.3, 3.55, 2.05], 2.66, .74, [.60, .72, .56], [.150, .175, .075], [.175, .245, .130], [.95, .98, .46], .0125, .98, .55, [1.02, 1.0, .95]),   // long June evening, sun still getting in
+  S([2.5, 1.95, 1.05], 2.74, .56, [.50, .64, .55], [.115, .135, .075], [.150, .215, .150], [.72, .66, .34], .0140, 1.10, .9, [1.0, 1.0, .97]),     // sun going, clouds coming
+  S([.72, .88, .84], 2.60, .62, [.34, .46, .42], [.065, .085, .065], [.078, .125, .112], [.26, .35, .31], .0165, 1.42, 1.7, [.95, 1.0, 1.0]),       // storm dusk
+  S([3.4, 2.35, 1.25], 2.90, .40, [.72, .80, .72], [.150, .160, .090], [.300, .350, .260], [1.25, .85, .42], .0125, 1.0, .6, [1.04, 1.0, .93])      // morning after
 ];
 export function setHour(h, out) {
   h = Math.max(0, Math.min(LIGHT.length - 1, h)); const i = Math.min(LIGHT.length - 2, h | 0), f = h - i, a = LIGHT[i], b = LIGHT[i + 1], m = (x, y) => x + (y - x) * f, mv = (t, x, y) => t.set(m(x[0], y[0]), m(x[1], y[1]), m(x[2], y[2]));

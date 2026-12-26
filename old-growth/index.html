@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Old Growth</title>
-<meta name="claude:search" content="A 3D exploration game. You are a flying squirrel in the temperate rainforest of Prince of Wales Island, Alaska: run over moss and logs, climb old spruce, leap and glide between trees, find four lost den-mates and lead them home to a hollow cedar. Moody, misty, close third-person or first-person view, in the vein of a small-animal adventure.">
-<meta name="description" content="Be a flying squirrel in the old-growth rainforest of Prince of Wales Island, Alaska.">
+<meta name="claude:search" content="A 3D mystery and exploration game. You are a flying squirrel in the temperate rainforest of Prince of Wales Island, Alaska. A researcher has gone missing: climb, glide and swim to find clues, work out what happened, steal a rescue beacon back from a raven, and race a storm to the top of the tallest cedar.">
+<meta name="description" content="A mystery in the old-growth rainforest of Prince of Wales Island, Alaska. You’re the squirrel who noticed.">
 <meta name="theme-color" content="#0c2329">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Old Growth">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.json?v=2">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="manifest" href="manifest.json?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -33,17 +33,19 @@
 <symbol id="i-again" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.200-5.100M7.500 3v4.200h4.200"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 </defs></svg>
-<canvas id="cv" tabindex="0" role="application" aria-label="The forest. W A S D or arrow keys move and climb, Space leaps and glides, E sniffs or digs, V changes the view, mouse looks around."></canvas>
+<canvas id="cv" tabindex="0" role="application" aria-label="The forest. W A S D or arrow keys move and climb, Space leaps and glides, E sniffs, looks or digs, V changes the view, mouse looks around."></canvas>
 <p id="live" class="sr" aria-live="polite"></p>
 <div id="fade"></div>
 
 <div id="hud" hidden>
-  <div class="read"><b id="hMates">0 of 4 found</b><span id="hPlace">Old snag</span></div>
+  <div class="read"><b id="hMates"></b><span><span id="hClues"></span><span id="hPlace"></span></span></div>
   <div class="hbtns">
     <button type="button" id="bView"></button>
     <button type="button" id="bMenu" aria-label="Menu" title="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </div>
 </div>
+<div id="timer" role="timer" hidden><span>Water at June’s ledge</span><b id="tNum">1:30</b><i><u id="tBar"></u></i></div>
+<div id="mark" hidden aria-hidden="true"><i></i><span id="markD"></span></div>
 <p id="coach" hidden></p>
 <p id="toast" hidden></p>
 <div id="pad" hidden aria-hidden="true"><i id="stick"><u></u></i></div>
@@ -54,7 +56,7 @@
 
 <main id="home" aria-busy="true">
   <h1>Old Growth</h1>
-  <p class="lede">The storm took your den tree. Somewhere in these woods are your four den-mates, and a hollow cedar big enough for all of you.</p>
+  <p class="lede">June left her lamp burning three nights ago and never came back. You’re the only one who’s noticed. You’re also a squirrel.</p>
   <div class="row" id="homeActs" hidden>
     <button type="button" class="pri" id="goPlay">Start</button>
     <button type="button" id="goHow">How to play</button>
@@ -79,12 +81,15 @@
     <li><svg class="ic" aria-hidden="true"><use href="#i-climb"/></svg><h3>Climb</h3><p>Run straight at any trunk and keep going. You’ll go right up it. Water’s fine too: it swims.</p></li>
     <li><svg class="ic" aria-hidden="true"><use href="#i-leap"/></svg><h3>Leap and glide</h3><p>Look where you want to go and leap. High enough up, your membrane opens on its own. Leap again in the air to fold it and drop.</p></li>
     <li><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><h3>Steer</h3><p>Push forward to dive and pick up speed. Pull back to flatten out. You lose about one foot for every three you travel, so start high.</p></li>
-    <li><svg class="ic" aria-hidden="true"><use href="#i-sniff"/></svg><h3>Sniff</h3><p>Gold scent drifts toward the nearest den-mate. Pale scent rises where a truffle is buried. Stand on it to dig.</p></li></ol>
-    <p class="keys noTouch"><b>Keyboard</b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and climb <kbd>Space</kbd> leap, glide <kbd>E</kbd> sniff, dig <kbd>V</kbd> view <kbd>M</kbd> sound. Drag the mouse to look, or click to lock it.</p>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-sniff"/></svg><h3>Sniff</h3><p>Gold scent leads to the next clue. Pale scent marks a buried truffle. When the button says Look, Grab or Dig, press it.</p></li></ol>
+    <p class="keys noTouch"><b>Keyboard</b><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move and climb <kbd>Space</kbd> leap, glide <kbd>E</kbd> sniff, look, dig <kbd>V</kbd> view <kbd>M</kbd> sound. Drag the mouse to look, or click to lock it.</p>
     <p class="keys onTouch"><b>Touch</b>Left thumb anywhere on the left side moves. Drag the right side to look around.</p>
   </div></dialog>
-<dialog id="dNotes" aria-labelledby="tNotes"><div class="dh"><h2 id="tNotes">Field notes</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="notes"></div></dialog>
-<dialog id="dEnd" aria-labelledby="tEnd"><div class="db"><h2 id="tEnd">Five in the den</h2><p id="eText"></p><dl id="eStats"></dl><div class="row"><button type="button" class="pri" data-close autofocus>Keep exploring at dawn</button><button type="button" id="eAgain">Start over</button></div></div></dialog>
-<script type="module" src="game.js?v=2"></script>
+<dialog id="dNotes" aria-labelledby="tNotes"><div class="dh"><h2 id="tNotes">Field notes</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db"><div id="nCase"></div><div id="notes"></div></div></dialog>
+<dialog id="dClue" aria-labelledby="tClue"><div class="db clue"><div id="cArt"></div><div><h2 id="tClue"></h2><p id="cText"></p><p id="cThink"></p><div class="row"><button type="button" class="pri" data-close autofocus>Keep looking</button></div></div></div></dialog>
+<dialog id="dThink" aria-labelledby="tThink"><div class="db think"><div><h2 id="tThink"></h2><div id="kOpts"></div><p id="kHint" role="status" hidden></p></div><div><h3>What you know</h3><ul id="kKnow"></ul></div></div></dialog>
+<dialog id="dSay" class="live" aria-labelledby="sText"><div class="db"><div><b id="sWho"></b><p id="sText"></p></div><button type="button" class="pri" id="sNext" autofocus>Next</button></div></dialog>
+<dialog id="dEnd" aria-labelledby="tEnd"><div class="db"><h2 id="tEnd">June made it home</h2><p id="eText"></p><dl id="eStats"></dl><div class="row"><button type="button" class="pri" id="eRace">Run the storm again</button><button type="button" data-close>Keep exploring</button><button type="button" id="eAgain">Start over</button></div></div></dialog>
+<script type="module" src="game.js?v=3"></script>
 </body>
 </html>
