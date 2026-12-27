@@ -125,10 +125,14 @@ function bushSprite(kind,season,v,pp,sn){return get(['b',kind,season,v,pp.toFixe
 /* ---------- The whole still picture ---------- */
 function edgePath(c,fn,off,side,wob){c.beginPath();var end=side<0?-200:S.V+200;c.moveTo(-20,end);for(var u=-20;u<=S.U+20;u+=6)c.lineTo(u,fn(u)+off*side+(wob?Math.sin(u/17+off)*wob+Math.sin(u/7.3+off*2)*wob*.45+Math.sin(u/41+off)*wob*.8:0));c.lineTo(S.U+20,end);c.closePath()}
 function stamp(c,sp,u,v,k){var w=sp.width/sp.pp*k,h=sp.height/sp.pp*k;c.drawImage(sp,u-w/2,v-h/2,w,h)}
+// A small silhouette of everything that stands above the water, so the moving surface (water.js) can go around it
+var solid=null;
+function startSolid(){var k=canvas(700,300);solid=k.getContext('2d');solid.scale(.5,.5)}
+function endSolid(){var k=solid.canvas;solid=null;return k}
 function put(c,e,u,v,k,pp,sh,du,dv,flip,sx,sy){ // sprite with its shadow. flip mirrors it across the direction of the light, so the shading still holds
-  if(flip||sx){c.save();c.translate(u,v);if(flip)c.transform(0,1,1,0,0,0);c.scale(sx||1,sy||1);put(c,e,0,0,k,pp,sh,flip?dv:du,flip?du:dv);c.restore();return}
+  if(flip||sx){(solid?[c,solid]:[c]).forEach(function(x){x.save();x.translate(u,v);if(flip)x.transform(0,1,1,0,0,0);x.scale(sx||1,sy||1)});put(c,e,0,0,k,pp,sh,flip?dv:du,flip?du:dv);c.restore();if(solid)solid.restore();return}
   var w=e.s.width/pp*k,h=e.s.height/pp*k;if(sh){c.globalAlpha=sh;var q=e.sh.k/pp*k,sw=e.sh.width*q*1.04,shh=e.sh.height*q*1.04;c.drawImage(e.sh,u-sw/2+du,v-shh/2+dv,sw,shh);c.globalAlpha=1}
-  c.drawImage(e.s,u-w/2,v-h/2,w,h)}
+  c.drawImage(e.s,u-w/2,v-h/2,w,h);if(solid)solid.drawImage(e.s,u-w/2,v-h/2,w,h)}
 function noiseImage(w,h,fn){var k=canvas(w,h),x=k.getContext('2d'),im=x.createImageData(w,h),d=im.data,o=[0,0,0];for(var j=0;j<h;j++)for(var i=0;i<w;i++){fn(i/w*S.U,j/h*S.V,o);var q=(j*w+i)*4;d[q]=o[0];d[q+1]=o[1];d[q+2]=o[2];d[q+3]=255}x.putImageData(im,0,0);return k}
 
 function paint(c,a){var A=a.look; // c is already in river coordinates
@@ -151,6 +155,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
   if(pl.weeds||id==='slough'){c.lineCap='round';for(i=0;i<(pl.weeds?120:40);i++){u=r()*S.U;v=R.far(u)+24+r()*(R.near(u)-R.far(u)-50);if(!R.wet(u,v,16))continue;var n0=9+r()*9|0;
     for(j=0;j<n0;j++){var x0=u+(r()-.5)*38,y0=v+(r()-.5)*22,l0=26+r()*46,b1=(r()-.5)*8;c.strokeStyle=(id==='lane'?['rgba(70,100,34,.26)','rgba(122,140,56,.20)','rgba(38,66,24,.34)']:['rgba(38,84,52,.42)','rgba(84,128,66,.34)','rgba(24,66,50,.46)'])[j%3];c.lineWidth=1.2+r()*2;c.beginPath();c.moveTo(x0,y0);c.bezierCurveTo(x0+l0*.35,y0+b1,x0+l0*.65,y0-b1,x0+l0,y0+b1*.6);c.stroke()}}}
 
+  startSolid();
   /* Ground, painted once for both banks. Snow lies in drifts, and only as deep as the place gets it. */
   var soil=mix(G[0],[92,74,50],.45),lush=hex(win?'#8d8358':sea==='fall'?'#9a9048':'#5c9344'),lim=.5+(.5-cover)*.62,ground=noiseImage(1050,450,function(u,v,o){
     var n=N(u*.016+40,v*.022+40)*.6+N(u*.06+7,v*.07+7)*.4,n2=N(u*.13+3+v*.05,v*.15+3-u*.04)*.6+N(u*.31+9-v*.1,v*.33+7+u*.1)*.4,n3=N(u*.012+80,v*.016+80)*.8+N(u*.05+30,v*.06+50)*.2,t=n*.8+n2*.3-.05,q=t<.5?mix(G[0],G[1],smooth(.05,.5,t)):mix(G[1],G[2],smooth(.5,.95,t)),k;
@@ -269,7 +274,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     sweepers:function(){for(var k=0;k<7;k++){var u=150+k*175+r()*90,near=k%3===2,fn=near?R.near:R.far,sd=near?-1:1;if(near&&u>420&&u<1000)continue;var tip={u:u+22+r()*14,v:fn(u)+sd*(20+r()*10)};
         c.strokeStyle='#5b4a38';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(u-8,fn(u)-sd*16);c.lineTo(tip.u,tip.v);c.stroke();
         for(var q=0;q<4;q++){var f=.25+q*.25;put(c,treeSprite('cedar',sea,(k+q)%5,pp,sn),u-8+(tip.u-u+8)*f,fn(u)-sd*16+(tip.v-fn(u)+sd*16)*f,(17-q*2.6)/BR,pp,.36,5,6)}}},
-    dock:function(){var u=600+r()*160,v=R.far(u);shade(function(sh){for(var k=0;k<14;k++){if(!sh)c.fillStyle=k%2?'#a98f6c':'#9c8261';c.fillRect(u-14,v-42+k*6.2,28,5.6)}});if(cover>.9)quad(u-14,v-42,28,36,'rgba(244,248,251,.92)');
+    dock:function(){var u=600+r()*160,v=R.far(u);shade(function(sh){for(var k=0;k<14;k++){if(!sh)c.fillStyle=k%2?'#a98f6c':'#9c8261';c.fillRect(u-14,v-42+k*6.2,28,5.6)}});solid.fillRect(u-14,v-42,28,87);solid.beginPath();solid.ellipse(u+84,v+26,65,13,0,0,7);solid.fill();if(cover>.9)quad(u-14,v-42,28,36,'rgba(244,248,251,.92)');
       logs.push(u-10,u+90);c.save();c.translate(u+20,v+16);c.scale(1.72,1.72);var x=0,y=0,l=74;shade(function(sh){if(!sh)c.fillStyle='#6d4a2c';c.beginPath();c.moveTo(x,y+6);c.quadraticCurveTo(x+12,y-1,x+l*.5,y-1);c.lineTo(x+l,y+1.5);c.lineTo(x+l,y+10.5);c.lineTo(x+l*.5,y+13);c.quadraticCurveTo(x+12,y+13,x,y+6);c.fill()},.34);
       c.fillStyle=sn?'#eef3f7':'#b98d5a';c.beginPath();c.moveTo(x+7,y+6);c.quadraticCurveTo(x+16,y+1.5,x+l*.5,y+1.5);c.lineTo(x+l-3,y+3.5);c.lineTo(x+l-3,y+8.6);c.lineTo(x+l*.5,y+10.6);c.quadraticCurveTo(x+16,y+10.6,x+7,y+6);c.fill();[.36,.62,.84].forEach(function(f){quad(x+l*f,y+.8,3.2,11,'#5a3c24')});c.restore();
       cabin(u-46,v-122,104,68,sn?'#eaf0f5':'#4d5a46',sn?'#d3dee8':'#3c4738','#2f382c');keep(u-14,v-88,62);keep(u+26,v-88,62);keep(u,v-36,34)},
@@ -302,7 +307,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     // a gabled roof from above: one slope in the light, one in shade
     function cabin(x,y,w,h,lit,dark,line){c.fillStyle='rgba(10,28,28,.36)';c.fillRect(x+8,y+9,w,h);quad(x,y,w,h/2,lit);quad(x,y+h/2,w,h/2,dark);c.strokeStyle=line;c.globalAlpha=sn?.14:.32;c.lineWidth=.8;for(var k=8;k<w;k+=8)ln(x+k,y,x+k,y+h);c.globalAlpha=1;c.lineWidth=1.4;ln(x,y+h/2,x+w,y+h/2);c.strokeStyle='rgba(20,20,18,.5)';c.lineWidth=1;c.strokeRect(x,y,w,h)}
   }
-  return{logs:logs,tips:tips,wall:wall,fence:fence,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
+  return{solid:endSolid(),logs:logs,tips:tips,wall:wall,fence:fence,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
 
 /* ---------- Lane Spring ----------
    A channel that hooks back on itself can't use the two-bank painter, so it gets its own. Everything is placed by R.bank (how far inside the
@@ -362,6 +367,7 @@ function paintHook(c,a){
   c.strokeStyle='rgba(10,14,12,.20)';[20,12,6].forEach(function(w){c.lineWidth=w;c.save();c.translate(1.5,2);outline(0);c.stroke();c.restore()});c.restore();
   c.save();shore(0);c.clip();c.strokeStyle='rgba(8,14,16,.14)';[18,9].forEach(function(w){c.lineWidth=w;shore(0);c.stroke()});c.restore();
 
+  startSolid();
   /* A trickle in from below, and leaning grass and roots along the cut banks */
   c.strokeStyle='#33281b';c.lineWidth=7;c.beginPath();c.moveTo(556,S.V+10);c.quadraticCurveTo(540,588,552,566);c.stroke();c.strokeStyle='#5d6d5c';c.lineWidth=3;c.stroke();
   var tones=win?['#8f7650','#b59a68','#5d4830','#d0b888']:sea==='fall'?['#8a6428','#c0933e','#5f4420','#d8b25c']:['#3c6a26','#6f9f3e','#2c4c1e','#9cc45a'];
@@ -391,7 +397,7 @@ function paintHook(c,a){
     if(u<110&&v>150&&Math.abs(u-76)<16)continue;if(!clear(u,v,big))continue;var z=r(),kind=r()<.05?'snag':z<K[0][1]?K[0][0]:z<K[0][1]+K[1][1]?K[1][0]:K[2][0];spots.push({u:u,v:v,r:big});trees.push({u:u,v:v,r:big,kind:kind,k:r()*VAR|0,f:r()<.5,x:rr(.88,1.12),y:rr(.88,1.12)})}
   trees.sort(function(a,b){return a.v-b.v}).forEach(function(p){var thin=win||p.kind==='snag';put(c,treeSprite(p.kind,sea,p.k,pp,0),p.u,p.v,p.r/BR,pp,win?.34:thin?.26:.42,p.r*.5,p.r*.42,p.f,p.x,p.y)});
   if(!win)for(i=0;i<260;i++){u=r()*S.U;v=r()*S.V;d=dry(u,v);var br=rr(4,10);if(d<br*.6||u>480&&u<1020&&v>R.near(u)&&v<R.near(u)+34||u>300&&v>R.far(u)-36&&v<R.far(u)-6||!clear(u,v,br))continue;put(c,bushSprite(i%3?'alder':'fern',sea,i%7,pp,0),u,v,br/14,pp,.34,br*.34,br*.3,i%2)}
-  return{logs:logs,tips:tips,wall:300,noSwim:1,trees:trees}}
+  return{solid:endSolid(),logs:logs,tips:tips,wall:300,noSwim:1,trees:trees}}
 
 root.Scene={paint:paint,land:landOf,LANDS:LANDS,rock:rock,crown:crown,css:css,mix:mix,hex:hex};
 })(this);

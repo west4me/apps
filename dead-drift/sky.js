@@ -40,9 +40,9 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
     var key=c.map(function(x){return x>>2}).join();if(key!==tintKey){tintKey=key;var x=tint.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';var am=t<.5,L=x.createLinearGradient(am?0:MW,0,am?MW:0,0);L.addColorStop(0,rgb(c));L.addColorStop(1,rgb(c,.4));x.fillStyle=L;x.fillRect(0,0,MW,MH)}
     g.globalAlpha=Math.min(1,a*1.35);g.drawImage(tint,0,0,S.U,S.V);g.globalAlpha=1}
 
-  /* On the surface: sun glints or moonlight, and raindrops */
-  function surface(g,vs){var k=night?1:sun()*(.45+.55*low()),i,q,a;
-    if(k>.05&&!o.calm){g.lineCap='round';g.lineWidth=1.1*vs;g.strokeStyle=night?'#dbe8ff':low()>.4?'#ffe2a8':'#fff';glints.forEach(function(q){if(q.t<0)return;a=Math.sin(q.t/q.l*3.1416);var s=q.s*a*vs;g.globalAlpha=a*k*.85;g.beginPath();g.moveTo(q.u-s,q.v);g.lineTo(q.u+s,q.v);g.moveTo(q.u,q.v-s*.6);g.lineTo(q.u,q.v+s*.6);g.stroke()});g.globalAlpha=1}
+  /* On the surface: sun glints or moonlight (unless water.js already drew them), and raindrops */
+  function surface(g,vs,gl){var k=night?1:sun()*(.45+.55*low()),i,q,a;
+    if(k>.05&&!o.calm&&!gl){g.lineCap='round';g.lineWidth=1.1*vs;g.strokeStyle=night?'#dbe8ff':low()>.4?'#ffe2a8':'#fff';glints.forEach(function(q){if(q.t<0)return;a=Math.sin(q.t/q.l*3.1416);var s=q.s*a*vs;g.globalAlpha=a*k*.85;g.beginPath();g.moveTo(q.u-s,q.v);g.lineTo(q.u+s,q.v);g.moveTo(q.u,q.v-s*.6);g.lineTo(q.u,q.v+s*.6);g.stroke()});g.globalAlpha=1}
     if(drops.length){g.lineWidth=1;for(var b=0;b<3;b++){g.strokeStyle='rgba(235,245,250,'+[.62,.4,.18][b]+')';g.beginPath();for(i=0;i<drops.length;i++){q=drops[i];if(q.t<0||(q.t/.421*3|0)!==b)continue;a=(1.2+q.t*15)*(.8+vs*.2);g.moveTo(q.u+a,q.v);g.ellipse(q.u,q.v,a,a*.82,0,0,6.29)}g.stroke()}}}
 
   /* Long shadows off the trees when the sun is low */
@@ -73,7 +73,8 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
   /* The parts that change slowly, painted into the river picture itself (riverView in game.js) instead of every frame */
   function bake(g,vw){reflect(g);if(!night)shadows(g);var k=low()*sun();if(k<.05)return;var am=t<.5,hot=am?[255,190,110]:[255,150,96],x=am?vw.u0:vw.u1,q=g.createRadialGradient(x,vw.v0,0,x,vw.v0,(vw.u1-vw.u0)*.85);q.addColorStop(0,rgb(hot,.3*k));q.addColorStop(1,rgb(hot,0));g.fillStyle=q;g.fillRect(vw.u0,vw.v0,vw.u1-vw.u0,vw.v1-vw.v0)}
   function bakeKey(){return night?'n':[Math.round(t*90),Math.round(now.cloud*16)].join()}
+  function look(){return{sun:sun(),low:low(),am:t<.5?1:0,night:night?1:0,mist:mist}} // the light, for water.js
   function snow(g){if(!flakes.length)return;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();flakes.forEach(function(q){g.moveTo(q.u+q.z,q.v);g.arc(q.u,q.v,q.z,0,6.29)});g.fill()}
-  return{reset:reset,step:step,bake:bake,bakeKey:bakeKey,surface:surface,fog:fog,snow:snow,light:light,sun:sun,get night(){return night},get now(){return now}}}
+  return{reset:reset,step:step,bake:bake,bakeKey:bakeKey,surface:surface,fog:fog,snow:snow,look:look,light:light,sun:sun,get night(){return night},get now(){return now}}}
 root.Sky={make:make};
 })(this);
