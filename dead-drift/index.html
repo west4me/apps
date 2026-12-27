@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -106,6 +106,7 @@
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2>
   <fieldset id="tabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="tab" value="trout" checked><span>Trout</span></label><label><input type="radio" name="tab" value="goals"><span>Goals</span></label><label><input type="radio" name="tab" value="recent"><span>Catches</span></label><label><input type="radio" name="tab" value="legends"><span>Legends</span></label><label><input type="radio" name="tab" value="wild"><span>Wildlife</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="logBody"></div></dialog>
+<dialog id="dSnap" aria-labelledby="nName"><div class="print"><div id="nPic"></div><div class="label"><div><h2 id="nName"></h2><p id="nAt"></p></div><button type="button" class="x" data-close autofocus aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></dialog>
 <dialog id="dGlass" aria-labelledby="tGlass"><div class="db"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-glass"/></svg><h2 id="tGlass">Put on your polarized glasses?</h2><p>Tilt your phone forward or back to cut the glare and see the trout. Your phone will ask to use motion. It stays on this device.</p><p id="gNote" role="status"></p><div class="acts"><button type="button" class="pri" id="gYes" autofocus>Turn on tilt</button><button type="button" id="gNo">Not now</button></div></div></dialog>
 <dialog id="dDuel" aria-labelledby="uTitle"><div class="db"><img id="uPic" width="320" height="222" alt="" hidden><div><h2 id="uTitle"></h2><p id="uText"></p><div class="acts"><button type="button" class="pri" id="uGo" autofocus>Take the challenge</button><button type="button" data-close>Not now</button></div></div></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><div class="db"><h2 id="eTitle"></h2><p id="eDuel" class="flag" hidden></p><p id="eSub"></p><p id="eGoals"></p><div id="eList" class="cats"></div><div class="acts"><button type="button" class="pri" id="eHome" autofocus>Done</button><button type="button" id="eNight" hidden>Stay after dark</button><button type="button" id="eCopy">Challenge a friend</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></div></dialog>
@@ -116,10 +117,10 @@
 <script src="trout.js?v=1"></script>
 <script src="nature.js?v=3"></script>
 <script src="built.js?v=2"></script>
-<script src="scene.js?v=12"></script>
+<script src="scene.js?v=13"></script>
 <script src="wildlife.js?v=10"></script>
 <script src="audio.js?v=4"></script>
-<script src="sky.js?v=2"></script>
+<script src="sky.js?v=3"></script>
 <script src="fx.js?v=1"></script>
 <script src="water.js?v=2"></script>
 <script src="angler.js?v=6"></script>
@@ -127,7 +128,8 @@
 <script src="fight.js?v=2"></script>
 <script src="closeup.js?v=1"></script>
 <script src="landing.js?v=4"></script>
+<script src="snap.js?v=1"></script>
 <script src="goals.js?v=1"></script>
-<script src="game.js?v=51"></script>
+<script src="game.js?v=52"></script>
 </body>
 </html>

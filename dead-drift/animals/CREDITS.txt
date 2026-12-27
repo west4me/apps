@@ -1,0 +1,42 @@
+The animal photographs here are cut out of pictures shared on iNaturalist under CC0 (no rights reserved).
+Each number is the photo's id: https://www.inaturalist.org/photos/<id>
+Sockeye and coho salmon are drawn by wildlife.js, so they have no file here.
+
+armadillo.webp  224738775  Dasypus mexicanus
+beaver.webp  128975241  Castor canadensis
+bighorn.webp  412942735  Ovis canadensis
+bison.webp  297923507  Bos bison bison
+blackbear.webp  19220272  Ursus americanus
+cow.webp  447158162  Bos taurus
+coyote.webp  476611423  Canis latrans
+crane.webp  97846499  Antigone canadensis
+crow.webp  466005561  Corvus brachyrhynchos
+eagle.webp  41409245  Haliaeetus leucocephalus
+elk.webp  292149773  Cervus canadensis
+fox.webp  593398391  Vulpes vulpes
+goldeneagle.webp  12226305  Aquila chrysaetos
+goose.webp  184568360  Branta canadensis
+grizzly.webp  24160860  Ursus arctos
+heron.webp  17825682  Ardea herodias
+islandwolf.webp  6367395  Canis lupus
+kingfisher.webp  460631474  Megaceryle alcyon
+magpie.webp  236128240  Pica hudsonia
+mallard.webp  474258536  Anas platyrhynchos
+marmot.webp  94472671  Marmota flaviventris
+merganser.webp  8703513  Mergus merganser
+moose.webp  199650830  Alces alces
+muledeer.webp  108781126  Odocoileus hemionus
+osprey.webp  25452601  Pandion haliaetus
+otter.webp  355508084  Lontra canadensis
+pelican.webp  409751157  Pelecanus erythrorhynchos
+pronghorn.webp  134915142  Antilocapra americana
+raccoon.webp  561325953  Procyon lotor
+raven.webp  462520538  Corvus corax
+redtail.webp  453563825  Buteo jamaicensis
+sitkadeer.webp  282615953  Odocoileus hemionus sitkensis
+swallow.webp  27203414  Hirundo rustica
+swan.webp  357986874  Cygnus buccinator
+turkey.webp  497304732  Meleagris gallopavo
+vulture.webp  104034818  Cathartes aura
+whitetail.webp  337766244  Odocoileus virginianus
+wolf.webp  385706461  Canis lupus

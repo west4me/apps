@@ -306,7 +306,10 @@ function showSound(){document.querySelectorAll('.snd').forEach(function(b){b.set
 function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();say(save.sound?'Sound on':'Sound off')}
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]){store();return}save.seen[id]=place?place.name:'today’s water';store();float(u,Math.max(v,view.v0+70),name)}});
+var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]&&typeof save.seen[id]!=='string'){store();return}
+  // the first good look gets a photograph (snap.js), so keep what the river was like just then. A sighting from before the camera is only a name: it gets one now.
+  var q=wild.s,many=q.bank.concat(q.swim,q.air).filter(function(o){return(o.A.see||o.id)===id}).length,two=function(x){return Math.round((x||0)*100)/100};
+  save.seen[id]={at:place?place.name:'today’s water',p:place?place.id:'',s:season,t:two(hour()),c:two(air.cloud),r:two(air.rain),n:two(air.snow),k:many,v:Math.random()*99991|0,day:today()};store();float(u,Math.max(v,view.v0+70),name)}});
 /* ---------- Season goals ----------
    The goals and the counting are in goals.js. Finishing one is announced once the trout is on its way, and again at the end of the day. */
 var news=[];
@@ -780,8 +783,12 @@ function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value
   if(tab==='recent'){var odd=save.log.filter(function(c){return c.m||c.sp==='tiger'});h=save.log.length?(odd.length?'<h3 class="sec">Rare ones</h3><div class="cats">'+odd.map(row).join('')+'</div>':'')+'<h3 class="sec">Latest</h3><div class="cats">'+save.log.slice(0,24).map(row).join('')+'</div>':'<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>'}
   if(tab==='legends')h='<p class="lgn">Every named river holds one old trout with a name. It’s always somewhere on the first run you come to, but it moves around, and it won’t eat a fly it’s already been fooled by.</p><div class="book">'+S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
     return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):S.WHEN[L.when]+(L.not?'. Away in summer.':'.'))+'</small>'+(m.burn&&!got?'<small>Won’t touch: '+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
-  if(tab==='wild'){var seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});h=seen.length?'<ul class="seen">'+seen.map(function(k){return'<li><b>'+window.Wild.name(k)+'</b><small>'+save.seen[k].charAt(0).toUpperCase()+save.seen[k].slice(1)+'</small></li>'}).join('')+'</ul>':'<p class="none">Nothing yet. Keep an eye on the far bank and the sky while you fish.</p>'}
+  if(tab==='wild'){var Sn=window.Snap,seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});h=seen.length?'<ul class="snaps">'+seen.map(function(k){var o=Sn.sighting(k,save.seen[k]);return'<li><button type="button" data-id="'+k+'">'+Sn.img(k,save.seen[k])+'<b>'+window.Wild.name(k)+'</b><small>'+snapAt(o)+'</small><small>'+(o.old?'':Sn.when(o))+'</small></button></li>'}).join('')+'</ul>':'<p class="none">Nothing yet. Keep an eye on the far bank and the sky while you fish. You’ll get a photo of everything you see.</p>'}
   $('logBody').innerHTML=h}
+function snapAt(o){return o.at.charAt(0).toUpperCase()+o.at.slice(1)}
+// One snapshot, as big as the screen allows
+$('logBody').addEventListener('click',function(e){var b=e.target.closest('.snaps button');if(!b)return;var id=b.dataset.id,o=window.Snap.sighting(id,save.seen[id]),r=S.riverById(o.p);
+  $('nPic').innerHTML=window.Snap.img(id,save.seen[id]);$('nName').textContent=window.Wild.name(id);$('nAt').textContent=snapAt(o)+(r?', '+r.place:'')+(o.old?'':'. '+window.Snap.when(o)+', '+shortDay(o.day))+'.';$('dSnap').showModal()});
 // Tabs open on the press, not the release: a thumb that slides a little would turn the tap into a scroll and lose it
 document.querySelectorAll('.dh .seg').forEach(function(s){s.addEventListener('pointerdown',function(e){var l=e.target.closest('label'),r=l&&l.querySelector('input');if(!r||e.button>0||r.checked)return;r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))})});
 $('tabs').addEventListener('change',function(e){LOGTAB=e.target.value;fillLog();$('dLog').scrollTop=0});

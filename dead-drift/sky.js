@@ -76,5 +76,5 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
   function look(){return{sun:sun(),low:low(),am:t<.5?1:0,night:night?1:0,mist:mist}} // the light, for water.js
   function snow(g){if(!flakes.length)return;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();flakes.forEach(function(q){g.moveTo(q.u+q.z,q.v);g.arc(q.u,q.v,q.z,0,6.29)});g.fill()}
   return{reset:reset,step:step,bake:bake,bakeKey:bakeKey,surface:surface,fog:fog,snow:snow,look:look,light:light,sun:sun,get night(){return night},get now(){return now}}}
-root.Sky={make:make};
+root.Sky={make:make,light:function(t){return at(LIGHT,t)}};
 })(this);
