@@ -247,6 +247,20 @@ function makeFish(R,seed,o,lg){
     out.push({id:200,u:at.u,v:at.v,x:at.u,y:at.v,len:lg.len,sp:lg.sp,seed:hash(lg.name)%1e6,morph:'',need:.5,tol:14.5+Math.max(0,o.tol||0)*.9,state:'lie',t:0,down:0,refusals:0,ph:2,legend:lg})}}
   return out;
 }
+/* Trout that feed near the bottom and won't come up for a dry. They have their own seed, so the risers and the legend are the same with or without them. */
+function makeDeep(R,seed,o,others,lg){
+  o=o||{};var r=rng(hash('deep'+seed)),c=[],out=[],u,v,i,n=3+(r()*3|0),lo=o.min||7.5,hi=o.max||16.5,all=others.concat(others.extra||[]),at=lg?lg.at.map(function(q){return{u:q[0],v:q[1]}}):[];
+  for(u=440;u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
+  c.sort(function(a,b){return a.k-b.k});
+  for(i=0;i<c.length&&out.length<n;i++){var p=c[i];
+    if(all.concat(out,at).some(function(q){return Math.abs(q.u-p.u)<62&&Math.abs(q.v-p.v)<38}))continue;
+    var sp='brown',x=r(),sum=0,m,len;if(o.mix){for(m in o.mix){sum+=o.mix[m];sp=m;if(x<sum)break}}else sp=SPECIES[Math.floor(x*4)];
+    len=lo+(hi-lo)*(.25+.85*r());if(sp==='brook')len=Math.min(len,13.5);if(sp==='tiger')len=Math.min(len,16);len=Math.round(len*4)/4;
+    var sd=(r()*1e6)|0;out.push({id:300+out.length,deep:1,u:p.u,v:p.v,x:p.u,y:p.v,len:len,sp:sp,seed:sd,morph:morphOf(sd),need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),
+      tol:(len<10.5?24:len<14?20:len<18?17:15)+(o.tol||0),state:'lie',t:0,down:0,refusals:0,ph:r()*6})}
+  return out}
+/* Water depth in feet, for the dropper */
+function feet(R,o,u,v){return .6+R.depth(u,v)*(o&&o.creek?2.2:3.8)}
 /* ---------- Fly line ---------- */
 var N=40;
 function makeLine(tip,target,reach,r){
@@ -312,6 +326,28 @@ var BUGS={
   ant:{name:'Flying ants',size:16,look:'Shiny black, pinched at the waist, stuck fast in the surface.',m:{ant:1,gnat:.55,stone:.5,trico:.4,adams:.35}},
   hopper:{name:'Grasshoppers',size:8,look:'Wind is blowing hoppers in off the grass. Big, yellow, kicking.',m:{hopper:1,ocaddis:.6,caddis:.45}},
   mouse:{name:'Mice',size:4,look:'They slip off the bank and swim for it, dragging a V behind them.',m:{mouse:1,hopper:.5}}};
+/* What hangs under the dry. The nymph to pick is the young stage of whatever is hatching. */
+var NYMPHS=[
+  {id:'zebra',name:'Zebra Midge',size:20,note:'Thin black thread, silver wire and a bead.'},
+  {id:'ptail',name:'Pheasant Tail',size:16,note:'Slim, reddish brown and copper. Any small mayfly nymph.'},
+  {id:'hare',name:'Hare’s Ear',size:12,note:'Shaggy tan fur with a gold rib. Big mayflies, or a bit of anything.'},
+  {id:'pupa',name:'Caddis Pupa',size:14,note:'Plump green body with a dark, soft collar.'},
+  {id:'stonen',name:'Stonefly Nymph',size:8,note:'Heavy and dark, with rubber legs and two tails.'}];
+var DROPS=[1.5,2.5,3.5];
+var UNDER={
+  midge:{name:'Midge larvae',look:'Thin, dark and tiny.',m:{zebra:1,ptail:.55,hare:.35}},
+  bwo:{name:'Small mayfly nymphs',look:'Slim, brown swimmers.',m:{ptail:1,zebra:.6,hare:.55}},
+  march:{name:'Big mayfly nymphs',look:'Wide, tan and shaggy.',m:{hare:1,ptail:.65,stonen:.45}},
+  pmd:{name:'Mayfly nymphs',look:'Slim and reddish brown.',m:{ptail:1,hare:.7,zebra:.35}},
+  trico:{name:'Tiny mayfly nymphs',look:'Slim, brown and small.',m:{ptail:1,zebra:.8,hare:.35}},
+  rusty:{name:'Mayfly nymphs',look:'Slim and reddish brown.',m:{ptail:1,hare:.65,zebra:.4}},
+  caddis:{name:'Caddis pupae',look:'Plump and green.',m:{pupa:1,hare:.7,ptail:.4}},
+  ocaddis:{name:'Big caddis pupae',look:'Fat bodies, dark heads.',m:{pupa:1,hare:.65,stonen:.5}},
+  drake:{name:'Drake nymphs',look:'Large, tan and shaggy.',m:{hare:1,stonen:.65,ptail:.55}},
+  stone:{name:'Stonefly nymphs',look:'Dark crawlers, two tails.',m:{stonen:1,hare:.65,ptail:.55}},
+  sally:{name:'Stonefly nymphs',look:'Crawlers with two tails.',m:{stonen:1,hare:.7,ptail:.5}},
+  ant:{name:'A bit of everything',look:'Mostly tan, shaggy bugs.',m:{hare:1,ptail:.8,pupa:.6,stonen:.5}},
+  hopper:{name:'Stonefly nymphs',look:'Big, dark crawlers.',m:{stonen:1,hare:.75,ptail:.65}}};
 /* box: the ten patterns packed for the season. fit: how likely each bug is early, late morning, afternoon and evening. */
 var SEASONS={
   winter:{from:9,to:16.5,box:['adams','gnat','bwo','stone','pmd','march','caddis','rusty','trico','ocaddis'],
@@ -381,7 +417,10 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
   if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1))return'fly';
   return null}
 
-var api={drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+/* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
+function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
+
+var api={makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
