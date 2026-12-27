@@ -75,7 +75,7 @@ dialog[open]{animation:show .16s ease-out}
 @keyframes show{from{opacity:0}}
 .dh{position:sticky;top:0;z-index:2;background:var(--deep);min-height:56px;padding:0 6px 0 20px;display:flex;align-items:center;gap:20px}
 .x{margin-left:auto;width:44px;padding:0;border:0;background:none;color:inherit;display:grid;place-items:center}.x:hover{background:var(--mid)}.dh :focus-visible{outline-color:#fff;outline-offset:-3px}
-.db{padding:4px 20px 20px}#dFish .db,#dEnd .db,#dGlass .db{padding-top:20px}
+.db{padding:4px 20px 20px}#dEnd .db,#dGlass .db{padding-top:20px}
 .seg{border:0;margin:0;padding:3px;min-width:0;display:flex;background:var(--mid);border-radius:var(--r)}
 .seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:700;font-size:15px;color:#d5e4e8}
@@ -145,9 +145,14 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
 
 /* A caught fish, and the end of the day */
-#dFish{width:min(600px,calc(var(--w) - 24px))}
-#fishArt{margin-bottom:14px;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:12px 14px 8px}#fishArt .tr{width:100%;height:auto;display:block;filter:drop-shadow(0 7px 6px rgba(20,36,42,.26))}.tr{transition:opacity .25s}.tr[data-tr]{opacity:0}#fishArt .tape{width:100%;display:block;margin-top:2px}
-#dFish h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
+.tr{transition:opacity .25s}.tr[data-tr]{opacity:0}
+/* Up close with a trout in the net: what you caught, along the bottom, and how to let it go */
+#catch{position:fixed;left:calc(16px + var(--l));right:calc(16px + var(--rr));bottom:calc(16px + var(--b));display:flex;gap:12px 24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;pointer-events:none;color:var(--pale);animation:show .3s .25s ease-out backwards}
+#catch>div{background:var(--deep);border-radius:var(--r);padding:12px 16px;max-width:min(460px,100%)}
+#hold{position:relative;overflow:hidden;isolation:isolate;background:var(--pale);color:var(--ink);border-radius:var(--r);font-weight:700;font-size:17px;padding:13px 18px}
+#hold::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--set);transform-origin:0 0;transform:scaleX(var(--k,0))}
+.landing #hud .read,.landing #coach{visibility:hidden}
+#catch h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
 #fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
 .dk{filter:brightness(.42) saturate(.75) hue-rotate(18deg)}
 .flag{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:16px;line-height:1.3}
@@ -156,7 +161,7 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 #dDuel{width:min(620px,calc(var(--w) - 24px))}#dDuel .db{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:center}#dDuel .db>div:only-of-type{min-width:0}#uPic{width:100%;height:auto;border-radius:var(--r);display:block}#uPic[hidden]+div{grid-column:1/-1}
 #uTitle{font-size:32px;letter-spacing:-.025em;line-height:1.05}#uText{margin:8px 0 16px;color:var(--mu)}
 @media (max-width:560px){body:not(.short) #dDuel .db{grid-template-columns:1fr}}
-#fSub,#eSub{margin:6px 0 16px;color:var(--mu)}
+#fSub{margin-top:6px;color:#b9d0d7;font-size:16px;line-height:1.35}#eSub{margin:6px 0 16px;color:var(--mu)}
 #dEnd{width:min(780px,calc(var(--w) - 24px))}
 #eList{max-height:calc(var(--h)*.44);overflow:auto;margin-bottom:16px;border-bottom:1px solid var(--ln)}
 @media (max-width:960px){body:not(.short) #dBox #boxBody{grid-template-columns:1fr}body:not(.short) .now{display:grid;grid-template-columns:170px 1fr;column-gap:18px;padding:12px 16px;align-content:center}body:not(.short) .now .fly{grid-row:1/4;grid-column:1;margin:0;align-self:center}body:not(.short) .now .tag{align-self:end}}
@@ -204,7 +209,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 
 /* Phone held sideways */
 .short dialog:not(#dInstall){width:min(860px,calc(var(--w) - 20px - var(--l) - var(--rr)));max-height:calc(var(--h) - 16px)}
-.short .dh{min-height:48px;padding-left:16px}.short .db{padding:2px 16px 14px}.short #dFish .db,.short #dEnd .db{padding-top:16px}.short .seg span{min-height:34px}
+.short .dh{min-height:48px;padding-left:16px}.short .db{padding:2px 16px 14px}.short #dEnd .db{padding-top:16px}.short .seg span{min-height:34px}
 .short #dBox .dh{min-height:44px}
 .short #dBox #boxBody{grid-template-columns:172px minmax(0,1fr);gap:8px;padding:5px 10px 10px;height:calc(min(var(--h),440px) - 62px)}
 .short .now{padding:8px 11px}.short .now .fly{margin:5px 0 6px}.short .now h3{font-size:17px}.short .now p:last-child{font-size:14px;line-height:1.3}
@@ -214,10 +219,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
 .short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:96%;margin:0 auto 1px}.short .book{gap:6px}
-.short #dFish .db{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto auto 1fr auto;column-gap:22px;align-items:end;padding:18px}
-.short #fishArt{grid-row:1/5;align-self:center;margin:0}
-.short #dFish h2{grid-row:1;grid-column:2}.short #fRare{grid-row:2;grid-column:2;justify-self:start}.short #fSub{grid-row:3;grid-column:2;align-self:start;margin-bottom:12px}.short #dFish .acts{grid-row:4;grid-column:2}
-.short #dFish h2,.short #eTitle{font-size:30px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
+.short #eTitle{font-size:30px}.short #catch{bottom:calc(10px + var(--b));flex-wrap:nowrap}.short #catch h2{font-size:22px}.short #catch>div{padding:8px 12px}.short #fSub{font-size:14px;margin-top:3px}.short #fRare{font-size:14px;padding:3px 8px;margin-top:4px}.short #hold{font-size:15px;padding:11px 14px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
 .short #home{width:min(720px,100%);padding:12px 230px calc(8px + var(--b)) calc(26px + var(--l));overflow:hidden auto}
 .short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:96px;height:68px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
 .short .links{margin-top:6px;padding-top:0;gap:0 16px}
@@ -230,7 +232,6 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short.slim .flies{gap:5px}.short.slim .flies [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--set)}.short.slim .flies [aria-pressed=true] small{letter-spacing:-.05em}.short.slim .flies button{padding:4px 3px 2px;font-size:13px;line-height:1.05}.short.slim .cap{margin-top:1px;height:4.4em}
 .short.slim .rivers{grid-template-columns:repeat(3,minmax(0,1fr))}.short.slim .book{grid-template-columns:repeat(3,minmax(0,1fr))}
 .short.slim .how{grid-template-columns:repeat(2,minmax(0,1fr))}.short.slim .cats{grid-template-columns:1fr}.short.slim .dh{gap:12px}.short.slim .seg span{padding:0 10px;font-size:14px}
-.short.slim #dFish h2{font-size:22px;letter-spacing:-.02em}.short.slim #fRare{font-size:14px;padding:4px 8px;margin-top:4px}.short.slim #fSub{font-size:15px;line-height:1.3}
 .short.slim #hFly{display:none}.short.slim .links{gap:0 12px}.short.slim #dMenu .db button{padding:6px 12px;gap:9px;font-size:15px;min-height:44px}.short.slim .menu,.short.slim #dMenu .acts{gap:4px}.short.slim .menu{margin-bottom:4px}.short.slim #dMenu h2{font-size:21px}.short.slim #mAt{font-size:14px;margin-top:0}.short.slim #dMenu .dh{padding:7px 4px 5px 14px;min-height:44px}.short.slim #dMenu .x{margin-top:-4px}.short.slim #dMenu .db{padding:0 10px 10px}.short.slim #home{padding-right:130px;padding-left:calc(18px + var(--l))}
 
 /* results fit without a clipped row */

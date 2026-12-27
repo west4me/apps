@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -52,6 +52,7 @@
 </div>
 <p id="coach" hidden></p>
 <div id="tension" hidden><span id="tlabel">Line tension</span><div class="tbar"><i id="tfill"></i><u></u></div></div>
+<div id="catch" hidden><div><h2 id="fTitle"></h2><p id="fRare" hidden></p><p id="fSub"></p></div><p id="hold"></p></div>
 <main id="home">
   <div class="mast"><h1>Dead Drift</h1><span id="hFly" aria-hidden="true"></span></div>
   <p class="lede">Trout are rising. Put a dry fly over them with no drag on the line, and they’ll eat it.</p>
@@ -91,13 +92,12 @@
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cast"/></svg><h3>Cast above it</h3><p>Press the water just upstream of the rings and let go. Drag the angler to move. Too close scares fish.</p></li>
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mend"/></svg><h3>Beat the drag</h3><p>A V behind the fly means it’s dragging. <span class="noTouch">Drag</span><span class="onTouch">Swipe</span> upstream (left) while the line’s in the air, or once it lands, to give it slack.</p></li>
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hook"/></svg><h3>Set the hook</h3><p>When the trout takes, tap anywhere. Too soon pulls it away. Too late and it spits.</p></li>
-    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reel"/></svg><h3>Land it</h3><p>Press and hold to pull. Let go when it runs. If it heads for a boulder or log, swipe the other way.</p></li></ol>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reel"/></svg><h3>Land it</h3><p>Press and hold to pull, let go to give line. Watch the fish: some run, some dig, some come right at you. <span class="noTouch">Drag</span><span class="onTouch">Swipe</span> the other way to turn one.</p></li></ol>
     <p class="keys"><b>Keyboard</b><kbd>Arrows</kbd> aim <kbd>Space</kbd> cast, set, pull <kbd>Z</kbd> <kbd>X</kbd> reach or mend <kbd>A</kbd> <kbd>D</kbd> walk <kbd>F</kbd> fly box <kbd>M</kbd> sound</p>
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2>
   <fieldset id="tabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="tab" value="trout" checked><span>Trout</span></label><label><input type="radio" name="tab" value="recent"><span>Catches</span></label><label><input type="radio" name="tab" value="legends"><span>Legends</span></label><label><input type="radio" name="tab" value="wild"><span>Wildlife</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="logBody"></div></dialog>
 <dialog id="dGlass" aria-labelledby="tGlass"><div class="db"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-glass"/></svg><h2 id="tGlass">Put on your polarized glasses?</h2><p>Tilt your phone forward or back to cut the glare and see the trout. Your phone will ask to use motion. It stays on this device.</p><p id="gNote" role="status"></p><div class="acts"><button type="button" class="pri" id="gYes" autofocus>Turn on tilt</button><button type="button" id="gNo">Not now</button></div></div></dialog>
-<dialog id="dFish" aria-labelledby="fTitle"><div class="db"><div id="fishArt"></div><h2 id="fTitle"></h2><p id="fRare" hidden></p><p id="fSub"></p><div class="acts rel"><button type="button" class="pri" data-close autofocus>Release it</button></div></div></dialog>
 <dialog id="dDuel" aria-labelledby="uTitle"><div class="db"><img id="uPic" width="320" height="222" alt="" hidden><div><h2 id="uTitle"></h2><p id="uText"></p><div class="acts"><button type="button" class="pri" id="uGo" autofocus>Take the challenge</button><button type="button" data-close>Not now</button></div></div></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><div class="db"><h2 id="eTitle"></h2><p id="eDuel" class="flag" hidden></p><p id="eSub"></p><div id="eList" class="cats"></div><div class="acts"><button type="button" class="pri" id="eHome" autofocus>Done</button><button type="button" id="eNight" hidden>Stay after dark</button><button type="button" id="eCopy">Challenge a friend</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></div></dialog>
 
@@ -111,7 +111,9 @@
 <script src="audio.js?v=4"></script>
 <script src="sky.js?v=2"></script>
 <script src="water.js?v=1"></script>
-<script src="angler.js?v=2"></script>
-<script src="game.js?v=33"></script>
+<script src="angler.js?v=3"></script>
+<script src="fight.js?v=1"></script>
+<script src="landing.js?v=1"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>
