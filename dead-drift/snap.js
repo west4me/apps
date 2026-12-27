@@ -8,9 +8,9 @@ function canvas(w,h){var c=document.createElement('canvas');c.width=Math.max(1,M
 function free(c){c.width=c.height=0}
 
 /* How each animal is framed. at: bank (standing on the far bank), swim (cut off at the waterline), wade (legs in the water), air, or under (in the river,
-   seen from above). w: how much of the picture's width it takes. in: its length, which sets how tall the grass around it looks. */
+   seen from above). coat: puts back color that its photograph lost. w: how much of the picture's width it takes. in: its length, which sets how tall the grass around it looks. */
 var SHOTS={
-  whitetail:{at:'bank',w:.5,in:62},muledeer:{at:'bank',w:.5,in:64},elk:{at:'bank',w:.6,in:92},moose:{at:'bank',w:.62,in:108},bison:{at:'bank',w:.6,in:115},pronghorn:{at:'bank',w:.5,in:54},
+  whitetail:{at:'bank',w:.5,in:62,coat:[.95,.82,.68]},muledeer:{at:'bank',w:.5,in:64},elk:{at:'bank',w:.6,in:92},moose:{at:'bank',w:.62,in:108},bison:{at:'bank',w:.6,in:115},pronghorn:{at:'bank',w:.5,in:54},
   bighorn:{at:'bank',w:.5,in:60},blackbear:{at:'bank',w:.5,in:60},grizzly:{at:'bank',w:.54,in:78},cow:{at:'bank',w:.62,in:96},wolf:{at:'bank',w:.52,in:64},sitkadeer:{at:'bank',w:.46,in:54},islandwolf:{at:'bank',w:.5,in:50},
   coyote:{at:'bank',w:.48,in:46},fox:{at:'bank',w:.5,in:41},raccoon:{at:'bank',w:.46,in:34},armadillo:{at:'bank',w:.42,in:26},marmot:{at:'bank',w:.42,in:22},turkey:{at:'bank',w:.5,in:40},crane:{at:'bank',w:.5,in:40},
   heron:{at:'wade',w:.5,in:34,sink:.07},mallard:{at:'swim',w:.44,in:23,sink:.03},merganser:{at:'swim',w:.46,in:25,sink:.05},goose:{at:'swim',w:.5,in:38,sink:.02},swan:{at:'swim',w:.52,in:56,sink:.03},
@@ -50,7 +50,7 @@ function paint(o,cut){
     cloud=clamp(o.c||0,0,1),rain=o.r||0,snow=o.n||0,t=night?.5:o.t,G=land.g[sea].map(hex),dry=hex(land.dryc&&land.dryc[sea]||(win?land.g.winter[2]:'#c0a75c')),cover=win?land.snow:land.snowBy&&land.snowBy[sea]||0,sn=win&&cover>.4,
     deepSnow=win&&cover>.55,water=pl&&pl.water||[62,124,132],sky=skyAt(t),gray=smooth(.4,.85,cloud),low=Math.max(1-smooth(.04,.26,t),smooth(.7,.93,t))*(night?0:1-gray),flip=r()<.5;
   sky=[mix(sky[0],[158,170,182],gray*.92),mix(sky[1],[206,212,216],gray*.92)];if(snow>.2)sky=[mix(sky[0],[190,198,206],.7),mix(sky[1],[222,227,231],.7)];
-  var haze=mix(sky[1],[226,232,236],.25),air=A.at==='air',swim=A.at==='swim'||A.at==='wade',aw=Math.min(A.w*W,TALLEST[A.at]*cut.width/cut.height),ah=aw*cut.height/cut.width,px=aw/A.in; // px: picture units to the inch, at the animal
+  var haze=mix(sky[1],[226,232,236],.25),air=A.at==='air',swim=A.at==='swim'||A.at==='wade',aw=Math.min(A.w*W,TALLEST[A.at]*cut.width/cut.height)*(A.at==='bank'?.9:1),ah=aw*cut.height/cut.width,px=aw/A.in; // px: picture units to the inch, at the animal
   // where the far trees meet the ground, and where the ground meets the water
   var base=air?H+70:swim?122+r()*20:300,edge=air?H*2:swim?base+46:H-88,feet=edge-26,zoom=clamp(px/6.5,.85,1.7),soft=clamp(px/5,air?2:1.4,2.6);
 
@@ -81,14 +81,14 @@ function paint(o,cut){
   if(A.at==='under')riverbed();else c.drawImage(bk,0,0,W,H);
   var x=W*(.5+(flip?-1:1)*(.03+r()*.05)),y=air?H*(.40+r()*.07):A.at==='under'?H*.5:swim?A.at==='wade'?H*.86:clamp(H*.63+ah*.30,0,H*.84):feet;
   var beast=grade(cut,aw,ah);
-  if(air){others();stamp(beast,x-aw/2,y-ah/2,aw,ah)}
+  if(air){others();wrap(beast,x-aw/2,y-ah/2,aw,ah);stamp(beast,x-aw/2,y-ah/2,aw,ah)}
   else if(A.at==='under'){others();deep();ripples(0,1.1)}
   else if(swim){others();surface(edge-4);afloat(beast,x,y,aw,ah)}
   else{
     // the strip of bank that's in focus fades in toward the animal's feet
     var gd=canvas(W/2,H/2),q=gd.getContext('2d');q.scale(.5,.5);lay(q,2,feet-90,H,2);q.globalCompositeOperation='destination-in';g=q.createLinearGradient(0,feet-86,0,feet-26);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'#000');q.fillStyle=g;q.fillRect(0,0,W,H);c.drawImage(gd,0,0,W,H);free(gd);
-    others();grass(feet-52,feet-3);
-    shadow();stamp(beast,x-aw/2,feet-ah+5,aw,ah);grass(feet-2,edge+2,1);rim();surface(edge)}
+    var X0=x-aw/2,Y0=feet-ah+9,F=soles(beast,X0,Y0,aw,ah);
+    others();grass(feet-70,feet-3);shadow(X0,Y0,F);wrap(beast,X0,Y0,aw,ah);stamp(beast,X0,Y0,aw,ah);bury(F);grass(feet+1,edge+2,1);clump();rim();surface(edge)}
   free(beast);
   if(!air&&A.at!=='under')near();
   light();weather();finish();free(bk);return cv;
@@ -160,20 +160,64 @@ function paint(o,cut){
   function boulder(u,y,s){var im=C.rock(Math.min(40,s),(o.v+u*7|0)%997,1,hex(land.rock),{snow:sn?1:0,moss:sn?0:land.moss,warm:land.warm,form:land.rockform,wet:1}),w=s*2.5;c.fillStyle='rgba(8,18,22,.4)';c.beginPath();c.ellipse(u,y,s*1.05,s*.2,0,0,7);c.fill();c.save();c.beginPath();c.rect(u-w,y-w*2,w*2,w*2);c.clip();c.drawImage(im,u-w/2,y-w*.44,w,w*.8);c.restore();free(im)}
   // down in the water: a little soft, and the river's color over it
   function deep(){var k=canvas(aw/2+12,ah/2+12),q=k.getContext('2d');q.drawImage(beast,6,6,aw/2,ah/2);blur(k,1);q.globalCompositeOperation='source-atop';q.fillStyle=css(mix(water,[14,22,20],.45),.42);q.fillRect(0,0,k.width,k.height);c.globalAlpha=.4;c.fillStyle='rgba(4,10,10,.55)';c.beginPath();c.ellipse(x+16,y+30,aw*.42,ah*.24,0,0,7);c.fill();c.globalAlpha=.88;c.drawImage(k,x-aw/2-12,y-ah/2-12,aw+24,ah+24);c.globalAlpha=1;free(k)}
-  function shadow(){c.save();c.translate(x,feet-3);c.scale(1,.12);var g=c.createRadialGradient(0,0,0,0,0,aw*.5);g.addColorStop(0,'rgba(10,18,16,'+(.55-gray*.2)+')');g.addColorStop(.6,'rgba(10,18,16,'+(.32-gray*.12)+')');g.addColorStop(1,'rgba(10,18,16,0)');c.fillStyle=g;c.fillRect(-aw,-aw,aw*2,aw*2);c.restore()}
+// the animal's own shape thrown on the ground, away from the sun, and the dark right under its feet
+  function shadow(x0,y0,F){var k=canvas(aw/3+40,ah/3+40),q=k.getContext('2d'),dk=win&&deepSnow?[62,84,122]:mix(G[0],[8,14,16],.72),a=(night?.2:.62-gray*.40),dir=t<.5?1:-1,run=.35+low*.75;
+    q.drawImage(beast,20,20,k.width-40,k.height-40);q.globalCompositeOperation='source-in';q.fillStyle=css(dk);q.fillRect(0,0,k.width,k.height);q.globalCompositeOperation='destination-in';var fd=q.createLinearGradient(0,0,0,k.height);fd.addColorStop(0,'rgba(0,0,0,'+(.75-low*.6)+')');fd.addColorStop(.75,'#000');q.fillStyle=fd;q.fillRect(0,0,k.width,k.height);blur(k,low>.3?3:2);
+    c.save();c.globalAlpha=a;c.transform(1,0,-dir*run,.20,0,0);var by=(feet+4)/.20;c.drawImage(k,x0-60+dir*run*by,by-ah-60,aw+120,ah+120);c.restore();free(k);
+    c.save();c.translate(x,feet-4);c.scale(1,.11);var g=c.createRadialGradient(0,0,0,0,0,aw*.52);g.addColorStop(0,css(dk,.50-gray*.08));g.addColorStop(.55,css(dk,.28));g.addColorStop(1,css(dk,0));c.fillStyle=g;c.fillRect(-aw,-aw,aw*2,aw*2);c.restore();
+    F.forEach(function(f){var w=f[2]*1.5+7;c.save();c.translate(f[0]+dir*3,f[1]-1);c.scale(1,.34);g=c.createRadialGradient(0,0,0,0,0,w);g.addColorStop(0,css(dk,.85));g.addColorStop(.5,css(dk,.5));g.addColorStop(1,css(dk,0));c.fillStyle=g;c.fillRect(-w,-w,w*2,w*2);c.restore()})}
+  // what's growing round each foot stands in front of it, or the snow it has sunk into
+  function bury(F){var bare=cover>.9&&win,tuft=land.tuft===undefined?1:land.tuft,T=[mix(G[0],[16,30,12],.45),G[0],mix(G[0],G[1],.6),G[1],mix(G[2],[250,246,200],.1),mix(dry,G[1],.25),mix(dry,[246,228,170],.3)];if(win)T=[[112,94,68],[150,128,92],[186,164,120],[118,100,74],[166,142,100],[140,118,84],[196,176,134]];
+    F.forEach(function(f){var w=f[2]+5,i,u,l,e,hh=clamp(ah*.055,9,24);
+      if(sn){for(i=0;i<9;i++){u=f[0]+(r()-.5)*w*2.6;c.fillStyle=css(mix([190,206,228],[250,252,254],r()),.8);c.beginPath();c.ellipse(u,f[1]+1+r()*4,w*(.35+r()*.4),3+r()*3.5,0,0,7);c.fill()}if(bare&&r()<.5)return}
+      var n=Math.round((sn?7:34)*(.5+tuft*.5)*(1+w/22));for(i=0;i<n;i++){u=f[0]+(r()+r()-1)*w*2.1;l=hh*(.55+r()*.95)*(sn?1.2:1);e=(r()-.45)*l*.8;var yy=f[1]+2+r()*7;c.strokeStyle=css(T[r()<land.dry*.6?5+(r()*2|0):r()*5|0],.94);c.lineWidth=clamp(px*.17,1.1,2.5)*(.7+r()*.6);c.beginPath();c.moveTo(u,yy);c.quadraticCurveTo(u+e*.2,yy-l*.6,u+e,yy-l);c.stroke()}})}
+  // a clump of something between the camera and one end of the animal, so that it stands in the picture and not on it
+  function clump(){if(ah<120)return;var s=r()<.5?-1:1,B=land.bushes.filter(function(b){return C.BUSH[b[0]]&&C.BUSH[b[0]][sea]&&C.BUSH[b[0]][sea]!==-1})[0],P=B?C.BUSH[B[0]][sea].map(hex):[G[0],G[1],G[2]],cx=x+s*aw*(.40+r()*.14),y0=edge-8,tall=ah*(.17+r()*.10),wide=aw*(.09+r()*.06),i,k=canvas(W*.7,H*.7),q=k.getContext('2d');q.scale(.7,.7);q.lineCap='round';if(win)P=[[82,64,50],[124,102,76],[172,150,112]];
+    for(i=0;i<58;i++){var a=(r()+r()-1)*1.25,l=tall*(.25+r()*r()*1.0)*(1-a*a*.45),u=cx+a*wide*.6,e=a*wide*.8+(r()-.5)*16,z=r();q.strokeStyle=css(mix(P[z<.35?0:z<.8?1:2],[20,28,18],z<.35?.25:0),.96);q.lineWidth=(win?1.4:2)+r()*2;q.beginPath();q.moveTo(u,y0+r()*8);q.quadraticCurveTo(u+e*.25,y0-l*.6,u+e,y0-l);q.stroke();
+      if(!win||r()<.25)for(var j=0;j<5;j++){var f=.35+j*.15;q.fillStyle=css(P[r()<.4?0:r()<.7?1:2],.95);q.beginPath();q.ellipse(u+e*f*f+(r()-.5)*12,y0-l*f,(3+r()*4)*zoom,(1.2+r()*1.3)*zoom,-1.2+(r()-.5)*1.6,0,7);q.fill()}
+      if(sn&&r()<.4){q.fillStyle='rgba(244,248,252,.9)';q.beginPath();q.ellipse(u+e*.8,y0-l*.86,4+r()*4,2+r()*2,0,0,7);q.fill()}}
+    c.drawImage(k,0,0,W,H);free(k)}
 
   /* ----- The animal ----- */
-  // lit the way the day is: the light's color over all of it, warm from the low side, washed a little by the air
-  function grade(im,w,h){var k=canvas(w,h),q=k.getContext('2d'),L=mix(root.Sky.light(night?.4:t),[255,250,242],.32);q.imageSmoothingQuality='high';if(flip&&!A.fix){q.translate(w,0);q.scale(-1,1)}q.drawImage(im,0,0,w,h);q.setTransform(1,0,0,1,0,0);
-    L=mix(L,[214,220,226],gray*.8);L=mix(L,[188,200,210],rain*.6);q.globalCompositeOperation='source-atop';
-    if(low>.05){var g=q.createLinearGradient(t<.5?0:w,0,t<.5?w:0,0);g.addColorStop(0,'rgba(255,196,120,'+.3*low+')');g.addColorStop(.6,'rgba(255,196,120,0)');q.fillStyle=g;q.fillRect(0,0,w,h)}
-    q.globalCompositeOperation='multiply';q.fillStyle=css(L);q.fillRect(0,0,w,h);q.globalCompositeOperation='destination-in';if(flip&&!A.fix){q.translate(w,0);q.scale(-1,1)}q.drawImage(im,0,0,w,h);q.setTransform(1,0,0,1,0,0);
-    q.globalCompositeOperation='source-atop';q.fillStyle=css(haze,.05+gray*.05+rain*.07+snow*.05);q.fillRect(0,0,w,h);return k}
+  /* A cutout gives itself away by its hard bright outline, by carrying the light of some other day, and by being sharper than the paint around it. So the outline
+     is taken in and roughened into fur, the old light is evened out and this day's put on (sun on its side, sky from above, the ground's color thrown up under
+     the belly), and the fine detail is brushed over a little, like everything else in the picture. */
+  function grade(im,w,h){var k=canvas(w,h),q=k.getContext('2d',{willReadFrequently:true});w=k.width;h=k.height;q.imageSmoothingQuality='high';if(flip&&!A.fix){q.translate(w,0);q.scale(-1,1)}q.drawImage(im,0,0,w,h);q.setTransform(1,0,0,1,0,0);
+    var px0=q.getImageData(0,0,w,h),d=px0.data,n=w*h,i,j,z,al=new Float32Array(n),core=new Float32Array(n),R3=[0,1,2].map(function(){return new Float32Array(n)}),l0=new Float32Array(n),e;
+    for(i=0;i<n;i++){al[i]=d[i*4+3]/255;}var near1=al.slice();spread(near1,w,h,2,2);
+    // colors from well inside the outline, spread outward to take the place of the ones that caught the old background
+    for(i=0;i<n;i++){core[i]=near1[i]>.93?1:near1[i]>.7?.02:1e-5*al[i];for(j=0;j<3;j++)R3[j][i]=d[i*4+j]*core[i]}
+    var fill=R3.map(function(a){a=a.slice();spread(a,w,h,3,2);return a}),fw=core.slice();spread(fw,w,h,3,2);
+    var C3=[0,1,2].map(function(j){var a=new Float32Array(n);for(var i=0;i<n;i++){var u=smooth(.72,.98,near1[i]),f=fw[i]>1e-9?fill[j][i]/fw[i]:d[i*4+j];a[i]=f+(d[i*4+j]-f)*u}return a});
+    brush(C3,w,h,A.at==='air'?1:2,.62);
+    // the old light, evened out
+    for(i=0;i<n;i++)l0[i]=(C3[0][i]*.3+C3[1][i]*.59+C3[2][i]*.11)*al[i];var big=Math.max(3,Math.round(Math.min(w,h)*.10)),lo=l0.slice(),aw1=al.slice(),sum=0,cnt=0;spread(lo,w,h,big,2);spread(aw1,w,h,big,2);for(i=0;i<n;i++)if(al[i]>.5){sum+=l0[i];cnt++}var mean=sum/Math.max(1,cnt);
+    // gx, gy lean out of the body. How round it is: the outline swelled into a body, with a finer one for legs and neck
+    var fat=al.slice(),fine=al.slice();spread(fat,w,h,Math.max(3,Math.round(Math.min(w,h)*.085)),3);spread(fine,w,h,Math.max(2,Math.round(Math.min(w,h)*.022)),2);
+    var sun=(t<.5?-1:1),sx=sun*(.45+.45*low),sy=-(.85-.55*low),sl=Math.hypot(sx,sy),str=night?.12:(1-gray*.72)*(1-rain*.5);sx/=sl;sy/=sl;
+    var Lc=mix(root.Sky.light(night?.4:t),[255,250,240],.3+low*.2),shade=mix(mix(sky[0],[158,156,158],.72),[164,164,164],gray*.6),under=mix(win&&deepSnow?[214,224,236]:G[1],dry,win?0:.25),amb=mix(mix(sky[1],G[1],.45),[150,150,150],.35),al1=(amb[0]+amb[1]+amb[2])/3,air0=night||air?.10:.30,flat=night?1:.94-gray*.10-rain*.08;
+    if(swim)under=mix(water,sky[1],.25);if(air)under=mix(sky[1],shade,.4);
+    for(i=0;i<n;i++){z=i*4;if(near1[i]<.01){d[z+3]=0;continue}var u=i%w,v=i/w|0,m=u>0&&u<w-1&&v>0&&v<h-1;
+      var gx=m?(fat[i-1]-fat[i+1])*w*.10+(fine[i-1]-fine[i+1])*w*.018:0,gy=m?(fat[i-w]-fat[i+w])*w*.10+(fine[i-w]-fine[i+w])*w*.018:0,gl=Math.hypot(gx,gy);if(gl>1){gx/=gl;gy/=gl}
+      var lit=(gx*sx+gy*sy)*str,k1=Math.pow(clamp(mean/Math.max(12,lo[i]/Math.max(.05,aw1[i])),.5,2),.42);
+      var a=clamp(.5+lit*.62,0,1),depth=v/h,occ=A.at==='bank'?1-.30*smooth(.62,1,depth):1,belly=Math.max(0,gy);
+      var gr=(C3[0][i]*.3+C3[1][i]*.59+C3[2][i]*.11)*k1;for(j=0;j<3;j++){var cl=C3[j][i]*k1;cl=(cl+(cl-gr)*.05)*(A.coat?1+(A.coat[j]-1)*(1-smooth(140,195,gr)):1)*(1+(amb[j]/al1-1)*air0);var li=(shade[j]/255*.80)*(1-a)+(Lc[j]/255*1.22)*a;li=li*(.55+.45*str)+flat*Lc[j]/255*(.45-.45*str);var out=cl*li*occ;out+=belly*(under[j]*.30)*(.35+.65*cl/160)*(night?.2:1);out=out+(under[j]*.55-out)*(A.at==='bank'?.20*smooth(.72,1,depth):swim?.16*smooth(.6,1,depth):0);d[z+j]=out>255?255:out<0?0:out}
+      // fur: the edge comes in by about a pixel and is frayed
+      var fr=(N(u*.55+3,v*.55+9)-.5)*(A.at==='air'?.20:.46)+(N(u*.16+40,v*.16+5)-.5)*.16;d[z+3]=255*smooth(.40,.86,near1[i]+fr*(1-near1[i])*1.6)}
+    q.putImageData(px0,0,0);q.globalCompositeOperation='source-atop';q.fillStyle=css(haze,.03+gray*.06+rain*.08+snow*.06);q.fillRect(0,0,w,h);return k}
+  // the background's light creeping round the outline, the way it does through a lens
+  function wrap(im,x0,y0,w,h){if(night)return;var s=6,k=canvas(w/s,h/s),q=k.getContext('2d');q.drawImage(cv,x0,y0,w,h,0,0,k.width,k.height);blur(k,1);
+    var m=canvas(w/2,h/2),e=m.getContext('2d'),R=Math.max(2,Math.round(w*.007));e.drawImage(im,0,0,m.width,m.height);var md=e.getImageData(0,0,m.width,m.height),a=md.data,n=m.width*m.height,b0=new Float32Array(n),i;for(i=0;i<n;i++)b0[i]=a[i*4+3]/255;var b1=b0.slice();spread(b1,m.width,m.height,R,2);for(i=0;i<n;i++)a[i*4+3]=255*b0[i]*clamp((1-b1[i])*.7-.12,0,.26);
+    e.putImageData(md,0,0);e.globalCompositeOperation='source-in';e.imageSmoothingQuality='high';e.drawImage(k,0,0,m.width,m.height);free(k);var g=im.getContext('2d');g.globalCompositeOperation='source-atop';g.drawImage(m,0,0,im.width,im.height);g.globalCompositeOperation='source-over';free(m)}
+  // where it touches the ground: [x, y, half width] of each foot, in picture units
+  function soles(im,x0,y0,w,h){var q=im.getContext('2d'),iw=im.width,ih=im.height,top=Math.floor(ih*.74),a=q.getImageData(0,top,iw,ih-top).data,rows=ih-top,L=[],cur=null,sx=w/iw,sy=h/ih;for(var u=0;u<iw;u++){var b0=-1;for(var v=rows-1;v>=0;v--)if(a[(v*iw+u)*4+3]>130){b0=v;break}
+      if(b0<0){cur=null;continue}if(!cur||Math.abs(b0-cur.last)>ih*.035){cur={u0:u,u1:u,v:b0,last:b0};L.push(cur)}cur.u1=u;cur.last=b0;if(b0>cur.v)cur.v=b0}
+    return L.filter(function(f){return f.u1-f.u0>iw*.008&&f.v+top>ih*.84}).map(function(f){return[x0+(f.u0+f.u1)/2*sx,y0+(f.v+top)*sy,Math.min((f.u1-f.u0)/2*sx,w*.12)]})}
   // the rest of the herd or flock, farther off and out of focus
   function others(){var n=Math.min(air?4:3,(o.k||1)-1);for(var i=0;i<n;i++){var s=A.at==='under'?.8+r()*.15:(air?.42:.56)-i*.07+r()*.06,w=aw*s,h=ah*s,side=(i%2?-1:1)*(flip?-1:1),k=canvas(w/Q,h/Q),q=k.getContext('2d');q.imageSmoothingQuality='high';if(r()<.4&&!A.fix){q.translate(k.width,0);q.scale(-1,1)}q.drawImage(beast,0,0,k.width,k.height);
       var u=x+side*(aw*.5+w*.24+r()*30+(i>1?w*.5:0)),v=A.at==='under'?H*(.2+i*.32)+r()*20:air?y-ah*.22-r()*H*.16+(i%2)*H*.2:swim?edge+(y-edge)*.42:feet-34-r()*14;u=clamp(u,w*.3,W-w*.3);var pad=canvas(k.width+8,k.height+8);pad.getContext('2d').drawImage(k,4,4);blur(pad,1);c.save();if(!air)c.globalAlpha=A.at==='under'?.6:.94;
       if(swim){c.beginPath();c.rect(0,0,W,v);c.clip();c.drawImage(pad,u-w/2-4*Q,v-h*(1-(A.sink||.1))-4*Q,w+8*Q,h+8*Q)}else c.drawImage(pad,u-w/2-4*Q,(air||A.at==='under'?v-h/2:v-h)-4*Q,w+8*Q,h+8*Q);c.restore();free(k);free(pad)}}
-  function afloat(im,x,y,w,h){var sink=h*(A.sink||.08),top=y-h+sink,i;
+  function afloat(im,x,y,w,h){var sink=h*(A.sink||.08),top=y-h+sink,i;wrap(im,x-w/2,top,w,h);
     // its reflection, broken up by the ripples
     var rf=canvas(w,h),q=rf.getContext('2d');q.translate(0,h);q.scale(1,-1);q.drawImage(im,0,0,w,h);q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-atop';q.fillStyle=css(mix(water,[10,26,34],.5),.45);q.fillRect(0,0,w,h);
     for(i=0;i<h;i+=3){var a=.55*(1-i/h/.9);if(a<=0||y+i>H)break;c.globalAlpha=a;c.drawImage(rf,0,Math.min(h-3,i+sink),w,3,x-w/2+Math.sin(i*.31+N(i*.1,4)*7)*(1.5+i*.045),y+i,w,3.4)}c.globalAlpha=1;free(rf);
@@ -223,6 +267,14 @@ function paint(o,cut){
 }
 // Salmon are only ever seen from above, holding in the current, so they're the game's own (wildlife.js) and not a photograph
 function fromAbove(id){var k=canvas(640,190),q=k.getContext('2d'),A=root.Wild.SWIM[id],z=640/A.len/1.18;q.translate(350,95);q.scale(z,z);root.Wild._draw.swimmer(q,A,{t:.13,look:0,lx:-.5,ly:-.8,male:true});return k}
+// The same blur for a single layer of numbers
+function spread(a,w,h,R,times){var z=new Float32Array(Math.max(w,h)),d=1/(2*R+1),i,j,s,q;for(var p=0;p<times;p++){for(i=0;i<h;i++){q=i*w;s=a[q]*(R+1);for(j=1;j<=R;j++)s+=a[q+Math.min(w-1,j)];for(j=0;j<w;j++){z[j]=s*d;s+=a[q+Math.min(w-1,j+R+1)]-a[q+Math.max(0,j-R)]}for(j=0;j<w;j++)a[q+j]=z[j]}
+  for(i=0;i<w;i++){s=a[i]*(R+1);for(j=1;j<=R;j++)s+=a[i+Math.min(h-1,j)*w];for(j=0;j<h;j++){z[j]=s*d;s+=a[i+Math.min(h-1,j+R+1)*w]-a[i+Math.max(0,j-R)*w]}for(j=0;j<h;j++)a[i+j*w]=z[j]}}}
+// A brush over it: each spot takes the evenest of the four patches it's the corner of, so soft detail flattens into strokes and edges hold
+function brush(C3,w,h,R,k){var W1=w+1,n=W1*(h+1),S=[0,1,2,3].map(function(){return new Float64Array(n)}),i,j,q,c,p;for(j=0;j<h;j++){var s=[0,0,0,0];for(i=0;i<w;i++){p=j*w+i;var l=0;for(c=0;c<3;c++){var v=C3[c][p];s[c]+=v;l+=v}l/=3;s[3]+=l*l;q=(j+1)*W1+i+1;for(c=0;c<4;c++)S[c][q]=S[c][q-W1]+s[c]}}
+  function sum(a,x0,y0,x1,y1){return a[y1*W1+x1]-a[y0*W1+x1]-a[y1*W1+x0]+a[y0*W1+x0]}
+  var O=[0,1,2].map(function(c){return C3[c].slice()});for(j=0;j<h;j++)for(i=0;i<w;i++){var best=1e18,m0=0,m1=0,m2=0;for(q=0;q<4;q++){var x0=Math.max(0,q&1?i:i-R),x1=Math.min(w,(q&1?i+R:i)+1),y0=Math.max(0,q&2?j:j-R),y1=Math.min(h,(q&2?j+R:j)+1),a=1/((x1-x0)*(y1-y0)),r0=sum(S[0],x0,y0,x1,y1)*a,r1=sum(S[1],x0,y0,x1,y1)*a,r2=sum(S[2],x0,y0,x1,y1)*a,lm=(r0+r1+r2)/3,vr=sum(S[3],x0,y0,x1,y1)*a-lm*lm;if(vr<best){best=vr;m0=r0;m1=r1;m2=r2}}
+    p=j*w+i;O[0][p]+=(m0-O[0][p])*k;O[1][p]+=(m1-O[1][p])*k;O[2][p]+=(m2-O[2][p])*k}for(c=0;c<3;c++)C3[c].set(O[c])}
 // Three quick box blurs, near enough to a lens
 function blur(k,R){var w=k.width,h=k.height,x=k.getContext('2d');x.setTransform(1,0,0,1,0,0);var im=x.getImageData(0,0,w,h),a=new Float32Array(w*h*4),d=im.data,i,p,n=w*h*4;for(i=0;i<n;i+=4){var al=d[i+3]/255;a[i]=d[i]*al;a[i+1]=d[i+1]*al;a[i+2]=d[i+2]*al;a[i+3]=d[i+3]}
   var z=new Float32Array(Math.max(w,h)*4);function run(st,len,gap){for(var c=0;c<4;c++){var s=0,j,q=st+c;for(j=-R;j<=R;j++)s+=a[q+clamp(j,0,len-1)*gap];for(j=0;j<len;j++){z[j]=s/(2*R+1);s+=a[q+Math.min(len-1,j+R+1)*gap]-a[q+Math.max(0,j-R)*gap]}for(j=0;j<len;j++)a[q+j*gap]=z[j]}}
