@@ -47,7 +47,7 @@ function start(f,rand){rand=rand||Math.random;var z={f:f,u:f.x,v:f.y,T:.35,stam:
   kind:'',mt:0,side:0,sideT:-9,did:'',rand:rand,k:temper(f),h:0,way:null,pulse:0,bz:0,seen:{}};
   if(f.sp==='steelhead')z.big=Math.max(z.big,1.85);
   z.size=clamp(f.len/15,.45,1.45);if(f.sp==='steelhead'||f.legend)z.size=Math.max(z.size,1.3);
-  z.k.grit*=lerp(1.05,1.9,clamp((z.size-.45)/.75,0,1)); // a good trout has to be worn down, a little one just wriggles in
+  z.k.grit*=lerp(1.4,1.95,clamp((z.size-.45)/.75,0,1)); // a good trout has to be worn down, a little one gives up sooner
   z.first=z.k.first||pick(z,{});if(rand()<.2&&!z.k.first){z.first='';z.next=1.3+rand()*1.2} // some don't seem to know they're hooked yet
   return z}
 
@@ -75,7 +75,7 @@ function begin(z,m,e){var r=z.rand;z.kind=m;z.did=m;z.turned=false;z.way=null;z.
 function go(z,e){var r=z.rand,m=z.kind,b=Math.sqrt(z.big);e.fx.move(z);
   if(m==='jump'){e.fx.leap(z);return true}
   if(m==='cover'){z.run=1;z.cs=clamp(Math.hypot(z.cover.u-z.u,z.cover.v-z.v)/(e.taught?2.3:3.4),42,150)*clamp(z.k.speed,.9,1.2)}
-  else if(m==='run'){z.run=(.45+r()*1.15)*b*(.5+.5*z.stam)*Math.sqrt(z.k.speed);z.push=.75+r()*.5;z.a=heading(z,e,.5,1);z.curl=(r()-.5)*1.1;z.head=Math.cos(z.a)}
+  else if(m==='run'){z.run=(.6+r()*1.15)*Math.max(b*.92,1)*(.5+.5*z.stam)*Math.sqrt(z.k.speed);z.push=.75+r()*.5;z.a=heading(z,e,.5,1);z.curl=(r()-.5)*1.1;z.head=Math.cos(z.a)}
   else if(m==='dig'){z.mt=(1.3+r()*1.8)*b;z.a=heading(z,e,2.2,.15);z.pulse=0}
   else if(m==='charge'){z.mt=.7+r()*.8;z.a=(r()-.5)*.7}
   else if(m==='circle'){z.mt=(1+r()*1.3)*b;z.a=r()<.5+z.k.down*.25?1:-1;if(z.u>1000)z.a=-1;if(z.u<390)z.a=1}
@@ -90,7 +90,7 @@ function landed(z){z.air=0;z.stam=Math.max(0,z.stam-.12/z.k.grit);z.slack=0;z.di
 function steer(z,d,e){var fresh=d!==z.side,since=z.t-z.sideT;if(since<.3)return'';z.side=d;z.sideT=z.t;
   if(z.cover){if(d!==(z.u<z.cover.u?-1:1))return'';z.cover=null;z.stuck=0;z.warn=0;z.stam=Math.max(0,z.stam-.16);z.T=Math.min(z.T,.5);rest(z);z.next=1.2+z.rand()*1.4;return'cover'}
   var c=z.kind==='circle'&&z.mt>0?z.a:z.run>0?Math.cos(z.a):0;
-  if(c&&!z.turned&&(Math.abs(c)<.3||c*d<0)){z.turned=true;z.stam=Math.max(0,z.stam-.07/z.k.grit);z.T+=.1;if(z.run>0)z.run=Math.min(z.run*.35,.25);else z.mt=Math.min(z.mt,.2);return'turn'} // leaning on it costs some tension
+  if(c&&!z.turned&&(Math.abs(c)<.3||c*d<0)){z.turned=true;z.stam=Math.max(0,z.stam-.07/z.k.grit);z.T+=.14;if(z.run>0)z.run=Math.min(z.run*.5,.4);else z.mt=Math.min(z.mt,.2);return'turn'} // leaning on it costs some tension
   if(z.kind==='dig'&&z.mt>0&&fresh){z.mt-=1.1;z.stam=Math.max(0,z.stam-.05/z.k.grit);z.T+=.05;return'dig'}
   return''}
 
@@ -107,15 +107,15 @@ function step(z,e,dt){
   // how hard that is on the line
   R.flow(z.u,z.v,F);var cur=clamp((dx*F.u+dy*F.v)/70,0,1),going=z.run>0,m=going||z.mt>0?z.kind:'',pow=z.size*(.45+.55*z.stam)*(z.push||1),goal;
   if(m==='cover')goal=hold?.8:.4;
-  else if(m==='run')goal=hold?.55+.7*pow+.1*cur:.18+.16*pow;
+  else if(m==='run')goal=hold?1.03+.21*pow+.08*cur:.18+.16*pow; // hold on through a whole run and any trout can break you off, not only a big one
   else if(m==='dig'){z.pulse+=dt*(5.2-Math.min(2.2,z.size*1.6));var th=Math.pow(Math.max(0,Math.sin(z.pulse*3.1416)),6);goal=hold?.52+.12*z.size+.45*th*z.size:.12+.1*th}
   else if(m==='charge')goal=hold?.3:0;
   else if(m==='circle')goal=hold?.5+.3*pow+.1*cur:.14;
   else if(m==='thrash')goal=hold?.52+.45*z.size:.16;
   else goal=hold?.42+.2*z.stam*z.big+.14*cur:.05+.1*cur;
   // a soft rod bends before the tippet has to take it; a stiff one doesn't
-  if(hold)goal*=Math.pow(give,-.2);
-  z.T+=(goal-z.T)*Math.min(1,dt/(goal>z.T?(m==='dig'?.3:.85)*give:m==='charge'?.25:.4));
+  if(hold)goal*=Math.pow(give,-.12);
+  z.T+=(goal-z.T)*Math.min(1,dt/(goal>z.T?(m==='dig'?.3:m==='run'?.75:.85)*Math.sqrt(give):m==='charge'?.25:.4));
   // where that takes it
   var lean=hold&&z.t-z.sideT<2.5?z.side*20:0;
   if(m==='cover'){var cu=z.cover.u-z.u,cw=z.cover.v-z.v,cd=Math.hypot(cu,cw)||1,cs=z.cs*(hold?.8:1);su=cu/cd*cs;sv=cw/cd*cs;fx.line(z,dt,34);
@@ -136,8 +136,8 @@ function step(z,e,dt){
   if(Math.abs(nu-z.u)+Math.abs(nv-z.v)>1e-4)z.h=Math.atan2(nv-z.v,nu-z.u);z.u=nu;z.v=nv;
   if(z.T>=1)return'snap';
   if(z.T<.13&&!going&&!hold)z.slack+=dt*(m==='charge'?1.9:1);else z.slack=Math.max(0,z.slack-dt*2);
-  if(z.slack>2.4)return'slack';
-  if(d<e.net){if(z.stam<(z.size<.7?.6:.4)&&!going&&m!=='thrash')return'land';if(!m&&z.warn<=0){var x=z.rand();begin(z,x<.5?'run':x<.75?'thrash':'circle',e)}} // it sees you
+  if(z.slack>2.1)return'slack';
+  if(d<e.net){if(z.stam<(z.size<.7?.5:.4)&&!going&&m!=='thrash')return'land';if(!m&&z.warn<=0){var x=z.rand();begin(z,x<.5?'run':x<.75?'thrash':'circle',e)}} // it sees you
   return''}
 
 /* What the line under your thumb is telling you */
