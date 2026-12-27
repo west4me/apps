@@ -567,7 +567,7 @@ var lost='';
 function lose(a,b){var z=fight,f=z.f,k=weight(f);lost=/hook/.test(a)?'slack':'snap';fx.dim(lost==='slack'?.14:.3,ang.u,ang.v);fx.kick(z.u,z.v,14+22*k,bed());if(lost==='snap')fx.soak(z.u,z.v,k*.5,river);bolt(f,z.u,z.v,'lost');f.state=f.guest||f.legend?'gone':'down';if(f.legend){burn(f,'lost');b=f.legend.name+' got away, and it’ll know that '+flyBy(fly).name+' next time.'}f.down=45;f.x=f.u;f.y=f.v;ring(z.u,z.v,30);snd.snap();buzz(160);jolt=4;fight=null;st='ready';letGo();ui();float(z.u,z.v,a,'bad');coach(b,6)}
 /* ---------- The landing ----------
    First he reaches out and the trout slides into the net (here, on the river), then the close-up in landing.js until it swims off. */
-var shore=window.Landing.make({warm:true,calm:calm,lite:function(){return lite}}),landing=null,leaving=null,SLIDE=1.4,SCOOP=.98;
+var shore=window.Landing.make({warm:true,calm:calm,lite:function(){return lite},left:function(){return save.left}}),landing=null,leaving=null,SLIDE=1.4,SCOOP=.98;
 function land(){
   var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
