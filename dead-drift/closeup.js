@@ -87,9 +87,9 @@ var FV='in vec3 p,n;in vec2 u;in float k;in vec2 m;out vec3 P,N;out vec2 T,M;out
  'vec2 lay(float t,float ph){float R=.55,q=ph<R?R+(R-ph)*.8:ph>2.72?5.44-ph:ph;return vec2(.022+t*.955,.2525-(M.x+M.y*cos(q))*1.19375);}',
  'void skin(){vec3 n=normalize(N),V=normalize(eye-P);float t0=T.x,ph=abs(T.y),on=smoothstep(.22,.30,t0)*(1.-smoothstep(.78,.86,t0));',
  ' vec2 w=(vec2(vn(vec2(t0*9.+seed,ph*1.3)),vn(vec2(t0*9.+seed+40.,ph*1.3)))-.5)*vec2(.030,.30)*on;float tt=t0+w.x,pp=ph+w.y*smoothstep(0.,.5,ph)*smoothstep(3.1,2.4,ph);vec2 uv=lay(tt,pp);',
- ' vec4 c=texture(tex,uv);c.rgb/=max(c.a,.3);float l0=dot(c.rgb,vec3(.3,.55,.15));vec2 px=vec2(1./2048.,1./1638.)*1.3;',
+ ' vec4 c=texture(tex,uv,.55);c.rgb/=max(c.a,.3);float l0=dot(c.rgb,vec3(.3,.55,.15));vec2 px=vec2(1./2048.,1./1638.)*1.3;',
  ' float a=dot(texture(tex,uv+vec2(px.x,0.)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv-vec2(px.x,0.)).rgb,vec3(.3,.55,.15)),b=dot(texture(tex,uv-vec2(0.,px.y)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv+vec2(0.,px.y)).rgb,vec3(.3,.55,.15));',
- ' vec3 ax=normalize(axis-n*dot(axis,n)),rd=cross(n,ax)*sign(T.y);vec3 g=n;n=normalize(n-(ax*a-rd*b)*1.5*smoothstep(.02,.10,ph));',
+ ' vec3 ax=normalize(axis-n*dot(axis,n)),rd=cross(n,ax)*sign(T.y);vec3 g=n;n=normalize(n-(ax*a-rd*b)*.75*smoothstep(.02,.10,ph));',
  ' vec3 m=pow(max(c.rgb,0.),vec3(2.2));float rid=smoothstep(.6,.0,ph);m*=mix(vec3(1.),vec3(.62,.64,.60),rid);float bl=dot(m,vec3(.3,.55,.15));m=mix(vec3(bl),m,1.)*.56;',
  ' float o=hid(P,g),sh=shade(P,g),d=dot(n,sunD),ndv=max(0.,dot(n,V));vec3 ca=P.y<0.?mix(vec3(1.),caus(P),.85):vec3(1.);',
  ' vec3 x=m*(sunC*ca*sh*pow(max(0.,(d+.12)/1.12),1.15)*1.08+amb(P,n)*mix(vec3(.45,.36,.28),vec3(1.),o)*1.0)*down(P)+m*lamp(P,n,.1);',
@@ -259,7 +259,9 @@ function make(){
     function nearFish(p){var t=(p[0]-F.x0)/L+.32,tt=clamp(t,.01,.88),c=(sp.top(tt)+sp.bot(tt))/2*L,H=(sp.top(tt)-sp.bot(tt))/2*L,W=H*wide(tt),y0=p[1]-F.y0,z0=p[2],y=y0*cr+z0*sr-c,z=-y0*sr+z0*cr,e=Math.hypot(y/H,z/W)||.01,g=Math.hypot(y/H/H,z/W/W)||.01;return(e-1)*e/g}
     function on(t,a,out){var c=(sp.top(t)+sp.bot(t))/2*L,H=(sp.top(t)-sp.bot(t))/2*L,W=H*wide(t),y=c+(H+out)*Math.cos(a),z=(W+out)*Math.sin(a);return[F.x0+(t-.32)*L,F.y0+y*cr-z*sr,y*sr+z*cr]} // a point on its skin, a round from the ridge of the back
     var G=HOLD(L),H=[G.tail];
-    H.forEach(function(h){h.base=place(h.s,h.f,h.b,on(h.t,h.a,h.out),h.pc);grip(h.base,h,nearFish);h.shut=h.curl.map(function(c){return c.slice()});h.sl=sleeve(pose(h.base,h)[25],h.arm,F.reach,1.50)});return H}
+    H.forEach(function(h){h.at=on(h.t,h.a,h.out);h.base=place(h.s,h.f,h.b,h.at,h.pc);grip(h.base,h,nearFish);h.shut=h.curl.map(function(c){return c.slice()});h.sl=sleeve(pose(h.base,h)[25],h.arm,F.reach,1.50)});return H}
+  // the hand at ease: each finger bent a little more than the one before
+  var REST=[[.22,.30,.16],[.30,.38,.20],[.36,.44,.24],[.40,.48,.26]];
   function HOLD(L){return{
     tail:{s:1,t:.80,a:-1.45,out:.02,f:[-.46,-.86,-.20],b:[.22,.10,-.98],pc:[-.49,-2.75,-.25],curl:[[.3,.3,.2],[.3,.3,.2],[.3,.3,.2],[.3,.3,.2]],spread:.05,thumb:[.2,.2,.2],arm:unit([.70,.42,.80]),max:[1.5,1.75,1.1]}}}
 
@@ -348,11 +350,16 @@ function make(){
       gl.viewport(0,0,bw,bh);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);['a','s'].forEach(function(k,n){gl.bindFramebuffer(gl.FRAMEBUFFER,fb[k].f);var u=use(pr.bed,0);gl.uniform2f(u.scale,bcam[0],bcam[1]);gl.uniform2f(u.at,bcam[2],bcam[3]);pr.bed.f3('eye',beye);pr.bed.f3('aim',baim);pr.bed.f4('box',pbox);pr.bed.f1('topY',bedY+2.6);pr.bed.f1('sel',n);pr.bed.f1('seed',(F.seed%97)/97);pr.bed.f3('tint',o.tint);tex(3,T.bed);gl.uniform1i(u.bed,3);tex(4,T.bedn);gl.uniform1i(u.bedn,4);grid()})}
     // move everything
     dress();solid(o.fish);var GT=.80;if(!F.off){F.off=[0,0,0]}{var m0=mids(GT),h0=home(GT),pw=o.pin||0,sway=o.sway||[0,0,0];for(i=0;i<3;i++){var want=h0[i]+sway[i]-m0[i];F.off[i]=o.kicked?lerp(F.off[i],want,pw):want*pw}for(i=0;i<V.length;i+=Q){V[i]+=F.off[0];V[i+1]+=F.off[1];V[i+2]+=F.off[2]}}balls.fill(0);fists.fill(0);for(i=0;i<14;i++){var a=mids(.05+i/13*.80),b=.05+i/13*.80,r=(F.shape.top(b)-F.shape.bot(b))*F.L*.36;balls[i*4]=a[0];balls[i*4+1]=a[1];balls[i*4+2]=a[2];balls[i*4+3]=r*(1-o.gone)}
-    var arms=[],wrists=[],a1=mids(.70),a2=mids(.86),lean=Math.atan2(-(a2[2]-a1[2]),a2[0]-a1[0]);if(o.grip>.004){if(!F.hands)F.hands=hold();
-      F.hands.forEach(function(q,n){var sm=function(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)},g=sm(0,.62,o.grip),op=1-sm(.55,1,o.grip)*(1-ease(o.open)),aw=(1-g)*F.reach*1.25,off=[q.arm[0]*aw+op*.45,q.arm[1]*aw+op*.55,q.arm[2]*aw-op*.35],curl=q.shut.map(function(c,i){return[lerp(c[0],.14+i*.05,op),lerp(c[1],.30+i*.05,op*.85),lerp(c[2],.2,op*.85)]}),M=pose(mul(turn([0,1,0],q.turn=op?q.turn||0:clamp(lean*.75,-.4,.4)*g,home(q.t)),q.base),{curl:curl,spread:lerp(q.spread,.4,op),thumb:q.thumb.map(function(v,i){return lerp(v,[.15,.2,.2][i],op)}),arm:q.arm}),B=new Float32Array(312),md=mids(q.t);
-        if(!q.home){var keep=V;q.home=home(q.t)}if(!op||!q.ride)q.ride=[md[0]-q.home[0],md[1]-q.home[1],md[2]-q.home[2]];for(i=0;i<3;i++)off[i]+=q.ride[i]*g;
+    var arms=[],wrists=[],a1=mids(.70),a2=mids(.86),lean=Math.atan2(-(a2[2]-a1[2]),a2[0]-a1[0]);if(o.reach>.004){if(!F.hands)F.hands=hold();
+      F.hands.forEach(function(q,n){var g=ease(clamp(o.reach,0,1)),op=1-ease(clamp(o.grip,0,1)),aw=(1-g)*F.reach*1.15,
+          off=[q.arm[0]*aw+op*.9,q.arm[1]*aw+op*.9,q.arm[2]*aw-op*.1],
+          // the fingers don't move as one: the first finger leads and the little one trails
+          curl=q.shut.map(function(c,i){var u=clamp(op*1.36-(o.kicked?i:3-i)*.12,0,1);u=u*u*(3-2*u);return[lerp(c[0],REST[i][0],u),lerp(c[1],REST[i][1],u),lerp(c[2],REST[i][2],u)]}),
+          // and the wrist turns over as it opens, back of the hand up
+          mix3=function(a,b){return a.map(function(v,i){return lerp(v,b[i],op)})},base=place(q.s,mix3(q.f,[-.92,-.34,-.42]),mix3(q.b,[-.10,.80,-.62]),q.at,q.pc),M=pose(mul(turn([0,1,0],(o.kicked?q.turn||0:q.turn=clamp(lean*.75,-.4,.4))*(1-op),home(q.t)),base),{curl:curl,spread:lerp(q.spread,.75,op),thumb:q.thumb.map(function(v,i){return lerp(v,[-.25,.05,.12][i],op)}),arm:q.arm}),B=new Float32Array(312),md=mids(q.t);
+        if(!q.home){var keep=V;q.home=home(q.t)}if(!o.kicked||!q.ride)q.ride=[md[0]-q.home[0],md[1]-q.home[1],md[2]-q.home[2]];for(i=0;i<3;i++)off[i]+=q.ride[i]*(1-op);
         for(i=0;i<26;i++)for(e=0;e<12;e++)B[i*12+e]=M[i][e];
-        [6,11,16,1].forEach(function(b,i){for(e=0;e<2;e++){var p=app(M[b+1+e],J[b+1+e].map(function(x,z){return(x+J[b+2+e][z])/2})),k=(n*8+i*2+e)*4;fists[k]=p[0]+off[0];fists[k+1]=p[1]+off[1];fists[k+2]=p[2]+off[2];fists[k+3]=.42*g}});
+        [6,11,16,1].forEach(function(b,i){for(e=0;e<2;e++){var p=app(M[b+1+e],J[b+1+e].map(function(x,z){return(x+J[b+2+e][z])/2})),k=(n*8+i*2+e)*4;fists[k]=p[0]+off[0];fists[k+1]=p[1]+off[1];fists[k+2]=p[2]+off[2];fists[k+3]=.42*g*(1-op)}});
         // where this arm goes through the surface
         var p0=app(M[25],J[0]),p1=app(M[25],ELBOW),y0=p0[1]+off[1],y1=p1[1]+off[1],c=y0<0&&y1>0?-y0/(y1-y0):y0>=0?null:1;if(c!==null)wrists.push([lerp(p0[0],p1[0],c)+off[0],lerp(p0[2],p1[2],c)+off[2]]);
         arms.push({B:B,off:off,sl:q.sl})})}
