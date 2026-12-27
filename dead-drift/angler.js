@@ -17,17 +17,17 @@ function turnTo(a,b,k){var d=(b-a)%6.28319;if(d>3.14159)d-=6.28319;if(d<-3.14159
 
 /* ---------- The body ----------
    Painted once per outfit, facing right (+x), his right hand toward +y. Whatever is highest wins. */
-function bake(wear){
+function bake(wear,bare){ // bare: with the net off his back, because it's in his hand
   var H=new Float32Array(MS*MS),C=new Float32Array(MS*MS*4),N=root.Fish.noise(77),w=wear.map(hex),i,j,o,x,y,h0,a0,c0;
   function put(h,a,c,k){if(a<=0||h<=h0&&a0>.5)return;a=Math.min(1,a);h0=a0?lerp(h0,h,a):h;for(var n=0;n<3;n++)c0[n]=lerp(c0[n],c[n]*k,a0?a:1);a0=Math.max(a0,a)}
   function edge(d){return clamp(.5-d*2.4,0,1)}                      // distance outside a shape, in units, to coverage
   for(j=0;j<MS;j++)for(i=0;i<MS;i++){x=(i+.5)/M-R;y=(j+.5)/M-R;h0=a0=0;c0=[0,0,0];
     var fine=N(x*2.1+40,y*2.1+40),soft=N(x*.33+9,y*.33+9),d,q,r,k;
     // landing net hanging off his back: bent wood hoop, thin mesh, handle
-    var nx=(x+20)*.97+(y-3)*.24,ny=(y-3)*.97-(x+20)*.24;r=Math.hypot(nx/9.2,ny/(6.6+nx*.13));d=(r-1)*7;
+    if(!bare){var nx=(x+20)*.97+(y-3)*.24,ny=(y-3)*.97-(x+20)*.24;r=Math.hypot(nx/9.2,ny/(6.6+nx*.13));d=(r-1)*7;
     if(d<0){var mx=(nx+ny)*.72,my=(nx-ny)*.72,ms=Math.min(Math.abs(mx-Math.round(mx)),Math.abs(my-Math.round(my)));put(9+r*r*4,ms<.17?.8:.2,[46,52,44],1)}
     d=Math.abs(d)-.85;if(d<.4)put(15+Math.sqrt(Math.max(0,1-d*d*.3)),edge(d),[158,98,48],.85+fine*.3);
-    if(nx>8&&nx<15){d=Math.abs(ny)-1.15;put(16.5-ny*ny*.5,edge(d),[126,74,36],.85+fine*.3)}
+    if(nx>8&&nx<15){d=Math.abs(ny)-1.15;put(16.5-ny*ny*.5,edge(d),[126,74,36],.85+fine*.3)}}
     // shoulders in a shirt, vest over the top
     r=Math.pow(Math.pow(Math.abs(x+1.5+y*y*.006)/9.4,2.5)+Math.pow(Math.abs(y)/18.4,2.5),1/2.5);d=(r-1)*9;
     if(d<.5){var dome=22+8.5*Math.sqrt(Math.max(0,1-r*r)),fold=Math.sin(x*.8+soft*7)*.35;
@@ -63,7 +63,7 @@ function make(o){ // o.calm, o.lite()
 
   /* ---- Paint him: turn the body, pose the arms, then light it ---- */
   function paint(q,season,night){
-    var B=body[season]||(body[season]=bake(WEAR[season])),n=Math.ceil(R*2*q),c=Math.cos(P.a),s=Math.sin(P.a),i,j,k,m=n*n;
+    var bk=season+(V.net?'-':''),B=body[bk]||(body[bk]=bake(WEAR[season],!!V.net)),n=Math.ceil(R*2*q),c=Math.cos(P.a),s=Math.sin(P.a),i,j,k,m=n*n;
     if(cv.width!==n){cv.width=cv.height=n;img=cv.getContext('2d').createImageData(n,n);buf={h:new Float32Array(m),r:new Float32Array(m),g:new Float32Array(m),b:new Float32Array(m),a:new Float32Array(m)}}
     var h=buf.h,cr=buf.r,cg=buf.g,cb=buf.b,ca=buf.a,H=B.H,C=B.C,D=img.data;
     for(j=0;j<n;j++)for(i=0;i<n;i++){var wx=(i+.5)/q-R,wy=(j+.5)/q-R,x=(c*wx+s*wy+R)*M-.5,y=(-s*wx+c*wy+R)*M-.5,x0=Math.floor(x),y0=Math.floor(y),t=j*n+i;
@@ -122,6 +122,7 @@ function make(o){ // o.calm, o.lite()
     hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
     hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
     if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
+    if(v.net)hl=[21,-4];
     for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(v.hold?26:12)}
     if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.a=face}
     var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),len=Math.min(74,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
@@ -213,17 +214,26 @@ function make(o){ // o.calm, o.lite()
     for(i=0;i<=n;i++){var f=i/n,a=f*12.6+Math.sin(t*.9+f*4)*.25,r=ease(f*3)*(6.4-f*2)*k,x=Math.min(1,f*2.4);L.push({u:lerp(h.u,end.u,x)+f*(wet?21:9)*k+Math.cos(a)*r*1.35,v:lerp(h.v,end.v,x)+Math.sin(a)*r*.8+Math.sin(t*1.5+f*7)*1.1})}
     var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
 
+  /* ---- The net, held out low with the hoop just under the surface: bent wood, thin cord, and the trout sliding in ---- */
+  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,x,i,out=calm?1:ease(n.t/.35),dim=V.night?function(c){return'rgb('+hex(c).map(function(v){return Math.round(v*.7)})+')'}:function(c){return c};
+    g.save();g.translate(h.u,h.v);g.rotate(a);var d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+4*k,d,out),rx=r,ry=r*.62;
+    g.fillStyle='rgba(4,22,28,.24)';g.beginPath();g.ellipse(cx+3,3,rx,ry,0,0,7);g.fill();
+    g.save();g.beginPath();g.ellipse(cx,0,rx,ry,0,0,7);g.clip();g.strokeStyle=V.night?'rgba(150,170,190,.4)':'rgba(34,46,36,.42)';g.lineWidth=.45*k;g.beginPath();for(x=-rx*2;x<rx*2;x+=2.7*k){g.moveTo(cx+x-ry,-ry);g.lineTo(cx+x+ry,ry);g.moveTo(cx+x+ry,-ry);g.lineTo(cx+x-ry,ry)}g.stroke();g.restore();
+    [['#4a2811',2.7],['#a5662f',1.9],['#dba664',.6]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.beginPath();g.ellipse(cx,i>1?-.4*k:0,rx,ry,0,0,7);g.stroke()});
+    [['#4a2811',3.6],['#8d5426',2.7],['#d09a58',.7]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.lineCap='round';g.beginPath();g.moveTo(-3*k,i>1?-.7*k:0);g.lineTo(cx-rx,i>1?-.7*k:0);g.stroke()});g.restore()}
+
   /* ---- All of it ----
-     v: ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
+     v: ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, net (once a trout is coming to it: u, v, r, t), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
      fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
   function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
     var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
     if(v.cast){L=airLine();P.last=L;P.land=0}else if(v.line)L=wetLine();else P.last=null;
     if(v.fight){var F=v.fish,sag=(1-clamp(v.fight.T*2.2,0,1))*46,d=Math.hypot(F.u-tip.u,F.v-tip.v),hum=calm||v.fight.T<.7?0:Math.sin(v.T*70)*(v.fight.T-.7)*2.4;L=[];cut=Math.round(24*(1-Math.min(62,d*.4)/Math.max(1,d)));
       for(i=0;i<=24;i++){q=i/24;var b=2*q*(1-q);L.push({u:lerp(tip.u,F.u,q)+b*sag+Math.sin(q*3.14)*hum,v:lerp(tip.v,F.v,q)+b*sag*.3,e:lerp(tip.e*.5,-WAIST,Math.min(1,q*(1.2+(1-v.fight.T)*2)))})}}
+    if(v.net)drawNet(g,v.net);
     if(v.wade)drawWake(g);drawLegs(g);
     // repaint him only when something about him has changed
-    var qx=clamp(v.px*k*(o.lite()?.75:1),.8,3.4);qx=Math.round(qx*5)/5;var step=o.lite()?.09:.035,K=[Math.round(P.a/step),qx,v.season,v.night].concat(P.hr.concat(P.hl).map(function(x){return Math.round(x*(o.lite()?1:2.5))})).join();
+    var qx=clamp(v.px*k*(o.lite()?.75:1),.8,3.4);qx=Math.round(qx*5)/5;var step=o.lite()?.09:.035,K=[!!v.net,Math.round(P.a/step),qx,v.season,v.night].concat(P.hr.concat(P.hl).map(function(x){return Math.round(x*(o.lite()?1:2.5))})).join();
     if(K!==key){key=K;paint(qx,v.season,v.night)}
     var W=R*2*k;g.globalAlpha=v.night?.3:.2+.16*v.sun;g.drawImage(shade,v.ang.u-W/2+3*k,v.ang.v-W/2+2.6*k,W/.86,W/.86);g.globalAlpha=1;
     var bl=bend(P.rod);strip(g,bl.map(under),2.3*k,.9*k,'rgba(4,20,28,'+(v.night?.12:.25)+')');
@@ -236,5 +246,5 @@ function make(o){ // o.calm, o.lite()
     if(v.night){q=local([12.5,0]);var gl=g.createRadialGradient(q.u,q.v,0,q.u,q.v,9*k);gl.addColorStop(0,'rgba(255,246,214,.95)');gl.addColorStop(.18,'rgba(255,232,170,.5)');gl.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gl;g.beginPath();g.arc(q.u,q.v,9*k,0,7);g.fill()}
     g.restore()}
   return{draw:draw}}
-root.Angler={make:make};
+root.Angler={make:make,WEAR:WEAR};
 })(this);
