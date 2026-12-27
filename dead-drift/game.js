@@ -203,8 +203,15 @@ function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElem
 function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha,ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:f.up||0,clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
 function drawFish(){fish.forEach(function(f){if(f.state==='caught'||f.state==='gone'||f.state==='down'||!f.m||fight&&fight.f===f)return;
   var a=f.state==='lie'?.24+.34*clear:f.state==='look'?.66:f.state==='take'?.74:.55+.25*(f.up||0);if(f.state!=='lie')a+=(.97-a)*clear;drawTrout(f.m.x,f.m.y,f.m.a,a,f,f.state==='lie'?.6:1)})}
-// The hooked fish, headed where it's running or toward the pull of the line
-function swimHooked(dt){var z=fight,h=z.air?z.hd:z.run>0?z.h:Math.atan2(ang.v-z.v,ang.u-z.u);Tr.swing(z.f,h||0,dt,z.run>0?22:11,calm)}
+// The hooked fish, headed where it's running or toward the pull of the line. The line has it by the mouth, so it can never point its
+// tail straight at the rod: it runs quartering away, head held a little to one side, and the leader stays clear of its flank.
+function swimHooked(dt){var z=fight,m=z.f.m,pull=Math.atan2(ang.v-z.v,ang.u-z.u),h=z.air?z.hd:z.run>0?z.h||0:pull;
+  function off(a){return Math.atan2(Math.sin(a-pull),Math.cos(a-pull))}
+  if(!z.swim){z.swim=1;if(m)m.h=m.a+Math.PI}
+  if(z.run>0&&!z.air){var o=off(h);if(!z.lean)z.lean=off(m&&m.h!==null?m.h:h)<0?-1:1;if(Math.abs(o)>2.1||o*z.lean<-1.2)h=pull+z.lean*2.1}else z.lean=0; // it keeps to one side for the whole run
+  Tr.swing(z.f,h||0,dt,z.run>0?22:11,calm)}
+// The corner of its mouth on the side the line pulls from, matching the head drawn by trout.js
+function mouth(z){var m=z.f.m,L=bodyLen(z.f),h=m&&m.h!==null?m.h:0,c=Math.cos(h),s=Math.sin(h),sd=c*(ang.v-z.v)-s*(ang.u-z.u)<0?-1:1;return{u:z.u+(c*.395-s*sd*.024)*L,v:z.v+(s*.395+c*sd*.024)*L}}
 function tinyMouse(u,v,k){k*=VS;g.save();g.translate(u,v);if(tall)g.rotate(Math.PI/2),g.scale(1,-1);g.scale(k,k);g.strokeStyle='#b98a72';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(6,0);g.quadraticCurveTo(11,calm?1:Math.sin(T*9)*3,16,0);g.stroke();
   g.fillStyle='#4a3828';g.beginPath();g.ellipse(0,0,7.5,4.2,0,0,7);g.fill();g.fillStyle='#8a6b4d';g.beginPath();g.ellipse(-.5,-.8,5.6,2.6,0,0,7);g.fill();g.fillStyle='#c79a80';g.beginPath();g.arc(-4.6,-2.6,1.5,0,7);g.arc(-4.6,2.2,1.5,0,7);g.fill();g.restore()}
 function tinyBug(u,v,id,s){if(id==='mouse'){tinyMouse(u,v,1.25);return}s*=VS;var o=A.B[id];g.save();g.translate(u,v);if(tall)g.rotate(Math.PI/2),g.scale(1,-1);g.scale(s,s);
@@ -657,8 +664,8 @@ $('eNight').onclick=function(){nightNext={id:place&&place.id};$('dEnd').close()}
 var man=window.Angler.make({calm:calm,lite:function(){return lite}});
 function drawAngler(dt){
   var to=st==='fight'?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
-  if(fight){head={u:fight.u,v:fight.v};if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
-  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,hold:mainDown,away:fight&&fight.cover?awayDir():0,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
+  if(fight){head=mouth(fight);if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
+  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight&&fight.cover?awayDir():0,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
     night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){tinyBug(u,v,fly,bugScale(flyLook())*k)}});
   if(line)drawFly()}
 function flyLook(){return{adams:'pmd',gnat:'midge'}[fly]||fly}

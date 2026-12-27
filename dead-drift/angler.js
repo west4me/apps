@@ -214,7 +214,7 @@ function make(o){ // o.calm, o.lite()
     var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
 
   /* ---- All of it ----
-     v: ang, st, to, line, cast, fight, fish (head of a hooked trout), hold, away, reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
+     v: ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
      fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
   function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
     var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
@@ -229,8 +229,7 @@ function make(o){ // o.calm, o.lite()
     var bl=bend(P.rod);strip(g,bl.map(under),2.3*k,.9*k,'rgba(4,20,28,'+(v.night?.12:.25)+')');
     drawCoil(g);g.drawImage(cv,v.ang.u-W/2,v.ang.v-W/2,W,W);drawRod(g);
     if(L){drawTackle(g,L,cut,v.fight&&v.fight.T>.8);if(v.cast){q=L[S.N];v.fly(q.u,q.v,.7)}
-      if(v.fight&&!v.fight.air&&!calm&&v.fight.run>0){ // the leader slicing the water behind a running fish
-        var a=L[20],z=L[24],an=Math.atan2(z.v-a.v,z.u-a.u);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.3;g.lineCap='round';g.beginPath();[-1,1].forEach(function(s){for(i=0;i<3;i++){var p=L[21+i],l=5+i*2.5+Math.sin(v.T*31+i)*2;g.moveTo(p.u,p.v);g.lineTo(p.u-Math.cos(an+s*.5)*l,p.v-Math.sin(an+s*.5)*l)}});g.stroke()}}
+      if(v.fight&&!v.fight.air&&!v.mouse)v.fly(v.fish.u,v.fish.v,.4)}   // the fly in the corner of its jaw
     else if(v.st==='ready'){ // the fly pinched in his line hand, the leader hanging in a bow from the tip
       var h=local([P.hl[0]+2.4,P.hl[1]]),B=[],s=calm?0:Math.sin(v.T*1.3)*1.6;for(i=0;i<=12;i++){q=i/12;var c=4*q*(1-q);B.push({u:lerp(tip.u,h.u,q)+Math.sin(P.a)*c*(7+s),v:lerp(tip.v,h.v,q)-Math.cos(P.a)*c*(7+s),e:lerp(tip.e,0,q)-c*8})}
       var m=bend(B);shadowOf(g,m,.9*v.VS,v.night?.08:.18);strip(g,m,.95*v.VS,.6*v.VS,'rgba(240,250,250,.8)');v.fly(h.u,h.v,.62)}
