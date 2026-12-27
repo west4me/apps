@@ -35,24 +35,35 @@ function layout(later){
   // An upright phone gets the "turn your phone" screen. Only if its rotation is locked do we turn the stage ourselves:
   // doing it for everyone made the picture spin twice when the phone rotated too.
   var up=phone()&&H>W;if(!up&&save.sideways&&phone()){save.sideways=0;store()}
-  setTurn(up&&!save.sideways);side90=up;if(side90){W=innerHeight;H=innerWidth}
+  setTurn(up&&!save.sideways);side90=up&&!turn;if(side90){W=innerHeight;H=innerWidth}
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   tall=H>W;short=!tall&&(H<=480||phone());
   var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('sideways',side90);
   rs.setProperty('--w',W+'px');rs.setProperty('--h',H+'px');
   var along=tall?H:W,across=tall?W:H;
   sc=Math.max(across/S.V,along/S.U);
-  if(short&&game)sc=Math.max(Math.min(across/535,along/900),along/S.U);   // crop the banks so the river fills a phone
+  if((short||turn)&&game)sc=Math.max(Math.min(across/535,along/900),along/S.U);   // crop the banks so the river fills a phone
+  if(turn&&game)sc*=1.12;                                                // closer, so the angler stands above the words
   var small=place&&place.creek&&!place.loop&&game;if(small)sc*=short?1.16:1.22;       // step in closer on a creek
   VS=S.clamp(.92/sc,1,1.5);                                              // keep flies and line readable when zoomed out
-  var u0=clampView(715-along/sc/2,along),v0=small?S.clamp((place.far+place.near)/2-(short?20:6)-across/sc/2,0,S.V-across/sc):short&&game?S.clamp(280-across/sc/2,0,S.V-across/sc):(S.V-across/sc)*.8;
+  var u0=clampView(turn&&game?ang.u-along/sc*.34:715-along/sc/2,along),v0=small?S.clamp((place.far+place.near)/2-(short?20:6)-across/sc/2,0,S.V-across/sc):short&&game?S.clamp(280-across/sc/2,0,S.V-across/sc):(S.V-across/sc)*.8;
   if(tall){ox=-v0*sc;oy=-u0*sc}else{ox=-u0*sc;oy=-v0*sc}
   view={u0:u0,u1:u0+along/sc,v0:v0,v1:v0+across/sc};if(river&&later!==true)paintStill();
 }
 var view={u0:0,u1:1400,v0:0,v1:600};
 function setTurn(on){
-  $('turnSub').textContent=game?'Paused until you do.':'Dead Drift plays in landscape.';
-  if(on===turn)return;turn=on;document.body.classList.toggle('turn',on);$('stage').inert=on;last=0;mainDown=false;aim=null;held={};if(game)snd.pause(on)}
+  var n=game?game.caught.length:0;$('turnTitle').textContent=game?'Turn your phone sideways':'Dead Drift';
+  $('turnSub').textContent=!game?'Turn your phone sideways to fish.':st==='over'?'Your day’s done. Turn it to see how you did.':(place?place.name+', paused':'Paused')+' at '+clock()+'. '+(n?n+' fish so far.':'No fish yet.');
+  if(on===turn)return;turn=on;document.body.classList.toggle('turn',on);$('stage').inert=on;last=0;mainDown=false;aim=null;held={};cam.z=1;cam.x=cam.y=0;if(game)snd.pause(on)}
+// Held upright, the river still runs behind the words. On the start screen trout keep rising; mid-day the fishing waits and only the water moves.
+function stepTurn(dt){
+  if(landing&&landing.up)shore.draw(g,W,H,DPR);
+  else{if(!game){acc+=dt;while(acc>=1/60){step(1/60);acc-=1/60}}else if(!calm){T+=dt;stepFoam(dt)}draw(game?0:dt)}
+  drawTurnPhone()}
+// The little phone shows this same water, lying the way it will once you turn
+function drawTurnPhone(){var c=$('turnPic'),x=c.getContext('2d'),w=c.width,h=c.height;x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';
+  if(landing&&landing.up){var b=cv.width*h/w;x.drawImage(cv,0,S.clamp(cv.height*.42-b/2,0,cv.height-b),cv.width,b,0,0,w,h);return}
+  var k=Math.max(w/cv.height,h/cv.width);x.setTransform(0,k,k,0,(w-cv.height*k)/2,(h-cv.width*k)/2);x.drawImage(cv,0,0)}
 function phone(){return matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600}
 function loc(e){return side90?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}}
 function clampView(u,along){return S.clamp(u,0,Math.max(0,S.U-along/sc))}
@@ -610,24 +621,24 @@ var ask=null,added=false,ua=navigator.userAgent,
   inApp=/FBAN|FBAV|Instagram|Reddit|Snapchat|Twitter|LinkedInApp|Pinterest|TikTok|musical_ly|GSA\//i.test(ua)||(ios&&!/Safari\//.test(ua)&&!standalone)||/; wv\)/.test(ua);
 // Small drawings of the buttons to look for, each with the target circled
 var PIC=(function(){
-  function hit(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" r="'+(r||13)+'" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/>'}
+  function hit(x,y,r){return'<circle cx="'+x+'" cy="'+y+'" r="'+(r||13)+'" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/>'}
   function share(x,y,s){return'<path transform="translate('+x+' '+y+') scale('+(s||.8)+')" d="M0 4V-9M-4.5 -5 0 -9.5 4.5 -5M-4-2H-7V10H7V-2H4" fill="none" stroke="#14242a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}
   function dots(x,y,v){return[-5,0,5].map(function(d){return'<circle cx="'+(v?x:x+d)+'" cy="'+(v?y+d:y)+'" r="1.9" fill="#14242a"/>'}).join('')}
   function ln(d,c){return'<path d="'+d+'" fill="none" stroke="'+(c||'#14242a')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}
-  function bar(x,w){return'<rect x="'+x+'" y="17" width="'+w+'" height="26" rx="5" fill="#e3e9ec"/>'}
-  function row(y,w){return ln('M14 '+y+'h'+w,'#aebbc1')}
-  var back='<circle cx="17" cy="30" r="12" fill="#e3e9ec"/>'+ln('M19 25l-5 5 5 5'),plus='<rect x="112" y="23" width="14" height="14" rx="3" fill="none" stroke="#14242a" stroke-width="2"/>'+ln('M119 27v6M116 30h6');
+  function bar(x,w){return'<rect x="'+x+'" y="17" width="'+w+'" height="26" rx="5" fill="#cfdade"/>'}
+  function row(y,w){return ln('M14 '+y+'h'+w,'#9db0b7')}
+  var back='<circle cx="17" cy="30" r="12" fill="#cfdade"/>'+ln('M19 25l-5 5 5 5'),plus='<rect x="112" y="23" width="14" height="14" rx="3" fill="none" stroke="#14242a" stroke-width="2"/>'+ln('M119 27v6M116 30h6');
   return{
-    menu27:back+bar(34,80)+hit(47,30)+ln('M42 25.5h10M42 30h10M42 34.5h10')+row(30,0)+ln('M66 30h24','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+'<circle cx="131" cy="30" r="12" fill="#e3e9ec"/>'+dots(131,30),
+    menu27:back+bar(34,80)+hit(47,30)+ln('M42 25.5h10M42 30h10M42 34.5h10')+row(30,0)+ln('M66 30h24','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+'<circle cx="131" cy="30" r="12" fill="#cfdade"/>'+dots(131,30),
     dots26:back+bar(34,80)+ln('M46 30h40','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+hit(131,30)+dots(131,30),
     tool:ln('M20 24l-6 6 6 6M42 24l6 6-6 6','#8a999f')+hit(74,30)+share(74,30)+ln('M97 25c4-1 6 0 7 1 1-1 3-2 7-1v11c-4-1-6 0-7 1-1-1-3-2-7-1zM104 26v11','#8a999f')+'<rect x="125" y="25" width="10" height="10" rx="2" fill="none" stroke="#8a999f" stroke-width="2"/>',
     chrome:bar(10,128)+ln('M22 30h62','#8a999f')+hit(121,30)+share(121,30),
-    list:'<rect x="6" y="6" width="136" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/>'+share(22,18,.62)+'<text x="38" y="23" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Share</text>'+row(42,96)+row(53,74),
-    more:[20,56,92].map(function(x){return'<circle cx="'+x+'" cy="25" r="11" fill="#e3e9ec"/>'+ln('M'+(x-9)+' 46h18','#aebbc1')}).join('')+hit(127,25)+ln('M121.5 22.5l5.5 5.5 5.5-5.5')+ln('M118 46h18','#aebbc1'),
-    add:row(9,84)+'<rect x="6" y="18" width="136" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/><text x="12" y="34" font-size="10.4" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add to Home Screen</text>'+plus.replace(/^/,'<g transform="translate(9 0)">')+'</g>'+row(52,70),
-    done:'<rect x="96" y="6" width="46" height="24" rx="4" fill="#ffd23f" fill-opacity=".45" stroke="#d6431f" stroke-width="3"/><text x="119" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add</text><rect x="10" y="9" width="18" height="18" rx="4" fill="#17414d"/>'+row(47,72)+'<rect x="112" y="39" width="28" height="16" rx="5" fill="#2fa866"/><circle cx="131" cy="47" r="6" fill="#fff"/>',
+    list:'<rect x="6" y="6" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/>'+share(22,18,.62)+'<text x="38" y="23" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Share</text>'+row(42,96)+row(53,74),
+    more:[20,56,92].map(function(x){return'<circle cx="'+x+'" cy="25" r="11" fill="#cfdade"/>'+ln('M'+(x-9)+' 46h18','#9db0b7')}).join('')+hit(127,25)+ln('M121.5 22.5l5.5 5.5 5.5-5.5')+ln('M118 46h18','#9db0b7'),
+    add:row(9,84)+'<rect x="6" y="18" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="12" y="34" font-size="10.4" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add to Home Screen</text>'+plus.replace(/^/,'<g transform="translate(9 0)">')+'</g>'+row(52,70),
+    done:'<rect x="96" y="6" width="46" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="119" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add</text><image href="icon-192.png?v=3" x="10" y="7" width="22" height="22"/>'+row(47,72)+'<rect x="112" y="39" width="28" height="16" rx="5" fill="#0e6b57"/><circle cx="131" cy="47" r="6" fill="#fff"/>',
     kebab:bar(10,104)+ln('M22 30h62','#8a999f')+hit(131,30)+dots(131,30,1),
-    bars:ln('M14 30h8M40 30h8M66 30h8M92 30h8','#aebbc1')+hit(128,30)+ln('M122 25h12M122 30h12M122 35h12'),
+    bars:ln('M14 30h8M40 30h8M66 30h8M92 30h8','#9db0b7')+hit(128,30)+ln('M122 25h12M122 30h12M122 35h12'),
     link:'<g transform="translate(74 30)">'+hit(0,0,18)+ln('M-2 3a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M2-3a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1')+'</g>',
     globe:'<circle cx="74" cy="30" r="16" fill="none" stroke="#14242a" stroke-width="2.2"/>'+ln('M58 30h32M74 14c9 9 9 23 0 32M74 14c-9 9-9 23 0 32')}
 })();
@@ -822,7 +833,7 @@ function draw(dt){
   // After dark the angler's lamp, his line and the rings are drawn on top of the dark, so they're what you see
   if(ink){world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();drawRings();people()}
   else{people();world();sk.snow(g);wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g)}
-  drawJump();drawSpray();drawFloats(dt);drawCue();drawHint(dt)}
+  drawJump();drawSpray();if(turn)return;drawFloats(dt);drawCue();drawHint(dt)}
 function drawLamp(){var q=g.createRadialGradient(ang.u,ang.v,4,ang.u,ang.v,74);q.addColorStop(0,'rgba(255,226,160,.34)');q.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=q;g.beginPath();g.arc(ang.u,ang.v,74,0,7);g.fill()}
 // Where it's headed, circled, with the line it's taking
 function drawCover(o){var k=calm?.8:.65+.35*Math.sin(T*9);g.strokeStyle='rgba(255,210,63,'+k.toFixed(2)+')';g.lineWidth=3;g.setLineDash([9,7]);g.lineDashOffset=calm?0:-T*30;g.beginPath();g.arc(o.u,o.v,o.r+13,0,7);g.stroke();g.setLineDash([])}
@@ -892,7 +903,8 @@ function step(dt){
   if(game.t>=DAY&&st!=='fight'&&st!=='land')endDay()}
 function frame(now){
   requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;
-  if(turn||document.querySelector('dialog[open]'))return;
+  if(turn){stepTurn(dt);return}
+  if(document.querySelector('dialog[open]'))return;
   if(landing&&landing.up){acc=0;stepLanding(dt);if(landing){shake();shore.draw(g,W,H,DPR);return}}
   stepCam(dt);acc+=dt*slow;while(acc>=1/60){step(1/60);acc-=1/60;if(document.querySelector('dialog[open]')){acc=0;break}}
   if(coachT>0){coachT-=dt;if(coachT<=0)$('coach').hidden=true}
