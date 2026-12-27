@@ -642,42 +642,21 @@ var nightNext=null;
 $('eNight').onclick=function(){nightNext={id:place&&place.id};$('dEnd').close()};
 
 /* ---------- Drawing ---------- */
-function drawAngler(){
-  var to=st==='fight'?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),a=Math.atan2(to.v-ang.v,to.u-ang.u);
-  g.save();g.translate(ang.u,ang.v);g.scale(1+(VS-1)*.6,1+(VS-1)*.6);
-  var wt=calm?0:T;g.lineCap='round';if(!(place&&place.creek)){g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.7;g.beginPath();g.ellipse(1,0,18,14.5,0,1.75,4.53);g.stroke();
-  [-1,1].forEach(function(k){for(var j=0;j<2;j++){var y=k*(14+j*4),w=Math.sin(wt*2.4+j*2+k)*1.6;g.strokeStyle='rgba(255,255,255,'+(.34-j*.14)+')';g.beginPath();g.moveTo(3+j*9,y);g.quadraticCurveTo(20+j*8,y+k*1.5+w,38+j*13,y-k*3+w);g.stroke()}})}
-  g.fillStyle='rgba(6,24,32,.3)';g.beginPath();g.ellipse(10,9,16,12,.4,0,7);g.fill();
-  g.rotate(a);
-  g.fillStyle='#4c5a3e';g.beginPath();g.ellipse(-1,0,8,14,0,0,7);g.fill();            // shoulders
-  g.fillStyle='#6d5c44';g.beginPath();rbox(-12,-6,8,12,2);g.fill();            // pack
-  g.strokeStyle='#4c5a3e';g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(1,10);g.lineTo(13,3);g.moveTo(1,-10);g.lineTo(10,-3);g.stroke();
-  g.fillStyle='#d9ad8a';g.beginPath();g.arc(14,2.5,2.8,0,7);g.fill();
-  g.fillStyle='#8f7650';g.beginPath();g.arc(0,0,8.6,0,7);g.fill();g.fillStyle='#a98d62';g.beginPath();g.arc(0,0,5,0,7);g.fill(); // hat
-  g.restore();
-  var ru=ang.u+Math.cos(a)*14-Math.sin(a)*2.5,rv=ang.v+Math.sin(a)*14+Math.cos(a)*2.5,t=tip;
-  if(cast&&!calm){var w=Math.sin(Math.min(1,cast.t/cast.d)*Math.PI*3);t={u:tip.u-Math.cos(a)*20*(1-w)*.8,v:tip.v-Math.sin(a)*20*(1-w)*.8}}
-  g.strokeStyle='rgba(6,24,32,.25)';g.lineWidth=2;g.beginPath();g.moveTo(ru+7,rv+6);g.lineTo(t.u+9,t.v+8);g.stroke();
-  var bend=fight?S.clamp(fight.T,0,1)*16:0,mu=(ru+t.u)/2-Math.sin(a)*bend,mv=(rv+t.v)/2+Math.cos(a)*bend;
-  g.strokeStyle='#0f7a4d';g.lineWidth=2.8;g.beginPath();g.moveTo(ru,rv);g.quadraticCurveTo(mu,mv,t.u,t.v);g.stroke();   // emerald graphite
-  g.fillStyle='#c9ced2';g.beginPath();g.arc(ru-Math.cos(a)*3-Math.sin(a)*4,rv-Math.sin(a)*3+Math.cos(a)*4,3.4,0,7);g.fill();
-  return t}
-function path(p,a,b){g.beginPath();g.moveTo(p[a].u,p[a].v);for(var i=a+1;i<b;i++)g.quadraticCurveTo(p[i].u,p[i].v,(p[i].u+p[i+1].u)/2,(p[i].v+p[i+1].v)/2);g.lineTo(p[b].u,p[b].v);g.stroke()}
-function drawLine(t){
-  g.lineCap='round';g.lineJoin='round';
-  if(line){var p=line.p,q=Math.floor(S.N*.7);g.strokeStyle='rgba(6,24,32,.28)';g.lineWidth=2;g.save();g.translate(2.5,3);path(p,0,q);g.restore();
-    g.strokeStyle='#e9f58a';g.lineWidth=2.3*VS;path(p,0,q);g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=VS;path(p,q,S.N);
-    var f=p[S.N],taken=fish.some(function(x){return x.state==='take'});
-    if(!taken){if(line.drag>9){var k=Math.min(1,(line.drag-9)/16);river.flow(f.u,f.v,F);var pv=p[S.N-3],a=Math.atan2(pv.v-f.v,pv.u-f.u);
-        g.strokeStyle='rgba(255,255,255,'+(.35+.6*k)+')';g.lineWidth=1.8;g.beginPath();[-.42,.42].forEach(function(s){g.moveTo(f.u,f.v);g.lineTo(f.u-Math.cos(a+s)*(12+22*k),f.v-Math.sin(a+s)*(12+22*k))});g.stroke()}
-      g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.arc(f.u,f.v,9*VS,0,7);g.stroke();tinyBug(f.u,f.v,fly,bugScale({adams:'pmd',gnat:'midge'}[fly]||fly)*1.15)}}
-  if(cast){var s=Math.min(1,cast.t/cast.d),e=s<.62?0:(s-.62)/.38,c=cast.to;g.strokeStyle='#e9f58a';g.lineWidth=2.2;
-    if(e===0){var ph=s/.62*2,back=Math.floor(ph)%2===0,w=ph%1,dx=c.u-t.u,dy=c.v-t.v,L=.3+.25*s,dir=back?-1:1;
-      g.beginPath();g.moveTo(t.u,t.v);var x1=t.u+dx*L*dir*w,y1=t.v+dy*L*dir*w,n=18;g.bezierCurveTo(x1,y1-n,x1+dx*.05*dir,y1-n,x1-dx*L*dir*(1-w)*.8,y1+4);g.stroke()}
-    else{var ex=S.lerp(t.u,c.u,e),ey=S.lerp(t.v,c.v,e);g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(S.lerp(t.u,ex,.5)+reach*e*Math.min(85,Math.hypot(c.u-t.u,c.v-t.v)*.28)*1.8,S.lerp(t.v,ey,.5)-10*(1-e),ex,ey);
-      if(e<1)g.quadraticCurveTo(ex+(c.u-t.u)*.05,ey-16*(1-e),ex-(c.u-t.u)*.2*(1-e),ey-20*(1-e));g.stroke()}}
-  if(fight){var sag=(1-S.clamp(fight.T*2.2,0,1))*46;g.strokeStyle=fight.T>.8?'#ff8d70':'#e9f58a';g.lineWidth=2.2/Math.sqrt(cam.z);g.beginPath();g.moveTo(t.u,t.v);var fu=fight.u,fv=fight.v;if(fight.air){var hd=spine(fight)[0],hw=toW(hd.x,hd.y);fu=hw.u;fv=hw.v}g.quadraticCurveTo((t.u+fu)/2+sag,(t.v+fv)/2+sag*.3,fu,fv);g.stroke()}
-}
+// The angler, rod, line and tippet are drawn in angler.js; this hands it the state of play
+var man=window.Angler.make({calm:calm,lite:function(){return lite}});
+function drawAngler(dt){
+  var to=st==='fight'?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
+  if(fight){head={u:fight.u,v:fight.v};if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
+  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,hold:mainDown,away:fight&&fight.cover?awayDir():0,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
+    night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){tinyBug(u,v,fly,bugScale(flyLook())*k)}});
+  if(line)drawFly()}
+function flyLook(){return{adams:'pmd',gnat:'midge'}[fly]||fly}
+// The fly on the water, with a wake behind it when it drags
+function drawFly(){
+  var p=line.p,f=p[S.N];if(fish.some(function(x){return x.state==='take'}))return;
+  if(line.drag>9){var k=Math.min(1,(line.drag-9)/16),pv=p[S.N-3],a=Math.atan2(pv.v-f.v,pv.u-f.u);
+    g.lineCap='round';g.strokeStyle='rgba(255,255,255,'+(.35+.6*k)+')';g.lineWidth=1.8;g.beginPath();[-.42,.42].forEach(function(s){g.moveTo(f.u,f.v);g.lineTo(f.u-Math.cos(a+s)*(12+22*k),f.v-Math.sin(a+s)*(12+22*k))});g.stroke()}
+  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.arc(f.u,f.v,9*VS,0,7);g.stroke();tinyBug(f.u,f.v,fly,bugScale(flyLook())*1.15)}
 function drawAim(){var a=st==='ready'&&(aim||keyAim);if(!a)return;var t=S.rodTip(ang,a),mu=(t.u+a.u)/2+reach*Math.min(85,Math.hypot(a.u-t.u,a.v-t.v)*.28)*2*.9,mv=(t.v+a.v)/2;
   g.setLineDash([7,7]);g.lineCap='butt';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(mu,mv,a.u,a.v);g.stroke();g.setLineDash([]);
   // Where the current would carry the fly from here
@@ -704,7 +683,7 @@ function draw(dt){
   shake();if(iph&&!$('tick').hidden)tickOff();
   var home=st==='home',ink=sk.night;drawFish();if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1;sk.surface(g,VS);if(!ink)drawRings();bugs.forEach(function(b){tinyBug(b.u,b.v,b.id,bugScale(b.id))});if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g);sk.fog(g);
   function people(){drawFroth();if(fight){if(fight.cover)drawCover(fight.cover);if(!fight.air&&fight.f.m)drawTrout(fight.u,fight.v,(fight.f.m.h||0)+Math.PI,.78,fight.f,fight.run>0?1.5:1.15)}
-    if(!home){var t=drawAngler();drawLine(t);drawAim()}}
+    if(!home){drawAngler(dt*slow);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}
   // After dark the angler's lamp, his line and the rings are drawn on top of the dark, so they're what you see
   if(ink){world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();drawRings();people()}
