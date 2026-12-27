@@ -78,6 +78,8 @@ dialog[open]{animation:show .16s ease-out}
 .db{padding:4px 20px 20px}#dEnd .db,#dGlass .db{padding-top:20px}
 .seg{border:0;margin:0;padding:3px;min-width:0;display:flex;background:var(--mid);border-radius:var(--r)}
 .seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+/* the whole height of the title bar counts as the tab, and a sliding thumb doesn't scroll */
+.dh .seg{touch-action:none;user-select:none;-webkit-user-select:none}.dh .seg label::after{content:"";position:absolute;inset:-7px 0}.dh .x{position:relative;z-index:1}
 .seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:700;font-size:15px;color:#d5e4e8}
 .seg label:hover span{color:#fff}
 .seg input:checked+span{background:var(--pale);color:var(--ink)}
@@ -162,7 +164,7 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
 
 /* A caught fish, and the end of the day */
-.tr{transition:opacity .25s}.tr[data-tr]{opacity:0}
+.tr[data-tr]{background:var(--midh)}
 /* Up close with a trout in the net: what you caught, along the bottom, and how to let it go */
 #catch{pointer-events:none;color:var(--pale);animation:show .3s .25s ease-out backwards}
 /* thumbs rest at the sides, so what to do goes along the top and what you caught in the bottom middle */
