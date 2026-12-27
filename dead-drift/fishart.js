@@ -127,8 +127,8 @@ function draw(w,sp,seed,morph,len){
     pre=bend([[.143,-.026],[.1535,-.008],[.1585,.014],[.1545,.034],[.139,.0475],[.114,.0545]]),sub=bend([[.160,.036],[.178,.0405],[.200,.0425]]),jawline=bend([[.020,.0245],[.055,.0425],[.100,.0555],[.150,.0610]]),
     rays=[0,1,2].map(function(q){return[[.108+q*.018,.0585+q*.0028],[.134+q*.018,.0620+q*.0032],[.166+q*.013,.0625+q*.0050]]});
   /* ----- Skin, first pass: color ----- */
-  var x,y,t,s,c=[0,0,0],W=w*h,al=new Float32Array(W*3),sh=new Float32Array(W),TT=new Float32Array(w),BB=new Float32Array(w),MM=new Float32Array(w),x0=Math.floor(X0),x1=Math.min(w-1,Math.ceil(px(BE+.03))),
-    ss=.0046*(len<10?1.15:1),sx=ss*TL,grain=clamp((sx-1.5)/2.6,0,1),red=hex(o.red?o.red:sp==='golden'?'#c9341f':sp==='rainbow'?'#c2415c':'#b9543c'),
+  var x,y,t,s,c=[0,0,0],W=w*h,al=new Float32Array(W*3),sh=new Float32Array(W),mark=new Float32Array(W),TT=new Float32Array(w),BB=new Float32Array(w),MM=new Float32Array(w),x0=Math.floor(X0),x1=Math.min(w-1,Math.ceil(px(BE+.03))),
+    ss=.0046*(len<10?1.15:1),sx=ss*TL,grain=.42*clamp((sx-1.5)/2.6,0,1),red=hex(o.red?o.red:sp==='golden'?'#c9341f':sp==='rainbow'?'#c2415c':'#b9543c'),
     stripe=o.stripe!==undefined?o.stripe*(.8+.2*rich):sp==='rainbow'?.70*rich:sp==='golden'?.8:sp==='cutthroat'?.22*rich:0,sw=sp==='golden'?.16:.235,parr=[];
   for(x=x0;x<=x1;x++){t=clamp((x+.5-X0)/TL,0,.9);TT[x]=T(t)*TL;BB[x]=B(t)*TL;MM[x]=py(mid(t))}
   if(sp==='golden'||o.parr||(len<9&&!char))for(i=0;i<10;i++)parr.push([.225+i*.0655+(r()-.5)*.010,.02+(r()-.5)*.08,.0165+r()*.005,.36+r()*.1]);
@@ -153,8 +153,8 @@ function draw(w,sp,seed,morph,len){
         // the lower jaw is pale, whitest at the edge of the mouth
         if(t<jw+.03){var ym=mouthY(t),jp=smooth(-.001,.0025,yy-ym)*(1-smooth(jw-.012,jw+.028,t))*(char?.80:.34)*(.72+.5*N(t*60+2,yy*70+9)),jd=.55*Math.exp(-Math.max(0,yy-ym)/.0045)*(char?1:.35);c[0]+=((char?206:224)-c[0])*jp;c[1]+=((char?200:216)-c[1])*jp;c[2]+=((char?184:198)-c[2])*jp;if(yy>ym-.001){jd*=smooth(.004,.03,t)*(1-smooth(jw-.006,jw+.006,t));c[0]*=1-jd*.7;c[1]*=1-jd*.7;c[2]*=1-jd*.68}}}
       if(!albino)for(k=0;k<parr.length;k++){var pm=parr[k],e=Math.pow((t-pm[0])/pm[2],2)+Math.pow((s-pm[1])/pm[3],2);if(e<1.8){var pa=parrA*(1-smooth(.4,1.7,e+(n1-.5)*.7));c[0]+=(72-c[0])*pa;c[1]+=(72-c[1])*pa;c[2]+=(84-c[2])*pa}}
-      if(tiger&&!albino&&t>.05){var ty=yy*150,tw=N(t*128+N(t*74,ty*.7)*3,ty+N(t*84+9,ty*.7)*3),ta=smooth(.46,.60,tw)*(1-smooth(.35,.80,s))*.50*smooth(.05,.2,t),tk=(1-smooth(.34,.50,tw))*(1-smooth(.4,.8,s))*.36*smooth(.05,.13,t);c[0]+=(226-c[0])*ta;c[1]+=(192-c[1])*ta;c[2]+=(120-c[2])*ta;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk}
-      else if(char&&!o.plain&&!albino&&t>.03){var wy=yy*150,wv=N(t*190+N(t*110,wy*.8)*3,wy*1.7+N(t*120+9,wy*.8)*3),wa=smooth(.50,.60,wv)*smooth(-.10,-.36,s)*.60*smooth(.11,.25,t);c[0]+=(158-c[0])*wa;c[1]+=(160-c[1])*wa;c[2]+=(94-c[2])*wa}
+      if(tiger&&!albino&&t>.05){var ty=yy*150,tw=N(t*128+N(t*74,ty*.7)*3,ty+N(t*84+9,ty*.7)*3),ta=smooth(.46,.60,tw)*(1-smooth(.35,.80,s))*.50*smooth(.05,.2,t),tk=(1-smooth(.34,.50,tw))*(1-smooth(.4,.8,s))*.36*smooth(.05,.13,t);c[0]+=(226-c[0])*ta;c[1]+=(192-c[1])*ta;c[2]+=(120-c[2])*ta;c[0]*=1-tk;c[1]*=1-tk;c[2]*=1-tk;mark[i]=Math.min(1,(ta+tk)*1.8)}
+      else if(char&&!o.plain&&!albino&&t>.03){var wy=yy*150,wv=N(t*190+N(t*110,wy*.8)*3,wy*1.7+N(t*120+9,wy*.8)*3),wa=smooth(.50,.60,wv)*smooth(-.10,-.36,s)*.60*smooth(.11,.25,t);c[0]+=(158-c[0])*wa;c[1]+=(160-c[1])*wa;c[2]+=(94-c[2])*wa;mark[i]=Math.min(1,wa*1.7)}
       var b0=pie?bare(t,yy):0;if(b0){c[0]+=(246-c[0])*b0;c[1]+=(234-14*n1-c[1])*b0;c[2]+=(224-20*n1-c[2])*b0}
       // every scale a slightly different shade
       var v=1+rs*.11+(n1-.5)*.10;al[i*3]=c[0]*v;al[i*3+1]=c[1]*v;al[i*3+2]=c[2]*v*(1+(Q.q-.5)*.07*body*grain)}}
@@ -164,7 +164,7 @@ function draw(w,sp,seed,morph,len){
   function spot(t,s,rad,core,halo,ha,soft){var p=P(t,s),sq=Math.max(.42,Math.sqrt(1-s*s*.92)),q=rad*(halo?2.2:1.35)+1.5,ph=r()*6,wob=.07+r()*.13,el=.86+r()*.3,X,Y;if(bare((p[0]-X0)/TL,(p[1]-CY)/TL)>.4)return;
     for(Y=Math.floor(p[1]-q*sq);Y<=p[1]+q*sq;Y++)for(X=Math.floor(p[0]-q);X<=p[0]+q;X++){if(X<0||Y<0||X>=w||Y>=h)continue;var j=Y*w+X;if(sh[j]<=0)continue;
       var dx=(X+.5-p[0])/el,dy=(Y+.5-p[1])/sq,di=Math.hypot(dx,dy),an=Math.atan2(dy,dx),e=di/(rad*(1+wob*Math.sin(an*2+ph)+wob*.6*Math.sin(an*3+ph*2)+wob*.4*Math.sin(an*5+ph)))+(N(X/sx*1.7+5,Y/sx*1.7)-.5)*.34*Math.max(grain,.4),f=.7/Math.max(rad,.8)+(soft||.14),ca=1-smooth(1-f,1+f*.8,e),hb=halo?(1-smooth(1.25,2.0,e))*ha*(1-ca):0;j*=3;
-      if(hb>0)for(k=0;k<3;k++)al[j+k]+=(halo[k]-al[j+k])*hb;if(ca>0){ca*=.94-.16*N(X*.7/sx+9,Y*.7/sx);for(k=0;k<3;k++)al[j+k]+=(core[k]-al[j+k])*ca}}}
+      mark[j/3]=Math.max(mark[j/3],ca,Math.min(1,hb*1.6));if(hb>0)for(k=0;k<3;k++)al[j+k]+=(halo[k]-al[j+k])*hb;if(ca>0){ca*=.94-.16*N(X*.7/sx+9,Y*.7/sx);for(k=0;k<3;k++)al[j+k]+=(core[k]-al[j+k])*ca}}}
   var used=[],sc=TL/960;function scatter(n,gap,where,put){for(var a=0,b=0;a<n&&b<n*16;b++){var t=.03+r()*.83,s=-.95+r()*1.75;if(r()>where(t,s))continue;var p=P(t,s),ok=used.every(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])>(gap+q[2])*sc});if(!ok)continue;used.push([p[0],p[1],gap*.5]);put(t,s);a++}}
   var ink=[27,21,14],face=function(t,s){return t<.095?(s<-.45?.35:0):t<.205&&s>.3?0:1};
   if(!albino){
@@ -228,8 +228,13 @@ function draw(w,sp,seed,morph,len){
       var hv=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),wet=.55+.9*N(t*17+30,yy*26+60),spc=(Math.pow(hv,70)*.50*wet+Math.pow(hv,16)*.13)*(gloss*(.75+.55*sil))*occ,
         // the sky, mirrored along the shoulder
         sk=Math.exp(-Math.pow((ny+.80)/.10,2))*.13*(.4+sil)*(.5+wet*.5)*smooth(.10,.24,t)*occ,flash=body*grain*sil*(Q.q>.86?(Q.q-.86)*2.6:0)*wrap*(1-Math.pow(Math.abs(s),3));
-      spc=Math.min(.9,spc+sk+flash*.5);var lum=(a0+a1+a2)/3,sat=1.05;a0=Math.max(0,lum+(a0-lum)*sat);a1=Math.max(0,lum+(a1-lum)*sat);a2=Math.max(0,lum+(a2-lum)*sat);lit=lit<.9?lit*(.80+.222*lit):lit;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
+      spc=Math.min(.9,spc+sk+flash*.5);var lum=(a0+a1+a2)/3,sat=1.05;a0=Math.max(0,lum+(a0-lum)*sat);a1=Math.max(0,lum+(a1-lum)*sat);a2=Math.max(0,lum+(a2-lum)*sat);lit=lit<.9?lit*(.80+.222*lit):lit;
+      // laid on in planes with a loaded brush, like the boulders, then drawn round with a dark line that's heaviest underneath
+      var pq=lit*6+(N(t*16+9,yy*44+3)-.5)*1.5,pf=Math.floor(pq);lit+=((pf+smooth(.3,.7,pq-pf))/6-lit)*.55;lit=.78+(lit-.78)*1.16;
+      var ink0=1-smooth(.0008,.0050+.0022*Math.max(0,s),(dy<0?tp+dy:bt-dy)/TL);lit*=1-ink0*(albino?.34:.66)*(1-smooth(.84,.87,t));spc*=1-ink0;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
       j=i*4;over(j,clamp(a0*lit*(1-spc)+specC[0]*spc+add,0,255),clamp(a1*lit*(1-spc)+specC[1]*spc+add,0,255),clamp(a2*lit*(1-spc)+specC[2]*spc+add*.8,0,255),sh[i])}}
+
+  brush(d,w,h,Math.max(1,Math.round(w/330)),sh,mark);
 
   /* ----- Eye: flat, set flush in the skull. A dull, smoky iris, a thin bright ring round a pupil that comes to a slight point in front ----- */
   var ir0=albino?hex('#eaa49b'):mixc(hex(o.iris),[128,124,98],.42),R1=er*1.3*TL,cx=px(ex),cy=py(ey);
@@ -250,15 +255,28 @@ function draw(w,sp,seed,morph,len){
   fin([.2145,.034],[.2235,.056],[[.316,.0600],[.338,.0745],[.335,.0865],[.312,.0915],[.276,.0855]],{rays:13,bow:.05,c0:mixc(F0,o.ramp[4][1],.28),c1:F1,dark:dusk,darkA:.12,alpha:.96,edge:char||o.edge?white:0,ew:char?.75:.5});
   g.putImageData(im,0,0);return cv}
 
+/* Brushwork. Each pixel looks at the four squares it's a corner of and takes most of its color from the calmest one, which gathers fine grain
+   into dabs but leaves edges sharp. Runs once, in place; see-through pixels count for less. */
+function brush(d,w,h,R,body,mark){ // body: where to paint, mark: spots and squiggles to leave crisp
+  var W=w+1,n=W*(h+1),A=new Float64Array(n),L=new Float64Array(n),Q=new Float64Array(n),C=[new Float64Array(n),new Float64Array(n),new Float64Array(n)],x,y,k;
+  for(y=0;y<h;y++){var sa=0,sl=0,sq=0,s0=0,s1=0,s2=0;for(x=0;x<w;x++){var i=(y*w+x)*4,a=d[i+3]/255;if(a){var l=(d[i]*3+d[i+1]*5+d[i+2]*2)/10;sa+=a;sl+=l*a;sq+=l*l*a;s0+=d[i]*a;s1+=d[i+1]*a;s2+=d[i+2]*a}
+    var o=(y+1)*W+x+1,u=o-W;A[o]=A[u]+sa;L[o]=L[u]+sl;Q[o]=Q[u]+sq;C[0][o]=C[0][u]+s0;C[1][o]=C[1][u]+s1;C[2][o]=C[2][u]+s2}}
+  for(y=0;y<h;y++)for(x=0;x<w;x++){i=(y*w+x)*4;var keep=1-mark[y*w+x];if(body[y*w+x]<=0||keep<=0)continue;var tw=0,r=0,g=0,b=0;
+    for(k=0;k<4;k++){var x0=Math.max(0,k&1?x:x-R),x1=Math.min(w,(k&1?x+R:x)+1),y0=Math.max(0,k&2?y:y-R),y1=Math.min(h,(k&2?y+R:y)+1),p=y0*W+x0,q=y0*W+x1,m=y1*W+x0,e=y1*W+x1,S0=A[e]-A[q]-A[m]+A[p];if(S0<.01)continue;
+      var mu=(L[e]-L[q]-L[m]+L[p])/S0,v=Math.max(0,(Q[e]-Q[q]-Q[m]+Q[p])/S0-mu*mu),wt=1/Math.pow(6+v,2.5);tw+=wt;wt/=S0;r+=(C[0][e]-C[0][q]-C[0][m]+C[0][p])*wt;g+=(C[1][e]-C[1][q]-C[1][m]+C[1][p])*wt;b+=(C[2][e]-C[2][q]-C[2][m]+C[2][p])*wt}
+    if(tw){keep*=.9;d[i]+=(r/tw-d[i])*keep;d[i+1]+=(g/tw-d[i+1])*keep;d[i+2]+=(b/tw-d[i+2])*keep}}}
+
 /* Same fish, same size: paint once */
 var cache={},order=[];
 function skin(sp,seed,morph,len){var w=400,p=draw(w,sp,seed,morph,len),c=document.createElement('canvas'),g,i,TL=w*.955;c.width=160;c.height=64;g=c.getContext('2d');
   for(i=0;i<160;i++){var t=(.012+i/160*.965)*BE,x=w*.022+t*TL,a=prof(KT,t)*TL*.93,b=prof(KB,t)*TL*.91,y=w*.4*.505-Math.sin(t*3.3)*TL*.0075+TL*.004;g.drawImage(p,x,y-a,1.5,a+b,i,32,1.2,32);g.save();g.translate(0,32);g.scale(1,-1);g.drawImage(p,x,y-a,1.5,a+b,i,0,1.2,32);g.restore()}p.width=p.height=0;return c}
 function girth(t){return prof(KT,clamp(t,0,1)*BE)/BE}
-function url(w,sp,seed,morph,len){var k=[w,sp,seed,morph||'',len].join();if(!cache[k]){cache[k]=paint(w,sp,seed,morph,len).toDataURL();order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
+// at: the id of a river to show it in (landing.js paints the water); a ! in front means it's still only a shape down there
+var TALL=.47;
+function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();if(!cache[k]){var c=paint(at?Math.round(w*.92):w,sp,seed,morph,len);cache[k]=at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!').toDataURL('image/jpeg',.9):c.toDataURL();order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
 var BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',todo=[],busy=0;
-function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300,a=[w,sp,seed,opts.morph||'',opts.len],wait=opts.lazy&&!cache[a.join()];if(wait){todo.push(a);if(!busy){busy=1;setTimeout(paintNext,30)}}
-  return'<img class="tr"'+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*.4)+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
+function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300,a=[w,sp,seed,opts.morph||'',opts.len,opts.at||''],wait=opts.lazy&&!cache[a.join()];if(wait){todo.push(a);if(!busy){busy=1;setTimeout(paintNext,30)}}
+  return'<img class="tr"'+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
 function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-tr="'+a.join()+'"]'))a=todo.shift();if(!a){busy=0;return}
   var u=url.apply(0,a);document.querySelectorAll('[data-tr="'+a.join()+'"]').forEach(function(e){e.src=u;e.removeAttribute('data-tr')});setTimeout(paintNext,8)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
