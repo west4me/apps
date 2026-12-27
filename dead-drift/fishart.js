@@ -167,7 +167,7 @@ function draw(w,sp,seed,morph,len,flat){
   function P(t,s){return[px(t),py(mid(t))+(s<0?s*T(t):s*B(t))*TL]}
   function spot(t,s,rad,core,halo,ha,soft){var p=P(t,s),sq=Math.max(.42,Math.sqrt(1-s*s*.92)),q=rad*(halo?2.2:1.35)+1.5,ph=r()*6,wob=.07+r()*.13,el=.86+r()*.3,X,Y;if(bare((p[0]-X0)/TL,(p[1]-CY)/TL)>.4)return;
     for(Y=Math.floor(p[1]-q*sq);Y<=p[1]+q*sq;Y++)for(X=Math.floor(p[0]-q);X<=p[0]+q;X++){if(X<0||Y<0||X>=w||Y>=h)continue;var j=Y*w+X;if(sh[j]<=0)continue;
-      var dx=(X+.5-p[0])/el,dy=(Y+.5-p[1])/sq,di=Math.hypot(dx,dy),an=Math.atan2(dy,dx),e=di/(rad*(1+wob*Math.sin(an*2+ph)+wob*.6*Math.sin(an*3+ph*2)+wob*.4*Math.sin(an*5+ph)))+(N(X/sx*1.7+5,Y/sx*1.7)-.5)*.34*Math.max(grain,.4),f=.7/Math.max(rad,.8)+(soft||.14),ca=1-smooth(1-f,1+f*.8,e),hb=halo?(1-smooth(1.25,2.0,e))*ha*(1-ca):0;j*=3;
+      var dx=(X+.5-p[0])/el,dy=(Y+.5-p[1])/sq,di=Math.hypot(dx,dy),an=Math.atan2(dy,dx),e=di/(rad*(1+wob*Math.sin(an*2+ph)+wob*.6*Math.sin(an*3+ph*2)+wob*.4*Math.sin(an*5+ph)))+(N(X/sx*(flat?.95:1.7)+5,Y/sx*(flat?.95:1.7))-.5)*(flat?.62:.34)*Math.max(grain,.4),f=.7/Math.max(rad,.8)+(soft||.14),ca=1-smooth(1-f,1+f*.8,e),hb=halo?(1-smooth(flat?.9:1.25,flat?2.3:2.0,e))*ha*(flat?.62:1)*(1-ca):0;j*=3;
       mark[j/3]=Math.max(mark[j/3],ca,Math.min(1,hb*1.6));if(hb>0)for(k=0;k<3;k++)al[j+k]+=(halo[k]-al[j+k])*hb;if(ca>0){ca*=.94-.16*N(X*.7/sx+9,Y*.7/sx);for(k=0;k<3;k++)al[j+k]+=(core[k]-al[j+k])*ca}}}
   var used=[],sc=TL/960;function scatter(n,gap,where,put){for(var a=0,b=0;a<n&&b<n*16;b++){var t=.03+r()*.83,s=-.95+r()*1.75;if(r()>where(t,s))continue;var p=P(t,s),ok=used.every(function(q){return Math.hypot(q[0]-p[0],q[1]-p[1])>(gap+q[2])*sc});if(!ok)continue;used.push([p[0],p[1],gap*.5]);put(t,s);a++}}
   var ink=[27,21,14],face=function(t,s){return t<.095?(s<-.45?.35:0):t<.205&&s>.3?0:1};
@@ -239,7 +239,7 @@ function draw(w,sp,seed,morph,len,flat){
       var ink0=1-smooth(.0008,.0050+.0022*Math.max(0,s),(dy<0?tp+dy:bt-dy)/TL);lit*=1-ink0*(albino?.34:.66)*(1-smooth(.84,.87,t));spc*=1-ink0;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
       j=i*4;over(j,clamp(a0*lit*(1-spc)+specC[0]*spc+add,0,255),clamp(a1*lit*(1-spc)+specC[1]*spc+add,0,255),clamp(a2*lit*(1-spc)+specC[2]*spc+add*.8,0,255),sh[i])}}
 
-  brush(d,w,h,Math.max(1,Math.round(w/330)),sh,mark);
+  if(!flat)brush(d,w,h,Math.max(1,Math.round(w/330)),sh,mark); // up close it's skin, not paint
 
   /* ----- Eye: flat, set flush in the skull. A dull, smoky iris, a thin bright ring round a pupil that comes to a slight point in front ----- */
   var ir0=albino?hex('#eaa49b'):mixc(hex(o.iris),[128,124,98],.42),R1=er*1.3*TL,cx=px(ex),cy=py(ey);
@@ -303,5 +303,5 @@ function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-
   startPainter();if(cache[k]||!painter){show(url.apply(0,a));return}
   onDone=function(b){show(b?keep(k,URL.createObjectURL(b)):url.apply(0,a))};painter.postMessage(a)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={shape:shape,skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
+root.Fish={shape:shape,shine:function(sp){var o=SP[sp];return o.sil!==undefined?o.sil:SIL[o.like||sp]},skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
 })(this);
