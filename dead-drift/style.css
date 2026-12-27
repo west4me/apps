@@ -267,5 +267,5 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .gn{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.gn i{font-style:normal;font-size:15px;color:var(--mu)}.gn .ic{display:block;width:28px;height:28px;stroke-width:3;color:var(--set)}
 .pasts{display:flex;flex-wrap:wrap;gap:14px 22px}.pasts li{width:112px;text-align:center;line-height:1.25;font-size:15px}.pasts .patch{width:88px;margin:0 auto 6px;color:#8fb0ba}.pasts b,.pasts small{display:block}
 #eGoals{margin:-6px 0 16px;font-weight:700}
-@media (max-width:640px){body:not(.short) .goals{grid-template-columns:1fr}}
+@media (max-width:640px){body:not(.short) .goals{grid-template-columns:1fr}body:not(.short) .gtop .patch{width:76px}body:not(.short) .gtop{gap:14px}}
 .short .gtop{gap:14px;margin-bottom:8px}.short .gtop .patch{width:76px}.short .gtop h3{font-size:19px}.short .gtop p{font-size:14px;line-height:1.32;margin-top:2px}.short .goals{gap:0 22px}.short .goals li{padding:6px 0;grid-template-columns:36px 1fr;font-size:15px}.short .goals small{font-size:14px}.short #eGoals{margin:-4px 0 10px;font-size:15px;line-height:1.3}
