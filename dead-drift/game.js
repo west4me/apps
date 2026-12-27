@@ -492,7 +492,7 @@ function steer(d){var z=fight;if(!z||z.air)return;var r=B.steer(z,d);if(!r)retur
 function lose(a,b){var z=fight,f=z.f;f.state=f.guest||f.legend?'gone':'down';if(f.legend){burn(f,'lost');b=f.legend.name+' got away, and it’ll know that '+flyBy(fly).name+' next time.'}f.down=45;f.x=f.u;f.y=f.v;float(z.u,z.v,a,'bad');ring(z.u,z.v,30);snd.snap();buzz(160);jolt=4;fight=null;st='ready';letGo();ui();coach(b,6)}
 /* ---------- The landing ----------
    First he reaches out and the trout slides into the net (here, on the river), then the close-up in landing.js until it swims off. */
-var shore=window.Landing.make({calm:calm,lite:function(){return lite}}),landing=null,leaving=null,SLIDE=1.05;
+var shore=window.Landing.make({warm:true,calm:calm,lite:function(){return lite}}),landing=null,leaving=null,SLIDE=1.05;
 function land(){
   var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
