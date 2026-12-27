@@ -1,7 +1,7 @@
 /* Dead Drift: drawing, input, sound and the day on the water. Physics lives in sim.js. */
 (function(){
 'use strict';
-var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,$=function(i){return document.getElementById(i)};
+var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,Q=window.Goals,$=function(i){return document.getElementById(i)};
 var cv=$('cv'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var DAY=330,RANGE=480,NET=80;            // seconds in a fishing day, longest cast, distance to net a fish
 var KEY='deaddrift.v1';
@@ -11,7 +11,7 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
   g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 /* ---------- Saved data ---------- */
-var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0};
+var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0,goals:null};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
@@ -252,7 +252,17 @@ function showSound(){document.querySelectorAll('.snd').forEach(function(b){b.set
 function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();say(save.sound?'Sound on':'Sound off')}
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game||save.seen[id])return;save.seen[id]=place?place.name:'today’s water';store();float(u,Math.max(v,view.v0+70),name)}});
+var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]){store();return}save.seen[id]=place?place.name:'today’s water';store();float(u,Math.max(v,view.v0+70),name)}});
+/* ---------- Season goals ----------
+   The goals and the counting are in goals.js. Finishing one is announced once the trout is on its way, and again at the end of the day. */
+var news=[];
+function goalBook(){return save.goals=Q.open(save.goals,today(),save.log)}
+function won(L){if(!L.length)return;var n=Q.finished(save.goals),s=Q.seasonIn(save.goals.k),of=Q.GOALS[s].length;
+  L.forEach(function(q){game.goals.push(q.t);news.push('Goal done: '+q.t+'.')});
+  if(n>=of&&n-L.length<of)news.push('All '+of+' '+s+' goals. Your patch has a gold edge now.');else if(n>=Q.PATCH&&n-L.length<Q.PATCH)news.push('You earned the '+s+' patch. It’s in your logbook.')}
+function goalCatch(c,f){var e={night:night(),rain:air.rain>.1,snow:air.snow>.1,gray:air.cloud>.6,thick:level>.62,daily:game.daily,creek:!!(place&&place.creek),deep:!!f.deep},b=goalBook();for(var k in c)e[k]=c[k];game.trip.push(e);won(Q.land(b,e,game.trip))}
+function goalLine(){var b=goalBook(),q=Q.next(b,today()),n=Q.finished(b),s=Q.seasonIn(b.k),of=Q.GOALS[s].length;
+  return(game.goals.length?'Goal'+(game.goals.length>1?'s':'')+' done: '+game.goals.join('. ')+'. ':'')+(q?(game.goals.length?'That’s '+n+' of '+of+' this '+s+'. ':'')+'Next '+s+' goal: '+q.t+(q.of>1?', '+q.n+' of '+q.of:'')+'.':'You’ve finished every '+s+' goal.')}
 function tint(L,w){if(!w)return L;var o={};for(var k in L)o[k]=L[k];o.deep=mix(L.deep,w.map(function(x){return x*.5}),.62);o.mid=mix(L.mid,w,.62);o.lite=mix(L.lite,w.map(function(x){return Math.min(255,x*1.35)}),.55);return o}
 // He wades well out from the bank: truer to the sport, and clear of the phone's own swipe area at the bottom of the screen
 var WADE=66;
@@ -271,10 +281,10 @@ function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(
 function freshSeed(sea){var s,p,q=save.last||[];for(var i=0;i<30;i++){s=(Math.random()*1e9)|0;p=S.makePlan(s,sea,place&&place.id,S.makeSky(s,sea,place&&place.rainy).kind);if(p.list[0][0]!==q[0]&&p.fly!==q[1])break}return s}
 function startDay(daily,id,sea0,o){
   o=o||{};
-  snd.init();snd.pause(false);
+  snd.init();snd.pause(false);news=[];
   var key=today(),sea=daily?S.seasonOf(new Date()):sea0;
   place=daily||!id?null:S.riverById(id);
-  var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};
+  var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],trip:[],goals:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};
   goFull();if(place)openPlace(sea);else openRun(game.seed,sea);fly=plan.fly;nymph='';save.last=[plan.list[0][0],fly];reach=0;st='ready';$('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');
   save.days++;store();if(!save.tips.drag)hint=5.5;ui();cv.focus({preventScroll:true});
   if(!save.tips.cast)coach('Watch for rings. Press the water just upstream of one, then let go to cast.',30);
@@ -300,12 +310,13 @@ function endDay(){
   $('eList').innerHTML=game.caught.map(row).join('');$('eCopy').hidden=!n;$('eCopy').textContent='Challenge a friend';
   $('eNight').hidden=scn(season)!=='summer'||night();var d=game.duel;$('eDuel').hidden=!d;
   if(d){var df=tot-d.len;$('eDuel').textContent=df>0?'You win! You beat your friend by '+inch(df)+(df===1?' inch.':' inches.'):df===0?'Dead even with your friend, at '+inch(tot)+' inches.':'Your friend still leads by '+inch(-df)+(df===-1?' inch.':' inches.')}
+  $('eGoals').textContent=goalLine();
   if(!$('dEnd').open)$('dEnd').showModal();
 }
 function shortDay(d){var p=d.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+ +p[2]}
 function row(c){return'<div class="cat">'+P.trout(c.sp,c.seed,{lazy:1,w:300,morph:c.m,len:c.len})+'<div>'+(c.lg?'<em>'+c.lg+'</em>':c.m?'<em>'+(c.m==='albino'?'Albino ':'Piebald ')+'</em>'+P.low(c.sp):P.SP[c.sp].name)+'<small>'+(c.lg?P.SP[c.sp].name+', ':'')+flyBy(c.fly).name+' #'+flyBy(c.fly).size+(c.at?', '+c.at:'')+(c.day?', '+shortDay(c.day):'')+'</small></div><b>'+inch(c.len)+' in</b></div>'}
 function goHome(){snd.pause(true);st='home';game=null;place=null;$('hud').hidden=$('tension').hidden=true;$('home').hidden=false;document.body.classList.add('home');coach('');openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote()}
-function homeNote(){var b=save.daily[today()],s=S.seasonOf(new Date());$('todayNote').textContent=b?'Your best on today’s water: '+inch(b)+' inches.':'New '+s+' water every day. A day takes about six minutes.'}
+function homeNote(){var gb=goalBook(),gs=Q.seasonIn(gb.k);$('hGoalsT').textContent=gs.charAt(0).toUpperCase()+gs.slice(1)+' goals: '+Q.finished(gb)+' of '+Q.GOALS[gs].length;var b=save.daily[today()],s=S.seasonOf(new Date());$('todayNote').textContent=b?'Your best on today’s water: '+inch(b)+' inches.':'New '+s+' water every day. A day takes about six minutes.'}
 function flyBy(id){return S.FLIES.concat(S.NYMPHS).filter(function(f){return f.id===id})[0]}
 
 /* ---------- Casting and drifting ---------- */
@@ -467,6 +478,7 @@ function land(){
   var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||''},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
   f.state='caught';st='land';mainDown=false;floats=[];
+  goalCatch(c,f);
   game.caught.push({sp:c.sp,len:c.len,fly:c.fly,seed:c.seed,at:c.at,m:c.m,lg:c.lg});save.log.unshift(c);if(save.log.length>200)save.log.length=200;if(c.len>pb)save.best[f.sp]=c.len;store();
   var title=inch(f.len)+' inch '+(f.morph?f.morph+' ':'')+nm,about=P.SP[f.sp].about,rare=!f.morph?(about&&(!pb||f.sp==='tiger')?about:''):f.morph==='albino'?'Albino. A true rarity: no dark pigment at all.':'Piebald. Rare: born missing color in patches.';
   if(lg){title=lg.name+', '+inch(f.len)+' inches';rare=first?'You landed the legend of '+place.name+'.':'The legend of '+place.name+', again.'}
@@ -675,11 +687,16 @@ function openRivers(){$('seas').hidden=!!game;$('tRiver').textContent=game?'Go t
   $('rNote').textContent=game?'The drive costs you some daylight. You keep the fish you’ve caught.':'';
   if(!document.querySelector('#seas input:checked'))document.querySelector('#seas input[value='+S.seasonOf(new Date())+']').checked=true;
   fillRivers();$('dRiver').showModal();$('dRiver').scrollTop=0}
-function openLog(){fillLog();$('dLog').showModal();$('dLog').scrollTop=0}
+function openLog(tab){if(tab)LOGTAB=tab;fillLog();$('dLog').showModal();$('dLog').scrollTop=0}
 var LOGTAB='trout';
+function goalPage(){var b=goalBook(),s=Q.seasonIn(b.k),L=Q.list(b,today()),n=Q.finished(b),left=Q.PATCH-n;
+  return'<div class="gtop">'+Q.patch(b.k,n>=L.length?'gold':left<=0?'got':'')+'<div><h3>'+Q.name(b.k)+': '+n+' of '+L.length+'</h3><p>'+(n>=L.length?'Every one of them. The patch and its gold edge are yours.':left>0?'Finish '+(n?left+' more':left)+' to earn the '+s+' patch, or all '+L.length+' for a gold edge.':'The patch is yours. Finish the last '+(L.length-n===1?'one':L.length-n)+' for a gold edge.')+' They run through '+Q.last(b.k)+'. Any river counts, in any season you fish it.</p></div></div><ul class="goals">'+
+    L.map(function(q){return'<li'+(q.day?' class="did"':'')+'><span class="gn">'+(q.day?ic('check')+'<span class="sr">Done</span>':q.n+'<i>/'+q.of+'</i>')+'</span><div><b>'+q.t+'</b><small>'+(q.day?'Done '+shortDay(q.day):q.h)+'</small></div></li>'}).join('')+'</ul>'+
+    (b.past.length?'<h3 class="sec">Past seasons</h3><ul class="pasts">'+b.past.slice().reverse().map(function(p){var of=Q.GOALS[Q.seasonIn(p[0])].length;return'<li>'+Q.patch(p[0],p[1]>=of?'gold':p[1]>=Q.PATCH?'got':'')+'<b>'+Q.name(p[0])+'</b><small>'+p[1]+' of '+of+'</small></li>'}).join('')+'</ul>':'')}
 function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value='+tab+']').checked=true;
   if(tab==='trout')h='<div class="book">'+Object.keys(P.SP).map(function(s){var best=save.best[s],c=save.log.filter(function(c){return c.sp===s&&c.len===best})[0]||{seed:7,m:''};
     return'<div class="'+(best?'got':'todo')+'">'+P.trout(s,c.seed,{lazy:1,w:300,morph:c.m,len:best||11})+'<b>'+P.SP[s].name+'</b><small>'+(best?'Best '+inch(best)+' inches':S.RIVERS.filter(function(o){return o.mix[s]||o.also===s})[0].name)+'</small></div>'}).join('')+'</div>';
+  if(tab==='goals')h=goalPage();
   if(tab==='recent'){var odd=save.log.filter(function(c){return c.m||c.sp==='tiger'});h=save.log.length?(odd.length?'<h3 class="sec">Rare ones</h3><div class="cats">'+odd.map(row).join('')+'</div>':'')+'<h3 class="sec">Latest</h3><div class="cats">'+save.log.slice(0,24).map(row).join('')+'</div>':'<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>'}
   if(tab==='legends')h='<p class="lgn">Every named river holds one old trout with a name. It’s always somewhere on the first run you come to, but it moves around, and it won’t eat a fly it’s already been fooled by.</p><div class="book">'+S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
     return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):S.WHEN[L.when]+(L.not?'. Away in summer.':'.'))+'</small>'+(m.burn&&!got?'<small>Won’t touch: '+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
@@ -700,6 +717,7 @@ $('gNo').onclick=function(){save.glass='off';store();$('dGlass').close()};
 document.querySelectorAll('.snd').forEach(function(b){b.onclick=toggleSound});showSound();
 $('mHow').onclick=$('hHow').onclick=function(){$('dMenu').close();$('dHow').showModal()};
 $('mLog').onclick=$('hLog').onclick=function(){$('dMenu').close();openLog()};
+$('hGoals').onclick=function(){openLog('goals')};
 $('mEnd').onclick=function(){$('dMenu').close();endDay()};
 $('goToday').onclick=function(){startDay(true)};$('goPick').onclick=function(){openRivers()};
 $('mRiver').onclick=function(){$('dMenu').close();openRivers()};
@@ -855,6 +873,7 @@ function step(dt){
   if(cast){cast.t+=dt;tip=S.rodTip(ang,cast.to);if(cast.t>=cast.d)touchDown()}
   else if(st==='drift')stepDrift(dt);else if(st==='fight'){stepFight(dt);if(fight)swimHooked(dt)}
   else if(st==='land'&&landing&&!landing.up){stepNet(dt);if(fight)swimHooked(dt)}
+  if(news.length&&coachT<=0&&(st==='ready'||st==='drift')&&!aim)coach(news.shift(),5);
   var b=bugId();if(b!==lastBug){if(lastBug&&game.t>1)coach(b==='mouse'?'Something’s swimming. Tie on the mouse, let it swing, and don’t mend.':'The hatch is changing. Check your fly box.',b==='mouse'?8:5);lastBug=b}
   if(game.t>=DAY&&st!=='fight'&&st!=='land')endDay()}
 function frame(now){
