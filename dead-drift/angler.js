@@ -225,7 +225,7 @@ function make(o){ // o.calm, o.lite()
   /* ---- All of it ----
      v: rod (one of rods.js), ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, net (once a trout is coming to it: u, v, r, t), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
      fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
-  function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
+  function draw(g,v){v.ms=.88+(v.VS-1)*.5;pose(v);g.save();
     var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
     if(v.cast){L=airLine();P.last=L;P.land=0}else if(v.line)L=wetLine();else P.last=null;
     if(v.fight){var F=v.fish,sag=(1-clamp(v.fight.T*2.2,0,1))*46,d=Math.hypot(F.u-tip.u,F.v-tip.v),hum=calm||v.fight.T<.7?0:Math.sin(v.T*70)*(v.fight.T-.7)*2.4;L=[];cut=Math.round(24*(1-Math.min(62,d*.4)/Math.max(1,d)));
