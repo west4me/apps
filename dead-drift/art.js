@@ -19,7 +19,12 @@ var B={
   stone:{b:'#23262b',rib:'#4a4f56',tent:'#5d656d',th:7},
   sally:{b:'#ecd648',rib:'#c4a92c',tent:'#efe6a4',th:8},
   ant:{b:'#17191c',rib:'#17191c',ant:1,th:9},
-  midge:{b:'#2b2f35',rib:'#4b5058',spent:1,th:5}};
+  midge:{b:'#2b2f35',rib:'#4b5058',spent:1,th:5},
+  zebra:{b:'#23262b',rib:'#c3ccd2',bead:'#d5dce0',th:5},
+  ptail:{b:'#8a4f2c',rib:'#c98048',bead:'#d9a441',th:8},
+  hare:{b:'#a88a5e',rib:'#d9b24a',bead:'#d9a441',th:11},
+  pupa:{b:'#7f9a48',rib:'#5c7432',bead:'#4a3a2c',th:9},
+  stonen:{b:'#3a3029',rib:'#6b5644',bead:'#2a221c',th:13}};
 function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 function css(c,a){return'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a===undefined?1:a)+')'}
@@ -57,7 +62,15 @@ function tie(g,id,r,alive){
   // stonefly: slim, two short tails, wings lying flat along the back
   function flat(col,rib,w,hk,k){hook(172);[-7,9].forEach(function(y){line(P('M176 '+Y+'L232 '+(Y+y)),3.2,mix(col,BLACK,.2))});[-1,1].forEach(function(q){line(P('M66 '+(Y-6)+'Q42 '+(Y-22+q*6)+' 24 '+(Y-20+q*14)),2.8,mix(col,BLACK,.2))});body(76,184,11*k,7,col,rib,9);
     var p=P('M88 '+(Y-6)+'C110 '+(Y-30*k)+' 200 '+(Y-30*k)+' 236 '+(Y-14)+'Q242 '+(Y-6)+' 230 '+(Y-3)+'C190 '+(Y+2)+' 130 '+(Y+2)+' 88 '+(Y-1)+'Z');shade(p,w,Y-30,Y+2);g.save();g.clip(p);for(i=0;i<4;i++)line(P('M92 '+(Y-6)+'Q160 '+(Y-26+i*7)+' 236 '+(Y-13+i*3)),2,mix(w,BLACK,.36),.65);g.restore();line(p,2.4,mix(w,INK,.62));burst(88,Y,15,28*k,hk,mix(hk,WHITE,.3),15);head(68,mix(col,BLACK,.25))}
+  function bead(col){var p=new Path2D();p.ellipse(70,Y,12,11.5,0,0,7);shade(p,col,Y-12,Y+12);line(p,2,mix(col,INK,.6));g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(66,Y-5,3.4,2.4,-.4,0,7);g.fill()}
+  function lump(x,rx,ry,col){var p=new Path2D();p.ellipse(x,Y-2,rx,ry,0,0,7);shade(p,col,Y-ry,Y+ry)}
   ({
+    zebra:function(){hook(166);body(76,172,10,8,[42,46,52],[206,214,220],9);bead([214,222,227])},
+    ptail:function(){hook(172);tail(176,44,[128,70,36],4,.34);body(84,178,12,5,[146,82,44],[214,136,70],8);for(i=0;i<5;i++)line(P('M'+(92+i*7)+' '+(Y+8)+'l'+(10+i*3)+' '+(20+r()*5)),3,[112,60,32]);lump(100,25,17,[118,64,36]);line(P('M80 '+(Y-12)+'Q100 '+(Y-24)+' 124 '+(Y-11)),5,[70,38,24]);bead([224,170,66])},
+    hare:function(){hook(174);tail(178,34,[150,116,74],5,.5);body(84,180,15,7,[182,148,100],[230,190,84],7);for(i=0;i<26;i++){var x=80+r()*76,d=i%2?1:-1;line(P('M'+x+' '+(Y+d*9)+'l'+(5+r()*9)+' '+d*(8+r()*12)),2.4,i%3?[128,94,58]:[206,176,130])}lump(100,28,20,[156,120,76]);line(P('M78 '+(Y-14)+'Q100 '+(Y-28)+' 128 '+(Y-13)),6,[84,60,40]);bead([224,170,66])},
+    pupa:function(){hook(166);body(82,176,18,8,[142,172,76],[94,120,48],7);for(i=0;i<13;i++){var y=-1+i/6;line(P('M92 '+(Y+y*8)+'Q112 '+(Y+y*30)+' '+(140+r()*22)+' '+(Y+y*32)),2.6,i%2?[104,80,56]:[150,122,88])}lump(92,17,17,[92,68,48]);head(70,[62,46,34])},
+    stonen:function(){hook(190);[-12,14].forEach(function(y){line(P('M196 '+Y+'L246 '+(Y+y)),4,[74,58,46])});[-1,1].forEach(function(q){line(P('M70 '+Y+'Q46 '+(Y+q*14)+' 26 '+(Y+q*22)),3.2,[74,58,46])});
+      [[96,-6],[120,2],[146,10]].forEach(function(q){line(P('M'+q[0]+' '+(Y+8)+'q'+q[1]+' 26 '+(q[1]*2-8)+' 44'),4,[196,140,78])});body(82,200,17,8,[74,60,50],[128,102,78],9);lump(98,22,20,[58,46,38]);lump(124,18,18,[66,52,42]);bead([52,44,38])},
     adams:function(){hook(172);tail(176,56,[122,82,50],5,.34);body(66,178,13,5,[146,154,161],[96,104,111],8);var p=P('M91 '+(Y-8)+'L86 '+(Y-62)+'Q100 '+(Y-72)+' 114 '+(Y-62)+'L107 '+(Y-8)+'Z');shade(p,[250,252,252],Y-90,Y+30);line(P('M96 '+(Y-30)+'L94 '+(Y-60)+'M102 '+(Y-30)+'L105 '+(Y-60)),2,[170,182,190],.8);burst(99,Y-19,54,15,[150,98,56],[84,66,54],13);p=P('M93 '+(Y-20)+'L90 '+(Y-40)+'H110L106 '+(Y-20)+'Z');shade(p,[250,252,252],Y-60,Y-10);head(68,[60,66,71])},
     gnat:function(){hook(166);var top='',bot='',n=15,x;for(i=0;i<n;i++){x=68+i*7.2;var q=31-Math.abs(i-6)*.9+r()*4;top+='L'+(x+5)+' '+(Y-q)+'L'+(x+6.5)+' '+(Y-15);bot='L'+(x+6.5)+' '+(Y+15)+'L'+(x+5)+' '+(Y+q)+bot}
       var p=P('M68 '+(Y-10)+top+'L178 '+Y+bot+'L68 '+(Y+10)+'Z');g.fillStyle=css([150,160,166]);g.fill(p);for(i=0;i<n;i++){x=68+i*7.2;line(P('M'+x+' '+(Y-8)+'l4.5 -15M'+x+' '+(Y+8)+'l4.5 15'),2.2,[74,84,91])}
