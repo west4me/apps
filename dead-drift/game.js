@@ -443,10 +443,10 @@ function stepNet(dt){var L=landing,z=L.z,p=Math.min(1,L.t/SLIDE),e=S.smooth(0,.9
   var la=window.Scene.land(place),wt=place&&place.water||look.mid,sea=scn(season);
   shore.start({f:f,art:z.art,need:calm?1:S.clamp(.9+z.t*.055,1.1,3.2),shirt:window.Angler.WEAR[sea][0],water:wt,bed:la.bed,rock:la.rock,bar:la.bar,green:la.g[sea],night:night(),cloud:air.cloud,sun:sun(),seed:river.seed});
   L.up=1;fight=null;mainDown=false;spray=[];foamy=[];cam.z=1;cam.x=cam.y=0;$('hold').textContent=HOLD();$('catch').hidden=false;document.body.classList.add('landing')}
-function HOLD(){return'Press and hold to keep it facing the current'}
+function HOLD(){return'Press and hold it till it kicks'}
 function stepLanding(dt){var ev=shore.step(dt,mainDown),L=shore.on,h=$('hold');
   h.style.setProperty('--k',L.life.toFixed(3));
-  if(ev==='held'){snd.swish();buzz(25)}else if(ev==='early'){h.textContent='Not yet. Hold it till it kicks';say(h.textContent)}
+  if(ev==='held'){snd.swish();buzz(25)}else if(ev==='early'){h.textContent='Not yet. It’s still tired';say(h.textContent)}
   else if(ev==='kick'){h.textContent='There it goes';say('It swam off');snd.take(0,L.f.len);buzz([60,30,40])}
   else if(ev==='done')released()}
 function released(){var f=landing.z.f,L=landing;shutNet();st='ready';leaving={f:f,u:L.u,v:L.v,t:0};ring(L.u,L.v,20);snd.splash(panOf(L.u,L.v),f.len);ui();

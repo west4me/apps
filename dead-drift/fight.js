@@ -75,7 +75,7 @@ function begin(z,m,e){var r=z.rand;z.kind=m;z.did=m;z.turned=false;z.way=null;z.
 function go(z,e){var r=z.rand,m=z.kind,b=Math.sqrt(z.big);e.fx.move(z);
   if(m==='jump'){e.fx.leap(z);return true}
   if(m==='cover'){z.run=1;z.cs=clamp(Math.hypot(z.cover.u-z.u,z.cover.v-z.v)/(e.taught?2.3:3.4),42,150)*clamp(z.k.speed,.9,1.2)}
-  else if(m==='run'){z.run=(.45+r()*1.15)*b*(.5+.5*z.stam)*Math.sqrt(z.k.speed);z.push=.75+r()*.5;z.a=heading(z,e,.5,1);z.curl=(r()-.5)*1.1}
+  else if(m==='run'){z.run=(.45+r()*1.15)*b*(.5+.5*z.stam)*Math.sqrt(z.k.speed);z.push=.75+r()*.5;z.a=heading(z,e,.5,1);z.curl=(r()-.5)*1.1;z.head=Math.cos(z.a)}
   else if(m==='dig'){z.mt=(1.3+r()*1.8)*b;z.a=heading(z,e,2.2,.15);z.pulse=0}
   else if(m==='charge'){z.mt=.7+r()*.8;z.a=(r()-.5)*.7}
   else if(m==='circle'){z.mt=(1+r()*1.3)*b;z.a=r()<.5+z.k.down*.25?1:-1;if(z.u>1000)z.a=-1;if(z.u<390)z.a=1}
@@ -141,7 +141,7 @@ function step(z,e,dt){
 /* What the line under your thumb is telling you */
 function word(z){var on=z.run>0||z.mt>0||z.warn>0&&(z.kind==='run'||z.kind==='cover')?z.kind:'';
   if(z.slack>.8)return'Going slack';
-  if(on==='run'){var c=Math.cos(z.a);return z.warn>0?'It’s off':c>.55?'Running downstream':c<-.55?'Running upstream':'Running across'}
+  if(on==='run'){var c=z.head;return z.warn>0?'It’s off':c>.55?'Running downstream':c<-.55?'Running upstream':'Running across'}
   return on==='cover'?z.cover&&z.cover.log?'Heading for the log':'Heading for the boulder':on==='dig'?'Digging in deep':on==='charge'?'Coming right at you':on==='circle'?'Circling':on==='thrash'?'Thrashing on top':z.stam<.3?'Tiring':'Line tension'}
 
 root.Fight={start:start,step:step,steer:steer,landed:landed,word:word,temper:temper};
