@@ -206,8 +206,15 @@ function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f)
 function drawWink(f){if(!f.deep||f.state!=='lie'||f.wink>0||!f.m)return;var k=Math.sin(Math.min(1,-f.wink/.55)*3.1416),L=bodyLen(f);g.save();g.translate(f.m.x,f.m.y);g.rotate(f.m.a);g.globalAlpha=k*(sk.night?.3:.62);g.fillStyle='#f4ecd0';g.beginPath();g.ellipse(0,0,L*.3,L*.055+k*L*.03,0,0,7);g.fill();g.restore()}
 function drawFish(){fish.forEach(function(f){if(f.state==='caught'||f.state==='gone'||f.state==='down'||!f.m||fight&&fight.f===f)return;
   var a=f.state==='lie'?.24+.34*clear:f.state==='look'?.66:f.state==='take'?.74:.55+.25*(f.up||0);if(f.state!=='lie')a+=(.97-a)*clear;drawTrout(f.m.x,f.m.y,f.m.a,a,f,f.state==='lie'?.6:1);drawWink(f)})}
-// The hooked fish, headed where it's running or toward the pull of the line
-function swimHooked(dt){var z=fight,h=z.air?z.hd:z.run>0?z.h:Math.atan2(ang.v-z.v,ang.u-z.u);Tr.swing(z.f,h||0,dt,z.run>0?22:11,calm)}
+// The hooked fish, headed where it's running or toward the pull of the line. The line has it by the mouth, so it can never point its
+// tail straight at the rod: it runs quartering away, head held a little to one side, and the leader stays clear of its flank.
+function swimHooked(dt){var z=fight,m=z.f.m,pull=Math.atan2(ang.v-z.v,ang.u-z.u),h=z.air?z.hd:z.run>0?z.h||0:pull;
+  function off(a){return Math.atan2(Math.sin(a-pull),Math.cos(a-pull))}
+  if(!z.swim){z.swim=1;if(m)m.h=m.a+Math.PI}
+  if(z.run>0&&!z.air){var o=off(h);if(!z.lean)z.lean=off(m&&m.h!==null?m.h:h)<0?-1:1;if(Math.abs(o)>2.1||o*z.lean<-1.2)h=pull+z.lean*2.1}else z.lean=0; // it keeps to one side for the whole run
+  Tr.swing(z.f,h||0,dt,z.run>0?22:11,calm)}
+// The corner of its mouth on the side the line pulls from, matching the head drawn by trout.js
+function mouth(z){var m=z.f.m,L=bodyLen(z.f),h=m&&m.h!==null?m.h:0,c=Math.cos(h),s=Math.sin(h),sd=c*(ang.v-z.v)-s*(ang.u-z.u)<0?-1:1;return{u:z.u+(c*.395-s*sd*.024)*L,v:z.v+(s*.395+c*sd*.024)*L}}
 function tinyMouse(u,v,k){k*=VS;g.save();g.translate(u,v);if(tall)g.rotate(Math.PI/2),g.scale(1,-1);g.scale(k,k);g.strokeStyle='#b98a72';g.lineWidth=1.1;g.lineCap='round';g.beginPath();g.moveTo(6,0);g.quadraticCurveTo(11,calm?1:Math.sin(T*9)*3,16,0);g.stroke();
   g.fillStyle='#4a3828';g.beginPath();g.ellipse(0,0,7.5,4.2,0,0,7);g.fill();g.fillStyle='#8a6b4d';g.beginPath();g.ellipse(-.5,-.8,5.6,2.6,0,0,7);g.fill();g.fillStyle='#c79a80';g.beginPath();g.arc(-4.6,-2.6,1.5,0,7);g.arc(-4.6,2.2,1.5,0,7);g.fill();g.restore()}
 function tinyBug(u,v,id,s){if(id==='mouse'){tinyMouse(u,v,1.25);return}s*=VS;var o=A.B[id];g.save();g.translate(u,v);if(tall)g.rotate(Math.PI/2),g.scale(1,-1);g.scale(s,s);
@@ -362,9 +369,10 @@ function stepNymph(dt,f){
     if(snag.t>2.6){float(f.u,f.v,'Broke off the nymph','bad');snd.snap();game.t+=6;snag=null;lift('It hung on the bottom. You tied on a new one, but it cost you time. Go shorter in shallow water.')}return}
   dipTo(T-tickAt<.22?.4:0,dt);var n=nymphAt(),w=S.feet(river,place,n.u,n.v),d=sunk(),over=d-w;
   if(over>-.08){if(T-tickAt>.55&&Math.random()<dt*2.2){tickAt=T;ring(f.u,f.v,7,.45);tipOnce('tickT','The dry twitched. That’s your nymph ticking bottom. When a trout takes, the dry goes all the way under.',8)}
-    if(over>.12&&Math.random()<dt*Math.min(.5,over*.4)){snag={u:f.u,v:f.v,t:0};ring(f.u,f.v,10,.6);return}}
+    if(over>.12&&Math.random()<dt*Math.min(1.2,over*.8)){snag={u:f.u,v:f.v,t:0};ring(f.u,f.v,10,.6);return}}
   for(var i=0;i<fish.length;i++){var q=fish[i];if(!q.deep||q.state!=='lie'||passed[q.id])continue;var du=q.u-n.u,dv=Math.abs(q.v-n.v);
     if(du<30&&du>-4&&dv<24){var gap=S.feet(river,place,q.u,q.v)-d;
+      if(gap<-.7){if(du<4){passed[q.id]=1;float(q.x,q.y,'Nymph was dragging the rocks');tipOnce('lowT','Too much tippet for water this shallow. Set a shorter dropper in the fly box.',8);return}continue}
       if(gap<=1.05){if(q.wait>0)continue;passed[q.id]=1;q.state='look';q.lt=0;q.maxDrag=line.drag;return}
       if(du<4){passed[q.id]=1;float(q.x,q.y,'Nymph rode over its head');tipOnce('highT',S.DROPS[drop]-d>.6?'It hadn’t sunk yet. Cast farther upstream, and mend: drag pulls the nymph up.':'Trout hold near the bottom. Set a longer dropper in the fly box.',8);return}}}}
 function stepDrift(dt){
@@ -622,7 +630,7 @@ offer();
 var BOX='dry';
 // The nymph side of the box: what's living down there, how long the tippet is, and what to hang on it
 function fillDrop(){var u=S.UNDER[bugId()]||S.UNDER.ant,on=nymph&&fly!=='mouse'?nymph:'';
-  $('boxBody').innerHTML='<div class="now dn"><p class="tag">Near the bottom now</p><h3>'+u.name+'</h3><p>'+u.look+'</p><fieldset class="seg len"><legend>Dropper length</legend>'+S.DROPS.map(function(x,i){return'<label><input type="radio" name="drop" value="'+i+'"'+(i===drop?' checked':'')+'><span>'+['1½','2½','3½'][i]+' ft</span></label>'}).join('')+'</fieldset><p class="why">Get it within a foot of the bottom. Too long and it snags.</p></div><div class="flies ny">'+
+  $('boxBody').innerHTML='<div class="now dn"><p class="tag">Near the bottom</p><h3>'+u.name+'</h3><p>'+u.look+'</p><fieldset class="seg len"><legend>Dropper length</legend>'+S.DROPS.map(function(x,i){return'<label><input type="radio" name="drop" value="'+i+'"'+(i===drop?' checked':'')+'><span>'+['1½','2½','3½'][i]+' ft</span></label>'}).join('')+'</fieldset><p class="why">Get it within a foot of the bottom. Too long and it snags.</p></div><div class="flies ny">'+
     [{id:'',name:'No dropper',note:'Just the dry fly'}].concat(S.NYMPHS).map(function(f){var me=f.id===on;return'<button type="button" data-ny="'+f.id+'" aria-pressed="'+me+'" title="'+f.note+'"><span class="art">'+(f.id?A.fly(f.id):A.fly(fly))+'</span><span class="cap"><b>'+f.name+'</b><small>'+(me&&f.id?ic('check')+'On your line':f.id?'Size '+f.size:'Just the dry')+'</small></span></button>'}).join('')+'</div>'}
 function showBox(){$('boxTabs').hidden=night();if(night())BOX='dry';document.querySelector('#boxTabs input[value='+BOX+']').checked=true;if(BOX==='drop')fillDrop();else fillDry();$('dBox').scrollTop=0}
 $('boxTabs').addEventListener('change',function(e){BOX=e.target.value;showBox()});
@@ -704,22 +712,26 @@ $('eNight').onclick=function(){nightNext={id:place&&place.id};$('dEnd').close()}
 var man=window.Angler.make({calm:calm,lite:function(){return lite}});
 function drawAngler(dt){
   var to=st==='fight'?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
-  if(fight){head={u:fight.u,v:fight.v};if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
-  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,hold:mainDown,away:fight&&fight.cover?awayDir():0,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
-    night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){if(rig()){var h=st==='cast'?7:4;hang(u,v,u+h,v+h*1.3,.8);tinyNymph(u+h,v+h*1.3,k)}tinyBug(u,v,fly,bugScale(flyLook())*k)}});
+  if(fight){head=mouth(fight);if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
+  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight&&fight.cover?awayDir():0,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
+    night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){
+      // a trout on the nymph wears that one, with the dry a little way up the tippet
+      if(fight&&fight.f.deep){var a=Math.atan2(ang.v-v,ang.u-u),q=12+drop*5;tinyNymph(u,v,k*1.5,fight.fly);u+=Math.cos(a)*q;v+=Math.sin(a)*q}
+      else if(rig()&&!fight){var h=st==='cast'?7:4;hang(u,v,u+h,v+h*1.3,.8);tinyNymph(u+h,v+h*1.3,k)}
+      tinyBug(u,v,fly,bugScale(flyLook())*k)}});
   if(line)drawFly()}
 function flyLook(){return{adams:'pmd',gnat:'midge'}[fly]||fly}
 // The fly on the water, with a wake behind it when it drags
 function drawFly(){
   var p=line.p,f=p[S.N];if(fish.some(function(x){return x.state==='take'&&!x.deep}))return;
   if(rig()){var n=nymphAt(),d=sunk();g.globalAlpha=S.clamp(.85-d*.16,.3,.85);hang(f.u,f.v,n.u,n.v+d*1.5,.7);tinyNymph(n.u,n.v+d*1.5,1.05-d*.06);g.globalAlpha=1}
-  if(line.drag>9){var k=Math.min(1,(line.drag-9)/16),pv=p[S.N-3],a=Math.atan2(pv.v-f.v,pv.u-f.u);
+  if(line.drag>9&&dip<.3){var k=Math.min(1,(line.drag-9)/16),pv=p[S.N-3],a=Math.atan2(pv.v-f.v,pv.u-f.u);
     g.lineCap='round';g.strokeStyle='rgba(255,255,255,'+(.35+.6*k)+')';g.lineWidth=1.8;g.beginPath();[-.42,.42].forEach(function(s){g.moveTo(f.u,f.v);g.lineTo(f.u-Math.cos(a+s)*(12+22*k),f.v-Math.sin(a+s)*(12+22*k))});g.stroke()}
   // going under: it shrinks, darkens and leaves a dimple
   if(dip>.03){g.fillStyle='rgba(6,30,40,'+(.5*dip).toFixed(2)+')';g.beginPath();g.ellipse(f.u,f.v,(5+7*dip)*VS,(3.5+5*dip)*VS,0,0,7);g.fill()}
   g.strokeStyle='rgba(255,255,255,'+(.55+.4*dip).toFixed(2)+')';g.lineWidth=1+dip;g.beginPath();g.arc(f.u,f.v,(9+4*dip)*VS,0,7);g.stroke();g.globalAlpha=1-.72*dip;tinyBug(f.u,f.v,fly,bugScale(flyLook())*1.15*(1-.35*dip));g.globalAlpha=1}
 function hang(u,v,x,y,w){g.strokeStyle='rgba(235,246,248,.7)';g.lineWidth=w;g.beginPath();g.moveTo(u,v);g.lineTo(x,y);g.stroke()}
-function tinyNymph(u,v,k){var o=A.B[nymph],s=VS*k*(.72+o.th*.045);g.save();g.translate(u,v);g.scale(s,s);g.fillStyle=o.b;g.beginPath();g.ellipse(1,0,3.8,1.5,0,0,7);g.fill();g.fillStyle=o.bead;g.beginPath();g.arc(-2.8,0,1.5,0,7);g.fill();g.restore()}
+function tinyNymph(u,v,k,id){var o=A.B[id||nymph],s=VS*k*(.72+o.th*.045);g.save();g.translate(u,v);g.scale(s,s);g.fillStyle=o.b;g.beginPath();g.ellipse(1,0,3.8,1.5,0,0,7);g.fill();g.fillStyle=o.bead;g.beginPath();g.arc(-2.8,0,1.5,0,7);g.fill();g.restore()}
 function drawAim(){var a=st==='ready'&&(aim||keyAim);if(!a)return;var t=S.rodTip(ang,a),mu=(t.u+a.u)/2+reach*Math.min(85,Math.hypot(a.u-t.u,a.v-t.v)*.28)*2*.9,mv=(t.v+a.v)/2;
   g.setLineDash([7,7]);g.lineCap='butt';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(mu,mv,a.u,a.v);g.stroke();g.setLineDash([]);
   // Where the current would carry the fly from here
