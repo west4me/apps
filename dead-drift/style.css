@@ -9,7 +9,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#17414d;color:var(--ink);font:500 17px/1.45 "National Park",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #cv{position:fixed;top:0;left:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
-button{font:700 16px/1.15 "National Park",system-ui,sans-serif;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;transition:background .15s ease-out,border-color .15s ease-out}
+button{font:700 16px/1.15 "National Park",system-ui,sans-serif;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;transition:background .15s ease-out,border-color .15s ease-out,scale .32s cubic-bezier(.3,1.9,.5,1)}button:active{scale:.965;transition-duration:.15s,.15s,.06s}
 button:hover{background:var(--well);border-color:#aebbc0}
 button:disabled{color:#74838a;background:var(--well);border-color:var(--ln);cursor:not-allowed}
 button.pri{background:var(--go);border-color:var(--go);color:#fff}
@@ -33,7 +33,7 @@ small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
 #day{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--set);transform-origin:0 50%}
 .hbtns{display:flex;gap:6px;pointer-events:auto}
 .hbtns button{padding:0;display:grid;place-items:center;height:46px;min-height:46px}
-#hud #bFly{width:84px;background:var(--paper)}#hud #bFly:hover{background:#fff}#bFly .fly{width:68px;height:42px;object-fit:contain;display:block}#bFly.away{visibility:hidden}
+#hud #bFly{width:84px;background:var(--paper)}#hud #bFly:hover{background:#fff}#bFly .fly{width:68px;height:42px;object-fit:contain;display:block}#bFly{animation:drop .34s}#bFly.away{visibility:hidden;animation:tuck .26s}
 #bMenu{width:46px}#bMenu .ic{stroke-width:2.4}
 #coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 300px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:5px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none;text-wrap:balance}
 #tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));height:46px;padding:5px 12px 0;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none}
@@ -71,7 +71,11 @@ h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:800;letter-spa
 /* Panels: one frame for all of them. Title on the left, any filter beside it, close on the right. */
 dialog{border:0;border-radius:5px;padding:0;width:min(640px,calc(var(--w) - 24px));max-height:calc(var(--h) - 24px);overflow:auto;color:var(--ink);background:var(--deep);overscroll-behavior:contain;box-shadow:0 10px 40px rgba(4,16,22,.5)}
 dialog::backdrop{background:rgba(8,26,33,.6)}
-dialog[open]{animation:show .16s ease-out}
+dialog[open]{animation:settle .3s}
+/* Everything that comes in dips first, goes a touch too far, and settles. These use translate and scale, so they never fight an element's own transform. */
+@keyframes settle{0%{opacity:0;translate:0 8px;scale:.985;animation-timing-function:ease-out}22%{opacity:.5;translate:0 11px;scale:.98;animation-timing-function:cubic-bezier(.2,.7,.3,1)}68%{opacity:1;translate:0 -3px;scale:1.004;animation-timing-function:ease-in-out}100%{translate:0 0;scale:1}}
+@keyframes drop{0%{opacity:0;translate:0 -6px;animation-timing-function:ease-out}20%{opacity:.5;translate:0 -9px;animation-timing-function:cubic-bezier(.2,.7,.3,1)}65%{opacity:1;translate:0 3px;animation-timing-function:ease-in-out}100%{translate:0 0}}
+@keyframes tuck{0%{visibility:visible;translate:0 0}30%{translate:0 4px;animation-timing-function:ease-in}100%{visibility:visible;opacity:0;translate:0 -58px}}
 @keyframes show{from{opacity:0}}
 .dh{position:sticky;top:0;z-index:2;background:var(--deep);min-height:56px;padding:0 6px 0 20px;display:flex;align-items:center;gap:20px}
 .x{margin-left:auto;width:44px;padding:0;border:0;background:none;color:inherit;display:grid;place-items:center}.x:hover{background:var(--mid)}.dh :focus-visible{outline-color:#fff;outline-offset:-3px}
@@ -166,7 +170,7 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 /* A caught fish, and the end of the day */
 .tr[data-tr]{background:var(--midh)}
 /* Up close with a trout in the net: what you caught, along the bottom, and how to let it go */
-#catch{pointer-events:none;color:var(--pale);animation:show .3s .25s ease-out backwards}
+#catch{pointer-events:none;color:var(--pale);animation:settle .4s .25s backwards}
 /* thumbs rest at the sides, so what to do goes along the top and what you caught in the bottom middle */
 #catch>div,#hold{position:fixed;left:50%;transform:translateX(-50%);width:max-content}
 #catch>div{bottom:calc(16px + var(--b));text-align:center;background:var(--deep);border-radius:var(--r);padding:12px 16px;max-width:min(460px,calc(var(--w) - 24px))}
@@ -229,7 +233,7 @@ body.turn:has(#dInstall[open]) #turn{visibility:hidden}
 .tpic svg{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px)}#turnArc{stroke:var(--set);stroke-width:6;filter:drop-shadow(0 1px 3px rgba(4,16,22,.9))}
 .ph{position:absolute;left:0;right:0;top:50%;padding:6px;border-radius:18px;background:var(--ink);box-shadow:0 0 0 2px var(--pale),0 10px 30px rgba(4,16,22,.6);transform:translateY(-50%);animation:turnit 3.4s ease-in-out infinite}
 .ph canvas{display:block;width:100%;height:auto;border-radius:12px}
-@keyframes turnit{0%,16%{transform:translateY(-50%) rotate(90deg)}44%,100%{transform:translateY(-50%)}}
+@keyframes turnit{0%,14%{transform:translateY(-50%) rotate(90deg)}22%{transform:translateY(-50%) rotate(97deg)}44%{transform:translateY(-50%) rotate(-5deg)}52%{transform:translateY(-50%) rotate(2deg)}58%,100%{transform:translateY(-50%)}}
 .tt{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}body.home .tt{font-size:clamp(42px,12vw,58px);letter-spacing:-.035em;line-height:.9}
 .ts{font-size:18px;line-height:1.35;margin-top:10px;text-wrap:pretty}
 #bForce{margin-top:18px;min-height:50px;background:var(--mid);border-color:transparent;color:var(--pale)}#bForce:hover{background:var(--midh)}
@@ -272,7 +276,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .sideways #stage{position:fixed;top:0;left:100%;width:var(--w);height:var(--h);transform-origin:0 0;transform:rotate(90deg);overflow:hidden}
 .sideways dialog:not(#dInstall){position:fixed;right:auto;bottom:auto;max-width:none;top:50%;left:50%;margin:0;transform:translate(-50%,-50%) rotate(90deg)}
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .short.slim .seg span{padding:0 8px;font-size:13px}.short.slim #uTitle{font-size:26px}.short.slim #dDuel .db{padding:14px;gap:14px}.short.slim #uText{font-size:15px;line-height:1.35;margin:4px 0 10px}
 
@@ -303,3 +307,5 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short #dMenu.many{width:min(900px,calc(var(--w) - 24px))}.short #dMenu.many .menu{grid-template-columns:repeat(3,minmax(0,1fr))}.short #dMenu.many .menu .wide{grid-column:auto}
 #dHow .fine{margin-top:12px}.touch #dHow .fine{display:block}.touch #dHow #ver{margin-top:2px}
 .short.touch #ver{position:absolute;right:20px;bottom:14px;margin:0!important}
+
+#coach:not([hidden]),#tension:not([hidden]){animation:drop .34s}

@@ -17,7 +17,9 @@ function startWorker(){if(worker!==null)return;worker=false;
   try{if(!root.OffscreenCanvas||!root.Worker||!new OffscreenCanvas(1,1).getContext('2d'))return;
     var code='self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts('+JSON.stringify(src('sim.js'))+','+JSON.stringify(src('fishart.js'))+');onmessage=function(e){var a=e.data;var c=Fish.paint.apply(null,a.a),b=c.transferToImageBitmap();postMessage({id:a.id,b:b},[b])}';
     var w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=function(e){var j=jobs[e.data.id];if(j)j.img=e.data.b;delete jobs[e.data.id]};w.onerror=function(){worker=false};worker=w}catch(e){worker=false}}
-function portrait(f,w){startWorker();var j={img:null,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len]};if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
+// closeup.js draws the trout and hands in three dimensions where the phone can; otherwise the portrait is bent in flat slices, with painted hands
+var solid=null;function deep(){if(solid===null)solid=root.CloseUp?root.CloseUp.make():false;return solid&&solid.ok()?solid:null}
+function portrait(f,w){startWorker();var d=deep(),j={img:null,skin:!!d,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len,!!d]};if(d)d.load();if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
 function need(j){if(!j.img){j.a[0]=Math.min(j.a[0],800);j.img=P.paint.apply(null,j.a)}return j.img}
 
 /* ---------- Hands ----------
@@ -63,6 +65,7 @@ function hands(shirt,q,wt,up){up=Math.ceil(up);var key=[shirt,q.toFixed(1),wt,up
 /* ---------- The scene ---------- */
 function make(o){ // o.calm, o.lite()
   var L=null,calm=o.calm,LOOK=1.5;
+  if(o.warm)setTimeout(function(){var d=deep();if(d)d.load()},3000); // get the 3D ready before the first fish, not during it
 
   /* Everything that stays put: far water, stones, gravel. Painted once. */
   function backdrop(W,H,q,e,tp,zm){var c=canvas(W*q,H*q),g=c.getContext('2d'),r=S.rng(e.seed),N=P.noise(e.seed%997+3),i,j,wt=mix(e.water,[70,130,130],.25),night=e.night,dim=night?.3:lerp(1,.8,e.cloud),top=H*tp,bedY=H*.7;zm=zm||1;
@@ -90,9 +93,12 @@ function make(o){ // o.calm, o.lite()
     for(y=0;y<n;y++)for(x=0;x<n;x++){var u=x/n,v=y/n,a=0;[[8,0],[15,20]].forEach(function(k){var f=k[0],o=k[1];function q(u,v){return N(u*f+o,v*f+o)}var t=lerp(lerp(q(u,v),q(u+1,v),1-u),lerp(q(u,v+1),q(u+1,v+1),1-u),1-v);a+=Math.pow(1-Math.min(1,Math.abs(t-.5)*7),3)*.6});var o0=(y*n+x)*4;im.data[o0]=im.data[o0+1]=255;im.data[o0+2]=228;im.data[o0+3]=Math.min(1,a)*255}
     g.putImageData(im,0,0);return c}
 
+  // the same net of light, fading in from the top, for the gravel
+  var floor=null;function gravelLace(){if(!floor){floor=canvas(220,220);var g=floor.getContext('2d'),q=g.createLinearGradient(0,0,0,220);g.drawImage(lace,0,0);g.globalCompositeOperation='destination-in';q.addColorStop(.02,'rgba(0,0,0,0)');q.addColorStop(.42,'#000');g.fillStyle=q;g.fillRect(0,0,220,220)}return floor}
   function start(e){ // e: f, art (from portrait), need (seconds of holding), W, H, dpr, shirt, water, bed, rock, bar, green, night, cloud, sun, seed
-    L={f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:e.need,held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,armed:false,press:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
-    for(var i=0;i<70;i++)L.bits.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.9,p:Math.random()*9});bubbles(34,.5,.42,.32);need(L.art);return L}
+    L={deep:null,cut:false,px:0,py:0,pz:0,yaw:0,go:0,f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:e.need,held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,armed:false,press:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
+    for(var i=0;i<70;i++)L.bits.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.9,p:Math.random()*9});bubbles(34,.5,.42,.32);if(L.art.skin&&deep())L.deep=deep();else flatten();need(L.art);return L}
+  function flatten(){L.deep=null;if(L.art.skin){L.art={img:null,a:L.art.a.slice(0,5)};need(L.art)}}
   function bubbles(n,x,y,w){if(calm)n=Math.round(n*.3);for(var i=0;i<n;i++)L.bub.push({x:x+(Math.random()-.5)*w,y:y+(Math.random()-.5)*.36,r:.0025+Math.random()*Math.random()*.011,v:.16+Math.random()*.3,p:Math.random()*6,t:-Math.random()*.25})}
 
   /* down is whether a thumb or key is on the glass at all. The one that was pulling the fish in is usually still there, so nothing counts until you've
@@ -103,13 +109,21 @@ function make(o){ // o.calm, o.lite()
       if(hold){if(!L.held){L.held=1;ev='held'}L.life=Math.min(1,L.life+dt/L.need)}
       else{if(L.hold&&L.life<1&&L.life>.05)ev='early';L.life=Math.max(L.life>.25?.25:0,L.life-dt*.22)}
       L.hold=hold;if(L.life>=1){L.kick=.001;ev='kick';bubbles(26,.5+L.fx*.3,.46,.2);for(var i=0;i<16;i++)L.puff.push({x:.5+L.fx*(.1+Math.random()*.45),y:.74+Math.random()*.08,r:.02+Math.random()*.03,t:-Math.random()*.3})}}
-    else{L.kick+=dt;var k=Math.max(0,L.kick-.16);L.off=calm?k*.9:1.7*k*k+.25*k;if(L.kick>1.35&&!L.done){L.done=true;ev='done'}}
-    if(L.held)L.net=Math.max(0,L.net-dt/.7);L.grip+=((L.kick>.42?0:L.held?1:0)-L.grip)*Math.min(1,dt*(L.kick?4:7));
+    else{L.kick+=dt;var k=Math.max(0,L.kick-.16);L.off=calm?k*.9:1.7*k*k+.25*k;if(L.deep)away(dt);if(L.kick>(L.deep?GONE:1.35)&&!L.done){L.done=true;ev='done'}}
+    if(L.held)L.net=Math.max(0,L.net-dt/.7);L.grip+=((L.kick>(L.deep?.7:.42)?0:L.held?1:0)-L.grip)*Math.min(1,dt*(L.kick?(L.deep?1.9:4):7));
     L.swim+=dt*(L.kick?19:2.6+L.life*7.5)*(calm?.4:1);
     L.bits.forEach(function(b){b.x+=dt*.075*b.z*(calm?.3:1);if(b.x>1.03){b.x=-.03;b.y=Math.random()}});
     for(i=L.bub.length;i--;){var b=L.bub[i];b.t+=dt;if(b.t<0)continue;b.y-=b.v*dt*(.6+b.r*40);b.x+=dt*.07+Math.sin(b.t*8+b.p)*.0008;if(b.y<L.top)L.bub.splice(i,1)}
     for(i=L.puff.length;i--;){b=L.puff[i];b.t+=dt;if(b.t<0)continue;b.x+=dt*.09;b.y-=dt*.03;b.r+=dt*.05;if(b.t>1.3)L.puff.splice(i,1)}
     return ev}
+
+  // It bends hard, then drives off upstream, turning away from you and fading into the river
+  var GONE=2.5;
+  function away(dt){var k=L.kick,n=L.f.len;L.yaw=-1.34*smooth(.05,.58,k)+.62*smooth(.85,1.7,k);L.go+=((k<.12?0:k<.45?7+n*.35:k<1.2?26+n*.6:15+n*.4)*(calm?.7:1)-L.go)*Math.min(1,dt*7);var s=L.go*dt;L.px-=Math.cos(L.yaw)*s;L.pz+=Math.sin(L.yaw)*s;L.py-=s*.045*smooth(.5,1.2,k)}
+  function swimmer(){var k=L.kick,m=calm?.35:1,q=L.life*L.life,c=k?Math.sin(clamp(k/.30,0,1)*PI):0,beat=k?lerp(.34,.15,smooth(.3,1.3,k)):L.held?.03+.045*q:.03,
+      sway=k?0:Math.sin(L.t*1.1);
+    return{x:L.px,y:L.py+(k?0:(1-L.grip)*-.25),z:L.pz,yaw:L.yaw+(k?0:sway*.05*m+(L.held?0:.10)),pitch:(k?-.07*smooth(.5,1.1,k):sway*.012*m+(L.held?0:-.03)),roll:k?.12*Math.sin(k*5)*m:(L.held?.05:.20)+Math.sin(L.t*.83+1)*.035*m,
+      bend:(k?-.62*c*m:.05*Math.sin(L.t*.6)*m+(L.held?0:.10)),amp:beat*m*(k?smooth(.08,.3,k)*.9+.1:1),ph:L.swim,gill:k?.3:.5+.5*Math.sin(L.t*(L.held?4.6:3.6)),fan:k?lerp(.7,.18,smooth(0,.5,k)):.55+.16*Math.sin(L.t*1.7)*m}}
 
   /* The trout, bent a slice at a time: the tail swings toward you and away, so from the side it shortens, swells and changes brightness */
   var buf=null,rays=null;
@@ -145,6 +159,11 @@ function make(o){ // o.calm, o.lite()
     g.fillStyle='#14242a';g.textAlign='center';g.textBaseline='middle';g.font='700 '+(10*L.u).toFixed(1)+'px "National Park",system-ui,sans-serif';
     for(i=0;i<=n;i++){X=x0+i*k;var Y=at(X);g.fillRect(X-.6,Y,1.2,h*(i%5?.26:.42));if(i&&i%(k<26?5:len>14?2:1)===0)g.fillText(i,X,Y+h*.66)}g.restore()}
 
+  // without WebGL
+  function paper(g,W,H,q,e,wt0,cx,y,w,k,gy,fx){
+    var B=null,roll=(L.held?0:-.035)+(calm?0:Math.sin(L.t*1.1)*.008)*(L.kick?0:1);if(L.grip>.01){B=hands(e.shirt,clamp(k*q,14,90),wt0,Math.max(9.6,(y+w*.1)/k+.6));var bx=cx-w*.115,by=y+w*.098,tx=cx+w*.268,ty=y-w*.004;tone(g,function(){put(g,B.arm,bx,by+gy,k)})}
+    g.save();g.translate(cx,y);g.rotate(roll);g.translate(-cx,-y);fish(g,fx,y,w,q,B&&function(b){dusk(b,B.tips,bx,by-k*.16+(L.kick?gy:(1-ease(L.grip))*k*1.6),k,.2*L.grip);dusk(b,B.tail,tx,ty+gy,k,.22*L.grip)});g.restore();
+    if(B){g.globalAlpha=L.kick?1:smooth(.55,.9,L.grip);put(g,B.tips,bx,by+(L.kick?gy:(1-ease(L.grip))*k*1.6),k);g.globalAlpha=1;put(g,B.tail,tx,ty+gy,k)}}
   function draw(g,W,H,dpr){var e=L.env,wt0=e.night?NIGHT:e.water,q=Math.min(dpr,o.lite()?1:2),t=calm?0:L.t,key=W+'x'+H,i,sun=e.night?0:e.sun,a;L.u=clamp(Math.min(W/900,H/480),.75,1.5);
     L.top=H>W?.26:.13;if(L.key!==key){L.key=key;L.bg=backdrop(W,H,Math.min(dpr,1.5),e,L.top)}if(!lace)lace=caustic();
     var tall=H>W,sz=lerp(.5,.84,smooth(7,24,L.f.len)),w=Math.min(W*(tall?.94:.9),Math.min(W,H*1.95)*(tall?Math.max(sz,.7):sz)),cx=W*.5,cy=H*(tall?.42:.435),top=H*L.top,dp=cy+w*.165-top,bob=calm?0:Math.sin(L.t*1.3)*H*.006;
@@ -152,23 +171,25 @@ function make(o){ // o.calm, o.lite()
     // light: shafts from the surface, and the net of it moving over the stones
     if(sun>.15){if(!rays)rays=canvas(96,54);var rg=rays.getContext('2d');rg.clearRect(0,0,96,54);for(i=0;i<6;i++){var sx,sw,gr;a=(.12+.1*Math.sin(t*.5+i*2.1))*sun;sx=96*(-.1+i*.21)+Math.sin(t*.23+i)*3,sw=4+3*(i%3),gr=rg.createLinearGradient(0,54*L.top,0,52);gr.addColorStop(0,'rgba(255,250,214,'+a.toFixed(3)+')');gr.addColorStop(1,'rgba(255,250,214,0)');rg.fillStyle=gr;for(var m=0;m<3;m++){var ex=m*1.6;rg.globalAlpha=.4;rg.beginPath();rg.moveTo(sx-ex,54*L.top);rg.lineTo(sx+sw+ex,54*L.top);rg.lineTo(sx+sw*2.1+12+ex,54);rg.lineTo(sx+12-sw*.6-ex,54);rg.fill()}rg.globalAlpha=1}
       g.globalCompositeOperation='lighter';g.drawImage(rays,0,0,W,H);
-      g.save();g.beginPath();g.rect(0,H*.735,W,H*.3);g.clip();g.globalAlpha=.22*sun;for(var pass=0;pass<2;pass++){var pw=H*.75,ph=H*.32,dx=(t*(pass?9:14))%pw;for(var x=-pw-(pass?dx-pw:-dx+pw);x<W+pw;x+=pw)g.drawImage(lace,x,H*.69,pw,ph)}g.restore();g.globalCompositeOperation='source-over';g.globalAlpha=1}
+      g.save();g.globalAlpha=.24*sun;for(var pass=0;pass<2;pass++){var pw=H*.75,ph=H*.32,dx=(t*(pass?9:14))%pw;for(var x=-pw-(pass?dx-pw:-dx+pw);x<W+pw;x+=pw)g.drawImage(gravelLace(),x,H*.69,pw,ph)}g.restore();g.globalCompositeOperation='source-over';g.globalAlpha=1}
     bits(g,W,H,0);
+    var ny=(1-ease(L.net))*H*.5,al=ease(L.net*1.4),y=cy+bob+(1-L.grip)*H*.012*(L.held?1:1.6),k=w/Math.max(L.f.len,12.5)*lerp(1,1.12,smooth(20,34,L.f.len)),gy=(1-ease(L.grip))*-H*.75,wt1=wt0.map(function(v){return v/255}),deepPic=null;
+    if(L.deep){var D=1.5*Math.max(W,H*1.6)/k,len=w*.955/k;if(L.cut!==key){L.cut=L.deep.start({art:L.art.img,shape:P.shape(L.f.seed,L.f.len),L:len,reach:(cy/k+4)*2.1,lace:lace})?key:'no'}
+      deepPic=L.cut===key?L.deep.draw({W:W,H:H,dpr:Math.min(dpr,o.lite()?1.25:2),k:k,cx:cx-w*.1724,cy:y,D:D,t:t,water:wt1,grade:e.night?[.44,.52,.86]:[1,1,1].map(function(v){return v*lerp(1.04,.9,e.cloud)}),sun:sun,haze:.021,shirt:hex(e.shirt).map(function(v){return v/255}),
+        fish:swimmer(),gone:L.kick?smooth(GONE-.75,GONE-.1,L.kick):0,grip:L.grip,open:smooth(.0,.24,L.kick)}):null;if(!deepPic)flatten()}
     // its shadow on the bottom
-    var fx=cx-w*.5-L.off*W*.9,sha=g.createRadialGradient(0,0,0,0,0,1);sha.addColorStop(0,'rgba(4,18,22,.42)');sha.addColorStop(1,'rgba(4,18,22,0)');g.save();g.translate(fx+w*.56,H*.86);g.scale(w*.5,H*.05);g.fillStyle=sha;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
-    var ny=(1-ease(L.net))*H*.5,al=ease(L.net*1.4),y=cy+bob+(1-L.grip)*H*.012*(L.held?1:1.6),roll=(L.held?0:-.035)+(calm?0:Math.sin(L.t*1.1)*.008)*(L.kick?0:1);
+    var fx=cx-w*.5-L.off*W*.9,near=1,shx=fx+w*.56,shy=H*.86;if(deepPic){near=D/(D-L.pz);shx=cx-w*.1724+(L.px+len*.2)*k*near;shy=lerp(H*.715,H*.86,near*near)}
+    var sha=g.createRadialGradient(0,0,0,0,0,1);sha.addColorStop(0,'rgba(4,18,22,'+(.42*near*(deepPic&&L.kick?1-smooth(1.2,GONE-.2,L.kick):1)).toFixed(3)+')');sha.addColorStop(1,'rgba(4,18,22,0)');g.save();g.translate(shx,shy);g.scale(w*.5*near*(deepPic?Math.max(.45,Math.cos(L.yaw)):1),H*.05*near);g.fillStyle=sha;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
     if(L.net>0)net(g,cx,top+H*.015+ny,w*.62,dp,false,al);
     if(L.net>0)ribbon(g,cx-w*.5,y+w*.125+ny,w,L.f.len,al);
-    var B=null,k=w/Math.max(L.f.len,12.5)*lerp(1,1.12,smooth(20,34,L.f.len)),gy=(1-ease(L.grip))*-H*.75;if(L.grip>.01){B=hands(e.shirt,clamp(k*q,14,90),wt0,Math.max(9.6,(y+w*.1)/k+.6));var bx=cx-w*.115,by=y+w*.098,tx=cx+w*.268,ty=y-w*.004;tone(g,function(){put(g,B.arm,bx,by+gy,k)})}
-    g.save();g.translate(cx,y);g.rotate(roll);g.translate(-cx,-y);fish(g,fx,y,w,q,B&&function(b){dusk(b,B.tips,bx,by-k*.16+(L.kick?gy:(1-ease(L.grip))*k*1.6),k,.2*L.grip);dusk(b,B.tail,tx,ty+gy,k,.22*L.grip)});g.restore();
-    if(B){g.globalAlpha=L.kick?1:smooth(.55,.9,L.grip);put(g,B.tips,bx,by+(L.kick?gy:(1-ease(L.grip))*k*1.6),k);g.globalAlpha=1;put(g,B.tail,tx,ty+gy,k)}
+    if(deepPic)g.drawImage(deepPic,0,0,W,H);else paper(g,W,H,q,e,wt0,cx,y,w,k,gy,fx);
     if(L.net>0)net(g,cx,top+H*.015+ny,w*.62,dp,true,al*.8);
     L.puff.forEach(function(b){if(b.t<0)return;var r=b.r*W*.9,x=b.x*W,yy=b.y*H,a=.3*(1-b.t/1.3),c=hex(e.bed),p=g.createRadialGradient(x,yy,0,x,yy,r);p.addColorStop(0,rgb(e.night?mix(c,[10,18,40],.7):c,a));p.addColorStop(1,rgb(c,0));g.fillStyle=p;g.fillRect(x-r,yy-r,r*2,r*2)});
     bits(g,W,H,1);surface(g,W,H,top,t);
     L.bub.forEach(function(b){if(b.t<0)return;var r=b.r*Math.min(W,H*1.6),x=b.x*W,y=b.y*H;g.fillStyle='rgba(225,246,244,.2)';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=Math.max(.7,r*.16);g.stroke();g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(x-r*.34,y-r*.36,r*.2,0,7);g.fill()});
     if(e.night){var lamp=g.createRadialGradient(cx,cy-H*.1,H*.05,cx,cy,H*.95);lamp.addColorStop(0,'rgba(255,222,150,.17)');lamp.addColorStop(.5,'rgba(120,150,210,.04)');lamp.addColorStop(1,'rgba(3,6,24,.6)');g.fillStyle=lamp;g.fillRect(0,0,W,H)}
     // in through a wash of white water, out the same way
-    var wash=Math.max(1-L.t/.4,L.kick?(L.kick-1.05)/.3:0);if(wash>0){g.fillStyle=e.night?'rgba(30,44,80,'+clamp(wash,0,1)+')':'rgba(226,242,240,'+clamp(wash,0,1)+')';g.fillRect(0,0,W,H)}}
+    var wash=Math.max(1-L.t/.4,L.kick&&!deepPic?(L.kick-1.05)/.3:0);if(wash>0){g.fillStyle=e.night?'rgba(30,44,80,'+clamp(wash,0,1)+')':'rgba(226,242,240,'+clamp(wash,0,1)+')';g.fillRect(0,0,W,H)}}
   function tone(g,f){g.save();if(!calm||1)g.globalAlpha=.96;f();g.restore()}
   function bits(g,W,H,near){g.fillStyle=L.env.night?'rgba(200,214,240,.3)':'rgba(255,252,228,.5)';g.beginPath();L.bits.forEach(function(b){if((b.z>.95?1:0)!==near)return;var x=b.x*W,y=H*(L.top+.02)+b.y*H*.8+Math.sin(L.t*.7+b.p)*4*(calm?0:1),r=b.z*(near?1.5:.9)*L.u;g.moveTo(x+r,y);g.arc(x,y,r,0,7)});g.fill()}
   // The underside of the surface: a bright, rolling skin of light
@@ -188,6 +209,6 @@ function make(o){ // o.calm, o.lite()
     if(hid){b.fillStyle=rgb(mix(wt,[4,20,28],.80));b.fillRect(0,0,fw,fh)}
     else{q=b.createLinearGradient(0,0,0,fh);q.addColorStop(.15,rgb(mix(wt,[225,250,235],.6),.14));q.addColorStop(.5,rgb(wt,.06));q.addColorStop(.9,rgb(mix(wt,[6,30,36],.5),.36));b.fillStyle=q;b.fillRect(0,0,fw,fh);b.globalAlpha=.2;for(i=0;i<3;i++)b.drawImage(lace,i*fh*1.1,-fh*.1,fh*1.1,fh*.75);b.globalAlpha=1}
     if(hid){g.fillStyle=rgb(mix(wt,[8,40,50],.72),.66);g.fillRect(0,0,w,h);g.globalAlpha=.8}g.drawImage(fc,x,y);g.globalAlpha=1;fc.width=fc.height=0;return c}
-  return{plate:plate,start:start,step:step,draw:draw,end:function(){L=null;if(buf)buf.width=buf.height=1},get on(){return L},warm:function(){if(!lace)lace=caustic()}}}
+  return{plate:plate,start:start,step:step,draw:draw,end:function(){if(L&&L.deep)L.deep.end();L=null;if(buf)buf.width=buf.height=1},get on(){return L},warm:function(){if(!lace)lace=caustic()}}}
 var still=null;root.Landing={make:make,portrait:portrait,plate:function(){still=still||make({calm:true,lite:function(){return false}});return still.plate.apply(0,arguments)}};
 })(this);
