@@ -255,7 +255,7 @@ function make(o){ // o.calm, o.lite()
   /* ---- All of it ----
      v: rod (one of rods.js), ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, eye (0-1, a trout is looking at the fly), lost (how the last one got off: snap, slack or cover), net (once a trout is coming to it: u, v, r, t, lift), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
      fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
-  function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
+  function draw(g,v){v.ms=.88+(v.VS-1)*.5;pose(v);g.save();
     var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
     if(v.cast){L=airLine();P.last=L;P.land=0;q=calm?1:ease(v.cast.t/.15);if(q<1){var H0=hang(S.N);L=L.map(function(p,i){return{u:lerp(H0[i].u,p.u,q),v:lerp(H0[i].v,p.v,q),e:lerp(H0[i].e,p.e,q)}})}} // out of his fingers and into the air
     else if(v.line){P.wet=L=wetLine();P.cut=cut}else P.last=null;

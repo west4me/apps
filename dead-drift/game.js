@@ -544,7 +544,7 @@ function land(){
   $('fTitle').textContent=title;$('fRare').textContent=rare;$('fRare').hidden=!rare;
   $('fSub').textContent='Took a #'+tie.size+' '+tie.name+(f.deep?' under the dry':'')+'. '+(c.len>pb?(pb?'Your biggest '+nm+' yet, up from '+inch(pb)+'.':'Your first '+nm+'.'):'Your best '+nm+' is '+inch(pb)+'.');
   // the net goes out toward the fish, an arm's length and a handle away
-  var a=Math.atan2(z.v-ang.v,z.u-ang.u),d=36*(1.08+(VS-1)*.6)+bodyLen(f)*.3;z.run=z.mt=z.warn=0;z.kind='';z.way=null;z.cover=null;
+  var a=Math.atan2(z.v-ang.v,z.u-ang.u),d=36*(.88+(VS-1)*.5)+bodyLen(f)*.3;z.run=z.mt=z.warn=0;z.kind='';z.way=null;z.cover=null;
   landing={z:z,t:0,su:z.u,sv:z.v,u:ang.u+Math.cos(a)*d,v:ang.v+Math.sin(a)*d,r:Math.max(13,bodyLen(f)*.6)};coach('');ui();buzz(40);say(title)}
 function stepNet(dt){var L=landing,z=L.z,p=Math.min(1,L.t/SCOOP),e=S.smooth(.08,.96,p),f=z.f;L.t+=dt;tip=S.rodTip(ang,{u:z.u,v:z.v});
   // he draws the net back, reaches, and lifts; then a beat with the trout in the bag and the water running out
@@ -757,7 +757,7 @@ function fillDry(){var id=bugId(),bug=S.BUGS[id];
 $('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]');if(!b)return;if(b.dataset.ny!==undefined){nymph=b.dataset.ny;if(nymph&&fly==='mouse')fly='adams'}else fly=b.dataset.fly;$('dBox').close();ui()});
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=6"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=7"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!place&&o.id===place.id;return'<button type="button" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'>'+thumb(o,sea)+'<b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+(here?'You’re here':o.level)+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></button>'}
@@ -843,7 +843,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=6';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=7';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};

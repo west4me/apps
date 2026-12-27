@@ -45,11 +45,12 @@ function pole(x,y,ax,ay,bx,by,r,z){var vx=bx-ax,vy=by-ay,t=clamp(((x-ax)*vx+(y-a
 
 /* ---------- The Au Sable: cabin, dock and river boat ---------- */
 /* A log cabin under cedar shakes: a porch gable reaching for the river, a fieldstone chimney, a deck with two chairs, stacked firewood. x 0 to 104, y 0 to 68 */
-function cabin(pp,seed,sn){var N=noise(seed),W=104,D=68,mid=34,px=46,col=[132,117,99];
-  return relief([-2,-2,120,86],pp,function(x,y,o){var z=NONE,h,n,s=0,d=Math.abs(y-mid);
+function cabin(pp,seed,sn,from){from=from||-2; // from: skip the part of the roof that's off the top of the river
+  var N=noise(seed),W=104,D=68,mid=34,px=46,col=[132,117,99];
+  return relief([-2,from,120,84-from],pp,function(x,y,o){var z=NONE,h,n,s=0,d=Math.abs(y-mid);
     // porch deck and chairs
     if(x>8&&x<92&&y>D-4&&y<D+13){h=boards(o,x,y,4.2,[150,126,98],seed+3,N,.05);if(h>NONE){z=3+h;if(sn){n=smooth(.2,.55,N(x*.09+3,y*.12+7)+.18-smooth(9,3,Math.abs(x-px))*.4);z+=snowOn(o,n,x,y,N)}}else{z=.5;set(o,40,34,28,1)}
-      [70,81].forEach(function(cx){var a=x-cx,b=y-(D+6.2);if(Math.abs(a)<3.6&&b>-3.4&&b<3.6){var back=b<-1.6;if(Math.abs((a+3.6)%1.45-.72)<.6||!back&&Math.abs(a)>2.6){set(o,sn&&!back?236:52,sn&&!back?242:98,sn&&!back?248:92,.92+N(a,b)*.3);z=back?8.5:Math.abs(a)>2.6?6.4:5}}})}
+      [71,84].forEach(function(cx){var a=(x-cx)/1.5,b=(y-(D+6.6))/1.5;if(Math.abs(a)<3.6&&b>-3.4&&b<3.6){var back=b<-1.6;if(Math.abs((a+3.6)%1.45-.72)<.6||!back&&Math.abs(a)>2.6){set(o,sn&&!back?236:52,sn&&!back?242:98,sn&&!back?248:92,.92+N(a,b)*.3);z=back?8.5:Math.abs(a)>2.6?6.4:5}}})}
     // firewood against the end wall
     if(x>W+1&&x<W+10&&y>12&&y<56){var fy=(y-12)/2.75,fi=Math.floor(fy),ff=(fy-fi-.5)*2;z=6+Math.sqrt(Math.max(0,1-ff*ff))*1.3+hash(fi,2,seed)*.8;if(x>W+8.6+hash(fi,4,seed)*1.4)z=NONE;else{set(o,128,96,64,.75+hash(fi,1,seed)*.4+(N(x*.5,y*3)-.5)*.3);if(sn)z+=snowOn(o,smooth(.3,.5,N(x*.2,y*.15)+.15),x,y,N)}}
     // main roof, and the porch gable that runs into it
@@ -57,9 +58,9 @@ function cabin(pp,seed,sn){var N=noise(seed),W=104,D=68,mid=34,px=46,col=[132,11
     if(A>NONE||B>NONE){var por=B>A,dn=por?Math.abs(x-px):d,al=por?y:x;z=por?B:A;h=shakes(o,al,dn+(por?1:0),col,seed+(por?40:y>mid?20:0),N);
       if(dn<1.7){set(o,112,98,84,.85+N(al*.3,2)*.4);h+=.7} // ridge boards
       n=patchy(N,x,y,.055);if(!sn)blend(o,96,110,58,smooth(.56,.74,n+(y<mid?.06:-.03))*.6);
-      else{var hot=Math.hypot((x-81)/11,(y-24)/12),eave=por?17-dn:mid-d;s=smooth(.29,.43,n+smooth(1,10,eave)*.2-.06)*smooth(.8,1.25,hot);if(dn<1.7)s*=.7;h=h*(1-s*.88)+snowOn(o,s,x,y,N)*1.25}z+=h}
+      else{var hot=Math.hypot((x-81)/11,(y-50)/12),eave=por?17-dn:mid-d;s=smooth(.29,.43,n+smooth(1,10,eave)*.2-.06)*smooth(.8,1.25,hot);if(dn<1.7)s*=.7;h=h*(1-s*.88)+snowOn(o,s,x,y,N)*1.25}z+=h}
     // chimney
-    if(x>75&&x<87&&y>18&&y<29){var ex=Math.min(x-75,87-x,y-18,29-y);if(ex<3.1){var cx=Math.floor(x/3.1+hash(Math.floor(y/2.7),1,seed)),cy=Math.floor(y/2.7),t=hash(cx,cy,seed);set(o,146+t*26,140+t*18,128+t*8,.72+t*.4);z=30+t*.5;if(sn&&ex<2&&t>.35)z+=snowOn(o,.8,x,y,N)}else{set(o,26,22,20,1);z=22}}
+    if(x>75&&x<87&&y>44&&y<55){var ex=Math.min(x-75,87-x,y-44,55-y);if(ex<3.1){var cx=Math.floor(x/3.1+hash(Math.floor(y/2.7),1,seed)),cy=Math.floor(y/2.7),t=hash(cx,cy,seed);set(o,146+t*26,140+t*18,128+t*8,.72+t*.4);z=30+t*.5;if(sn&&ex<2&&t>.35)z+=snowOn(o,.8,x,y,N)}else{set(o,26,22,20,1);z=22}}
     return z},{top:31})}
 
 /* A plank dock on posts. y 0 is the cabin end; len runs out over the water. Snow lies deep by the cabin and thins toward the end, with a path tramped down it */
@@ -94,21 +95,18 @@ function boat(pp,seed,sn){var N=noise(seed+7),L=130,B=11.4;
     var pz=pole(x,y,L*.2,3.6,L*.93,4.6,.85,6.6);if(pz>z){z=pz;set(o,222,190,134,.95);if(x>L*.905)set(o,96,96,96,1)}
     return z},{top:10,fine:1.8})}
 
-/* ---------- The Batten Kill: barn, silo and shed ---------- */
-/* Barn-red metal over a gambrel frame, faded and streaked with rust, a white cupola, a domed silo at one end and a gray tin shed at the other. Barn is x 0 to 156, y 0 to 80 */
-function barn(pp,seed,sn){var N=noise(seed+5),W=156,D=80,m=40,cx=78;
-  function metal(o,x,d,col,wide,old){var i=Math.floor(x/wide),f=x/wide-i,row=Math.floor(d/19+hash(i>>2,3,seed)),t=hash(i>>2,row,seed),n=N(x*.55+3,d*.035+7),g=N(x*.05+30,d*.06+4);set(o,col[0],col[1],col[2],.9+t*.16+(g-.5)*.34);
-    blend(o,128,74,42,smooth(.60,.8,n*.75+g*.35)*old);blend(o,218,160,140,smooth(.55,.8,g)*.16);var r=Math.min(f,1-f)*wide;if(Math.abs(d/19+hash(i>>2,3,seed)-row)<.03)blend(o,60,30,26,.5);return r<.5?.9*(1-r/.5):0}
-  return relief([-34,-2,248,86],pp,function(x,y,o){var z=NONE,d=Math.abs(y-m),h,s;
-    if(x>=0&&x<=W&&y>=0&&y<=D){h=d<19?38-d*.34:31.5-(d-19)*.78;z=h;h=metal(o,x,d,d<19?[170,54,42]:[196,64,50],5.2,.62);if(d<1.3){h+=.8;set(o,132,44,36,1)}
-      if(Math.abs(d-19)<.5)blend(o,70,24,22,.45);
-      if(sn){s=patchy(N,x,y,.036);s=y<m?smooth(.2,.34,s):d<19?smooth(.33,.45,s+.05):smooth(.58,.66,s);h=h*(1-s*.75)+snowOn(o,s,x,y,N)*1.3}z+=h} // snow slides off the steep, sunny side
-    var qx=Math.abs(x-cx),qy=Math.abs(y-m),q=Math.max(qx,qy);if(q<8.4){if(q<7.2){set(o,150,48,38,q<.8?.7:1);if(Math.abs(qx-qy)<.45)blend(o,80,26,22,.6);z=54-q*.95;if(sn&&q>1)z+=snowOn(o,y<m||x<cx?.9:.2,x,y,N)}else{set(o,236,232,220,1);z=45}}
-    // silo
-    var sr=Math.hypot(x+17,y-30);if(sr<14.5){var an=Math.atan2(y-30,x+17),pan=Math.abs(an*24/6.2832-Math.round(an*24/6.2832));set(o,176,182,184,.92+hash(Math.round(an*24/6.2832),1,seed)*.12);blend(o,120,92,70,smooth(.6,.8,N(an*3,sr*.2))*.4);z=34+Math.sqrt(Math.max(0,1-sr*sr/215))*10+(pan<.07?.5:0);if(sr<2.2){z+=1.2;blend(o,110,112,112,.7)}if(sn)z+=snowOn(o,smooth(.35,.5,N(x*.1,y*.1)+(y<33?.2:-.02)),x,y,N)}
-    // shed
-    if(x>=168&&x<=214&&y>=30&&y<=76){d=Math.abs(y-53);h=15-d*.36+metal(o,x,d,[150,156,156],3.6,.8);if(d<1)h+=.6;if(sn)h+=snowOn(o,smooth(.26,.4,N(x*.06,y*.07+4)+(y<53?.12:-.04)),x,y,N);z=Math.max(z,h)}
-    return z},{top:44})}
+/* ---------- The Batten Kill: a sugarhouse ---------- */
+/* Where the maple sap gets boiled down: faded red metal roof streaked with rust, a long vent along the ridge to let the steam out, and next spring's
+   firewood stacked at the end. Roof is x 0 to 156, y 0 to 60 */
+function sugarhouse(pp,seed,sn){var N=noise(seed+5),W=156,D=60,m=30,cx=78;
+  return relief([-2,-2,182,64],pp,function(x,y,o){var z=NONE,d=Math.abs(y-m),h,s;
+    if(x>=0&&x<=W&&y>=0&&y<=D){var wide=9.2,i=Math.floor(x/wide),f=x/wide-i,row=Math.floor(d/17+hash(i>>1,3,seed)),t=hash(i>>1,row,seed),n=N(x*.45+3,d*.04+7),g=N(x*.05+30,d*.07+4);
+      set(o,176,62,48,.86+t*.16+(g-.5)*.34);blend(o,128,78,48,smooth(.58,.8,n*.75+g*.35)*.62);blend(o,218,160,140,smooth(.55,.8,g)*.18);
+      if(Math.abs(d/17+hash(i>>1,3,seed)-row)<.03)blend(o,60,30,26,.5);var r=Math.min(f,1-f)*wide;h=r<.6?1*(1-r/.6):0;z=24-d*.42;if(d<1.3){h+=.8;set(o,136,48,40,1)}
+      if(sn){s=patchy(N,x,y,.05);s=y<m?smooth(.2,.34,s):smooth(.36,.48,s-(D-y<9?.12:0));h=h*(1-s*.75)+snowOn(o,s,x,y,N)*1.3}z+=h}
+    var qx=Math.abs(x-cx),qy=Math.abs(y-m);if(qx<23&&qy<7.5){if(qx<22&&qy<6.6){set(o,168,60,47,.85+N(x*.5,y*.2)*.25);z=35-qy*.55;if(Math.abs(x/7.4-Math.round(x/7.4))<.05)z+=.5;if(sn)z+=snowOn(o,y<m?.9:smooth(.35,.5,patchy(N,x,y,.09)),x,y,N)}else{set(o,206,198,180,.9);z=27}}
+    if(x>W+3&&x<W+21&&y>8&&y<54){var fy=(y-8)/3.1,fi=Math.floor(fy),ff=(fy-fi-.5)*2,e0=hash(fi,4,seed)*1.6,half=x<W+12?0:1;z=9+Math.sqrt(Math.max(0,1-ff*ff))*1.5+hash(fi,2+half,seed)*.9;if(x<W+3+e0||x>W+21-e0||Math.abs(x-W-12)<.4)z=1;set(o,136,104,70,z<2?.4:.72+hash(fi,1+half*7,seed)*.42+(N(x*.4,y*2.6)-.5)*.3);if(sn&&z>2)z+=snowOn(o,smooth(.3,.5,patchy(N,x,y,.1)+.1),x,y,N)}
+    return z},{top:37})}
 
 /* ---------- Small things ---------- */
 // A round hay bale on its side, a: which way its axis points
@@ -125,7 +123,7 @@ function table(pp,seed,a,sn){var N=noise(seed+3),c=Math.cos(a),s=Math.sin(a);
     if(z>0&&sn)z+=snowOn(o,smooth(.2,.36,N(x*.12+4,y*.12)+.08),x,y,N)*1.6;return z},{top:11,fine:1.8})}
 // Flat stones fitted together. half: how far it reaches, shape(x,y) above zero inside
 function flags(pp,seed,half,shape,sn){var N=noise(seed+3);
-  return relief([-half,-half,half*2,half*2],pp,function(x,y,o){var e=shape(x,y);if(e<0)return NONE;var g=9.4,i0=Math.floor(x/g),j0=Math.floor(y/g),d1=99,d2=99,id=0;for(var j=j0-1;j<j0+2;j++)for(var i=i0-1;i<i0+2;i++){var d=Math.hypot((i+.2+hash(i,j,seed)*.6)*g-x,(j+.2+hash(i,j,seed+1)*.6)*g-y);if(d<d1){d2=d1;d1=d;id=hash(i,j,seed+2)}else if(d<d2)d2=d}
+  return relief([-half,-half,half*2,half*2],pp,function(x,y,o){var e=shape(x,y);if(e<0)return NONE;var g=14,i0=Math.floor(x/g),j0=Math.floor(y/g),d1=99,d2=99,id=0;for(var j=j0-1;j<j0+2;j++)for(var i=i0-1;i<i0+2;i++){var d=Math.hypot((i+.2+hash(i,j,seed)*.6)*g-x,(j+.2+hash(i,j,seed+1)*.6)*g-y);if(d<d1){d2=d1;d1=d;id=hash(i,j,seed+2)}else if(d<d2)d2=d}
     var gap=d2-d1+(N(x*.5,y*.5)-.5)*.8,z;if(gap<1.1||e<.6){set(o,84,80,58,.8+N(x*.6,y*.6)*.4);z=.5}else{var n=N(x*.35+id*50,y*.35);set(o,158+id*26,152+id*16,136+id*4,.78+n*.34+(id-.5)*.12);z=1.7+smooth(1.1,2.6,gap)*.7+n*.35}
     if(sn)z+=snowOn(o,smooth(.50,.62,N(x*.07+5,y*.07+3)*.8+N(x*.3,y*.3)*.2+(gap<1.1?.09:0)),x,y,N)*.8;return z},{top:4})}
 // A fence post, standing
@@ -155,5 +153,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,barn:barn,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
