@@ -53,12 +53,15 @@ function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2
 function hash2(a,b){var x=Math.imul(a|0,374761393)+Math.imul(b|0,668265263)|0;x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967296}
 var SIL={rainbow:.62,brown:.2,brook:.16,cutthroat:.3,golden:.22},KEY=(function(){var a=[-.30,-.70,.65],m=Math.hypot(a[0],a[1],a[2]);return a.map(function(x){return x/m})})(),
   HALF=(function(){var a=[KEY[0],KEY[1],KEY[2]+1],m=Math.hypot(a[0],a[1],a[2]);return a.map(function(x){return x/m})})();
-function paint(w0,sp,seed,morph,len){
+/* skin: paint it for closeup.js instead, with no light or shade from its roundness (that's added there), and the near side fins on a second
+   picture underneath, so they can stand off the body */
+function paint(w0,sp,seed,morph,len,skin){
+  if(skin)return draw(w0,sp,seed,morph,len,true);
   if(w0<560){var big=draw(Math.round(w0*1.6),sp,seed,morph,len),c=document.createElement('canvas'),q;c.width=w0;c.height=Math.round(w0*.4);q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(big,0,0,c.width,c.height);big.width=big.height=0;return c}
   return draw(w0,sp,seed,morph,len)}
-function draw(w,sp,seed,morph,len){
+function draw(w,sp,seed,morph,len,flat){
   var o=SP[sp],kind=sp,tiger=sp==='tiger';sp=o.like||sp;len=len||12;
-  var h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=h;var g=cv.getContext('2d'),r=S.rng(seed^0x9e37),N=noiseMaker(seed+11),TL=w*.955,X0=w*.022,CY=h*.505,
+  var h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=flat?h*2:h;var g=cv.getContext('2d'),r=S.rng(seed^0x9e37),N=noiseMaker(seed+11),TL=w*.955,X0=w*.022,CY=h*.505,
     fat=(.94+r()*.11)*(.90+.19*smooth(8,20,len)),old=smooth(14,23,len),rich=.8+r()*.4,albino=morph==='albino',pie=morph==='piebald',R=albino?PALE:o.ramp,sil=o.sil===undefined?SIL[sp]:o.sil,i,j,k,
     im=g.createImageData(w,h),d=im.data;
   function mouthY(t){for(var q=1;q<mo.length;q++)if(mo[q][0]>=t)break;q=Math.min(q,mo.length-1);var a=mo[q-1],b=mo[q];return a[1]+(b[1]-a[1])*clamp((t-a[0])/(b[0]-a[0]),0,1)}
@@ -79,6 +82,7 @@ function draw(w,sp,seed,morph,len){
       for(y=0;y<=GY;y++){var q=y/GY,cc=bow*(1-(f.twist||0)*x/GX)*q*(1-q)*4,dx=e[0]-bx,dy=e[1]-by;V.push(px(bx+dx*q-dy*cc),py(by+dy*q+dx*cc))}}
     var c0=albino?hex('#efc99a'):f.c0,c1=albino?hex('#f8e2c8'):f.c1,Lr=Math.hypot(tips[1][0]-a[0],tips[1][1]-a[1])*TL,fa=f.alpha||1,sp0=[];
     for(j=0;j<(albino?0:f.spots||0);j++){var sx=.05+r()*.9,sy=.10+r()*.82;sp0.push([sx,sy,(f.ss||1)*(.0030+r()*.0022)])}
+    if(f.skip)return; // its dice still get rolled, so the spots land in the same places
     function shade(x,y,ix,iy){
       var wd=(bl+(wl-bl)*y)*TL,ed=Math.min(x,1-x)*wd,lead=x*wd,fr=x*n,rid=hash2(Math.floor(fr),sd),al,k;
       // rays split in two, then in four, toward the edge
@@ -116,7 +120,7 @@ function draw(w,sp,seed,morph,len){
     {rays:12,bow:.05,c0:dors,c1:mixc(dors,F1,.5),dark:dusk,darkA:.25,spots:o.nospot?0:spotty?34:sp==='brown'?20:0,ss:1.15,worm:char&&!o.plain,wx:9,wy:17,tip:o.edge?white:sp==='golden'?[250,236,190]:0,tipTo:.42});
   fin(off(.742,0,.008),off(.766,0,.008),[off(.742,.012,-.018),off(.742,.026,-.031),off(.75,.036,-.031),off(.766,.024,-.016)],{rays:4,fleshy:1,bow:.12,c0:dors,c1:sp==='brown'?hex('#c4552c'):mixc(dors,F1,.35),spots:spotty&&!o.nospot?3:0,ss:.9});
   // the fins on the far side, in shade
-  fin(off(.462,0,-.012,1),off(.486,0,-.012,1),[off(.462,.026,.050,1),off(.462,.044,.056,1),off(.48,.046,.046,1),off(.486,.042,.026,1)],{rays:9,bow:-.05,c0:mixc(F0,[50,36,20],.42),c1:mixc(F1,[50,36,20],.38),lift:-.08});
+  fin(off(.462,0,-.012,1),off(.486,0,-.012,1),[off(.462,.026,.050,1),off(.462,.044,.056,1),off(.48,.046,.046,1),off(.486,.042,.026,1)],{skip:flat,rays:9,bow:-.05,c0:mixc(F0,[50,36,20],.42),c1:mixc(F1,[50,36,20],.38),lift:-.08});
   // anal
   fin(off(.655,0,-.012,1),off(.742,0,-.010,1),[off(.655,.026,.066,1),off(.655,.043,.077,1),off(.69,.034,.066,1),off(.72,.030,.046,1),off(.742,.026,.016,1)],{rays:11,bow:-.04,c0:mixc(F0,o.ramp[4][1],.15),c1:F1,dark:dusk,darkA:.12,edge:pale||(sp==='brown'?[246,236,212]:0),ew:sp==='brown'?.7:1});
 
@@ -194,7 +198,7 @@ function draw(w,sp,seed,morph,len){
   var specC=albino?[255,246,236]:sil>.5?[240,248,255]:[255,248,230],slash=o.slash?o.slash.match(/[\d.]+/g).map(Number):sp==='cutthroat'?[206,48,28,.92]:0;
   for(x=x0;x<=x1;x++){tp=TT[x];bt=BB[x];m=MM[x];t=clamp((x+.5-X0)/TL,0,.9);var slope=(T(t+.012)-T(Math.max(0,t-.006)))/.018,slopeB=(B(t+.012)-B(Math.max(0,t-.006)))/.018;
     for(y=Math.max(0,Math.floor(m-tp-1));y<=Math.min(h-1,m+bt+1);y++){i=y*w+x;if(sh[i]<=0)continue;dy=y+.5-m;s=clamp(dy<0?dy/tp:dy/bt,-1,1);yy=dy/TL;var ge=gill(s),on=t-ge,body=smooth(-.002,.004,on),a0=al[i*3],a1=al[i*3+1],a2=al[i*3+2],
-        pw=1.32+.75*(1-smooth(.1,.24,t)),ny=(s<0?-1:1)*Math.pow(Math.abs(s),pw)*.985,nx=-(s<0?slope:slopeB)*.55*(.35+Math.abs(s)),occ=1,gloss=1,f1=N(t*130+7,yy*140+40),add=0;
+        pw=1.32+.75*(1-smooth(.1,.24,t)),ny=(s<0?-1:1)*Math.pow(Math.abs(s),pw)*.985,nx=-(s<0?slope:slopeB)*.55*(.35+Math.abs(s)),nx0=nx,ny0=ny,occ=1,gloss=1,f1=N(t*130+7,yy*140+40),add=0;
       if(body>0){Q=scale(t,s,dy<0?tp:bt);var fd=grain*body*(1-.5*smooth(.80,.88,t)),rim=smooth(.50,.95,Q.f+2.0*Math.pow(Q.g-.5,2))*(1-smooth(.96,1.35,Q.f+2.0*Math.pow(Q.g-.5,2))); // each scale tips up toward its back edge, then drops off into shadow
         var fl=.55+.45*N(t*13+44,yy*22+13);nx+=((Q.f-.45)*.34-rim*.40+(Q.r-.5)*.20)*fd*fl;ny+=((Q.g-.5)*.10*rim+(Q.q-.5)*.12)*fd*fl;occ*=1-rim*.13*fd*fl;
         var ll=Math.abs(yy+T(t)*.09*(1-t))/lw*.5;if(t<.86&&ll<1.6)occ*=1-.24*(1-ll/1.6)*(.6+.4*Math.cos(t/ss*3.14))}
@@ -220,6 +224,7 @@ function draw(w,sp,seed,morph,len){
         var nt=(t-.0400)/.0040,nn=(yy+.0165+.0010*old)/.0027,nd=Math.hypot(nt,nn);if(nd<2.4){occ*=1-.62*(1-smooth(.45,1.15,nd))*(1-.35*smooth(.1,.6,nt));add+=9*Math.exp(-Math.pow((nd-1.45)/.32,2))*(nn<0?1:.4)}
         if(t<.2&&s<.2&&f1>.80&&!albino)occ*=1-.10*smooth(.80,.88,f1)}
       // shade under each near fin, where it meets the flank
+      if(flat){var fl2=(.97+clamp((nx-nx0)*KEY[0]+(ny-ny0)*KEY[1],-.28,.28)*.95)*occ;over(i*4,clamp(a0*fl2+add*.6,0,255),clamp(a1*fl2+add*.6,0,255),clamp(a2*fl2+add*.5,0,255),sh[i]);continue}
       var pe=Math.hypot((t-.222)/1.6,yy-.046)/.020;if(pe<1&&on>0)occ*=1-.34*(1-pe);var pv=Math.hypot((t-.484)/1.5,yy-B(.484)*.9)/.018;if(pv<1)occ*=1-.25*(1-pv);
       if(t>.225&&t<.34){var under=yy-(.052+(t-.225)*.34);if(under>0&&under<.018)occ*=1-.24*(1-under/.018)*smooth(.225,.25,t)*(1-smooth(.30,.34,t))}
       var nz=1-nx*nx*.6-ny*ny;nz=Math.sqrt(Math.max(.02,nz));var nl=1/Math.hypot(nx,ny,nz);nx*=nl;ny*=nl;nz*=nl;
@@ -251,9 +256,13 @@ function draw(w,sp,seed,morph,len){
   if(o.mask&&!albino)[-1,1].forEach(function(q){var mx=cx+q*er*TL*.80,rr=er*TL*.26;for(y=Math.floor(cy-rr*2);y<=cy+rr*2;y++)for(x=Math.floor(mx-rr*2);x<=mx+rr*2;x++)over((y*w+x)*4,10,9,9,1-smooth(.75,1.25,Math.hypot(x+.5-mx,y+.5-cy)/rr))});
 
   /* ----- Near fins, over the body ----- */
+  if(flat){g.putImageData(im,0,0);d.fill(0)}
   fin(off(.474,0,-.016,1),off(.500,0,-.014,1),[off(.474,.026,.055,1),off(.474,.045,.064,1),off(.494,.048,.054,1),off(.50,.046,.030,1)],{rays:9,bow:-.05,c0:mixc(F0,o.ramp[4][1],.2),c1:F1,dark:dusk,darkA:.10,edge:pale});
   fin([.2145,.034],[.2235,.056],[[.316,.0600],[.338,.0745],[.335,.0865],[.312,.0915],[.276,.0855]],{rays:13,bow:.05,c0:mixc(F0,o.ramp[4][1],.28),c1:F1,dark:dusk,darkA:.12,alpha:.96,edge:char||o.edge?white:0,ew:char?.75:.5});
-  g.putImageData(im,0,0);return cv}
+  g.putImageData(im,0,flat?h:0);return cv}
+// The outline of one fish: how far the back and belly are above the middle at each point along it, as shares of its length
+function shape(seed,len){var r=S.rng(seed^0x9e37),fat=(.94+r()*.11)*(.90+.19*smooth(8,20,len||12));function f(K,t){return prof(K,t)*(.65+.35*fat+(fat-1)*.65*smooth(.10,.34,t))}function mid(t){return .004-.0075*Math.sin(t*3.3)}
+  return{top:function(t){return f(KT,t)-mid(t)},bot:function(t){return-f(KB,t)-mid(t)}}}
 
 /* Brushwork. Each pixel looks at the four squares it's a corner of and takes most of its color from the calmest one, which gathers fine grain
    into dabs but leaves edges sharp. Runs once, in place; see-through pixels count for less. */
@@ -294,5 +303,5 @@ function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-
   startPainter();if(cache[k]||!painter){show(url.apply(0,a));return}
   onDone=function(b){show(b?keep(k,URL.createObjectURL(b)):url.apply(0,a))};painter.postMessage(a)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
+root.Fish={shape:shape,skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
 })(this);
