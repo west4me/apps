@@ -3,7 +3,8 @@
    over the top, rippling, with the sky in it; then whatever sticks out into the air: arms, the net's hoop, the trout's wet back and fin.
    landing.js says what happens when. This draws the whole picture, or says it can't (ok() is false) and landing.js paints a simpler one.
    Units are inches at the size the fish is drawn: x to the right (the tail, and downstream), y up from the surface, z toward you.
-   The hand and forearm come from MakeHuman's body and skin photographs (public domain, models/LICENSE.txt). The river bottom was built stone by
+   The hand's shape comes from MakeHuman, and its skin from photographs of real palms; the trout wear skins made from photographs of real trout,
+   models/trout, one a species (all public domain, models/LICENSE.txt). The river bottom was built stone by
    stone in Blender and photographed from above (bed.webp, and bedn.webp for its slopes and heights); water.webp holds ripples and the net of
    light that ripples throw. */
 (function(root){
@@ -65,6 +66,8 @@ var BV='in vec2 a;uniform vec4 box;uniform float topY;out vec3 P,Q;void main(){P
 var WV='in vec2 a;uniform vec4 box;out vec3 P;void main(){P=vec3(mix(box.x,box.y,a.x),0.,mix(box.z,box.w,a.y));gl_Position=straight(P);}',
  WF=[LIGHT,'in vec3 P;uniform sampler2D below,rip;uniform vec2 res,scale;uniform vec4 rbox;uniform vec3 up;uniform float D,rough;uniform vec4 froth[4];',
  'vec2 lean(vec2 p){vec2 f=vec2(-t,0.);vec2 s=(texture(wat,p*vec2(.022,.034)+f*.16*vec2(.022)*20.*.35).rg-.5)*.9+(texture(wat,p.yx*vec2(.066,.046)+vec2(.3,-t*.21)).gr-.5)*.62+(texture(wat,p*vec2(.105,.17)+vec2(-t*.55,t*.03)).rg-.5)*.20;return s*rough;}',
+ // bubbles riding on it: bright round the rim, with one glint, and near clear in the middle
+ 'float bub(vec2 q,float den){vec2 i=floor(q),f=fract(q);float o=0.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),k=i+g;if(h2(k+41.)>den)continue;float r=.17+.36*h2(k+5.);vec2 c=(g+.5+(vec2(h2(k),h2(k+17.))-.5)*.7-f)/r;float d=length(c);o=max(o,max(smoothstep(1.,.86,d)*(.22+.78*smoothstep(.5,.95,d)),smoothstep(.30,.12,length(c-vec2(.32,.36)))));}return o;}',
  'void main(){vec2 uv=gl_FragCoord.xy/res;vec2 rq=(P.xz-rbox.xy)/rbox.zw;vec4 rt=texture(rip,rq);vec2 rs=(rt.rg-128./255.)*2.4*step(0.,rq.x)*step(rq.x,1.)*step(0.,rq.y)*step(rq.y,1.);vec2 s=lean(P.xz)+rs;{float fz=0.;for(int i=0;i<4;i++)if(froth[i].w>0.)fz+=froth[i].w*smoothstep(1.3,.2,length((P.xz-froth[i].xy)*vec2(.75,1.))/froth[i].z);if(fz>.01){vec2 q=P.xz*1.3-vec2(t*2.4,0.);s+=(vec2(vn(q*.55),vn(q*.55+9.))-.5)*fz*.26+(vec2(vn(q*1.3),vn(q*1.3+9.))-.5)*fz*.13;}}',
  ' vec3 N=normalize(vec3(-s.x,1.,-s.y)),V=normalize(P-eye);float w=D+dot(P-aim,cross(vec3(1,0,0),up)*-1.);',
  // look through it: the deeper a thing is, the further a ripple moves it
@@ -73,19 +76,40 @@ var WV='in vec2 a;uniform vec4 box;out vec3 P;void main(){P=vec3(mix(box.x,box.y
  ' c+=sunC*pow(max(0.,dot(normalize(r),normalize(sunD*vec3(1.,1.,-1.2)))),1400.)*.32*(1.-cloud);', // sparks off the steepest faces
  // white water: a skin of small bubbles, torn into threads
  ' float fo=rt.b;for(int i=0;i<4;i++)if(froth[i].w>0.){float q=length((P.xz-froth[i].xy)*vec2(.75,1.))/froth[i].z;fo+=froth[i].w*smoothstep(1.,.2,q);}',
- ' if(fo>.01){vec2 p=P.xz+s*1.2;vec2 wp=p+(vec2(vn(p*.9-vec2(t*1.6,0.)),vn(p*.9+7.))-.5)*1.7;float b=fbm(wp*.75-vec2(t*1.1,0.)),c1=vn(p*17.-vec2(t*3.,0.)),c2=vn(p*31.-vec2(t*5.,t)),k=min(fo,1.),veil=smoothstep(.84-k*.68,1.20-k*.52,b);vec3 wh=(sunC*.24*shade(P,vec3(0,1,0))+skyC*.62)*(.72+.35*c2);c=mix(c,wh*.80,veil*(.42+.36*b)*(.80+.25*c1));float m=smoothstep(.60,.86,c1*.55+c2*.45+(veil-.55)*.42)*smoothstep(.1,.5,veil);c=mix(c,wh*1.15,m*.55);}',
+ ' if(fo>.01){vec2 p=P.xz+s*.25-vec2(t*5.5,0.),wp=p+(vec2(vn(p*.8),vn(p*.8+7.))-.5)*1.6;float b=fbm(wp*.8),k=min(fo,1.),veil=smoothstep(.80-k*.62,1.16-k*.44,b);vec3 wh=(sunC*.24*shade(P,vec3(0,1,0))+skyC*.62);',
+ '  float big=bub(p*2.3,veil*1.1-.18),mid=bub(p*5.2+3.,veil*1.35-.1),fine=bub(p*11.+8.,veil*1.6);c=mix(c,wh*.70,veil*veil*.50);c=mix(c,wh*(.55+.65*fine),fine*.55*smoothstep(.02,.3,veil));c=mix(c,wh*(.5+.75*mid),mid*.62);c=mix(c,wh*(.45+.85*big),big*.62);}',
  ' c*=1.-.30*dot(uv-.5,uv-.5)*1.6;O=vec4(film(c),1.);}'].join('\n');
 
 // the trout. T: along the body, and round it from the ridge of the back; M: the middle and half depth there
 var FV='in vec3 p,n;in vec2 u;in float k;in vec2 m;out vec3 P,N;out vec2 T,M;out float K;void main(){P=p;N=n;T=u;K=k;M=m;gl_Position=place(p);}',
- FF=[LIGHT,'in vec3 P,N;in vec2 T,M;in float K;uniform sampler2D tex;uniform float gone,len,sil;uniform vec3 axis;',
+ FF=[LIGHT,'in vec3 P,N;in vec2 T,M;in float K;uniform sampler2D tex;uniform float gone,len,sil,real,seed;uniform vec4 eyeb;uniform vec3 axis;',
+ // a trout photographed on its side, wrapped round the body. The photo already holds the scales and spots; its fine light and dark give them relief here
+ 'vec2 lay(float t,float ph){float R=.55,q=ph<R?R+(R-ph)*.8:ph>2.72?5.44-ph:ph;return vec2(.022+t*.955,.2525-(M.x+M.y*cos(q))*1.19375);}',
+ 'void skin(){vec3 n=normalize(N),V=normalize(eye-P);float t0=T.x,ph=abs(T.y),on=smoothstep(.22,.30,t0)*(1.-smoothstep(.78,.86,t0));',
+ ' vec2 w=(vec2(vn(vec2(t0*9.+seed,ph*1.3)),vn(vec2(t0*9.+seed+40.,ph*1.3)))-.5)*vec2(.030,.30)*on;float tt=t0+w.x,pp=ph+w.y*smoothstep(0.,.5,ph)*smoothstep(3.1,2.4,ph);vec2 uv=lay(tt,pp);',
+ ' vec4 c=texture(tex,uv);c.rgb/=max(c.a,.3);float l0=dot(c.rgb,vec3(.3,.55,.15));vec2 px=vec2(1./2048.,1./1638.)*1.3;',
+ ' float a=dot(texture(tex,uv+vec2(px.x,0.)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv-vec2(px.x,0.)).rgb,vec3(.3,.55,.15)),b=dot(texture(tex,uv-vec2(0.,px.y)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv+vec2(0.,px.y)).rgb,vec3(.3,.55,.15));',
+ ' vec3 ax=normalize(axis-n*dot(axis,n)),rd=cross(n,ax)*sign(T.y);vec3 g=n;n=normalize(n-(ax*a-rd*b)*1.5*smoothstep(.02,.10,ph));',
+ ' vec3 m=pow(max(c.rgb,0.),vec3(2.2));float rid=smoothstep(.6,.0,ph);m*=mix(vec3(1.),vec3(.62,.64,.60),rid);float bl=dot(m,vec3(.3,.55,.15));m=mix(vec3(bl),m,1.)*.56;',
+ ' float o=hid(P,g),sh=shade(P,g),d=dot(n,sunD),ndv=max(0.,dot(n,V));vec3 ca=P.y<0.?mix(vec3(1.),caus(P),.85):vec3(1.);',
+ ' vec3 x=m*(sunC*ca*sh*pow(max(0.,(d+.12)/1.12),1.15)*1.08+amb(P,n)*mix(vec3(.45,.36,.28),vec3(1.),o)*1.0)*down(P)+m*lamp(P,n,.1);',
+ // silver plates under a clear skin: bright scales flash, dark spots don't
+ ' vec3 r=reflect(-V,n);vec3 hue=.5+.5*cos(6.28*(vec3(0.,.33,.67)+ndv*.9+l0*.7+t0*1.3));vec3 si=mix(vec3(1.),hue*1.5,.20)*mix(m*1.5+.06,vec3(.9),sil*.45)*smoothstep(.10,.62,l0);',
+ ' float fl=pow(max(0.,dot(normalize(r+vec3(0.,.15,0.)),sunD)),9.);x+=si*(sunC*ca*sh*fl*(.13+.34*sil)+skyC*smoothstep(-.1,.9,r.y)*(.05+.10*sil)*o)*down(P);',
+ // the body thins into the tail: the light on it turns into the light on the fin, so the two meet without a line
+ ' float tl=smoothstep(.79,.885,t0);if(tl>0.){vec3 fc=pow(max(c.rgb,0.),vec3(2.2));fc*=.56;x=mix(x,fc*(sunC*ca*sh*(.30+.50*max(0.,dot(normalize(cross(ax,rd)+vec3(0.,.4,0.)),sunD)))+amb(P,g)*.9)*down(P)+fc*lamp(P,n,.6),tl*.8);}',
+ // the eye is a wet dome
+ ' vec2 ed=(vec2(uv.x,uv.y*.8)-vec2(eyeb.x,eyeb.y*.8))/eyeb.z;float er=length(ed);if(er<1.&&T.y>0.){vec3 dn=normalize(g+(ax*ed.x-rd*ed.y)*.75);vec3 q=reflect(-V,dn);x=x*.92+envir(q)*(.03+.5*pow(1.-max(0.,dot(dn,V)),4.))+sunC*sh*pow(max(0.,dot(q,sunD)),220.)*3.;}',
+ ' if(mode>.5){float f=.025+.75*pow(1.-ndv,5.);vec3 wn=normalize(g+(n-g)*.35+(vec3(vn(P.xz*3.+t*.6),vn(P.xz*3.+9.),vn(P.zx*3.+4.))-.5)*.16);r=reflect(-V,wn);x=x*.84+envir(r)*f+sunC*sh*(pow(max(0.,dot(r,sunD)),260.)*4.+pow(max(0.,dot(r,sunD)),30.)*.20);x=brim(x,P);}',
+ ' put(x,P,1.-gone);}',
  'void main(){vec4 c;vec3 n=normalize(N),V=normalize(eye-P);if(mode>.5&&mode<1.5&&P.y<tide(P.xz))discard;if(mode<.5&&P.y>.3)discard;',
- ' if(K>.5){c=texture(tex,T);if(c.a<.04||(K>1.01&&K<1.259))discard;if(mode>1.5){O=vec4(1.);return;}c.rgb=pow(c.rgb/c.a,vec3(2.2));float l=dot(c.rgb,vec3(.3,.5,.2));c.rgb=mix(vec3(l),c.rgb,.62);c.rgb=pow(c.rgb,vec3(1.18))*.62;',
+ ' if(K>.5){c=texture(tex,T);if(c.a<.04||(K>1.01&&K<1.259))discard;if(mode>1.5){O=vec4(1.);return;}c.rgb=pow(c.rgb/c.a,vec3(2.2));float l=dot(c.rgb,vec3(.3,.5,.2));if(real>.5)c.rgb*=.58;else{c.rgb=mix(vec3(l),c.rgb,.62);c.rgb=pow(c.rgb,vec3(1.18))*.62;}',
  '  if(dot(n,V)<0.)n=-n;float o=hid(P,n),sh=shade(P,vec3(0.));vec3 ca=P.y<0.?caus(P):vec3(1.);float d=dot(n,sunD);',
  // a wet sheet you can partly see through: lit from the front, and glowing when lit from behind
- '  vec3 x=c.rgb*(sunC*ca*sh*(.26+.52*max(0.,d)+.42*max(0.,-d))+amb(P,n)*(.55+.45*o))*down(P)+c.rgb*lamp(P,n,.6);float a=c.a*mix(.93,.62,smoothstep(.05,.45,l));if(abs(T.x-.755)<.03&&K>1.01&&K<1.6&&T.y<.25)x*=.55;',
+ '  vec3 x=c.rgb*(sunC*ca*sh*(.26+.52*max(0.,d)+.42*max(0.,-d))+amb(P,n)*(.55+.45*o))*down(P)+c.rgb*lamp(P,n,.6);float a=c.a*mix(.95,mix(.62,.80,real),smoothstep(.05,.45,l));if(real>.5&&K>1.01&&K<1.6&&T.x>.8){float rt=1.-smoothstep(.885,.955,(T.x-.022)/.955);x*=1.+.12*rt;a=mix(a,c.a,rt);}if(real<.5&&abs(T.x-.755)<.03&&K>1.01&&K<1.6&&T.y<.25)x*=.55;',
  '  if(mode>.5){vec3 r=reflect(-V,n);float f=.04+.6*pow(1.-max(0.,dot(n,V)),4.);x+=envir(r)*f*.8+sunC*pow(max(0.,dot(r,sunD)),60.)*.5*sh;a=min(1.,a+.12);x=brim(x,P);}put(x,P,a*(1.-gone));return;}',
  ' if(mode>1.5){O=vec4(1.);return;}',
+ ' if(real>.5){skin();return;}',
  ' float ph=abs(T.y),t0=T.x,sd=sign(T.y);const float R0=.66;float q=ph<R0?R0+(R0-ph)*.85:ph;float uo=ph<R0?(R0-ph)*sd*.016*smoothstep(.18,.3,t0):0.;float y=M.x+M.y*cos(q);c=texture(tex,vec2(.022+(t0+uo)*.955,(.202-y*.955)/.8));c.rgb=pow(c.rgb/max(c.a,.3),vec3(2.2));',
  ' float rid=smoothstep(R0,.05,ph);c.rgb*=mix(vec3(1.),vec3(.50,.53,.52),rid);float bl=dot(c.rgb,vec3(.3,.5,.2));c.rgb=mix(vec3(bl),c.rgb,.68-.24*sil);c.rgb=pow(max(c.rgb,1e-4),vec3(1.22))*.80;',
  // scales: small overlapping plates, each tipped a little its own way
@@ -106,8 +130,9 @@ var HV=['in vec4 p,n,j,w;in vec2 u;uniform vec4 B[78];uniform vec3 off;out vec3 
  'vec3 go(vec4 v,float i){int k=int(i+.5)*3;return vec3(dot(B[k],v),dot(B[k+1],v),dot(B[k+2],v));}',
  'void main(){vec4 q=vec4(p.xyz/3200.,1.),m=vec4(n.xyz,0.);A=q.y;P=go(q,j.x)*w.x+go(q,j.y)*w.y+go(q,j.z)*w.z+go(q,j.w)*w.w+off;N=go(m,j.x)*w.x+go(m,j.y)*w.y+go(m,j.z)*w.z+go(m,j.w)*w.w;T=u;gl_Position=place(P);}'].join('\n'),
  HF=[LIGHT,'in vec3 P,N;in vec2 T;in float A;uniform sampler2D tex;void main(){if(A>5.55)discard;if(mode>.5&&mode<1.5&&P.y<tide(P.xz))discard;if(mode<.5&&P.y>.3)discard;if(mode>1.5){O=vec4(1.);return;}',
- ' vec3 m=pow(texture(tex,T).rgb,vec3(2.2)),V=normalize(eye-P),n=normalize(N),g=n;float ml=dot(m,vec3(.3,.55,.15));m=mix(vec3(ml),m,.94)*vec3(.76,.70,.655)*(.86+.28*fbm(T*vec2(38.,60.)));',
- ' vec3 dx=dFdx(P),dy=dFdy(P);float hi=texture(tex,T+vec2(0.,.5)).g,hx=clamp(dFdx(hi),-.05,.05),hy=clamp(dFdy(hi),-.05,.05);vec3 r1=cross(dy,n),r2=cross(n,dx);float e=dot(dx,r1);vec2 fw2=abs(dFdx(T))+abs(dFdy(T));if(max(fw2.x,fw2.y)<.010)n=normalize(abs(e)*n-sign(e)*(hx*r1+hy*r2)*.105);',
+ ' vec3 m=pow(texture(tex,T).rgb,vec3(2.2)),V=normalize(eye-P),n=normalize(N),g=n;float ml=dot(m,vec3(.3,.55,.15));m=mix(vec3(ml),m,.90)*vec3(.62,.555,.50);',
+ // creases, knuckles and pores stand up from the photo's own light and dark
+ ' vec3 dx=dFdx(P),dy=dFdy(P);float hi=dot(texture(tex,T,-.5).rgb,vec3(.4)),hx=clamp(dFdx(hi),-.06,.06),hy=clamp(dFdy(hi),-.06,.06);vec3 r1=cross(dy,n),r2=cross(n,dx);float e=dot(dx,r1);vec2 fw2=abs(dFdx(T))+abs(dFdy(T));if(max(fw2.x,fw2.y)<.010)n=normalize(abs(e)*n-sign(e)*(hx*r1+hy*r2)*mix(.17,.03,smoothstep(.3,1.1,A)));',
  ' float o=hid(P,g),sh=shade(P,g),d=dot(n,sunD),f=max(0.,dot(n,V));vec3 ca=P.y<0.?mix(vec3(1.),caus(P),.85):vec3(1.);',
  // light sinks into skin and comes back redder, most where it turns away from the sun
  ' vec3 w=pow(max(vec3(0.),(vec3(d)+vec3(.32,.13,.08))/vec3(1.32,1.13,1.08)),vec3(1.1));vec3 x=m*(sunC*ca*mix(vec3(sh)*w,vec3(sh)*w+vec3(.05,.008,.0)*(1.-sh),.8)*.92+amb(P,n)*mix(vec3(.38,.20,.16),vec3(1.),o)*.95)*down(P)+m*lamp(P,n,.2);',
@@ -125,12 +150,12 @@ var NV='in vec3 p,n;in vec2 u;in float k;uniform vec3 off;out vec3 P,N;out vec2 
  ' if(K<.5){if(mode>1.5){O=vec4(1.);return;}sh=shade(P,n);float g=fbm(vec2(T.x*2.6,T.y*26.)),g2=vn(vec2(T.x*7.,T.y*90.));vec3 m=mix(vec3(.050,.024,.012),vec3(.165,.085,.038),g*.8+g2*.25);float la=smoothstep(.05,.0,abs(fract(T.y*3.)-.5));m*=1.-.35*la;vec3 x=m*(sunC*ca*sh*max(0.,dot(n,sunD))+amb(P,n))*down(P)+m*lamp(P,n,.1);if(mode>.5){vec3 r=reflect(-V,n);float f=.04+.8*pow(1.-max(0.,dot(n,V)),5.);x+=envir(r)*f+sunC*sh*pow(max(0.,dot(r,sunD)),140.)*2.6;x=brim(x,P);}put(x,P,al);return;}',
  // six-sided holes in black rubber
  ' if(K<1.5){vec2 p=T,q=vec2(1.,1.7320508),a=mod(p,q)-q*.5,b=mod(p-q*.5,q)-q*.5,g=dot(a,a)<dot(b,b)?a:b;g=abs(g);float e=.5-max(g.x,dot(g,vec2(.5,.8660254))),w=fwidth(p.x)+fwidth(p.y);float m=smoothstep(.085+w*.35,.085-w*.35,e);if(mode>1.5){if(m<.5)discard;O=vec4(1.);return;}if(m<.02)discard;float ro=e/.085;n=normalize(n+vec3(0.,.5-ro,0.)*.8);sh=shade(P,n);vec3 k=vec3(.012,.014,.017);vec3 r=reflect(-V,n);vec3 x=k*(sunC*ca*sh+amb(P,n)*1.5)+(sunC*ca*sh*pow(max(0.,dot(r,sunD)),24.)*.10+skyC*.012)*down(P);put(x,P,m*.96*al);return;}',
- ' if(mode>1.5)discard;vec3 m=pow(texture(tape,T).rgb,vec3(2.2));sh=shade(P,n);vec3 x=m*(sunC*ca*sh*max(0.,dot(n,sunD))*.8+amb(P,n)*.9)*down(P)+m*lamp(P,n,.1);put(x,P,al);}'].join('\n');
+ ' if(mode>1.5){O=vec4(1.);return;}vec3 m=T.y<-.01?vec3(.16,.11,.045):pow(texture(tape,vec2(T.x,clamp(T.y,.004,.996))).rgb,vec3(2.2))*vec3(.86,.77,.72);float wv=vn(vec2(T.x*260.,T.y*9.));n=normalize(n+vec3(wv-.5,0.,vn(vec2(T.x*90.,T.y*30.))-.5)*.10);sh=shade(P,n);vec3 r=reflect(-V,n);vec3 x=m*(sunC*ca*sh*max(0.,dot(n,sunD))*.78+amb(P,n)*.85)*down(P)+(sunC*ca*sh*pow(max(0.,dot(normalize(r+vec3(0.,.12,0.)),sunD)),18.)*.13+skyC*.018)*down(P)+m*lamp(P,n,.1);put(x,P,al);}'].join('\n');
 // drops in the air, and bubbles under the surface
 var DV='in vec4 d;in vec4 e;uniform float px;out float A,Y;out vec2 E;out vec3 P;void main(){P=d.xyz;A=e.x;E=e.yz;Y=e.w;gl_Position=place(d.xyz);gl_PointSize=max(1.5,d.w*px*D/gl_Position.w);}',
  DF=[LIGHT,'in float A,Y;in vec2 E;in vec3 P;void main(){vec2 q=gl_PointCoord*2.-1.;q.y=-q.y;float s=length(E);if(s>.001){vec2 v=E/s;q=vec2(dot(q,v),dot(q,vec2(-v.y,v.x))*(1.+s*2.2));}float r=length(q);if(r>1.)discard;float z=sqrt(1.-r*r);vec3 n=vec3(q,z);',
  ' if(Y<.5){float f=pow(1.-z,2.);vec3 c=mix(vec3(.10,.12,.11)*skyC,skyC*1.1,f*.7+.35*smoothstep(.1,-.8,q.y))+sunC*.9*smoothstep(.30,.12,length(q-vec2(-.35,.42)));float a=A*smoothstep(1.,.8,r)*(.35+.6*f+.5*smoothstep(.3,.12,length(q-vec2(-.35,.42))));put(c,P,clamp(a,0.,1.));}',
- ' else{float f=smoothstep(.45,.95,r)*smoothstep(1.,.93,r);vec3 c=(skyC*.9+sunC*.25);put(c,P,A*clamp(f*.65+.7*smoothstep(.34,.1,length(q-vec2(-.3,.4)))+.10,0.,1.));}}'].join('\n');
+ ' else{float f=smoothstep(.45,.95,r)*smoothstep(1.,.93,r);vec3 c=(skyC*.9+sunC*.25);put(c,P,A*clamp(f*.65+.7*smoothstep(.34,.1,length(q-vec2(-.3,.4)))+.03,0.,1.));}}'].join('\n');
 
 /* ---------- The hand's joints, at rest: fingers along -y, back of the hand toward +x, thumb toward -z, forearm up +y from the wrist at zero ---------- */
 var J=[[0,0,0],[-.545,-1.31,-.861],[-.881,-2.01,-1.552],[-1.435,-3.124,-2.224],[-1.814,-3.867,-2.6],[-.48,-1.121,-.069],[.024,-3.814,-.97],[-.073,-4.788,-1.132],[-.328,-5.637,-1.222],[-.617,-6.497,-1.311],[-.48,-1.121,-.069],[0,-3.796,0],[-.051,-5.041,.143],[-.281,-5.995,.205],[-.506,-6.937,.292],[-.514,-1.326,.721],[.078,-3.544,.744],[.052,-4.61,1.048],[-.166,-5.496,1.241],[-.383,-6.401,1.492],[-.514,-1.326,.721],[.024,-3.197,1.456],[-.14,-3.979,1.739],[-.322,-4.476,1.918],[-.574,-5.103,2.165]],ELBOW=[-1.87,8,-.8];
@@ -178,10 +203,14 @@ function make(){
   function upload(){var n=hand.n,m=hand.m;buf.hand=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf.hand);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(hand.b,8,n*24),gl.STATIC_DRAW);buf.handI=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.handI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(hand.b,8+n*24,m*2),gl.STATIC_DRAW);
     T.hand=texture(ims.arm);T.bed=texture(ims.bed,true);T.bedn=texture(ims.bedn,true);T.wat=texture(ims.water,true)}
   // the pictures and the hand are fetched before the first fish
-  function load(){if(asked||!gl)return;asked=true;var v='?v=3',b=null,ready=0,names=['arm','bed','bedn','water'];function fail(){asked=false}
+  function load(){if(asked||!gl)return;asked=true;var v='?v=4',b=null,ready=0,names=['arm','bed','bedn','water'];function fail(){asked=false}
     function got(){if(++ready<5)return;var d=new DataView(b);hand={b:b,n:d.getUint32(0,true),m:d.getUint32(4,true)};if(!dead)upload()}
     names.forEach(function(k){var im=new Image();im.onload=function(){ims[k]=im;got()};im.onerror=fail;im.src='models/'+k+'.webp'+v});
     fetch('models/arm.bin'+v).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){b=a;got()}).catch(fail)}
+  // the trout's own photo, fetched while it's still fighting. Until it's here, and for the odd ones, the painted portrait does
+  var EYE={brown:[164,373,30],rainbow:[190,396,30],brook:[199,388,28],cutthroat:[183,385,28],golden:[183,385,28],greenback:[183,385,28],coastal:[183,385,28],apache:[172,387,32],gila:[172,387,32],mccloud:[190,396,30],cutbow:[190,396,30],steelhead:[190,396,30],tiger:[199,388,28],dolly:[199,388,28]},coats={};
+  function coat(sp){if(!EYE[sp]||coats[sp])return;var im=coats[sp]=new Image();im.onload=function(){im.ok=true};im.onerror=function(){delete coats[sp]};im.src='models/trout/'+sp+'.webp?v=1'}
+  function dress(){var c=coats[F.sp],on=!!(c&&c.ok);if(T.fish&&on===!!F.photo)return;if(T.fish)gl.deleteTexture(T.fish);F.photo=on?1:0;T.fish=texture(on?c:F.art,false,true)}
   try{cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,failIfMajorPerformanceCaveat:true});if(gl)build()}catch(e){gl=null}
   if(gl){cv.addEventListener('webglcontextlost',function(e){e.preventDefault();dead=true});cv.addEventListener('webglcontextrestored',function(){try{build();dead=false;F=null}catch(e){dead=true}})}
 
@@ -196,12 +225,12 @@ function make(){
   function spine(q){var i,n=SPN-1;for(i=0;i<=n;i++){var t=lerp(-.04,1.04,i/n);sh[i]=q.bend*smooth(.12,1,t)*1.25-q.bend*.25+q.amp*(.10+1.05*Math.pow(clamp(t,0,1),1.5))*Math.sin(t*5.4-q.ph)}
     var k0=Math.round((.32+.04)/1.08*n),ds=1.08/n;sx[k0]=sz[k0]=0;for(i=k0+1;i<=n;i++){sx[i]=sx[i-1]+Math.cos(sh[i-1])*ds;sz[i]=sz[i-1]+Math.sin(sh[i-1])*ds}for(i=k0-1;i>=0;i--){sx[i]=sx[i+1]-Math.cos(sh[i])*ds;sz[i]=sz[i+1]-Math.sin(sh[i])*ds}}
   var o3=[0,0,0];function along(t){var u=clamp((t+.04)/1.08,0,1)*(SPN-1),i=Math.min(SPN-2,u|0),f=u-i;o3[0]=lerp(sx[i],sx[i+1],f);o3[1]=lerp(sz[i],sz[i+1],f);o3[2]=lerp(sh[i],sh[i+1],f);return o3}
-  function solid(q){var sp=F.shape,L=F.L,i,j,o=0,cy=Math.cos(q.yaw),sy=Math.sin(q.yaw),cp=Math.cos(q.pitch),spi=Math.sin(q.pitch),cr=Math.cos(q.roll),sr=Math.sin(q.roll);spine(q);
+  function solid(q){var sp=F.shape,pl=F.plan,L=F.L,i,j,o=0,cy=Math.cos(q.yaw),sy=Math.sin(q.yaw),cp=Math.cos(q.pitch),spi=Math.sin(q.pitch),cr=Math.cos(q.roll),sr=Math.sin(q.roll);spine(q);
     // along the body, up, and out to the side -> the world
     function put(t,y,side,u,v,k,m0,m1){var a=along(t),x=a[0]-Math.sin(a[2])*side,z=a[1]+Math.cos(a[2])*side,y1=y*cr-z*sr,z1=y*sr+z*cr,x2=x*cp-y1*spi,y2=x*spi+y1*cp;V[o]=q.x+(x2*cy+z1*sy)*L;V[o+1]=q.y+y2*L;V[o+2]=q.z+(z1*cy-x2*sy)*L;V[o+6]=u;V[o+7]=v;V[o+8]=k;V[o+9]=m0||0;V[o+10]=m1||0;o+=Q}
     function vv(y){return(.202-y*.955)/.8}function uu(t){return .022+t*.955}
     for(i=0;i<NR;i++){var g=i/(NR-1),t=.002+.886*(g*.72+g*g*.28),tp=sp.top(t),bt=sp.bot(t),c=(tp+bt)/2,H=(tp-bt)/2,W=H*wide(t)*(1+.18*q.gill*Math.exp(-Math.pow((t-.180)/.03,2)));if(t>.85)W*=1-.6*smooth(.85,.889,t);
-      for(j=0;j<NS;j++){var an=(j/(NS-1)*2-1)*PI,ca=Math.cos(an),sa=Math.sin(an);put(t,c+H*ca,W*(sa<0?-1:1)*Math.pow(Math.abs(sa),.92),t,an,0,c,H)}}
+      for(j=0;j<NS;j++){var an=(j/(NS-1)*2-1)*PI,ca=Math.cos(an),sa=Math.sin(an);put(t,c+H*ca,W*(sa<0?-1:1)*Math.pow(Math.abs(sa),.92),t,an,0,F.photo?(pl.top(t)+pl.bot(t))/2:c,F.photo?(pl.top(t)-pl.bot(t))/2:H)}}
     normals(0,NR,NS,true);
     function flank(t,y){var tp=sp.top(t),bt=sp.bot(t),c=(tp+bt)/2,H=(tp-bt)/2,e=clamp((y-c)/H,-1,1);return H*wide(t)*Math.sqrt(1-e*e)}
     // a side fin hinges where it's rooted and trails back and out from there. b: along0, along1, down0, down1; r0, r1: its two ends
@@ -209,7 +238,7 @@ function make(){
         put(rt+(t-rt)*Math.cos(fl*.8),ry+(y-ry)*Math.cos(fl*.5),side*(w*.96+d*Math.sin(fl)+.002),uu(t),.5+vv(y),side<0?2:1)}normals(s,PX+1,PY+1,false)}
     var pec=[[.206,.345,-.028,-.098],[.2145,-.034],[.2235,-.056]],pel=[[.462,.560,-.066,-.172],[.474,-.088],[.500,-.088]],y0=sp.bot(.487)+.014;pel[1][1]=pel[2][1]=y0;pel[2][1]-=.004;
     paddle(pec[0],pec[1],pec[2],q.fan,-1);paddle(pel[0],pel[1],pel[2],q.fan*.5,-1);
-    var s0=o/Q,fold=q.fold||0;for(i=0;i<=GX;i++)for(j=0;j<=GY;j++){var u=i/GX,v=j/GY;var y;t=(u-.022)/.955;y=(.202-v*.4)/.955;var tt=clamp(t,0,.88),oT=Math.max(0,y-sp.top(tt)),ov=Math.max(oT,sp.bot(tt)-y);if(oT&&t<.6){y=sp.top(tt)+oT*(1-fold*.55)}put(t+(oT&&t<.6?oT*fold*.8:0),y,ov*.20*Math.sin(q.ph*.8+t*16)*(t<.86?1:.4)-(oT&&t<.6?oT*(.16+fold*.45):0),u,v*.5,1.25+(t>.84?.2:clamp(Math.max((.202-v*.4)/.955-sp.top(tt),sp.bot(tt)-(.202-v*.4)/.955)*7,-.2,.2)))}
+    var s0=o/Q,fold=q.fold||0;for(i=0;i<=GX;i++)for(j=0;j<=GY;j++){var u=i/GX,v=j/GY;var y;t=(u-.022)/.955;y=(.202-v*.4)/.955;var tt=clamp(t,0,.88);if(F.photo){var y1=pl.top(tt),y2=pl.bot(tt),z1=sp.top(tt),z2=sp.bot(tt);y=y>y1?z1+y-y1:y<y2?z2+y-y2:lerp(z2,z1,(y-y2)/(y1-y2))}var oT=Math.max(0,y-sp.top(tt)),ov=Math.max(oT,sp.bot(tt)-y);if(oT&&t<.6){y=sp.top(tt)+oT*(1-fold*.55)}put(t+(oT&&t<.6?oT*fold*.8:0),y,ov*.20*Math.sin(q.ph*.8+t*16)*(t<.86?1:.4)-(oT&&t<.6?oT*(.16+fold*.45):0),u,v*.5,1.25+(t>.84?.2:clamp(ov*7,-.2,.2)))}
     normals(s0,GX+1,GY+1,false);paddle(pec[0],pec[1],pec[2],q.fan,1);paddle(pel[0],pel[1],pel[2],q.fan*.5,1)}
   function normals(s,n,m,wrap,A,q){A=A||V;q=q||Q;for(var i=0;i<n;i++)for(var j=0;j<m;j++){var a=(s+Math.max(0,i-1)*m+j)*q,b=(s+Math.min(n-1,i+1)*m+j)*q,c=(s+i*m+(wrap?(j?j-1:m-2):Math.max(0,j-1)))*q,d=(s+i*m+(wrap?(j<m-1?j+1:1):Math.min(m-1,j+1)))*q,ax=A[b]-A[a],ay=A[b+1]-A[a+1],az=A[b+2]-A[a+2],bx=A[d]-A[c],by=A[d+1]-A[c+1],bz=A[d+2]-A[c+2],x=by*az-bz*ay,y=bz*ax-bx*az,z=bx*ay-by*ax,l=Math.hypot(x,y,z)||1,o=(s+i*m+j)*q;A[o+3]=x/l;A[o+4]=y/l;A[o+5]=z/l}}
 
@@ -235,6 +264,7 @@ function make(){
     tail:{s:1,t:.80,a:2.7,out:.02,f:[-.22,-.16,-1],b:[.20,-1,.22],pc:[-.49,-3.0,-.1],curl:[[.3,.3,.2],[.3,.3,.2],[.3,.3,.2],[.3,.3,.2]],spread:.05,thumb:[.2,.2,.2],arm:unit([.42,.60,1]),max:[1.5,1.75,1.1]}}}
 
   /* ---------- The net ---------- */
+  function dice(a){a=(a|0)+77;return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
   function hoop(){var L=F.L,a=L*.56+1.2,b=clamp(L*.33,5.2,7.6),O=[],I=[],i,j,n=72,m=11,base=0,yy=.10;F.net={a:a,b:b};
     function ring(t){var c=Math.cos(t),s=Math.sin(t),k=1+.06*c;return[a*c,yy+.10*Math.sin(t*2),b*s*k*(1-.10*smooth(.6,1,c))+.5]}
     for(i=0;i<=n;i++){var t=i/n*2*PI,p=ring(t),q=ring(t+.01),d=unit(sub(q,p)),sd=unit(cross([0,1,0],d));for(j=0;j<m;j++){var g=j/(m-1)*2*PI,c=Math.cos(g),s=Math.sin(g),nx=[sd[0]*c,s,sd[2]*c];O.push(p[0]+nx[0]*.34,p[1]+nx[1]*.30,p[2]+nx[2]*.34,nx[0],nx[1],nx[2],t*a*.8,j/(m-1),0);if(i<n&&j<m-1){var e=base+i*m+j;I.push(e,e+1,e+m,e+1,e+m+1,e+m)}}}base=O.length/9;
@@ -243,15 +273,29 @@ function make(){
     F.net.wood=I.length;base=O.length/9;
     var K=16,dp=Math.min(8.5,b*1.25),st=base,AR=[];(function(){function kk(v){return Math.pow(1-Math.pow(v,2.6),.5)}for(var q=0,m=(a+b)/2,j=K;j>=0;j--){for(var z=0;z<8&&j<K;z++){var v0=(j+z/8)/K,v1=(j+(z+1)/8)/K;q+=Math.hypot((kk(v0)-kk(v1))*m,dp*(Math.pow(v1,1.25)-Math.pow(v0,1.25)))}AR[j]=q}})();for(i=0;i<=n;i++)for(j=0;j<=K;j++){t=i/n*2*PI;p=ring(t);var v=j/K,k=Math.pow(1-Math.pow(v,2.6),.5)*(1-.05*Math.sin(v*PI)),wob=.12*Math.sin(t*7+v*5);O.push(p[0]*k,yy-dp*Math.pow(v,1.25)*(1+.03*Math.sin(t*3))+wob*v,(p[2]-.5)*k+.5,0,1,0,Math.cos(t)*AR[j]*a/((a+b)/2)*1.05,Math.sin(t)*AR[j]*b/((a+b)/2)*1.05,1);if(i<n&&j<K){e=base+i*(K+1)+j;I.push(e,e+1,e+K+1,e+1,e+K+2,e+K+1)}}base=O.length/9;
     F.net.bag=I.length-F.net.wood;
-    // a measuring tape along the near edge, its zero at the nose
-    var N=Math.ceil(L),x0=F.x0-.32*L-.35,x1=x0+.35+N+.35;for(i=0;i<=20;i++)for(j=0;j<2;j++){t=i/20;var z=F.net.tz=b*.58+.3;O.push(lerp(x0,x1,t),-1.5-1.5*Math.sin(t*PI)-(j?-.1:.35),z*(.30+.70*Math.sin(t*PI))+(j?.85:0),0,1,.1,t,j,2);if(i<20){e=base+i*2;if(!j)I.push(e,e+1,e+2,e+1,e+3,e+2)}}
-    F.net.tape=I.length-F.net.wood-F.net.bag;var r9=new Float32Array(O);normals(st,n+1,K+1,false,r9,9);
+    // a cloth-backed measuring tape laced along the near side of the bag, its zero at the nose. It hangs with the bag, cups across its width, and has an edge you can see
+    var N=Math.ceil(L),x0=F.x0-.32*L-.55,x1=x0+.55+N+.55,TN=Math.max(40,Math.ceil(N*4)),SEC=[[0,0],[.012,.035],[.25,-.03],[.5,-.05],[.75,-.03],[.988,.035],[1,0],[.988,-.06],[.012,-.06]],z0=F.net.tz=b*.58+.3;
+    function lie(t){var c=Math.sin(t*PI),w=.030*Math.sin(t*N*1.9+1)+.022*Math.sin(t*N*4.3);return[lerp(x0,x1,t),-1.5-1.5*c-.35+w,z0*(.30+.70*c)+.05*Math.sin(t*N*.9)]}
+    for(i=0;i<=TN;i++){t=i/TN;p=lie(t);var tw=.10+.10*Math.sin(t*N*.8+2);for(j=0;j<SEC.length;j++){var ac=SEC[j][0]*1.02,up=SEC[j][1];O.push(p[0],p[1]+up+ac*(.24+tw),p[2]+ac*.95,0,1,.1,t,j<7?SEC[j][0]:-1,2);if(i<TN){e=base+i*SEC.length+j;var e2=base+i*SEC.length+(j+1)%SEC.length,mm=SEC.length;I.push(e,e2,e+mm,e2,e2+mm,e+mm)}}}
+    F.net.tape=I.length-F.net.wood-F.net.bag;var r9=new Float32Array(O);normals(st,n+1,K+1,false,r9,9);normals(base,TN+1,SEC.length,false,r9,9);
     gl.bindBuffer(gl.ARRAY_BUFFER,buf.net);gl.bufferData(gl.ARRAY_BUFFER,r9,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.netI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
-    var c2=document.createElement('canvas'),x,w=(N+.7)*64;c2.width=1024;c2.height=64;var g2=c2.getContext('2d');g2.fillStyle='#d9cfae';g2.fillRect(0,0,1024,64);g2.scale(1024/w,1);g2.fillStyle='#1b2326';g2.textAlign='center';g2.font='700 26px "National Park",system-ui,sans-serif';
-    for(i=0;i<=N*4;i++){x=(.35+i/4)*64;g2.fillRect(x-1.2,0,2.4,i%4?i%2?9:15:24)}for(i=1;i<=N;i++){g2.save();g2.translate((.35+i)*64,52);if(F.left)g2.scale(-1,1);g2.fillText(i,0,0);g2.restore()}if(T.tape)gl.deleteTexture(T.tape);T.tape=texture(c2)}
+    var c2=document.createElement('canvas'),x,y,sc=Math.min(96,2048/(N+1.1)),TW=Math.round((N+1.1)*sc);c2.width=TW;c2.height=Math.round(sc*1.02);var g2=c2.getContext('2d'),rd=dice(F.seed);g2.scale(sc/100,sc/100);var W1=(N+1.1)*100;
+    // yellowed vinyl over a woven cloth, worn and river-stained
+    g2.fillStyle='#d8bd6a';g2.fillRect(0,0,W1,104);for(x=0;x<W1;x+=3){g2.fillStyle='rgba('+(rd()<.5?'90,60,20,':'255,240,190,')+(.03+rd()*.05)+')';g2.fillRect(x,0,1.6,104)}for(y=0;y<104;y+=3){g2.fillStyle='rgba(80,55,20,.05)';g2.fillRect(0,y,W1,1.3)}
+    for(i=0;i<N*5;i++){x=rd()*W1;y=rd()*104;var rr=8+rd()*46,gg=g2.createRadialGradient(x,y,0,x,y,rr);gg.addColorStop(0,'rgba(82,66,30,'+(.05+rd()*.13)+')');gg.addColorStop(1,'rgba(82,66,30,0)');g2.fillStyle=gg;g2.fillRect(x-rr,y-rr,rr*2,rr*2)}
+    g2.fillStyle='rgba(70,48,18,.38)';g2.fillRect(0,0,W1,3);g2.fillRect(0,99,W1,5);
+    var ink='rgba(24,22,20,.88)',red='rgba(158,34,24,.88)';g2.textAlign='center';g2.textBaseline='alphabetic';
+    function mark(v,f){g2.save();g2.translate(55+v*100,0);if(F.left)g2.scale(-1,1);f();g2.restore()}
+    for(i=0;i<=N*8;i++){x=55+i*12.5;g2.fillStyle=i%8?ink:red;var ln=i%8?i%4?i%2?13:20:30:42;g2.fillRect(x-(i%8?1.1:1.7),3,i%8?2.2:3.4,ln)}
+    for(i=1;i<=N;i++)mark(i,function(){g2.font='800 '+(i>9?40:46)+'px "Arial Narrow","Roboto Condensed","National Park",system-ui,sans-serif';g2.fillStyle=i%6?ink:red;g2.fillText(i,0,89)});
+    // where the print has rubbed off
+    for(i=0;i<N*26;i++){x=rd()*W1;y=rd()*100;g2.strokeStyle='rgba(222,198,124,'+(.25+rd()*.45)+')';g2.lineWidth=.5+rd()*1.3;g2.beginPath();g2.moveTo(x,y);g2.lineTo(x+(rd()-.5)*26,y+(rd()-.5)*7);g2.stroke()}
+    // a brass eyelet at each end, and dark thread every couple of inches
+    [22,W1-22].forEach(function(x){g2.lineWidth=7;g2.strokeStyle='#8a6a2c';g2.beginPath();g2.arc(x,52,11,0,7);g2.fillStyle='#14130f';g2.fill();g2.stroke();g2.lineWidth=2;g2.strokeStyle='#e8cf8c';g2.beginPath();g2.arc(x,52,12,3.6,5.4);g2.stroke()});
+    if(T.tape)gl.deleteTexture(T.tape);T.tape=texture(c2)}
 
   /* art: the flat portrait (skin above, side fins below), shape: Fish.shape, L: drawn length, sil: how silvery, reach: how much arm is needed to leave the picture */
-  function start(o){if(!gl||dead||!hand)return false;F={shape:o.shape,L:o.L,sil:o.sil||0,reach:o.reach,seed:o.seed||1,left:o.left,hands:null,x0:-.17*o.L};F.y0=.42-(o.shape.top(.4)*Math.cos(ROLL))*o.L;if(T.fish)gl.deleteTexture(T.fish);T.fish=texture(o.art,false,true);
+  function start(o){if(!gl||dead||!hand)return false;F={shape:o.shape,plan:o.plan,photo:0,sp:o.sp,L:o.L,sil:o.sil||0,fseed:o.fseed||1,reach:o.reach,seed:o.seed||1,left:o.left,hands:null,x0:-.17*o.L};F.y0=.42-(o.shape.top(.4)*Math.cos(ROLL))*o.L;if(T.fish)gl.deleteTexture(T.fish);T.fish=null;F.art=o.art;dress();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.fishI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index(),gl.STATIC_DRAW);hoop();R.W=0;rip={h:new Float32Array(GW*GH),v:new Float32Array(GW*GH),f:new Float32Array(GW*GH),n:new Float32Array(GW*GH),px:new Uint8Array(GW*GH*4),t:-1};return true}
   // how far the middle of the fish has moved, at one point along it, from where it was when the hands took hold
   function mids(t){var g=(-.72+Math.sqrt(.5184+1.12*(t-.002)/.886))/.56,i=Math.round(clamp(g,0,1)*(NR-1)),a=(i*NS+Math.round((NS-1)/2))*Q,b=i*NS*Q;return[(V[a]+V[b])/2,(V[a+1]+V[b+1])/2,(V[a+2]+V[b+2])/2]}
@@ -293,7 +337,7 @@ function make(){
     if(fresh){['a','s','below'].forEach(drop);target('a',w,h);target('s',w,h);target('below',w,h,Math.min(4,gl.getParameter(gl.MAX_SAMPLES)));R={W:w,H:h,k:o.k};
       gl.viewport(0,0,w,h);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);['a','s'].forEach(function(k,n){gl.bindFramebuffer(gl.FRAMEBUFFER,fb[k].f);var u=use(pr.bed,0);pr.bed.f4('box',bbox);pr.bed.f1('topY',bedY+2.6);pr.bed.f1('sel',n);pr.bed.f1('seed',(F.seed%97)/97);pr.bed.f3('tint',o.tint);tex(3,T.bed);gl.uniform1i(u.bed,3);tex(4,T.bedn);gl.uniform1i(u.bedn,4);grid()})}
     // move everything
-    solid(o.fish);balls.fill(0);fists.fill(0);for(i=0;i<14;i++){var a=mids(.05+i/13*.80),b=.05+i/13*.80,r=(F.shape.top(b)-F.shape.bot(b))*F.L*.36;balls[i*4]=a[0];balls[i*4+1]=a[1];balls[i*4+2]=a[2];balls[i*4+3]=r*(1-o.gone)}
+    dress();    solid(o.fish);balls.fill(0);fists.fill(0);for(i=0;i<14;i++){var a=mids(.05+i/13*.80),b=.05+i/13*.80,r=(F.shape.top(b)-F.shape.bot(b))*F.L*.36;balls[i*4]=a[0];balls[i*4+1]=a[1];balls[i*4+2]=a[2];balls[i*4+3]=r*(1-o.gone)}
     var arms=[],wrists=[];if(o.grip>.004){if(!F.hands)F.hands=hold();
       F.hands.forEach(function(q,n){var op=ease(o.open),g=ease(o.grip),off=[(1-g)*(n?3:-3),(1-g)*F.reach*.45+(n?op*1.6:-op*.9),(1-g)*F.reach*.9+op*(n?1.1:1.4)],curl=q.shut.map(function(c,i){return[lerp(c[0],.14+i*.05,op),lerp(c[1],.30+i*.05,op*.85),lerp(c[2],.2,op*.85)]}),M=pose(q.base,{curl:curl,spread:lerp(q.spread,.4,op),thumb:q.thumb.map(function(v,i){return lerp(v,[.15,.2,.2][i],op)}),arm:q.arm}),B=new Float32Array(312),md=mids(q.t);
         if(!q.home){var keep=V;q.home=home(q.t)}if(!op||!q.ride)q.ride=[md[0]-q.home[0],md[1]-q.home[1],md[2]-q.home[2]];for(i=0;i<3;i++)off[i]+=q.ride[i]*g;
@@ -313,7 +357,7 @@ function make(){
         u=use(pr.cloth,mode,none);pr.cloth.f3('shirt',o.shirt);gl.uniform3fv(u.off,q.off);gl.bindBuffer(gl.ARRAY_BUFFER,buf.sleeve);gl.bufferData(gl.ARRAY_BUFFER,q.sl.v,gl.DYNAMIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.sleeveI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,q.sl.i,gl.DYNAMIC_DRAW);floats(4);gl.drawElements(gl.TRIANGLES,q.sl.i.length,gl.UNSIGNED_SHORT,0)});
       function net(from,n,al,see){u=use(pr.net,mode,none);if(see)blend(true,pr.net);tex(0,T.tape);if(u.tape)gl.uniform1i(u.tape,0);pr.net.f1('al',al);var d=ease(1-o.net);gl.uniform3fv(u.off,[d*5,-d*3.5*(1-d)-d*1.0,d*30]);gl.bindBuffer(gl.ARRAY_BUFFER,buf.net);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.netI);floats(4);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,from*2)}
       if(o.net>.01){net(0,F.net.wood,1);if(mode<.5){net(F.net.wood,F.net.bag,1,true);blend(false,pr.net);net(F.net.wood+F.net.bag,F.net.tape,1)}}
-      if(o.gone<1){u=use(pr.fish,mode,fists);tex(0,T.fish);gl.uniform1i(u.tex,0);pr.fish.f1('gone',o.gone);pr.fish.f1('sil',F.sil);pr.fish.f3('axis',ax);gl.bindBuffer(gl.ARRAY_BUFFER,buf.fishV);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.fishI);floats(5);
+      if(o.gone<1){u=use(pr.fish,mode,fists);tex(0,T.fish);gl.uniform1i(u.tex,0);pr.fish.f1('gone',o.gone);pr.fish.f1('sil',F.sil);pr.fish.f1('real',F.photo);pr.fish.f1('seed',F.fseed%83);var ey=EYE[F.sp]||[0,0,1];pr.fish.f4('eyeb',[ey[0]/2048,ey[1]/1638.4,ey[2]/2048,0]);pr.fish.f3('axis',ax);gl.bindBuffer(gl.ARRAY_BUFFER,buf.fishV);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.fishI);floats(5);
         if(o.gone>0&&mode<1.5)blend(true,pr.fish,true);gl.drawElements(gl.TRIANGLES,bodyN,gl.UNSIGNED_SHORT,0);if(mode<1.5)blend(true,pr.fish);gl.drawElements(gl.TRIANGLES,allN-bodyN,gl.UNSIGNED_SHORT,bodyN*2);blend(false,pr.fish)}}
     function drops(mode,kind){var L=o.drops.filter(function(d){return kind?d.kind===1:d.kind!==1});if(!L.length)return;var A=new Float32Array(L.length*8);L.forEach(function(d,i){A.set([d.x,d.y,d.z,d.r,d.a,d.ex||0,d.ey||0,kind],i*8)});var u=use(pr.drops,mode,none);gl.uniform1f(u.px,2*o.k*o.dpr);gl.bindBuffer(gl.ARRAY_BUFFER,buf.drops);gl.bufferData(gl.ARRAY_BUFFER,A,gl.DYNAMIC_DRAW);attrs(2);gl.vertexAttribPointer(0,4,gl.FLOAT,false,32,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,32,16);blend(true,pr.drops);gl.drawArrays(gl.POINTS,0,L.length);blend(false,pr.drops)}
     // what the sun sees
@@ -330,6 +374,6 @@ function make(){
   // the middle of the body where the hands expect it
   function home(t){var c=(F.shape.top(t)+F.shape.bot(t))/2*F.L;return[F.x0+(t-.32)*F.L,F.y0+c*Math.cos(ROLL),c*Math.sin(ROLL)]}
   function ease(t){t=clamp(t,0,1);return t*t*(3-2*t)}
-  return{ok:function(){return!!gl&&!dead},load:load,ready:function(){return!!T.hand},start:start,draw:draw,roll:ROLL,wrists:function(){return WR},at:function(){return F},mid:mids,end:function(){F=null;if(cv&&gl){['a','s','below'].forEach(drop);R.W=0;cv.width=cv.height=1}}}}
+  return{ok:function(){return!!gl&&!dead},load:load,coat:coat,ready:function(){return!!T.hand},start:start,draw:draw,roll:ROLL,wrists:function(){return WR},at:function(){return F},mid:mids,end:function(){F=null;if(cv&&gl){['a','s','below'].forEach(drop);R.W=0;cv.width=cv.height=1}}}}
 root.CloseUp={make:make};
 })(this);
