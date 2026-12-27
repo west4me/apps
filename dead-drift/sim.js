@@ -278,7 +278,7 @@ function stepLine(line,R,tip,dt){
   var p=line.p,i,k,f=p[N];
   p[0].u=tip.u;p[0].v=tip.v;
   var ou=f.u,ov=f.v;R.flow(ou,ov,F);var wu=F.u,wv=F.v;
-  var m=0;if(line.mt>0){m=line.mend*Math.min(dt,line.mt)/.26*66;line.mt-=dt}
+  var m=0;if(line.mt>0){m=line.mend*Math.min(dt,line.mt)/.26*66*(line.rod||1);line.mt-=dt}
   for(i=1;i<=N;i++){
     var q=p[i],air=i<4?i/4:1;R.flow(q.u,q.v,F);
     q.u+=F.u*dt*air;q.v+=F.v*dt*air;
@@ -291,7 +291,7 @@ function stepLine(line,R,tip,dt){
   var raw=Math.hypot((f.u-ou)/dt-wu,(f.v-ov)/dt-wv);
   line.raw=raw;line.drag+=(raw-line.drag)*Math.min(1,dt/.16);
 }
-function rodTip(ang,to){var du=to.u-ang.u,dv=to.v-ang.v,d=Math.hypot(du,dv)||1,l=Math.min(74,d*.57);
+function rodTip(ang,to){var du=to.u-ang.u,dv=to.v-ang.v,d=Math.hypot(du,dv)||1,l=Math.min(ang.tip||74,d*.57); // ang.tip: how long his rod is (rods.js)
   return{u:ang.u+du/d*l,v:ang.v+dv/d*l}}
 
 /* ---------- Insects and flies ---------- */
