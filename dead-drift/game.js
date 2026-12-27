@@ -157,7 +157,7 @@ function weight(f){return S.clamp(f.len/15,.4,1.45)*(f.legend?1.1:1)}
 function lightNow(){var L=sk.look();return night()?{c:[150,184,255],s:.8}:{c:mix([232,240,244],L.low>.35?[255,206,138]:[255,246,218],L.sun),s:.5+.5*L.sun}}
 function bed(){return bedCol||(bedCol=mix(window.Scene.hex(window.Scene.land(place).bed),[214,196,158],.35))}
 function mark(u,v,k){var L=lightNow();fx.bloom(u,v,k,L.c,L.s);fx.kick(u,v,16+26*k,bed());fx.soak(u,v,k,river);
-  rings.push({u:u,v:v,r:60+70*k,t:0,s:.55,l:2.6,n:Math.random()*6});froth(u,v,lite?1:3,10+15*k,3.4)} // a last wide swell, and foam that hangs around after
+  rings.push({u:u,v:v,r:60+70*k,t:0,s:.55,l:2.6,n:Math.random()*6});for(var i=0;i<(lite?1:3);i++){var a=Math.random()*6.283;froth(u+Math.cos(a)*(10+16*k),v+Math.sin(a)*(8+12*k),1,5+7*k,3)}} // a last wide swell, and foam that hangs around after
 // The light holds its breath while a good trout has the fly, or a hooked one's about to leave the water
 function stepMark(dt){var q=st==='drift'&&fish.filter(function(f){return f.state==='take'||f.state==='look'&&starFish(f)})[0],z=st==='fight'?fight:null;
   if(q)fx.hold(q.state==='take'?.10+.07*weight(q):.10,q.x,q.y);else if(z&&(z.air?z.air/z.airD<.5:z.kind==='jump'&&z.warn>0))fx.hold(.10+.08*weight(z.f),z.u,z.v);else fx.hold(0);
@@ -171,14 +171,14 @@ var BEND=.12,DASH=.42;
 function stepBolts(dt){for(var i=bolts.length;i--;){var b=bolts[i],p;b.t+=dt;if(b.t<BEND)continue;
   if(!b.go){b.go=1;var k=weight(b.f);rise(b.u,b.v,b.f,1,'splash');snd.splash(panOf(b.u,b.v),b.f.len);fx.kick(b.u,b.v,12+20*k,bed())}
   p=(b.t-BEND)/DASH;var s=b.far*(p<1?2.1*(1-p*.75):.52*Math.exp(-(p-1)*1.6)),nu=b.u+Math.cos(b.a)*s*dt/DASH*.8,nv=b.v+Math.sin(b.a)*s*dt/DASH*.8;b.ph+=dt*(p<1?44:44*Math.exp(-(p-1)*1.4)+6);
-  if(river.wet(nu,nv,5)){b.u=nu;b.v=nv}if(b.t>1.5)bolts.splice(i,1)}}
+  if(river.wet(nu,nv,5)){b.u=nu;b.v=nv}else b.a+=(b.turn||(b.turn=Math.random()<.5?-1:1))*dt*9;if(b.t>1.5)bolts.splice(i,1)}}
 function drawBolts(){bolts.forEach(function(b){var w=Math.min(1,b.t/BEND),p=(b.t-BEND)/DASH,d=Math.atan2(Math.sin(b.a-b.from),Math.cos(b.a-b.from)),h=b.from+d*(p<0?.35*w:Math.min(1,.35+p*3.2)),a=(.4+.45*clear)*Math.min(1,(1.5-b.t)/.7);
-  if(p>0&&p<2)wake(b.u+Math.cos(h)*b.L*.4,b.v+Math.sin(h)*b.L*.4,h,b.L*(.7+p*.9),.6*(1-p/2));
+  if(p>0&&p<1.5)wake(b.u+Math.cos(h)*b.L*.4,b.v+Math.sin(h)*b.L*.4,h,b.L*(.6+p*.35),.42*(1-p/1.5));
   Tr.draw(g,b.u,b.v,b.f,{L:b.L,a:a,ang:h+Math.PI,ph:p<0?1.2+w:b.ph,amp:calm?.6:p<0?1+3.4*w:p<1?2.5:1.2,fl:p<0?w*.8:Math.max(0,.8-p),side:d>0?1:-1,up:p<0?.4:0,clear:clear,lite:lite,night:sk.night,px:sc*cam.z})})}
 // The V a trout pushes when it's moving fast near the top
-function wake(u,v,h,len,k){if(k<.03)return;g.save();g.translate(u,v);g.rotate(h);g.lineCap='round';for(var j=0;j<2;j++){g.strokeStyle='rgba(255,255,255,'+(k*(j?.3:.7)).toFixed(3)+')';g.lineWidth=(j?3.2:1.4)*Math.sqrt(VS);g.beginPath();[-1,1].forEach(function(s){g.moveTo(2,s*1.5);g.quadraticCurveTo(-len*.35,s*len*.16,-len,s*len*.42)});g.stroke()}g.restore()}
+function wake(u,v,h,len,k){if(k<.03)return;g.save();g.translate(u,v);g.rotate(h);g.lineCap='round';for(var j=0;j<2;j++){g.strokeStyle='rgba(255,255,255,'+(k*(j?.3:.7)).toFixed(3)+')';g.lineWidth=(j?3.2:1.4)*Math.sqrt(VS);g.beginPath();[-1,1].forEach(function(s){g.moveTo(2,s*1.5);g.quadraticCurveTo(-len*.3,s*len*.24,-len,s*len*.33)});g.stroke()}g.restore()}
 // Water humping up over a trout before it breaks the surface
-function bulge(u,v,r,k){if(k<.04)return;var q=g.createRadialGradient(u-r*.25,v-r*.3,0,u,v,r);q.addColorStop(0,'rgba(255,255,255,'+(.34*k).toFixed(3)+')');q.addColorStop(.45,'rgba(200,226,230,'+(.12*k).toFixed(3)+')');q.addColorStop(.8,'rgba(4,30,40,'+(.26*k).toFixed(3)+')');q.addColorStop(1,'rgba(4,30,40,0)');g.fillStyle=q;g.beginPath();g.ellipse(u,v,r,r*.8,0,0,7);g.fill()}
+function bulge(u,v,r,k){if(k<.04)return;var q=g.createRadialGradient(u-r*.25,v-r*.3,0,u,v,r);q.addColorStop(0,'rgba(255,255,255,'+(.34*k).toFixed(3)+')');q.addColorStop(.45,'rgba(200,226,230,'+(.07*k).toFixed(3)+')');q.addColorStop(.8,'rgba(4,30,40,'+(.15*k).toFixed(3)+')');q.addColorStop(1,'rgba(4,30,40,0)');g.fillStyle=q;g.beginPath();g.ellipse(u,v,r,r*.8,0,0,7);g.fill()}
 // A trout coming up. How it looks tells you about the fish (trout.js): a sip, a splash, or a big nose
 function bigFish(f){return f.len>=15||starFish(f)}
 function rise(u,v,f,k,how){how=how||Tr.style(f,bugId(),bigFish(f));var L=bodyLen(f),nose=how==='nose';

@@ -21,7 +21,7 @@ function make(o){ // o.calm, o.lite()
   function dim(k,u,v){if(o.calm)return;hush.dip=Math.max(hush.dip,k);hush.u=u;hush.v=v} // a shadow that passes by itself
   // col: the light there is to catch, strong: how much of it (sun, cloud, moon)
   function bloom(u,v,k,col,strong){if(o.lite()>1)return;var i,n=o.calm?0:Math.round((o.lite()?5:12)*Math.min(1.3,k));if(lights.length>4)lights.shift();lights.push({u:u,v:v,k:k,c:col,s:strong*(o.calm?.4:1),t:0,l:.75+.35*k});
-    for(i=0;i<n;i++){var a=R()*6.283,d=Math.sqrt(R())*(22+44*k);sparks.push({u:u+Math.cos(a)*d,v:v+Math.sin(a)*d*.86,t:-.08-R()*1.5,l:.3+R()*.4,r:(2+R()*4)*Math.sqrt(k),c:col,s:strong})}}
+    for(i=0;i<n;i++){var a=R()*6.283,d=Math.sqrt(R())*(22+44*k);sparks.push({u:u+Math.cos(a)*d,v:v+Math.sin(a)*d*.86,t:-.08-R()*1.5,l:.3+R()*.4,r:(2+R()*2.6)*Math.sqrt(k),c:col,s:strong})}}
 
   /* ---- The ground ---- */
   function kick(u,v,r,col){if(o.lite()>1)return;var n=o.lite()||o.calm?2:5,i;for(i=0;i<n;i++){var a=R()*6.283,d=i?r*(.25+R()*.5):0;silt.push({u:u,v:v,x:Math.cos(a)*d,y:Math.sin(a)*d*.8,r:r*(i?.35+R()*.4:.7),a:a,c:col,t:0,l:3.4+R()*2.6})}while(silt.length>40)silt.shift()}
@@ -48,7 +48,7 @@ function make(o){ // o.calm, o.lite()
       g.globalAlpha=k;g.drawImage(shade,hush.u-1500,hush.v-1100,3000,2200)}
     if(lights.length||sparks.length){g.globalCompositeOperation='lighter';
       lights.forEach(function(q){a=q.t<.07?q.t/.07:Math.pow(1-(q.t-.07)/(q.l-.07),2.2);r=(62+120*q.k)*(.72+.5*q.t/q.l);g.globalAlpha=Math.min(.6,.40*q.s*a*Math.sqrt(q.k));g.drawImage(glow(q.c),q.u-r,q.v-r*.86,r*2,r*1.72)});
-      g.lineCap='round';for(i=0;i<sparks.length;i++){q=sparks[i];if(q.t<0)continue;a=Math.sin(q.t/q.l*3.1416);r=q.r*a*vs;g.globalAlpha=a*Math.min(1,q.s);g.strokeStyle=rgba(q.c,1);g.lineWidth=1.1*vs;g.beginPath();g.moveTo(q.u-r,q.v);g.lineTo(q.u+r,q.v);g.moveTo(q.u,q.v-r*.7);g.lineTo(q.u,q.v+r*.7);g.stroke()}
+      for(i=0;i<sparks.length;i++){q=sparks[i];if(q.t<0)continue;a=Math.sin(q.t/q.l*3.1416);r=q.r*a*vs;g.globalAlpha=a*Math.min(1,q.s);g.fillStyle=rgba(q.c,1);var m=r*.16;g.beginPath();g.moveTo(q.u-r,q.v);g.lineTo(q.u-m,q.v-m);g.lineTo(q.u,q.v-r*.8);g.lineTo(q.u+m,q.v-m);g.lineTo(q.u+r,q.v);g.lineTo(q.u+m,q.v+m);g.lineTo(q.u,q.v+r*.8);g.lineTo(q.u-m,q.v+m);g.fill()}
       g.globalCompositeOperation='source-over'}
     g.globalAlpha=1}
   return{hold:hold,dim:dim,bloom:bloom,kick:kick,drop:drop,soak:soak,step:step,under:under,over:over,clear:function(){lights=[];sparks=[];silt=[];wet=[];hush.k=hush.to=hush.dip=0},get s(){return{lights:lights,sparks:sparks,silt:silt,wet:wet,hush:hush}}}}
