@@ -740,6 +740,8 @@ function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value
     return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):S.WHEN[L.when]+(L.not?'. Away in summer.':'.'))+'</small>'+(m.burn&&!got?'<small>Won’t touch: '+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
   if(tab==='wild'){var seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});h=seen.length?'<ul class="seen">'+seen.map(function(k){return'<li><b>'+window.Wild.name(k)+'</b><small>'+save.seen[k].charAt(0).toUpperCase()+save.seen[k].slice(1)+'</small></li>'}).join('')+'</ul>':'<p class="none">Nothing yet. Keep an eye on the far bank and the sky while you fish.</p>'}
   $('logBody').innerHTML=h}
+// Tabs open on the press, not the release: a thumb that slides a little would turn the tap into a scroll and lose it
+document.querySelectorAll('.dh .seg').forEach(function(s){s.addEventListener('pointerdown',function(e){var l=e.target.closest('label'),r=l&&l.querySelector('input');if(!r||e.button>0||r.checked)return;r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))})});
 $('tabs').addEventListener('change',function(e){LOGTAB=e.target.value;fillLog();$('dLog').scrollTop=0});
 function soundLabel(){$('mSound').innerHTML=ic(save.sound?'snd':'mute')+'<span>'+(save.sound?'Turn sound off':'Turn sound on')+'</span>'}
 $('mNext').onclick=function(){$('dMenu').close();nextRun()};

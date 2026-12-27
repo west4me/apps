@@ -273,12 +273,26 @@ function skin(sp,seed,morph,len){var w=400,p=draw(w,sp,seed,morph,len),c=documen
 function girth(t){return prof(KT,clamp(t,0,1)*BE)/BE}
 // at: the id of a river to show it in (landing.js paints the water); a ! in front means it's still only a shape down there
 var TALL=.47;
-function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();if(!cache[k]){var c=paint(at?Math.round(w*.92):w,sp,seed,morph,len);cache[k]=at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!').toDataURL('image/jpeg',.9):c.toDataURL();order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
+function plated(w,sp,seed,morph,len,at){var c=paint(at?Math.round(w*.92):w,sp,seed,morph,len);return at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!'):c}
+function keep(k,u){if(!cache[k]){cache[k]=u;order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
+function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();return cache[k]||keep(k,at?plated(w,sp,seed,morph,len,at).toDataURL('image/jpeg',.9):plated(w,sp,seed,morph,len,at).toDataURL())}
 var BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',todo=[],busy=0;
 function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300,a=[w,sp,seed,opts.morph||'',opts.len,opts.at||''],wait=opts.lazy&&!cache[a.join()];if(wait){todo.push(a);if(!busy){busy=1;setTimeout(paintNext,30)}}
   return'<img class="tr"'+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
+/* The logbook's pictures are painted one at a time in a worker, so the tabs answer right away while they fill in. If a phone can't do that, or the
+   worker trips on something, they're painted here instead. */
+var painter=null,onDone=null;
+function startPainter(){if(painter!==null)return;painter=false;
+  try{if(!root.OffscreenCanvas||!root.Worker||!OffscreenCanvas.prototype.convertToBlob||!new OffscreenCanvas(1,1).getContext('2d'))return;
+    var files=['sim','fishart','nature','scene','landing'].map(function(n){return document.querySelector('script[src^="'+n+'.js"]').src});
+    var code='self.window=self;self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts.apply(self,'+JSON.stringify(files)+');onmessage=function(e){var a=e.data;new Promise(function(ok){ok(Fish.plated.apply(null,a).convertToBlob(a[5]?{type:"image/jpeg",quality:.9}:{type:"image/png"}))}).then(function(b){postMessage(b)},function(){postMessage(null)})}';
+    painter=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+    painter.onmessage=function(e){var f=onDone;onDone=null;if(f)f(e.data)};
+    painter.onerror=function(){painter=false;var f=onDone;onDone=null;if(f)f(null)}}catch(e){painter=false}}
 function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-tr="'+a.join()+'"]'))a=todo.shift();if(!a){busy=0;return}
-  var u=url.apply(0,a);document.querySelectorAll('[data-tr="'+a.join()+'"]').forEach(function(e){e.src=u;e.removeAttribute('data-tr')});setTimeout(paintNext,8)}
+  var k=a.join();function show(u){document.querySelectorAll('[data-tr="'+k+'"]').forEach(function(e){e.src=u;e.removeAttribute('data-tr')});setTimeout(paintNext,8)}
+  startPainter();if(cache[k]||!painter){show(url.apply(0,a));return}
+  onDone=function(b){show(b?keep(k,URL.createObjectURL(b)):url.apply(0,a))};painter.postMessage(a)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={skin:skin,girth:girth,low:low,paint:paint,trout:trout,SP:SP,noise:noiseMaker};
+root.Fish={skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
 })(this);
