@@ -136,13 +136,13 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 #dLog{width:min(900px,calc(var(--w) - 24px))}
 #logBody{min-height:min(470px,calc(var(--h) - 84px))}.short #logBody{min-height:calc(var(--h) - 71px)}.short .book>div{line-height:1.18}
 .book{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.book>div{--mu:#4c5d64;background:var(--paper);color:var(--ink);border-radius:var(--r);padding:8px 12px 10px;line-height:1.25}
-.book .tr{width:100%;height:auto;display:block;margin-bottom:4px}.book b,.book small{display:block}
-.book>.todo{--mu:#b9d0d7;background:var(--mid)}.todo .tr{filter:brightness(0);opacity:.38}.todo b{color:var(--mu)}
+.book>div{background:var(--mid);border-radius:var(--r);overflow:hidden;padding:0 12px 10px;line-height:1.25}
+.book .tr{width:calc(100% + 24px);max-width:none;height:auto;display:block;margin:0 -12px 7px}.book b,.book small{display:block}
+.todo b{color:var(--mu)}
 .sec{margin:18px 0 8px}.sec:first-child{margin-top:0}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:0 28px}
 .cat{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--ln);line-height:1.25;font-weight:700}
-.cat .tr{width:112px;height:auto;display:block;background:var(--paper);border-radius:var(--r);padding:5px 6px}.cat small{display:block}.cat>b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
+.cat .tr{width:112px;height:auto;display:block;border-radius:var(--r)}.cat small{display:block}.cat>b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
 .seen{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.seen li{background:var(--mid);border-radius:var(--r);padding:10px 12px;line-height:1.25}.seen b,.seen small{display:block}
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
 
@@ -160,7 +160,7 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 #fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
 .dk{filter:brightness(.42) saturate(.75) hue-rotate(18deg)}
 .flag{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:16px;line-height:1.3}
-.lgn{color:var(--mu);font-size:15px;line-height:1.4;margin:4px 0 12px;max-width:74ch}.book .wh{margin-top:3px}.got .wh{color:#0a5243;font-weight:700}
+.lgn{color:var(--mu);font-size:15px;line-height:1.4;margin:4px 0 12px;max-width:74ch}.book .wh{margin-top:3px}.got .wh{color:var(--set);font-weight:700}
 /* A friend's challenge */
 #dDuel{width:min(620px,calc(var(--w) - 24px))}#dDuel .db{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:center}#dDuel .db>div:only-of-type{min-width:0}#uPic{width:100%;height:auto;border-radius:var(--r);display:block}#uPic[hidden]+div{grid-column:1/-1}
 #uTitle{font-size:32px;letter-spacing:-.025em;line-height:1.05}#uText{margin:8px 0 16px;color:var(--mu)}
@@ -222,7 +222,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short #dMenu{width:min(600px,calc(var(--w) - 20px - var(--l) - var(--rr)))}.short .menu button,.short #dMenu .acts button{min-height:46px}.short #dMenu h2{font-size:27px}.short #dMenu .dh{padding:10px 6px 9px 16px}
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
-.short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:96%;margin:0 auto 1px}.short .book{gap:6px}
+.short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:0 10px 7px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:calc(100% + 20px);margin:0 -10px 5px}.short .book{gap:6px}
 .short #eTitle{font-size:30px}.short #catch h2{font-size:22px}.short #catch>div{padding:7px 14px;bottom:calc(8px + var(--b))}.short #fSub{font-size:14px;margin-top:3px}.short #fRare{font-size:14px;padding:3px 8px;margin-top:4px}.short #hold{font-size:15px;padding:11px 14px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
 .short #home{width:min(720px,100%);padding:12px 230px calc(8px + var(--b)) calc(26px + var(--l));overflow:hidden auto}
 .short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:96px;height:68px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
@@ -239,7 +239,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short.slim #hFly{display:none}.short.slim .links{gap:0 12px}.short.slim #dMenu .db button{padding:6px 12px;gap:9px;font-size:15px;min-height:44px}.short.slim .menu,.short.slim #dMenu .acts{gap:4px}.short.slim .menu{margin-bottom:4px}.short.slim #dMenu h2{font-size:21px}.short.slim #mAt{font-size:14px;margin-top:0}.short.slim #dMenu .dh{padding:7px 4px 5px 14px;min-height:44px}.short.slim #dMenu .x{margin-top:-4px}.short.slim #dMenu .db{padding:0 10px 10px}.short.slim #home{padding-right:130px;padding-left:calc(18px + var(--l))}
 
 /* results fit without a clipped row */
-.short.slim .cat{padding:5px 0}.short.slim .cat .tr{width:84px;padding:3px 5px}.short.slim .cat{grid-template-columns:84px 1fr auto}
+.short.slim .cat{padding:5px 0}.short.slim .cat .tr{width:84px}.short.slim .cat{grid-template-columns:84px 1fr auto}
 
 /* Upright phone with rotation locked: turn the whole game a quarter turn */
 .sideways{--t:env(safe-area-inset-right,0px);--rr:env(safe-area-inset-bottom,0px);--b:env(safe-area-inset-left,0px);--l:env(safe-area-inset-top,0px)}
