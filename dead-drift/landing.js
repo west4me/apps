@@ -92,7 +92,7 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
   // the same net of light, fading in from the top, for the gravel
   var floor=null;function gravelLace(){if(!floor){floor=canvas(220,220);var g=floor.getContext('2d'),q=g.createLinearGradient(0,0,0,220);g.drawImage(lace,0,0);g.globalCompositeOperation='destination-in';q.addColorStop(.02,'rgba(0,0,0,0)');q.addColorStop(.42,'#000');g.fillStyle=q;g.fillRect(0,0,220,220)}return floor}
   function start(e){ // e: f, art (from portrait), need (seconds of holding), W, H, dpr, shirt, water, bed, rock, bar, green, night, cloud, sun, seed
-    L={deep:null,cut:false,px:0,py:0,pz:0,yaw:0,go:0,dt:.016,silt:[],drops:[],cam:[0,0],path:[[0,0]],swum:0,shake:0,f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:e.need,held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,armed:false,press:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
+    L={deep:null,cut:false,px:0,py:0,pz:0,yaw:0,go:0,dt:.016,silt:[],drops:[],cam:[0,0],path:[[0,0]],swum:0,shake:0,f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:Math.max(e.need,1.8),held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,armed:false,press:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
     for(var i=0;i<70;i++)L.bits.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.9,p:Math.random()*9});bubbles(34,.5,.42,.32);if(L.art.skin&&deep()&&deep().ready())L.deep=deep();else flatten();need(L.art);return L}
   function flatten(){L.deep=null;if(L.art.skin){L.art={img:null,a:L.art.a.slice(0,5)};need(L.art)}}
   function bubbles(n,x,y,w){if(calm)n=Math.round(n*.3);for(var i=0;i<n;i++)L.bub.push({x:x+(Math.random()-.5)*w,y:y+(Math.random()-.5)*.36,r:.0025+Math.random()*Math.random()*.011,v:.16+Math.random()*.3,p:Math.random()*6,t:-Math.random()*.25})}
@@ -106,7 +106,8 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
       else{if(L.hold&&L.life<1&&L.life>.05)ev='early';L.life=Math.max(L.life>.25?.25:0,L.life-dt*.22)}
       L.hold=hold;if(L.life>=1){L.kick=.001;ev='kick';bubbles(26,.5+L.fx*.3,.46,.2);for(var i=0;i<16;i++)L.puff.push({x:.5+L.fx*(.1+Math.random()*.45),y:.74+Math.random()*.08,r:.02+Math.random()*.03,t:-Math.random()*.3})}}
     else{L.kick+=dt;var k=Math.max(0,L.kick-.16);L.off=calm?k*.9:1.7*k*k+.25*k;if(L.deep)away(dt);if(L.kick>(L.deep?GONE:1.35)&&!L.done){L.done=true;ev='done'}}
-    if(L.held)L.net=Math.max(0,L.net-dt/.7);L.grip+=((L.kick>(L.deep?.85:.42)?0:L.held?1:0)-L.grip)*Math.min(1,dt*(L.kick?(L.deep?1.9:4):7));
+    // the hand reaches in, closes round the tail, and only then does the net drop away
+    if(L.held&&L.grip>.97)L.net=Math.max(0,L.net-dt/.9);if(L.deep&&!L.kick)L.grip=clamp(L.grip+(L.held?dt/.8:-dt/.6),0,1);else L.grip+=((L.kick>(L.deep?.85:.42)?0:L.held?1:0)-L.grip)*Math.min(1,dt*(L.kick?(L.deep?1.9:4):7));
     if(!L.kick||!L.deep)L.swim+=dt*(L.kick?19:2.6+L.life*7.5)*(calm?.4:1);
     L.bits.forEach(function(b){b.x+=dt*.075*b.z*(calm?.3:1);if(b.x>1.03){b.x=-.03;b.y=Math.random()}});
     for(i=L.bub.length;i--;){var b=L.bub[i];b.t+=dt;if(b.t<0)continue;b.y-=b.v*dt*(.6+b.r*40);b.x+=dt*.07+Math.sin(b.t*8+b.p)*.0008;if(b.y<L.top)L.bub.splice(i,1)}
@@ -127,7 +128,7 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
     var W=L.wide||24,up=W<(L.high||8),tx=clamp(L.px-(up?W*.05:-W*.02),-W*(up?1.9:1.25),0),tz=clamp(L.pz*.95+Math.max(L.py*.55,L.pz*.45),-(L.high||8),0),e=Math.min(1,dt*5.2)*smooth(.10,.5,k);L.cam[0]+=(tx-L.cam[0])*e;L.cam[1]+=(tz-L.cam[1])*e}
   function facing(d){var p=L.path,i=p.length-1;if(d>=L.swum)return L.yaw;while(i>0&&p[i-1][0]>d)i--;if(!i)return p[0][1];var a=p[i-1],b=p[i];return lerp(a[1],b[1],clamp((d-a[0])/Math.max(1e-4,b[0]-a[0]),0,1))}
   // before the kick it rests a little lower and further over in the net, and comes up as your hands take its weight
-  function swimmer(D){var k=L.kick,F=D.at(),n=L.f.len,m=calm?.35:1,q=L.life*L.life,g=ease(L.grip),up=smooth(.25,.9,k),coil=k?smooth(0,.13,k)*(1-smooth(COIL-.03,.27,k)):0,sweep=smooth(.17,.29,k)*(1-smooth(.31,.52,k)),
+  function swimmer(D){var k=L.kick,F=D.at(),n=L.f.len,m=calm?.35:1,q=L.life*L.life,g=smooth(.55,1,L.grip),up=smooth(.25,.9,k),coil=k?smooth(0,.13,k)*(1-smooth(COIL-.03,.27,k)):0,sweep=smooth(.17,.29,k)*(1-smooth(.31,.52,k)),
       beat=k?lerp(.15,.30,smooth(.24,.34,k))*(1-.52*smooth(.5,1.3,k))*smooth(.2,.32,k):.030+.075*q;
     return{x:F.x0+L.px,y:F.y0+L.py+(k?0:(g-1)*.75+Math.sin(L.t*1.3)*.07*m),z:L.pz,yaw:L.yaw+(k?0:(Math.sin(L.t*1.1)*.045+Math.sin(L.t*.47+2)*.035)*m+(1-g)*.07),pitch:(k?.13*smooth(.25,.7,k)-.12*smooth(1.6,2.6,k):Math.sin(L.t*1.1)*.012*m),
       roll:lerp(D.roll*lerp(1.35,1,g),-.10,up)+Math.sin(L.t*.83+1)*.03*m+(k?(-.14*coil+.22*sweep-.12*smooth(.6,1.1,k)*(1-smooth(1.4,2.1,k)))*m:0),bend:(k?(-.86*coil+.50*sweep)*m:.05*Math.sin(L.t*.6)*m+(1-g)*.12),amp:beat*m,ph:L.swim,gill:k?.3:.5+.5*Math.sin(L.t*(L.held?4.6:3.6)),
@@ -160,7 +161,7 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
     // a phone that can't keep up gets a softer picture instead of a jerky one
     if(L.t>.6&&L.dt>0){L.slow=lerp(L.slow||.016,L.dt,.06);if(L.slow>.037&&sharp>1.1){sharp-=.45;L.slow=.016}}
     var night=e.night?1:0,pic=D.draw({W:W,H:H,dpr:Math.min(dpr,o.lite()?1.1:sharp),k:k,cy:tall?.46:.47,t:calm?L.t*.3:L.t,dt:L.dt,fish:swimmer(D),gone:L.kick?smooth(GONE-1.1,GONE-.15,L.kick):0,grip:L.grip,open:smooth(.05,.26,L.kick),net:L.net,light:{sun:e.sun,cloud:e.cloud,night:night},
-      water:c.water,green:c.green,shirt:c.shirt,tint:c.tint,mud:c.mud,depth:13,flow:5.5,rough:calm?.16:.27,cam:L.cam,pin:L.kick?1-smooth(.09,.17,L.kick):ease(L.grip),kicked:!!L.kick,sway:calm?[0,0,0]:[Math.sin(L.t*.9)*.10,Math.sin(L.t*1.3)*.07,Math.sin(L.t*.7+1)*.12],stir:stir,silt:L.silt,drops:L.drops});
+      water:c.water,green:c.green,shirt:c.shirt,tint:c.tint,mud:c.mud,depth:13,flow:5.5,rough:calm?.16:.27,cam:L.cam,pin:L.kick?1-smooth(.09,.17,L.kick):smooth(.55,1,L.grip),kicked:!!L.kick,sway:calm?[0,0,0]:[Math.sin(L.t*.9)*.10,Math.sin(L.t*1.3)*.07,Math.sin(L.t*.7+1)*.12],stir:stir,silt:L.silt,drops:L.drops});
     if(!pic)return false;L.wr=null;if(L.grip>.3)L.wr=D.wrists();
     // a small lean in while you hold it, and a jolt when it goes
     var q=1+(calm?0:.022*L.life*(L.kick?1-smooth(.1,1.2,L.kick):1)),j=L.kick&&!calm?Math.sin(L.kick*46)*Math.exp(-L.kick*7)*4*smooth(.1,.16,L.kick):0;g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.imageSmoothingQuality='high';g.drawImage(pic,-W*(q-1)/2+j-(j?4:0),-H*(q-1)/2+j*.6-(j?4:0),W*q+(j?8:0),H*q+(j?8:0));
