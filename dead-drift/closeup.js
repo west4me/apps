@@ -26,7 +26,7 @@ var HEAD='#version 300 es\nprecision highp float;precision highp sampler2DShadow
  'float fbm(vec2 p){return vn(p)*.5+vn(p*2.1+7.)*.27+vn(p*4.3+3.)*.15+vn(p*8.7)*.08;}',
  'vec3 film(vec3 c){c*=mix(1.05+.75*cloud,1.25,night);c=max(vec3(0.),c-.006);c=pow(c/.32,vec3(1.12))*.32;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}',
  // how much sun gets here past the fish, the hands and the net
- 'float shade(vec3 P,vec3 n){vec4 q=vec4(P+n*.10,1.);vec3 c=vec3(dot(lx,q),dot(ly,q),dot(lz,q))*.5+.5;if(any(lessThan(c.xy,vec2(.01)))||any(greaterThan(c.xy,vec2(.99))))return 1.;c.z-=.0016;float s=0.,r=(.35+clamp(-P.y,0.,14.)*.10)*length(lx.xyz)*.5;for(int i=0;i<8;i++){float a=float(i)*2.4+h2(gl_FragCoord.xy)*6.28,d=sqrt((float(i)+.5)/8.);s+=texture(shad,vec3(c.xy+vec2(cos(a),sin(a))*d*r,c.z));}return s/8.;}',
+ 'float shade(vec3 P,vec3 n){vec4 q=vec4(P+n*.10,1.);vec3 c=vec3(dot(lx,q),dot(ly,q),dot(lz,q))*.5+.5;if(any(lessThan(c.xy,vec2(.01)))||any(greaterThan(c.xy,vec2(.99))))return 1.;c.z-=.0016;float s=0.,r=(.35+clamp(-P.y,0.,14.)*.10)*length(lx.xyz)*.5;for(int i=0;i<12;i++){float a=float(i)*2.4+h2(gl_FragCoord.xy)*6.28,d=sqrt((float(i)+.5)/12.);s+=texture(shad,vec3(c.xy+vec2(cos(a),sin(a))*d*r,c.z));}return s/12.;}',
  // the net of light: sharp on the bottom, soft just under the surface
  'vec3 caus(vec3 P){vec2 q=(P.xz-sunD.xz/sunD.y*P.y)/13.5;float l=clamp(3.8+P.y*.42,.2,3.8);vec2 w=(textureLod(wat,q*.45+vec2(-t*.05,t*.02),2.).rg-.5)*.17;vec2 a=q*vec2(.80,1.)+w+vec2(-t*.075,t*.012),b=q*vec2(.57,.74)-w.yx*1.2+vec2(.37-t*.050,.61-t*.021);vec2 e=vec2(.0011,.0005);',
  ' vec3 m=vec3(textureLod(wat,a-e,l).b,textureLod(wat,a,l).b,textureLod(wat,a+e,l).b),k=vec3(textureLod(wat,b-e,l).b,textureLod(wat,b,l).b,textureLod(wat,b+e,l).b);m=(m*m*4.6+k*k*3.4)*1.02+m*k*1.5;return mix(vec3(1.),m,smoothstep(.0,-2.6,P.y));}',
@@ -40,7 +40,7 @@ var HEAD='#version 300 es\nprecision highp float;precision highp sampler2DShadow
  // what a mirror would see: sky with soft cloud, and the far bank's trees standing up into it
  'vec3 envir(vec3 r){r=normalize(r);float e=r.y,a=r.x/max(.15,abs(r.z)+.25);float tr=.60+.24*vn(vec2(a*2.2+3.,3.))+.12*vn(vec2(a*6.,9.));',
  ' vec3 s=mix(vec3(.95,1.02,1.06),vec3(.34,.56,.92),smoothstep(.35,1.,e));float c=smoothstep(.42,.75,fbm(vec2(a*1.3+4.,e*3.4)));s=mix(s,vec3(1.25),max(c*.75,cloud));s=mix(s,vec3(.02,.035,.075),night);',
- ' vec3 g=green*(.10+.45*fbm(vec2(a*9.,e*15.)))*mix(1.,.06,night);return mix(g,s,smoothstep(tr-.02,tr+.03,e));}',
+ ' vec3 g=green*(.10+.45*fbm(vec2(a*9.,e*15.)))*mix(1.,.06,night);return mix(g,s,smoothstep(tr-.16,tr+.16,e));}',
  'out vec4 O;void put(vec3 c,vec3 P,float a){if(mode<.5)O=vec4(sqrt(clamp(back(c,P)*.4,0.,1.))*a,soft>.5?a:clamp(-P.y/24.,0.,1.));else O=vec4(film(c)*a,a);}',
  'float tide(vec2 p){return .02+(vn(p*vec2(.8,1.5)-vec2(t*2.2,0.))-.5)*.26+(vn(p*vec2(2.6,4.)-vec2(t*4.,t))-.5)*.10;}',
  // the thin bright line where water climbs whatever stands in it
@@ -58,7 +58,7 @@ var BV='in vec2 a;uniform vec4 box,bcam;uniform vec3 beye,baim;uniform float top
  BR=[LIGHT,'in vec3 P,Q;in vec4 W;uniform sampler2D bedA,bedS;uniform vec2 res;uniform float topY;uniform vec4 silt[3];uniform vec3 mud;',
  'void main(){vec2 uv=W.xy/W.w*.5+.5;vec4 A=texture(bedA,uv),B=texture(bedS,uv);vec3 d=normalize(P-Q);d/=-d.y;vec3 p=P+d*(topY-(bedY+A.a*2.6));vec3 a=A.rgb*A.rgb/1.5,s=B.rgb*B.rgb/2.;',
  ' float sh=shade(p,vec3(0,1,0));float big=smoothstep(1.,.35,length((p.xz-vec2(1.,-2.))/vec2(15.,8.)))*.16;',
- ' vec3 c=(s*sunC*caus(p)*sh+a*skyC*(.92-.25*(1.-sh)-big))*down(p)+a*lamp(p,vec3(0,1,0),0.)*down(p);',
+ ' vec3 c=(s*sunC*caus(p)*sh+a*skyC*(.92-.46*(1.-sh)-big))*down(p)+a*lamp(p,vec3(0,1,0),0.)*down(p);',
  ' for(int i=0;i<3;i++)if(silt[i].w>0.){vec2 q=(p.xz-silt[i].xy)/silt[i].z;float r=length(q);float k=silt[i].w*smoothstep(1.,.1,r+(fbm(p.xz*.55+float(i)*9.-t*.5)-.5)*1.3);c=mix(c,mud*(sunC*.5*sh+skyC)*down(p),clamp(k,0.,.85));}',
  ' put(c,p,1.);}'].join('\n');
 
@@ -72,8 +72,8 @@ var WV='in vec2 a;uniform vec4 box;out vec3 P;void main(){P=vec3(mix(box.x,box.y
  ' vec3 N=normalize(vec3(-s.x,1.,-s.y)),V=normalize(P-eye);float w=D+dot(P-aim,cross(vec3(1,0,0),up)*-1.);',
  // look through it: the deeper a thing is, the further a ripple moves it
  ' vec2 k=scale*D/w*.5*.27*vec2(1.,up.z);float d0=texture(below,uv).a*24.;float d1=texture(below,uv+s*d0*k).a*24.;float d=min(d0,d1);vec2 o=s*d*k;vec3 c=vec3(texture(below,uv+o*1.03).r,texture(below,uv+o).g,texture(below,uv+o*.97).b);c=c*c/.4;',
- ' float f=.02+.98*pow(1.-clamp(dot(-V,N),0.,1.),5.);vec3 r=reflect(V,N);r.y=abs(r.y);vec3 sk=envir(r);c=c*(1.-f)+max(sk-.05,0.)*min(1.,f*mix(3.2,1.6,cloud));',
- ' c+=sunC*pow(max(0.,dot(normalize(r),normalize(sunD*vec3(1.,1.,-1.2)))),1400.)*.32*(1.-cloud);', // sparks off the steepest faces
+ ' float f=.02+.98*pow(1.-clamp(dot(-V,N),0.,1.),5.);vec3 r=reflect(V,N);r.y=abs(r.y);vec3 sk=envir(r);c=c*(1.-f)+max(sk-.05,0.)*min(1.,f*mix(2.0,1.5,cloud));',
+ ' c+=sunC*pow(max(0.,dot(normalize(r),normalize(sunD*vec3(1.,1.,1.2)))),1800.)*.20*(1.-cloud);', // sparks off the steepest faces
  // white water: a skin of small bubbles, torn into threads
  ' float fo=rt.b;',
  ' if(fo>.01){vec2 p=P.xz+s*.25-vec2(t*5.5,0.),wp=p+(vec2(vn(p*.8),vn(p*.8+7.))-.5)*1.6;float b=fbm(wp*.8),k=min(fo,1.),veil=smoothstep(.80-k*.62,1.16-k*.44,b);vec3 wh=(sunC*.24*shade(P,vec3(0,1,0))+skyC*.62);',
@@ -91,6 +91,8 @@ var FV='in vec3 p,n;in vec2 u;in float k;in vec2 m;out vec3 P,N;out vec2 T,M;out
  ' float a=dot(texture(tex,uv+vec2(px.x,0.)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv-vec2(px.x,0.)).rgb,vec3(.3,.55,.15)),b=dot(texture(tex,uv-vec2(0.,px.y)).rgb,vec3(.3,.55,.15))-dot(texture(tex,uv+vec2(0.,px.y)).rgb,vec3(.3,.55,.15));',
  ' vec3 ax=normalize(axis-n*dot(axis,n)),rd=cross(n,ax)*sign(T.y);vec3 g=n;n=normalize(n-(ax*a-rd*b)*.75*smoothstep(.02,.10,ph));',
  ' vec3 m=pow(max(c.rgb,0.),vec3(2.2));float rid=smoothstep(.6,.0,ph);m*=mix(vec3(1.),vec3(.62,.64,.60),rid);float bl=dot(m,vec3(.3,.55,.15));m=mix(vec3(bl),m,1.)*.56;',
+ // the eye: a black pupil, a bright thread of gold round it, then a darker flecked iris set into the lid
+ ' vec2 ed=(vec2(uv.x,uv.y*.8)-vec2(eyeb.x,eyeb.y*.8))/eyeb.z;float er=length(ed);if(er<1.05&&T.y>0.){float pu=er*(1.+.10*smoothstep(0.,-.5,ed.x)*-1.),fk=vn(vec2(atan(ed.y,ed.x)*7.,er*5.));vec3 ir=mix(vec3(.30,.19,.065),vec3(.070,.045,.020),smoothstep(.58,.92,er))*(.40+.65*fk);ir=mix(ir,vec3(.36,.24,.085),smoothstep(.08,.0,abs(pu-.55)));ir=mix(vec3(.003),ir,smoothstep(.48,.54,pu));m=mix(m,ir,smoothstep(1.05,.84,er));}',
  ' float o=hid(P,g),sh=shade(P,g),d=dot(n,sunD),ndv=max(0.,dot(n,V));vec3 ca=P.y<0.?mix(vec3(1.),caus(P),.85):vec3(1.);',
  ' vec3 x=m*(sunC*ca*sh*pow(max(0.,(d+.12)/1.12),1.15)*1.08+amb(P,n)*mix(vec3(.45,.36,.28),vec3(1.),o)*1.0)*down(P)+m*lamp(P,n,.1);',
  // silver plates under a clear skin: bright scales flash, dark spots don't
@@ -99,7 +101,7 @@ var FV='in vec3 p,n;in vec2 u;in float k;in vec2 m;out vec3 P,N;out vec2 T,M;out
  // the body thins into the tail: the light on it turns into the light on the fin, so the two meet without a line
  ' float tl=smoothstep(.79,.885,t0);if(tl>0.){vec3 fc=pow(max(c.rgb,0.),vec3(2.2));fc*=.56*mix(2.3,1.,smoothstep(.01,.20,dot(fc,vec3(.3,.5,.2))));x=mix(x,fc*(sunC*ca*sh*(.30+.50*max(0.,dot(normalize(cross(ax,rd)+vec3(0.,.4,0.)),sunD)))+amb(P,g)*.9)*down(P)+fc*lamp(P,n,.6),tl*.8);}',
  // the eye is a wet dome
- ' vec2 ed=(vec2(uv.x,uv.y*.8)-vec2(eyeb.x,eyeb.y*.8))/eyeb.z;float er=length(ed);if(er<1.&&T.y>0.){vec3 dn=normalize(g+(ax*ed.x-rd*ed.y)*.75);vec3 q=reflect(-V,dn);x=x*.92+envir(q)*(.03+.5*pow(1.-max(0.,dot(dn,V)),4.))+sunC*sh*pow(max(0.,dot(q,sunD)),220.)*3.;}',
+ ' if(er<1.&&T.y>0.){vec3 dn=normalize(g+(ax*ed.x-rd*ed.y)*.75);vec3 q=reflect(-V,dn);x=x*.92+envir(q)*(.03+.5*pow(1.-max(0.,dot(dn,V)),4.))+sunC*sh*pow(max(0.,dot(q,sunD)),220.)*3.;}',
  ' if(mode>.5){float f=.025+.75*pow(1.-ndv,5.);vec3 wn=normalize(g+(n-g)*.35+(vec3(vn(P.xz*3.+t*.6),vn(P.xz*3.+9.),vn(P.zx*3.+4.))-.5)*.16);r=reflect(-V,wn);x=x*.84+envir(r)*f+sunC*sh*(pow(max(0.,dot(r,sunD)),260.)*4.+pow(max(0.,dot(r,sunD)),30.)*.20);x=brim(x,P);}',
  ' put(x,P,1.-gone);}',
  'void main(){vec4 c;vec3 n=normalize(N),V=normalize(eye-P);if(mode>.5&&mode<1.5&&P.y<tide(P.xz))discard;if(mode<.5&&P.y>.3)discard;',
@@ -208,7 +210,7 @@ function make(){
     names.forEach(function(k){var im=new Image();im.onload=function(){ims[k]=im;got()};im.onerror=fail;im.src='models/'+k+'.webp'+v});
     fetch('models/arm.bin'+v).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){b=a;got()}).catch(fail)}
   // the trout's own photo, fetched while it's still fighting. Until it's here, and for the odd ones, the painted portrait does
-  var EYE={brown:[164,373,30],rainbow:[190,396,30],brook:[199,388,28],cutthroat:[183,385,28],golden:[183,385,28],greenback:[183,385,28],coastal:[183,385,28],apache:[172,387,32],gila:[172,387,32],mccloud:[190,396,30],cutbow:[190,396,30],steelhead:[190,396,30],tiger:[199,388,28],dolly:[199,388,28]},coats={};
+  var EYE={brown:[163,379,29],rainbow:[187,406,27],brook:[194,387,31],cutthroat:[184,389,28],golden:[184,389,28],greenback:[184,389,28],coastal:[184,389,28],apache:[171,389,30],gila:[171,389,30],mccloud:[187,406,27],cutbow:[187,406,27],steelhead:[187,406,27],tiger:[194,387,31],dolly:[194,387,31]},coats={};
   function coat(sp){if(!EYE[sp]||coats[sp])return;var im=coats[sp]=new Image();im.onload=function(){im.ok=true};im.onerror=function(){delete coats[sp]};im.src='models/trout/'+sp+'.webp?v=1'}
   function dress(){var c=coats[F.sp],on=!!(c&&c.ok);if(T.fish&&on===!!F.photo)return;if(T.fish)gl.deleteTexture(T.fish);F.photo=on?1:0;T.fish=texture(on?c:F.art,false,true)}
   try{cv=document.createElement('canvas');gl=cv.getContext('webgl2',{alpha:false,antialias:true,depth:true,failIfMajorPerformanceCaveat:true});if(gl)build()}catch(e){gl=null}
@@ -297,7 +299,7 @@ function make(){
     if(T.tape)gl.deleteTexture(T.tape);T.tape=texture(c2)}
 
   /* art: the flat portrait (skin above, side fins below), shape: Fish.shape, L: drawn length, sil: how silvery, reach: how much arm is needed to leave the picture */
-  function start(o){if(!gl||dead||!hand)return false;F={shape:o.shape,plan:o.plan,photo:0,sp:o.sp,L:o.L,sil:o.sil||0,fseed:o.fseed||1,reach:o.reach,seed:o.seed||1,left:o.left,hands:null,x0:-.17*o.L};F.y0=.42-(o.shape.top(.4)*Math.cos(ROLL))*o.L;if(T.fish)gl.deleteTexture(T.fish);T.fish=null;F.art=o.art;dress();
+  function start(o){if(!gl||dead||!hand)return false;F={shape:o.shape,plan:o.plan,photo:0,sp:o.sp,L:o.L,sil:o.sil||0,fseed:o.fseed||1,reach:o.reach,seed:o.seed||1,left:o.left,hands:null,x0:-.17*o.L};F.y0=-(.62+.016*o.L)-(o.shape.top(.4)*Math.cos(ROLL))*o.L;if(T.fish)gl.deleteTexture(T.fish);T.fish=null;F.art=o.art;dress();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.fishI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index(),gl.STATIC_DRAW);hoop();R.W=0;rip={h:new Float32Array(GW*GH),v:new Float32Array(GW*GH),f:new Float32Array(GW*GH),n:new Float32Array(GW*GH),px:new Uint8Array(GW*GH*4),t:-1};return true}
   // how far the middle of the fish has moved, at one point along it, from where it was when the hands took hold
   function mids(t){var g=(-.72+Math.sqrt(.5184+1.12*(t-.002)/.886))/.56,i=Math.round(clamp(g,0,1)*(NR-1)),a=(i*NS+Math.round((NS-1)/2))*Q,b=i*NS*Q;return[(V[a]+V[b])/2,(V[a+1]+V[b+1])/2,(V[a+2]+V[b+2])/2]}
@@ -323,7 +325,7 @@ function make(){
      cam: [x,z] how far you've turned to follow the fish, pin: 1 while the hand has its tail, sway: how the hand itself drifts, kicked: it has let go */
   function draw(o){if(!gl||dead||!F||!hand||gl.isContextLost())return null;
     var cam=o.cam||[0,0],w=Math.round(o.W*o.dpr),h=Math.round(o.H*o.dpr),i,e,fresh=R.W!==w||R.H!==h||R.k!==o.k,wi=o.W/o.k,hi=o.H/o.k,D=1.75*Math.max(wi*.8,hi*1.25),se=Math.sin(EL),ce=Math.cos(EL),aim=[cam[0],-1,cam[1]],eye=[cam[0],aim[1]+D*se,D*ce+cam[1]],bedY=-o.depth;
-    var sunny=o.light.sun*(1-o.light.night),S0=unit([-.42,.80,.34]),nt=o.light.night,gr=[1,1,1];
+    var sunny=o.light.sun*(1-o.light.night),S0=unit([-.40,.84,-.30]),nt=o.light.night,gr=[1,1,1];
     var sunC=nt?[.05,.07,.12]:[2.35,2.12,1.72].map(function(v){return v*(.10+.90*sunny)}),skyC=nt?[.030,.042,.075]:[.50,.60,.70].map(function(v,i){return lerp(v,[.86,.91,.95][i],1-sunny)*(1-.16*o.light.cloud)});
     var wl=o.water,mx=Math.max(wl[0],wl[1],wl[2]),ext=wl.map(function(v){return .006+.018*(1-v/mx)+.010*(1-mx)}),lum=nt?.03:.42*(.5+.5*sunny)+.08,fog=wl.map(function(v){return v*lum*.55});
     // room around the picture: what the far and near edges see on the surface and on the bottom
