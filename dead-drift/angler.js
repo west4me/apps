@@ -1,0 +1,241 @@
+/* Dead Drift: the angler and his tackle, seen from straight above. Drawing only; the line's physics and the rod tip live in sim.js.
+   The angler is a height map (hat, shoulders, vest, net) plus two jointed arms, lit from the upper left like the trees and rocks, and
+   repainted when he turns or moves. The rod is a green Winston: sanded blank, burgundy tipping, cork, burl and nickel silver. */
+(function(root){
+'use strict';
+var S=root.Sim,R=34,M=4,MS=R*2*M,          // half width of the angler's frame in river units, samples per unit, samples across
+  WAIST=22,                                // height of his hands over the water; heights (e) are measured from there
+  UP=.42,SU=.34,SV=.30;                    // how far height moves things up the screen, and their shadows away (same as a leaping trout)
+var WEAR={ // shirt, vest, hat, hat band
+  winter:['#46627c','#5d6048','#6f5b48','#2c2520'],spring:['#6f8f86','#8b805a','#a58c62','#3d3022'],
+  summer:['#a5c0c8','#93865f','#d3b981','#4d3b28'],fall:['#a34d36','#77704e','#ab8f61','#3a2a1e']};
+var LINE=['#e9f58a','#8f9b3c','#fbffd4'],HOT=['#ff8d70','#a8432c','#ffd9cc'];
+function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
+var clamp=S.clamp,lerp=S.lerp,smooth=S.smooth;
+function ease(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function turnTo(a,b,k){var d=(b-a)%6.28319;if(d>3.14159)d-=6.28319;if(d<-3.14159)d+=6.28319;return a+d*k}
+
+/* ---------- The body ----------
+   Painted once per outfit, facing right (+x), his right hand toward +y. Whatever is highest wins. */
+function bake(wear){
+  var H=new Float32Array(MS*MS),C=new Float32Array(MS*MS*4),N=root.Fish.noise(77),w=wear.map(hex),i,j,o,x,y,h0,a0,c0;
+  function put(h,a,c,k){if(a<=0||h<=h0&&a0>.5)return;a=Math.min(1,a);h0=a0?lerp(h0,h,a):h;for(var n=0;n<3;n++)c0[n]=lerp(c0[n],c[n]*k,a0?a:1);a0=Math.max(a0,a)}
+  function edge(d){return clamp(.5-d*2.4,0,1)}                      // distance outside a shape, in units, to coverage
+  for(j=0;j<MS;j++)for(i=0;i<MS;i++){x=(i+.5)/M-R;y=(j+.5)/M-R;h0=a0=0;c0=[0,0,0];
+    var fine=N(x*2.1+40,y*2.1+40),soft=N(x*.33+9,y*.33+9),d,q,r,k;
+    // landing net hanging off his back: bent wood hoop, thin mesh, handle
+    var nx=(x+20)*.97+(y-3)*.24,ny=(y-3)*.97-(x+20)*.24;r=Math.hypot(nx/9.2,ny/(6.6+nx*.13));d=(r-1)*7;
+    if(d<0){var mx=(nx+ny)*.72,my=(nx-ny)*.72,ms=Math.min(Math.abs(mx-Math.round(mx)),Math.abs(my-Math.round(my)));put(9+r*r*4,ms<.17?.8:.2,[46,52,44],1)}
+    d=Math.abs(d)-.85;if(d<.4)put(15+Math.sqrt(Math.max(0,1-d*d*.3)),edge(d),[158,98,48],.85+fine*.3);
+    if(nx>8&&nx<15){d=Math.abs(ny)-1.15;put(16.5-ny*ny*.5,edge(d),[126,74,36],.85+fine*.3)}
+    // shoulders in a shirt, vest over the top
+    r=Math.pow(Math.pow(Math.abs(x+1.5+y*y*.006)/9.4,2.5)+Math.pow(Math.abs(y)/18.4,2.5),1/2.5);d=(r-1)*9;
+    if(d<.5){var dome=22+8.5*Math.sqrt(Math.max(0,1-r*r)),fold=Math.sin(x*.8+soft*7)*.35;
+      put(dome+fold,edge(d),w[0],.88+soft*.2+fine*.08);
+      var arm=12.6-Math.pow(Math.abs(x+1)/9,2)*2.2;d=Math.abs(y)-arm;
+      if(d<.3){k=.86+soft*.2+fine*.12;if(d>-1)k*=.72;if(Math.abs(y)<.22&&x<-8)k*=.7;put(dome+1.1,edge(d)*edge((r-1)*9),w[1],k);
+        // big back pocket, stitched all round, with the net's ring
+        d=Math.max(Math.abs(x+9.2)-3.1,Math.abs(y)-8.6);if(d<.2)put(dome+2.3+Math.min(0,-d)*.35,edge(d),w[1],(d>-.75&&d<-.35?.68:.98)+fine*.1);
+        d=Math.hypot(x+12.4,y-1.6);if(Math.abs(d-1)<.4)put(dome+3.4,1,[214,220,222],1)}}
+    // brimmed hat: sides curled up, dented crown, dark band with a fly stuck in it
+    var hx=x-1.2,hy=y;r=Math.hypot(hx/(hx>0?12.4:11.2),hy/10);d=(r-1)*10;
+    if(d<.5){var curl=Math.pow(Math.abs(hy)/10,2.4)*3.4-Math.pow(Math.abs(hx)/12,2)*1.6;put(35+curl,edge(d),w[2],(d>-.8?.8:.93)+fine*.13+soft*.06);
+      var cr=Math.pow(Math.pow(Math.abs(hx+.3)/7,2.3)+Math.pow(Math.abs(hy)/(5.7-(hx>0?hx*.16:0)),2.3),1/2.3);
+      if(cr<1.14){put(36.5+curl*.4,edge((cr-1.14)*6),w[3],1);
+        if(cr<1){var dent=Math.exp(-hy*hy*.5)*3*smooth(1,.55,cr)*(.6+.4*(hx>0?1:.6)),pin=hx>1.5?Math.exp(-Math.pow(Math.abs(hy)-3.2,2)*.7)*1.5*smooth(1,.7,cr):0;
+          put(37.5+6.5*Math.pow(1-Math.pow(cr,3.4),.55)-dent-pin,edge((cr-1)*6),w[2],1.02+fine*.12)}
+        d=Math.hypot(hx+1,hy+5.9);if(d<1.1)put(39.5,edge(d-1),[232,104,46],1);d=Math.hypot(hx+2.6,(hy+6.3)*1.6);if(d<1.1)put(39.2,edge(d-1),[246,240,222],1)}}
+    o=j*MS+i;H[o]=h0;C[o*4]=c0[0];C[o*4+1]=c0[1];C[o*4+2]=c0[2];C[o*4+3]=a0}
+  return{H:H,C:C,shirt:w[0]}}
+
+/* ---------- Shapes ---------- */
+// Smooth an open path, then fill it as one tapering strip, so see-through line never doubles up at the joints
+function bend(p){var o=[],i,k,n=p.length;if(n<3)return p;for(i=0;i<n-1;i++){var a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(n-1,i+2)];
+  for(k=0;k<3;k++){var t=k/3,u=t*t,v=u*t;o.push({u:.5*(2*b.u+(c.u-a.u)*t+(2*a.u-5*b.u+4*c.u-d.u)*u+(3*b.u-a.u-3*c.u+d.u)*v),v:.5*(2*b.v+(c.v-a.v)*t+(2*a.v-5*b.v+4*c.v-d.v)*u+(3*b.v-a.v-3*c.v+d.v)*v),e:lerp(b.e||0,c.e||0,t)})}}
+  o.push(p[n-1]);return o}
+function strip(g,p,w0,w1,col,du,dv){var n=p.length,i,L=[],X=[];if(n<2)return;du=du||0;dv=dv||0;
+  for(i=0;i<n;i++){var a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)],x=b.u-a.u,y=b.v-a.v,d=Math.hypot(x,y)||1,w=lerp(w0,w1,i/(n-1))/2;L.push(p[i].u-y/d*w+du,p[i].v+x/d*w+dv);X.push(p[i].u+y/d*w+du,p[i].v-x/d*w+dv)}
+  g.fillStyle=col;g.beginPath();g.moveTo(L[0],L[1]);for(i=1;i<n;i++)g.lineTo(L[i*2],L[i*2+1]);for(i=n;i--;)g.lineTo(X[i*2],X[i*2+1]);g.closePath();g.fill('nonzero')}
+
+function make(o){ // o.calm, o.lite()
+  var calm=o.calm,skin=[222,176,142],body={},cv=document.createElement('canvas'),shade=document.createElement('canvas'),img=null,key='',buf=null,
+    P={a:-1.57,hr:[17,6],hl:[13,-6],load:0,side:1,coil:0,crank:0,walk:0,mend:0,land:9,last:null,river:null,u:0,rod:null},V=null;
+
+  /* ---- Paint him: turn the body, pose the arms, then light it ---- */
+  function paint(q,season,night){
+    var B=body[season]||(body[season]=bake(WEAR[season])),n=Math.ceil(R*2*q),c=Math.cos(P.a),s=Math.sin(P.a),i,j,k,m=n*n;
+    if(cv.width!==n){cv.width=cv.height=n;img=cv.getContext('2d').createImageData(n,n);buf={h:new Float32Array(m),r:new Float32Array(m),g:new Float32Array(m),b:new Float32Array(m),a:new Float32Array(m)}}
+    var h=buf.h,cr=buf.r,cg=buf.g,cb=buf.b,ca=buf.a,H=B.H,C=B.C,D=img.data;
+    for(j=0;j<n;j++)for(i=0;i<n;i++){var wx=(i+.5)/q-R,wy=(j+.5)/q-R,x=(c*wx+s*wy+R)*M-.5,y=(-s*wx+c*wy+R)*M-.5,x0=Math.floor(x),y0=Math.floor(y),t=j*n+i;
+      h[t]=ca[t]=cr[t]=cg[t]=cb[t]=0;if(x0<0||y0<0||x0>MS-2||y0>MS-2)continue;
+      var fx=x-x0,fy=y-y0,p=y0*MS+x0,sa=0,sh=0,r0=0,g0=0,b0=0;
+      for(k=0;k<4;k++){var z=p+(k&1)+(k>>1)*MS,f=C[z*4+3]*(k&1?fx:1-fx)*(k>>1?fy:1-fy);if(!f)continue;sa+=f;sh+=f*H[z];r0+=f*C[z*4];g0+=f*C[z*4+1];b0+=f*C[z*4+2]}
+      if(sa>.004){h[t]=sh/sa;cr[t]=r0/sa;cg[t]=g0/sa;cb[t]=b0/sa;ca[t]=sa}}
+    // a tapered round limb from one joint to the next
+    function limb(A,B,ra,rb,col,cloth){var ax=c*A[0]-s*A[1],ay=s*A[0]+c*A[1],bx=c*B[0]-s*B[1],by=s*B[0]+c*B[1],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-6,pad=Math.max(ra,rb)+1,
+        i0=Math.max(0,(Math.min(ax,bx)-pad+R)*q|0),i1=Math.min(n-1,Math.ceil((Math.max(ax,bx)+pad+R)*q)),j0=Math.max(0,(Math.min(ay,by)-pad+R)*q|0),j1=Math.min(n-1,Math.ceil((Math.max(ay,by)+pad+R)*q));
+      for(var j=j0;j<=j1;j++)for(var i=i0;i<=i1;i++){var x=(i+.5)/q-R-ax,y=(j+.5)/q-R-ay,t=clamp((x*dx+y*dy)/L,0,1),d=Math.hypot(x-dx*t,y-dy*t),r=lerp(ra,rb,t),al=clamp((r-d)*q+.5,0,1);if(!al)continue;
+        var z=lerp(A[2],B[2],t)+Math.sqrt(Math.max(0,r*r-d*d)),o=j*n+i;if(z<h[o])continue;
+        if(cloth){var L1=Math.sqrt(L),w=t*L1,v=(x*dy-y*dx)/L1;z+=Math.sin(w*1.25+Math.sin(v*.8+A[1])*1.9+v*.5)*.17*Math.min(1,(r-d)*.8)}  // wrinkles across the sleeve
+        var f=ca[o]?al:1;h[o]=lerp(h[o],z,f);cr[o]=lerp(cr[o],col[0],f);cg[o]=lerp(cg[o],col[1],f);cb[o]=lerp(cb[o],col[2],f);ca[o]=Math.max(ca[o],al)}}
+    [[1,P.hr],[-1,P.hl]].forEach(function(A){var sd=A[0],W=A[1],sx=0,sy=sd*15,dx=W[0]-sx,dy=W[1]-sy,d=Math.hypot(dx,dy)||1,l=13.2,m=Math.min(d/2,l),out=Math.sqrt(Math.max(0,l*l-m*m))*.62,
+        E=[sx+dx/2+sd*-dy/d*out*(dx<0?-1:1)*(sd>0?1:1),sy+dy/2+sd*dx/d*out*(dx<0?-1:1),21];if(E[1]*sd<sy*sd-3)E[1]=sy-sd*3;
+      var ux=W[0]-E[0],uy=W[1]-E[1],ul=Math.hypot(ux,uy)||1;ux/=ul;uy/=ul;
+      limb([sx,sy,24],E,4.4,3.6,B.shirt,1);limb(E,[W[0]-ux*3.2,W[1]-uy*3.2,23],3.6,2.8,B.shirt,1);
+      limb([W[0]-ux*3.4,W[1]-uy*3.4,23.3],[W[0]-ux*2.8,W[1]-uy*2.8,23.3],3.15,3.15,B.shirt.map(function(v){return v*.72}));   // cuff
+      limb([W[0]-ux*2,W[1]-uy*2,23.4],[W[0]+ux*.9,W[1]+uy*.9,23.6],2.3,2.35,skin);limb([W[0],W[1],24],[W[0]+ux*2-sd*-uy*1.6,W[1]+uy*2-sd*ux*1.6,24],1.15,.9,skin)});
+    // light from the upper left, with the shadows his hat and arms throw on the rest of him
+    var st=Math.max(1,Math.round(1.45*q)),amb=night?.26:.46,dif=night?.32:.72;
+    for(j=0;j<n;j++)for(i=0;i<n;i++){t=j*n+i;var al=ca[t],w=t*4;if(!al){D[w+3]=0;continue}
+      var z=h[t],gx=i>0&&i<n-1&&ca[t+1]&&ca[t-1]?clamp((h[t+1]-h[t-1])*q*.5,-1.5,1.5):0,gy=j>0&&j<n-1&&ca[t+n]&&ca[t-n]?clamp((h[t+n]-h[t-n])*q*.5,-1.5,1.5):0,
+        nl=Math.max(0,(gx*.5+gy*.54+.68)/Math.sqrt(gx*gx+gy*gy+1)),oc=0;
+      for(k=1;k<6;k++){var ii=i-st*k,jj=j-st*k;if(ii<0||jj<0)break;oc=Math.max(oc,clamp((h[jj*n+ii]-z-1.9*k)*.4,0,1))}
+      var li=amb+dif*nl*(1-.62*oc),cool=(1-li)*.1,lr=li*1.02,lg=li,lb=li+cool;
+      if(night){wx=(i+.5)/q-R;wy=(j+.5)/q-R;var ahead=c*wx+s*wy,wide=-s*wx+c*wy,lamp=clamp((ahead-7)/7,0,1)*clamp(1.25-Math.abs(wide)/17,0,1);lr=li*.8+lamp*.72;lg=li*.92+lamp*.58;lb=li*1.25+lamp*.36}
+      D[w]=cr[t]*lr;D[w+1]=cg[t]*lg;D[w+2]=cb[t]*lb;D[w+3]=al*255}
+    cv.getContext('2d').putImageData(img,0,0);
+    // his shadow: the outline smeared away from the light
+    var sn=Math.ceil(n*.75);if(shade.width!==sn)shade.width=shade.height=sn;var x2=shade.getContext('2d');x2.globalCompositeOperation='source-over';x2.clearRect(0,0,sn,sn);
+    for(k=0;k<14;k++)x2.drawImage(cv,k*.0105*sn,k*.0105*sn*SV/SU,sn*.86,sn*.86);x2.globalCompositeOperation='source-in';x2.fillStyle='#061820';x2.fillRect(0,0,sn,sn)}
+
+  /* ---- Where everything is this frame ---- */
+  function local(p){var c=Math.cos(P.a),s=Math.sin(P.a),k=V.ms;return{u:V.ang.u+(c*p[0]-s*p[1])*k,v:V.ang.v+(s*p[0]+c*p[1])*k}}
+  function lift(q,e){if(V.tall)q.u-=e*UP;else q.v-=e*UP;return q}
+  function under(q){var e=q.e||0,h=Math.max(0,e+WAIST),b=Math.max(0,e)*UP;return{u:q.u+h*(V.tall?SV:SU)+(V.tall?b:0),v:q.v+h*(V.tall?SU:SV)+(V.tall?0:b)}}
+  // He casts a little sidearm, so raising the rod also carries it out to his right.
+  // The rod: starts at the hand pointing az (across the river) and el (up), and bends by baz and bel, most of it near the tip
+  function rodCurve(h,az,el,len,baz,bel,end,w){var out=[],n=16,u=h.u,v=h.v,e=0,i,st=len/n;
+    for(i=0;i<=n;i++){var t=i/n,k=t*t,A=az+baz*k,E=el+bel*k,q=lift({u:u,v:v,e:e},Math.max(0,e));out.push(q);var z=Math.sin(E)*st;u+=Math.cos(A)*Math.cos(E)*st-Math.sin(A)*z*.66;v+=Math.sin(A)*Math.cos(E)*st+Math.cos(A)*z*.66;e+=z*.75}
+    if(end&&w){q=out[n];var du=end.u-q.u,dv=end.v-q.v,de=end.e-q.e;out.forEach(function(q,i){var k=Math.pow(i/n,1.15)*w;q.u+=du*k;q.v+=dv*k;q.e+=de*k})}
+    return out}
+
+  function pose(v){V=v;var dt=Math.min(.05,v.dt||0),st=v.st,c=v.cast,f=v.fight,k=function(r){return 1-Math.exp(-dt*r)},hr,hl,t=c?c.t:0,i;
+    if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.a=-1.6;P.last=null;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
+    P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
+    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);P.a=turnTo(P.a,face,k(f?7:12));
+    if(v.line&&v.line.mt>0)P.mend=v.line.mend;P.mend*=Math.exp(-dt*7);
+    P.land+=dt;P.load+=((f?clamp(f.T,0,1):0)-P.load)*k(9);P.coil+=((st==='drift'?1:0)-P.coil)*k(3);
+    if(f){var want=v.away?v.away*(-Math.sin(P.a)<0?-1:1):P.side<0?-1:1;P.side+=(want-P.side)*k(5);P.crank+=dt*(f.run>0?-30:v.hold?10:0)}
+    var back=0,el=.32,vel=0;
+    if(c&&!calm){ // back cast, a beat while the line straightens behind, then the forward stroke
+      var b0=ease(t/.3),b1=ease((t-.4)/.24);back=b0*(1-b1);el=lerp(.32,.02,ease((t-.62)/.5))+back*1.75;vel=t<.3?Math.sin(t/.3*3.1416):t>.4&&t<.64?-Math.sin((t-.4)/.24*3.1416)*1.2:0}
+    hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
+    hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
+    if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
+    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(v.hold?26:12)}
+    if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.a=face}
+    var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),len=Math.min(74,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
+    if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32,66,-be*(1.1+1.1*P.load),-.18,null,0)}
+    else if(c){tip=S.rodTip(v.ang,c.to);tip.e=-8;P.rod=rodCurve(h,face+back*.42,el,lerp(66,l,ease((t-.62)/.4)),0,vel*.75,tip,calm?1:ease((t-.7)/.4))}
+    else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6,-.1,tip,1)}
+    else P.rod=rodCurve(h,P.a-.05,.3,64,0,-.22,null,0);
+    P.hand=h}
+
+  /* ---- The line in the air: it unrolls behind him, straightens, then unrolls out over the water ---- */
+  function airLine(){var c=V.cast,t=c.t,N=S.N,tip=P.rod[P.rod.length-1],e0=tip.e,du=c.to.u-V.ang.u,dv=c.to.v-V.ang.v,D=Math.hypot(du,dv)||1,out=[],i;du/=D;dv/=D;
+    var base={u:tip.u,v:tip.v};lift(base,-Math.max(0,e0));
+    var full=Math.hypot(c.to.u-base.u,c.to.v-base.v),carry=Math.min(full,150)*.8,fwd=calm||t>.5,p,L,dir,bdu=du,bdv=dv;
+    if(fwd){p=calm?ease(t/1.1):clamp((t-.55)/.55,0,1);p=1-Math.pow(1-p,1.5);L=lerp(calm?full*.2:carry,full,smooth(0,.7,p));dir=1;var fl=Math.max(1,full);du=lerp(du,(c.to.u-base.u)/fl,p);dv=lerp(dv,(c.to.v-base.v)/fl,p)}
+    else{p=ease((t-.14)/.32);L=carry*ease(t/.26);dir=-1}
+    var n=L*p,r=Math.min(7,n*.5),W=15*(1-Math.pow(p,4))*Math.min(1,L/60),near=function(s){return Math.sqrt((s-n)*(s-n)+r*r)},down=fwd?smooth(.62,1,p):0,x0=n-near(0)+r,o0=r?.5-.5*n/near(0):0;
+    for(i=0;i<=N;i++){var q=i/N,s=q*L,x=n-near(s)+r-x0*Math.max(0,1-s/24),of=r?.5+.5*(s-n)/near(s)-o0*Math.max(0,1-s/24):0;x*=dir;
+      var b=Math.sin(Math.PI*Math.min(1,q/.95)),e=lerp(lerp(e0,e0*.75+4,Math.min(1,q*3))+of*W*.9,lerp(e0,-WAIST,Math.min(1,q*2.4)),down),side=of*W*.65;
+      out.push(lift({u:base.u+du*x-bdv*side+(fwd?V.reach*b*Math.min(85,full*.28)*p*p:0),v:base.v+dv*x+bdu*side,e:e},Math.max(0,e)))}
+    out[0]={u:tip.u,v:tip.v,e:e0};return out}
+  // On the water: easing out of the cast for a moment, and lifted clear for a mend
+  function wetLine(){var p=V.line.p,L=P.last,k=L&&!calm?1-ease(P.land/.16):0,m=V.line.mt>0&&!calm?Math.sin(V.line.mt/.26*3.1416)*17:0,N=S.N;
+    return p.map(function(q,i){var s=i/N,e=-WAIST+(i<5?(1-i/5)*14:0)+m*Math.sin(3.1416*Math.min(1,s/.8)),o={u:q.u,v:q.v,e:e};if(m)lift(o,(e+WAIST)*.8);if(k){o.u=lerp(o.u,L[i].u,k);o.v=lerp(o.v,L[i].v,k)}return o})}
+  function shadowOf(g,p,w,a){strip(g,p.map(under),w,w,'rgba(4,20,28,'+a.toFixed(3)+')')}
+  // Fly line, then a clear leader tapering down to tippet. cut is where the leader is tied on.
+  function drawTackle(g,p,cut,hot){
+    var a=bend(p.slice(0,cut+1)),b=bend(p.slice(cut)),z=1/Math.sqrt(V.cam),w=2.35*V.VS*z,c=hot?HOT:LINE,off=.2*w,A=V.night?.35:1;
+    shadowOf(g,a,w*.95,.27*A);shadowOf(g,b,w*.36,.2*A);
+    strip(g,a,w*.86,w,c[1]);strip(g,a,w*.62,w*.74,c[0],-off*.7,-off*.7);strip(g,a,w*.18,w*.22,c[2],-off*1.2,-off*1.2);
+    strip(g,b,w*.5,w*.3,'rgba(20,48,56,.34)',off*.8,off*.8);strip(g,b,w*.46,w*.24,V.night?'rgba(214,230,255,.85)':'rgba(240,250,250,.78)');
+    // the loop where line meets leader, and light running along the wet mono
+    var k=p[cut];g.fillStyle=c[1];g.beginPath();g.arc(k.u,k.v,w*.62,0,7);g.fill();g.fillStyle=c[2];g.beginPath();g.arc(k.u-off,k.v-off,w*.32,0,7);g.fill();
+    if(V.sun>.15||V.night){g.fillStyle='#fff';for(var i=3;i<b.length-1;i+=4){var q=b[i],r=b[i+1],an=Math.atan2(r.v-q.v,r.u-q.u),gl=Math.pow(Math.max(0,Math.sin(an*3+i*1.9+(calm?0:V.T*1.6))),10);if(gl<.12)continue;g.globalAlpha=gl*(V.night?.7:.95);g.beginPath();g.ellipse(q.u,q.v,w*.85,w*.3,an,0,7);g.fill()}g.globalAlpha=1}}
+
+  /* ---- Rod and reel ---- */
+  function at(f){var p=P.rod,x=f*(p.length-1),i=Math.min(p.length-2,Math.floor(x)),t=x-i,a=p[i],b=p[i+1];return{u:lerp(a.u,b.u,t),v:lerp(a.v,b.v,t),e:lerp(a.e,b.e,t),a:Math.atan2(b.v-a.v,b.u-a.u)}}
+  var GUIDES=[.27,.42,.55,.66,.76,.85,.93];
+  function drawRod(g){var p=bend(P.rod),k=V.ms,n=p.length,night=V.night,q0=at(0),i,f,q;
+    var dim=night?function(c){return'rgb('+hex(c).map(function(v,i){return Math.round(v*[.72,.76,.88][i])})+')'}:function(c){return c};
+    // butt end, behind the hand: burl seat, nickel silver, reel
+    g.save();g.translate(q0.u,q0.v);g.rotate(q0.a);g.scale(k,k);
+    function box(x,y,w,h,c){g.fillStyle=dim(c);g.fillRect(x,y,w,h)}
+    // reel hanging under the seat, line on the spool, crank turning
+    g.save();g.translate(-5.4,-3.7);g.fillStyle='rgba(4,16,20,.34)';g.beginPath();g.ellipse(1.2,1.3,4.6,3.9,0,0,7);g.fill();
+    g.fillStyle=dim('#59636a');g.beginPath();g.ellipse(0,0,4.6,3.9,0,0,7);g.fill();g.fillStyle=dim('#c4ccd1');g.beginPath();g.ellipse(-.3,-.35,4.1,3.4,0,0,7);g.fill();
+    g.fillStyle=dim('#cbd873');g.beginPath();g.ellipse(-.15,-.2,3.1,2.55,0,0,7);g.fill();g.fillStyle=dim('#8c979d');g.beginPath();g.ellipse(-.15,-.2,1.9,1.55,0,0,7);g.fill();g.fillStyle=dim('#eef2f4');g.beginPath();g.arc(-.4,-.5,.6,0,7);g.fill();
+    var w=calm?1:P.crank;g.fillStyle=dim('#23292d');g.beginPath();g.arc(Math.cos(w)*2.5,Math.sin(w)*2.1,.85,0,7);g.fill();g.restore();
+    box(-9.6,-1.15,7.4,2.3,'#7a4622');box(-9.6,-1.15,7.4,.7,'#b57a41');box(-7.6,-1.15,.5,2.3,'#57300f');box(-4.6,-1.15,.4,2.3,'#57300f');
+    box(-10.6,-1.35,1.3,2.7,'#aeb7bc');box(-10.6,-1.35,1.3,.9,'#f2f5f6');box(-3,-1.35,1.3,2.7,'#aeb7bc');box(-3,-1.35,1.3,.9,'#f2f5f6');
+    // cork grip, fatter in the middle, with its rings
+    g.beginPath();g.moveTo(-1.8,-1.25);g.quadraticCurveTo(2.5,-2.15,7.6,-.95);g.lineTo(7.6,.95);g.quadraticCurveTo(2.5,2.15,-1.8,1.25);g.closePath();g.fillStyle=dim('#b98d5c');g.fill();
+    g.beginPath();g.moveTo(-1.8,-1.05);g.quadraticCurveTo(2.5,-1.95,7.6,-.8);g.lineTo(7.6,0);g.quadraticCurveTo(2.5,.35,-1.8,.2);g.closePath();g.fillStyle=dim('#e2bf8c');g.fill();
+    g.strokeStyle='rgba(96,58,24,.34)';g.lineWidth=.3;g.beginPath();for(i=0;i<6;i++){g.moveTo(-.6+i*1.4,-1.5);g.lineTo(-.6+i*1.4,1.5)}g.stroke();
+    g.restore();
+    // blank: from just ahead of the cork, tapering all the way out
+    var from=Math.ceil(n*.1),bl=p.slice(from),w0=2.3*k,w1=.85*k;
+    strip(g,bl,w0,w1,dim('#07371f'));strip(g,bl,w0*.72,w1*.7,dim('#128052'),-.14*k,-.14*k);strip(g,bl,w0*.2,w1*.3,night?'rgba(190,235,205,.6)':'rgba(182,246,206,.8)',-.34*k,-.38*k);
+    function wrap(f,len,c,fat){q=at(f);g.save();g.translate(q.u,q.v);g.rotate(q.a);var h=lerp(2.3,.85,(f-.1)/.9)*k*(fat||1.18);g.fillStyle=dim(c);g.fillRect(-len*k/2,-h/2,len*k,h);g.fillStyle='rgba(255,255,255,.28)';g.fillRect(-len*k/2,-h/2,len*k,h*.3);g.restore()}
+    wrap(.118,.7,'#dfe5e8',1.3);wrap(.137,1.3,'#7c1f2b');wrap(.165,2,'#0b5a38');wrap(.2,.9,'#d6b45a',.7);     // winding check, burgundy tipping, signature wrap, cup decal
+    wrap(.51,2.6,'#0a4a2e',1.34);wrap(.531,.5,'#7c1f2b',1.3);                                                   // ferrule
+    // guides stand off the blank, each on its green wraps, with the line running through
+    var lp=[],ns=k*(V.tall?-1:1);for(i=0;i<GUIDES.length;i++){f=GUIDES[i];wrap(f,i?1.7:2.5,'#0a4a2e',1.24);q=at(f);var o=(i?1.15-f*.35:1.75)*ns;lp.push({u:q.u+Math.sin(q.a)*o,v:q.v-Math.cos(q.a)*o,r:i?.85-f*.3:1.25,a:q.a})}
+    q=at(1);lp.push({u:q.u,v:q.v,r:.6,a:q.a});
+    if(V.st!=='over'){var hl=local([P.hl[0]+1,P.hl[1]]),L0=lp[0],lw=V.VS*.62;if(V.fight&&(V.hold||V.fight.run>0))hl={u:q0.u,v:q0.v};
+      g.strokeStyle=V.fight&&V.fight.T>.8?HOT[0]:LINE[0];g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(hl.u,hl.v);g.quadraticCurveTo((hl.u+L0.u)/2+(V.fight?0:2),(hl.v+L0.v)/2+(V.fight?0:2),L0.u,L0.v);for(i=1;i<lp.length;i++)g.lineTo(lp[i].u,lp[i].v);g.stroke()}
+    g.lineWidth=.45*k;g.strokeStyle=dim('#e6ecef');lp.forEach(function(q){g.beginPath();g.ellipse(q.u,q.v,q.r*k*.6,q.r*k,q.a,0,7);g.stroke()});
+    // fingers closed over the cork
+    g.save();g.translate(q0.u,q0.v);g.rotate(q0.a);g.scale(k,k);g.lineCap='round';
+    [['#8f5f43',1.75],['#dcae8b',1.25]].forEach(function(c){g.strokeStyle=dim(c[0]);g.lineWidth=c[1];g.beginPath();for(i=0;i<4;i++){g.moveTo(-1+i*1.45,1.9);g.quadraticCurveTo(-.7+i*1.45,-.2,-1.1+i*1.45,-1.5)}g.stroke()});
+    g.strokeStyle=dim('#e3b793');g.lineWidth=1.4;g.beginPath();g.moveTo(1,1.2);g.lineTo(5.6,.2);g.stroke();g.restore()}
+
+  /* ---- His legs, and the river going around them ---- */
+  function drawLegs(g){var c=Math.cos(P.a),s=Math.sin(P.a),st=Math.sin(P.walk*.13)*5,wet=V.wade,k=V.ms,w=calm||!wet?0:Math.sin(V.T*2.1)*.7;
+    [[7,-7,st],[-5,8,-st]].forEach(function(f){var x=f[0]+(V.st==='ready'?f[2]:0),y=f[1],u=V.ang.u+(c*x-s*y)*k+w+(wet?4:0),v=V.ang.v+(s*x+c*y)*k+(wet?5:0);
+      g.save();g.translate(u,v);g.rotate(P.a+f[1]*.03);g.scale(k,k);g.globalAlpha=wet?.42:1;
+      g.fillStyle=wet?'#0c2428':'#4a3a2a';g.beginPath();g.ellipse(3,0,7.6,3.4,0,0,7);g.fill();if(!wet){g.fillStyle='#6d5940';g.beginPath();g.ellipse(3.4,-.5,5.8,2.2,0,0,7);g.fill()}
+      g.fillStyle=wet?'#1a3a3c':'#7d7f6c';g.beginPath();g.ellipse(-2,0,5,4.4,0,0,7);g.fill();g.restore()});g.globalAlpha=1}
+  function drawWake(g){var k=V.ms,t=calm?0:V.T,a=V.night?.5:1,i,j;g.save();g.translate(V.ang.u,V.ang.v);g.scale(k,k);
+    // water heaped against the upstream side, then peeling off in two seams that wander and fade
+    var B=[];for(i=0;i<=14;i++){var an=1.75+i/14*2.78,r=1+Math.sin(t*2.6+i*1.4)*.018;B.push({u:1+Math.cos(an)*23*r,v:Math.sin(an)*19.5*r})}
+    B=bend(B);strip(g,B.slice(0,22),.2,2.6,'rgba(255,255,255,'+.5*a+')');strip(g,B.slice(21),2.6,.2,'rgba(255,255,255,'+.5*a+')');
+    [-1,1].forEach(function(s){for(j=0;j<3;j++){var L=[],x0=-1+j*11,l=[44,36,26][j],y0=19.4+j*3.6;for(i=0;i<=7;i++){var f=i/7;L.push({u:x0+f*l,v:s*(y0-f*f*(5-j)+Math.sin(t*2.7-f*5+j*2+s)*1.3*f)})}strip(g,bend(L),1.7-j*.35,.15,'rgba(255,255,255,'+((.42-j*.12)*a).toFixed(3)+')')}
+      });
+    // slack water behind him
+    for(i=0;i<3;i++){var q=(t*.32+i/3)%1;g.strokeStyle='rgba(255,255,255,'+(.26*a*Math.sin(q*3.1416)).toFixed(3)+')';g.lineWidth=1;g.beginPath();g.ellipse(26+q*26,(i-1)*6,4+q*5,1.6+q*1.4,0,3.4,6);g.stroke()}
+    g.restore()}
+  // Stripped line, trailing in loose loops below him
+  function drawCoil(g){if(P.coil<.06)return;var L=[],h=local([P.hl[0]-2,P.hl[1]-1]),n=46,i,t=calm||!V.wade?0:V.T,k=V.ms,wet=V.wade,end={u:V.ang.u+(wet?24:-20)*k,v:V.ang.v+(wet?15:12)*k};
+    for(i=0;i<=n;i++){var f=i/n,a=f*12.6+Math.sin(t*.9+f*4)*.25,r=ease(f*3)*(6.4-f*2)*k,x=Math.min(1,f*2.4);L.push({u:lerp(h.u,end.u,x)+f*(wet?21:9)*k+Math.cos(a)*r*1.35,v:lerp(h.v,end.v,x)+Math.sin(a)*r*.8+Math.sin(t*1.5+f*7)*1.1})}
+    var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
+
+  /* ---- All of it ----
+     v: ang, st, to, line, cast, fight, fish (head of a hooked trout), hold, away, reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
+     fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
+  function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
+    var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
+    if(v.cast){L=airLine();P.last=L;P.land=0}else if(v.line)L=wetLine();else P.last=null;
+    if(v.fight){var F=v.fish,sag=(1-clamp(v.fight.T*2.2,0,1))*46,d=Math.hypot(F.u-tip.u,F.v-tip.v),hum=calm||v.fight.T<.7?0:Math.sin(v.T*70)*(v.fight.T-.7)*2.4;L=[];cut=Math.round(24*(1-Math.min(62,d*.4)/Math.max(1,d)));
+      for(i=0;i<=24;i++){q=i/24;var b=2*q*(1-q);L.push({u:lerp(tip.u,F.u,q)+b*sag+Math.sin(q*3.14)*hum,v:lerp(tip.v,F.v,q)+b*sag*.3,e:lerp(tip.e*.5,-WAIST,Math.min(1,q*(1.2+(1-v.fight.T)*2)))})}}
+    if(v.wade)drawWake(g);drawLegs(g);
+    // repaint him only when something about him has changed
+    var qx=clamp(v.px*k*(o.lite()?.75:1),.8,3.4);qx=Math.round(qx*5)/5;var step=o.lite()?.09:.035,K=[Math.round(P.a/step),qx,v.season,v.night].concat(P.hr.concat(P.hl).map(function(x){return Math.round(x*(o.lite()?1:2.5))})).join();
+    if(K!==key){key=K;paint(qx,v.season,v.night)}
+    var W=R*2*k;g.globalAlpha=v.night?.3:.2+.16*v.sun;g.drawImage(shade,v.ang.u-W/2+3*k,v.ang.v-W/2+2.6*k,W/.86,W/.86);g.globalAlpha=1;
+    var bl=bend(P.rod);strip(g,bl.map(under),2.3*k,.9*k,'rgba(4,20,28,'+(v.night?.12:.25)+')');
+    drawCoil(g);g.drawImage(cv,v.ang.u-W/2,v.ang.v-W/2,W,W);drawRod(g);
+    if(L){drawTackle(g,L,cut,v.fight&&v.fight.T>.8);if(v.cast){q=L[S.N];v.fly(q.u,q.v,.7)}
+      if(v.fight&&!v.fight.air&&!calm&&v.fight.run>0){ // the leader slicing the water behind a running fish
+        var a=L[20],z=L[24],an=Math.atan2(z.v-a.v,z.u-a.u);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=1.3;g.lineCap='round';g.beginPath();[-1,1].forEach(function(s){for(i=0;i<3;i++){var p=L[21+i],l=5+i*2.5+Math.sin(v.T*31+i)*2;g.moveTo(p.u,p.v);g.lineTo(p.u-Math.cos(an+s*.5)*l,p.v-Math.sin(an+s*.5)*l)}});g.stroke()}}
+    else if(v.st==='ready'){ // the fly pinched in his line hand, the leader hanging in a bow from the tip
+      var h=local([P.hl[0]+2.4,P.hl[1]]),B=[],s=calm?0:Math.sin(v.T*1.3)*1.6;for(i=0;i<=12;i++){q=i/12;var c=4*q*(1-q);B.push({u:lerp(tip.u,h.u,q)+Math.sin(P.a)*c*(7+s),v:lerp(tip.v,h.v,q)-Math.cos(P.a)*c*(7+s),e:lerp(tip.e,0,q)-c*8})}
+      var m=bend(B);shadowOf(g,m,.9*v.VS,v.night?.08:.18);strip(g,m,.95*v.VS,.6*v.VS,'rgba(240,250,250,.8)');v.fly(h.u,h.v,.62)}
+    if(v.night){q=local([12.5,0]);var gl=g.createRadialGradient(q.u,q.v,0,q.u,q.v,9*k);gl.addColorStop(0,'rgba(255,246,214,.95)');gl.addColorStop(.18,'rgba(255,232,170,.5)');gl.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gl;g.beginPath();g.arc(q.u,q.v,9*k,0,7);g.fill()}
+    g.restore()}
+  return{draw:draw}}
+root.Angler={make:make};
+})(this);
