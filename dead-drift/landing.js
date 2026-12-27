@@ -118,7 +118,7 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
     return ev}
 
   // It bends hard, then drives off upstream, turning away from you and fading into the river
-  var GONE=2.9;
+  var GONE=2.5;
   function away(dt){var k=L.kick,n=L.f.len;L.yaw=.20*smooth(.04,.26,k)-.98*smooth(.24,.85,k)+.30*smooth(1.1,2,k);L.go+=((k<.16?0:k<.5?5+n*.45:k<1?11+n*.62:9+n*.45)*(calm?.7:1)-L.go)*Math.min(1,dt*7);var s=L.go*dt;L.px-=Math.cos(L.yaw)*s;L.pz+=Math.sin(L.yaw)*s*1.1;L.py=Math.max(-5.6,L.py-s*.30*smooth(.26,.8,k))}
   // before the kick it rests a little lower and further over in the net, and comes up as your hands take its weight
   function swimmer(D){var k=L.kick,F=D.at(),m=calm?.35:1,q=L.life*L.life,c=k?Math.sin(clamp(k/.34,0,1)*PI):0,beat=k?lerp(.34,.15,smooth(.3,1.3,k)):L.held?.035+.06*q:.035,g=ease(L.grip),up=smooth(.25,.9,k);

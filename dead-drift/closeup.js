@@ -16,7 +16,7 @@ var HEAD='#version 300 es\nprecision highp float;precision highp sampler2DShadow
  // where a point shows on screen. mode 0: underwater, seen through a flat surface; 1: straight; 2: from the sun, for shadows
  'vec4 straight(vec3 p){vec3 q=p-aim;float w=D+dot(q,fw);return vec4(vec2(q.x,dot(q,up))*D*scale+at*w,(w-D)/90.*w,w);}',
  'vec4 place(vec3 p){if(mode>1.5)return vec4(dot(lx,vec4(p,1.)),dot(ly,vec4(p,1.)),dot(lz,vec4(p,1.)),1.);if(mode>.5)return straight(p);if(p.y>=0.){vec4 c=straight(p);c.z=-.98*c.w;return c;}',
- ' vec2 d=p.xz-eye.xz;float R=length(d),h=eye.y,e=-p.y,r=R*h/(h+e/1.33);for(int i=0;i<4;i++){float a=sqrt(r*r+h*h),b=sqrt((R-r)*(R-r)+e*e),f=r/a-1.33*(R-r)/b,g=h*h/(a*a*a)+1.33*e*e/(b*b*b);r-=f/g;}',
+ ' vec2 d=p.xz-eye.xz;float R=length(d),h=eye.y,e=-p.y,r=R*h/(h+e/1.33);for(int i=0;i<4;i++){float a=sqrt(r*r+h*h),b=sqrt((R-r)*(R-r)+e*e),f=r/a-1.33*(R-r)/b,g=h*h/(a*a*a)+1.33*e*e/(b*b*b);r=clamp(r-f/g,R*h/(h+e),R);}',
  ' vec4 c=straight(vec3(eye.x+d.x*r/max(R,1e-4),0.,eye.z+d.y*r/max(R,1e-4)));c.z=(e/24.-.98)*c.w;return c;}'].join('\n'),
  // light, shared by everything
  LIGHT=['uniform float t,mode,sun,night,cloud,soft;uniform sampler2D wat;uniform highp sampler2DShadow shad;uniform vec4 lx,ly,lz,oc[16];uniform vec3 sunD,sunC,skyC,eye,ext,fog,green,aim;uniform float bedY;',
