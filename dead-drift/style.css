@@ -130,6 +130,8 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 @media (hover:none){.keys{display:none}}
 .onTouch{display:none}.touch .onTouch{display:inline}.touch .noTouch{display:none}
 
+#ver{margin-top:14px;font-size:14px;color:var(--mu)}
+
 /* Logbook */
 #dLog{width:min(900px,calc(var(--w) - 24px))}
 #logBody{min-height:min(470px,calc(var(--h) - 84px))}.short #logBody{min-height:calc(var(--h) - 71px)}.short .book>div{line-height:1.18}
@@ -147,9 +149,11 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 /* A caught fish, and the end of the day */
 .tr{transition:opacity .25s}.tr[data-tr]{opacity:0}
 /* Up close with a trout in the net: what you caught, along the bottom, and how to let it go */
-#catch{position:fixed;left:calc(16px + var(--l));right:calc(16px + var(--rr));bottom:calc(16px + var(--b));display:flex;gap:12px 24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;pointer-events:none;color:var(--pale);animation:show .3s .25s ease-out backwards}
-#catch>div{background:var(--deep);border-radius:var(--r);padding:12px 16px;max-width:min(460px,100%)}
-#hold{position:relative;overflow:hidden;isolation:isolate;background:var(--pale);color:var(--ink);border-radius:var(--r);font-weight:700;font-size:17px;padding:13px 18px}
+#catch{pointer-events:none;color:var(--pale);animation:show .3s .25s ease-out backwards}
+/* thumbs rest at the sides, so what to do goes along the top and what you caught in the bottom middle */
+#catch>div,#hold{position:fixed;left:50%;transform:translateX(-50%);width:max-content}
+#catch>div{bottom:calc(16px + var(--b));text-align:center;background:var(--deep);border-radius:var(--r);padding:12px 16px;max-width:min(460px,calc(var(--w) - 24px))}
+#hold{top:calc(8px + var(--t));white-space:nowrap;overflow:hidden;isolation:isolate;background:var(--pale);color:var(--ink);border-radius:var(--r);font-weight:700;font-size:17px;padding:13px 18px}
 #hold::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--set);transform-origin:0 0;transform:scaleX(var(--k,0))}
 .landing #hud .read,.landing #coach{visibility:hidden}
 #catch h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
@@ -219,7 +223,7 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short .rivers{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.short .rivers .nt{display:none}.short .rivers b{font-size:15px;letter-spacing:-.02em;line-height:1.15}.short .rivers small{font-size:13px}.short .rivers button{padding-bottom:9px}.short .rivers button>b,.short .rivers small{padding:0 9px}.short .rivers img,.short .rivers .art{margin-bottom:7px}
 .short .how{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 20px}.short .how p{font-size:14px;line-height:1.32}.short .how li{grid-template-columns:26px 1fr}.short .how .ic{width:24px;height:24px}
 .short .book{grid-template-columns:repeat(4,minmax(0,1fr))}.short .book>div{padding:3px 10px 6px;font-size:15px}.short .book small{font-size:13px}.short .book .tr{width:96%;margin:0 auto 1px}.short .book{gap:6px}
-.short #eTitle{font-size:30px}.short #catch{bottom:calc(10px + var(--b));flex-wrap:nowrap}.short #catch h2{font-size:22px}.short #catch>div{padding:8px 12px}.short #fSub{font-size:14px;margin-top:3px}.short #fRare{font-size:14px;padding:3px 8px;margin-top:4px}.short #hold{font-size:15px;padding:11px 14px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
+.short #eTitle{font-size:30px}.short #catch h2{font-size:22px}.short #catch>div{padding:7px 14px;bottom:calc(8px + var(--b))}.short #fSub{font-size:14px;margin-top:3px}.short #fRare{font-size:14px;padding:3px 8px;margin-top:4px}.short #hold{font-size:15px;padding:11px 14px}.short #eSub{margin:4px 0 10px}.short #eList{max-height:calc(var(--h) - 200px);margin-bottom:12px}
 .short #home{width:min(720px,100%);padding:12px 230px calc(8px + var(--b)) calc(26px + var(--l));overflow:hidden auto}
 .short h1{font-size:46px}.short .mast{margin-bottom:8px}.short #hFly .fly{width:96px;height:68px}.short .lede{font-size:16px;line-height:1.35;margin-bottom:12px}.short .fine{margin-top:8px;font-size:14px}
 .short .links{margin-top:6px;padding-top:0;gap:0 16px}
