@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -34,6 +34,7 @@
 <symbol id="i-rings" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="2.5" ry="1.700"/><ellipse cx="12" cy="12" rx="6" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="6.800"/></symbol>
 <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 14h12c6 0 6 7 1 7-2 0-3-1-3.5-2.5M6 14C4 8 7 3.5 11 3.5c1.5 4.5-.5 8.5-2.5 10.5M15 14l6-3"/></symbol>
 <symbol id="i-cast" viewBox="0 0 24 24"><path d="M3 21L9 9M9 9c2-6 9-7 11-2s-3 7-4 9"/><circle cx="16" cy="18.5" r="2"/></symbol>
+<symbol id="i-rod" viewBox="0 0 24 24"><path d="M3 21L21 3M3 21l5-5M5.500 14.500l4 4"/><circle cx="10.500" cy="18" r="2.500"/></symbol>
 <symbol id="i-mend" viewBox="0 0 24 24"><path d="M3 18c4 0 5-10 10-10 3.5 0 4 4 8 4M7.5 4.5L3.5 8.5l4 4M3.5 8.5H9"/></symbol>
 <symbol id="i-hook" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="1.700"/><path d="M15 6.200V15a5 5 0 0 1-10 0v-2.5l3 2.5"/></symbol>
 <symbol id="i-reel" viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><circle cx="11" cy="13" r="2.5"/><path d="M13 11l5.5-5.5M17 4l3 3"/></symbol>
@@ -60,6 +61,7 @@
     <button type="button" class="pri" id="goToday">Fish today’s water</button>
     <button type="button" id="goPick">Choose a river</button>
   </div>
+  <button type="button" id="hRod"></button>
   <p class="fine" id="todayNote"></p>
   <div class="links"><button type="button" class="lnk" id="hLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>Logbook</button><button type="button" class="lnk" id="hHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg>How to play</button><button type="button" class="lnk snd" aria-pressed="true"></button><button type="button" class="lnk" id="hInstall" hidden>Add to Home Screen</button><a class="lnk" href="../">All apps</a></div>
 </main>
@@ -78,8 +80,11 @@
   <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><fieldset id="boxTabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="btab" value="dry" checked><span>Dry fly</span></label><label><input type="radio" name="btab" value="drop"><span>Dropper</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="boxBody"></div></dialog>
+<dialog id="dRack" aria-labelledby="tRack"><div class="dh"><h2 id="tRack">Rod rack</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><p id="kNote">Pick one for the day. You can swap until your first cast.</p><div id="rackBody" class="rack"></div>
+  <p class="fine">These are real rods. <a href="https://williamcunningham.me/tackle-room/" target="_blank" rel="noopener">See them in the Tackle Room</a></p></div></dialog>
 <dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><div><h2 id="tMenu">Paused</h2><p id="mAt"></p></div><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="db"><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mSound"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mBuzz" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
+  <div class="db"><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mRod"></button><button type="button" id="mSound"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mBuzz" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
   <div class="acts"><button type="button" class="pri" data-close autofocus>Keep fishing</button><button type="button" id="mEnd">Call it a day</button></div></div></dialog>
 <dialog id="dRiver" aria-labelledby="tRiver"><div class="dh"><h2 id="tRiver">Choose a river</h2>
   <fieldset id="seas" class="seg"><legend class="sr">Season</legend><label><input type="radio" name="sea" value="winter"><span>Winter</span></label><label><input type="radio" name="sea" value="spring"><span>Spring</span></label><label><input type="radio" name="sea" value="summer"><span>Summer</span></label><label><input type="radio" name="sea" value="fall"><span>Fall</span></label><label><input type="radio" name="sea" value="night"><span>Night</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -102,7 +107,7 @@
 <dialog id="dDuel" aria-labelledby="uTitle"><div class="db"><img id="uPic" width="320" height="222" alt="" hidden><div><h2 id="uTitle"></h2><p id="uText"></p><div class="acts"><button type="button" class="pri" id="uGo" autofocus>Take the challenge</button><button type="button" data-close>Not now</button></div></div></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><div class="db"><h2 id="eTitle"></h2><p id="eDuel" class="flag" hidden></p><p id="eSub"></p><div id="eList" class="cats"></div><div class="acts"><button type="button" class="pri" id="eHome" autofocus>Done</button><button type="button" id="eNight" hidden>Stay after dark</button><button type="button" id="eCopy">Challenge a friend</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></div></dialog>
 
-<script src="sim.js?v=13"></script>
+<script src="sim.js?v=14"></script>
 <script src="art.js?v=8"></script>
 <script src="fishart.js?v=7"></script>
 <script src="trout.js?v=1"></script>
@@ -112,9 +117,10 @@
 <script src="audio.js?v=4"></script>
 <script src="sky.js?v=2"></script>
 <script src="water.js?v=2"></script>
-<script src="angler.js?v=3"></script>
-<script src="fight.js?v=1"></script>
+<script src="angler.js?v=4"></script>
+<script src="rods.js?v=1"></script>
+<script src="fight.js?v=2"></script>
 <script src="landing.js?v=2"></script>
-<script src="game.js?v=41"></script>
+<script src="game.js?v=42"></script>
 </body>
 </html>

@@ -99,6 +99,19 @@ dialog[open]{animation:show .16s ease-out}
 .flies small{color:#33454c}.flies .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
 .flies [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}[aria-pressed=true] small{color:#0a5243;font-weight:700}
 
+/* Rod rack: each rod lying across its own light tile */
+#dRack{width:min(1040px,calc(var(--w) - 24px))}
+#kNote{margin-bottom:12px}#dRack a{color:var(--pale)}
+.rack{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.rack button{display:grid;grid-template-columns:1fr 104px;gap:8px 14px;align-content:start;padding:0 14px 12px 0;overflow:hidden;text-align:left;border:0;background:var(--paper);color:var(--ink)!important}
+.rack button:hover{background:#fff}.rack .rod{grid-column:1/-1;width:calc(100% + 14px);height:auto;display:block}
+.rt{padding-left:14px}.rt b{font-size:18px;font-weight:800}.rt>*{display:block}#dRack .rack small{color:#33454c;font-weight:500}.rack .nt{font-weight:500;font-size:15px;line-height:1.3;margin-top:5px}
+#dRack .rack .had{margin-top:5px;color:#0a5243;font-weight:700}.rack .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
+.bars{display:grid;gap:6px;align-content:start}.bars small{display:block}.bars i{display:flex;gap:3px;margin-top:2px}.bars s{flex:1;height:7px;border-radius:2px;background:#bccacd}.bars .on{background:#1c4957}
+.rack [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}
+#home #hRod{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;margin-top:8px;padding:0 14px 0 0;overflow:hidden;text-align:left;background:var(--paper);color:var(--ink)}#home #hRod:hover{background:#fff}
+#hRod .rod{width:0;flex:1 1 0;min-width:0;height:50px}#hRod span{flex:none}#hRod small{display:block;color:#33454c}
+
 /* Menu */
 #dMenu{width:min(620px,calc(var(--w) - 24px))}
 #dMenu .dh{align-items:flex-start;padding-top:14px;padding-bottom:12px}#dMenu .x{margin-top:-6px}
@@ -107,6 +120,8 @@ dialog[open]{animation:show .16s ease-out}
 #dMenu .db button{font-size:17px}#dMenu #mEnd{background:none;border-color:var(--ln)}#dMenu #mEnd:hover{background:var(--mid)}
 #dGlass{width:min(460px,calc(var(--w) - 24px))!important}#dGlass .ic{width:40px;height:40px;color:var(--set);display:block;margin-bottom:6px}#dGlass p{margin:6px 0 16px;color:var(--mu)}#gNote:empty{display:none}
 .menu button{display:flex;align-items:center;gap:12px;text-align:left;min-height:52px}.menu .wide{grid-column:1/-1}
+.short .menu{grid-template-columns:repeat(3,1fr)}.short .menu .wide{grid-column:auto}.short.slim .menu button{line-height:1.05}
+.short.slim #todayNote{display:none}.short.slim #home #hRod{min-height:42px;margin-top:6px}.short.slim #hRod .rod{height:40px}.short.slim .lede{margin-bottom:8px}
 
 /* Rivers */
 #dRiver{width:min(1040px,calc(var(--w) - 24px))}

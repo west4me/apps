@@ -1,7 +1,7 @@
 /* Dead Drift: drawing, input, sound and the day on the water. Physics lives in sim.js. */
 (function(){
 'use strict';
-var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,$=function(i){return document.getElementById(i)};
+var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,Rk=window.Rods,$=function(i){return document.getElementById(i)};
 var cv=$('cv'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var DAY=330,RANGE=480,NET=80;            // seconds in a fishing day, longest cast, distance to net a fish
 var KEY='deaddrift.v1';
@@ -11,13 +11,13 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
   g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 /* ---------- Saved data ---------- */
-var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0};
+var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0,rod:'',rods:{}};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 
 /* ---------- State ---------- */
 var W=0,H=0,DPR=1,tall=false,short=false,side90=false,turn=false,VS=1,sc=1,ox=0,oy=0;
-var game=null,river,fish=[],bugs=[],rings=[],foam=[],floats=[],still=null,season='winter',look,place=null;
+var rod=Rk.get(save.rod),game=null,river,fish=[],bugs=[],rings=[],foam=[],floats=[],still=null,season='winter',look,place=null;
 var plan=S.makePlan(1,S.seasonOf(new Date())),st='home',ang={u:760,v:496},tip={u:760,v:430},line=null,aim=null,reach=0,fly='adams',nymph='',drop=1,dip=0,tickAt=-9,snag=null,cast=null,fight=null,driftT=0,T=0,idle=0;
 var touchy=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',touchy);
 var cam={z:1,x:0,y:0,fx:0,fy:0},slow=1,spray=[],foamy=[],air={cloud:.2,rain:0},sky=null,level=0,bold=0,wasPeak=false,wasRain=false;
@@ -274,7 +274,7 @@ function startDay(daily,id,sea0,o){
   snd.init();snd.pause(false);
   var key=today(),sea=daily?S.seasonOf(new Date()):sea0;
   place=daily||!id?null:S.riverById(id);
-  var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};
+  var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};takeRod(o.duel?o.duel.rod:save.rod);
   goFull();if(place)openPlace(sea);else openRun(game.seed,sea);fly=plan.fly;nymph='';save.last=[plan.list[0][0],fly];reach=0;st='ready';$('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');
   save.days++;store();if(!save.tips.drag)hint=5.5;ui();cv.focus({preventScroll:true});
   if(!save.tips.cast)coach('Watch for rings. Press the water just upstream of one, then let go to cast.',30);
@@ -304,29 +304,29 @@ function endDay(){
 }
 function shortDay(d){var p=d.split('-');return['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1]-1]+' '+ +p[2]}
 function row(c){return'<div class="cat">'+P.trout(c.sp,c.seed,{lazy:1,w:300,morph:c.m,len:c.len})+'<div>'+(c.lg?'<em>'+c.lg+'</em>':c.m?'<em>'+(c.m==='albino'?'Albino ':'Piebald ')+'</em>'+P.low(c.sp):P.SP[c.sp].name)+'<small>'+(c.lg?P.SP[c.sp].name+', ':'')+flyBy(c.fly).name+' #'+flyBy(c.fly).size+(c.at?', '+c.at:'')+(c.day?', '+shortDay(c.day):'')+'</small></div><b>'+inch(c.len)+' in</b></div>'}
-function goHome(){snd.pause(true);st='home';game=null;place=null;$('hud').hidden=$('tension').hidden=true;$('home').hidden=false;document.body.classList.add('home');coach('');openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote()}
+function goHome(){snd.pause(true);st='home';game=null;takeRod(save.rod);place=null;$('hud').hidden=$('tension').hidden=true;$('home').hidden=false;document.body.classList.add('home');coach('');openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote()}
 function homeNote(){var b=save.daily[today()],s=S.seasonOf(new Date());$('todayNote').textContent=b?'Your best on today’s water: '+inch(b)+' inches.':'New '+s+' water every day. A day takes about six minutes.'}
 function flyBy(id){return S.FLIES.concat(S.NYMPHS).filter(function(f){return f.id===id})[0]}
 
 /* ---------- Casting and drifting ---------- */
 function fixTarget(p){
   var du=p.u-ang.u,dv=p.v-ang.v,d=Math.hypot(du,dv);
-  if(d>RANGE){p={u:ang.u+du/d*RANGE,v:ang.v+dv/d*RANGE};}
+  var far=RANGE*rod.reach;if(d>far){if(d>far+40&&rod.reach<1&&game)tipOnce('farT','That’s as far as this rod throws. Wade closer, or bring a longer rod next time.',6);p={u:ang.u+du/d*far,v:ang.v+dv/d*far}}
   var near0=place&&place.creek?52:95;if(d<near0&&d>0){p={u:ang.u+du/d*near0,v:ang.v+dv/d*near0}}
   p.v=S.clamp(p.v,river.far(p.u)+9,river.near(p.u)-9);
   river.rocks.forEach(function(o){var x=p.u-o.u,y=p.v-o.v,q=Math.hypot(x,y)||1;if(q<o.r+6){p.u=o.u+x/q*(o.r+7);p.v=o.v+y/q*(o.r+7)}});
   return p}
 function doCast(p){
-  if(st!=='ready')return;p=fixTarget({u:p.u,v:p.v});var d=Math.hypot(p.u-ang.u,p.v-ang.v),e=2+d*.012;
+  if(st!=='ready')return;p=fixTarget({u:p.u,v:p.v});var d=Math.hypot(p.u-ang.u,p.v-ang.v),e=(2+d*.012)*rod.miss;
   p.u+=(Math.random()-.5)*2*e;p.v+=(Math.random()-.5)*1.4*e;
   cast={to:p,from:{u:tip.u,v:tip.v},t:0,d:1.15};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');ui()}
 function upWord(){return tall?'up':'left'}
 function touchDown(){
-  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*1,Math.random);cast=null;reach=0;st='drift';driftT=0;passed={};dip=0;tickAt=-9;snag=null;
-  var f=line.p[S.N];ring(f.u,f.v,9,.7);snd.plip(panOf(f.u,f.v));
-  fish.forEach(function(q){if(q.deep&&q.state==='lie'&&Math.hypot(q.u-f.u,q.v-f.v)<13)spook(q,'Landed on its head');if(q.state!=='feed')return;
-    if(Math.hypot(q.u-f.u,q.v-f.v)<20-6*bold)spook(q,'Landed on its head');
-    else if(q.len>13)for(var i=4;i<S.N*.68;i++)if(Math.hypot(q.u-line.p[i].u,q.v-line.p[i].v)<11){spook(q,'Line spooked it');break}});
+  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*rod.mend,Math.random);line.rod=rod.mend;cast=null;reach=0;st='drift';driftT=0;passed={};dip=0;tickAt=-9;snag=null;
+  var f=line.p[S.N];ring(f.u,f.v,9*Math.sqrt(rod.hush),.7);snd.plip(panOf(f.u,f.v));
+  fish.forEach(function(q){if(q.deep&&q.state==='lie'&&Math.hypot(q.u-f.u,q.v-f.v)<13*rod.hush)spook(q,'Landed on its head');if(q.state!=='feed')return;
+    if(Math.hypot(q.u-f.u,q.v-f.v)<(20-6*bold)*rod.hush)spook(q,'Landed on its head');
+    else if(q.len>13)for(var i=4;i<S.N*.68;i++)if(Math.hypot(q.u-line.p[i].u,q.v-line.p[i].v)<11*rod.hush){spook(q,'Line spooked it');break}});
   if(game.casts<3&&!save.tips.mended)tipOnce('mendT',(touchy?'Swipe ':'Drag ')+upWord()+' on the water to mend. It flips your line back upstream so the fly doesn’t drag.',8);ui()}
 function spook(f,why){f.state='down';f.down=20+Math.random()*10;rise(f.x,f.y,f,1,'splash');snd.splash(panOf(f.x,f.y),f.len);float(f.x,f.y,why,'bad')}
 function doMend(dir){if(st!=='drift'||!line)return;if(S.mend(line,dir)){snd.swish();var f=line.p[S.N>>1];ring(f.u,f.v,12,.45)}}
@@ -429,7 +429,7 @@ var fightFx={
   thrash:function(z,dt){z.bz-=dt;if(z.bz>0)return;z.bz=.13+Math.random()*.1;var L=bodyLen(z.f);if(LACE&&!lite)froth(z.u,z.v,1,L*.34);throwDrops(z.u,z.v,lite?3:8,L*.3,L*.9);ring(z.u,z.v,12+z.f.len*.6,.7);if(Math.random()<.5){snd.splash(panOf(z.u,z.v),z.f.len*.9);buzz(22)}}};
 function stepFight(dt){
   var z=fight,f=z.f;tip=S.rodTip(ang,{u:z.u,v:z.v});if(z.air){z.t+=dt;stepJump(dt);return}
-  var end=B.step(z,{river:river,ang:ang,hold:mainDown,net:NET,taught:save.tips.cover,findCover:function(z){return f.legend||f.len>=(place?place.big[0]*.74:13)?coverFor(z):null},fx:fightFx},dt);
+  var end=B.step(z,{rod:rod,river:river,ang:ang,hold:mainDown,net:NET,taught:save.tips.cover,findCover:function(z){return f.legend||f.len>=(place?place.big[0]*.74:13)?coverFor(z):null},fx:fightFx},dt);
   var running=z.run>0;if(z.air)return;
   if(Math.random()<dt*(running?7:2)){ring(z.u,z.v,14+f.len*.5,.7);if(Math.random()<.45)snd.splash(panOf(z.u,z.v),f.len*(running?1:.55))}
   if(end==='snap')return lose('Snapped the tippet',z.kind==='run'?'Too much pull on a running fish. Give it line.':z.kind==='thrash'?'It broke you off thrashing. Ease up when it rolls.':z.kind==='dig'?'One head shake too many on a tight line.':'Too much pull. Watch the line tension.');
@@ -464,10 +464,10 @@ function lose(a,b){var z=fight,f=z.f;f.state=f.guest||f.legend?'gone':'down';if(
    First he reaches out and the trout slides into the net (here, on the river), then the close-up in landing.js until it swims off. */
 var shore=window.Landing.make({calm:calm,lite:function(){return lite}}),landing=null,leaving=null,SLIDE=1.05;
 function land(){
-  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||''},pb=save.best[f.sp]||0,lg=f.legend,first=false;
+  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
   f.state='caught';st='land';mainDown=false;floats=[];
-  game.caught.push({sp:c.sp,len:c.len,fly:c.fly,seed:c.seed,at:c.at,m:c.m,lg:c.lg});save.log.unshift(c);if(save.log.length>200)save.log.length=200;if(c.len>pb)save.best[f.sp]=c.len;store();
+  game.caught.push({sp:c.sp,len:c.len,fly:c.fly,seed:c.seed,at:c.at,m:c.m,lg:c.lg});save.log.unshift(c);if(save.log.length>200)save.log.length=200;if(c.len>pb)save.best[f.sp]=c.len;var rs=save.rods[rod.id]||(save.rods[rod.id]={n:0,best:0});rs.n++;rs.best=Math.max(rs.best,c.len);store();
   var title=inch(f.len)+' inch '+(f.morph?f.morph+' ':'')+nm,about=P.SP[f.sp].about,rare=!f.morph?(about&&(!pb||f.sp==='tiger')?about:''):f.morph==='albino'?'Albino. A true rarity: no dark pigment at all.':'Piebald. Rare: born missing color in patches.';
   if(lg){title=lg.name+', '+inch(f.len)+' inches';rare=first?'You landed the legend of '+place.name+'.':'The legend of '+place.name+', again.'}
   $('fTitle').textContent=title;$('fRare').textContent=rare;$('fRare').hidden=!rare;
@@ -688,7 +688,7 @@ function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value
 $('tabs').addEventListener('change',function(e){LOGTAB=e.target.value;fillLog();$('dLog').scrollTop=0});
 function soundLabel(){$('mSound').innerHTML=ic(save.sound?'snd':'mute')+'<span>'+(save.sound?'Turn sound off':'Turn sound on')+'</span>'}
 $('mNext').onclick=function(){$('dMenu').close();nextRun()};
-$('bMenu').onclick=function(){soundLabel();glassLabel();buzzLabel();$('mNext').disabled=$('mRiver').disabled=st==='fight'||st==='land';$('tMenu').textContent=place?place.name:'Today’s water';$('mAt').textContent=(place?place.place+(place.creek?' creek':'')+'. ':'')+clock()+', '+(game.caught.length?game.caught.length+' fish, '+inch(total())+' inches.':'no fish yet.')+(st==='fight'||st==='land'?' Land this one before you move.':'');$('mFull').hidden=!fsOn||standalone;$('mFull').lastElementChild.textContent=isFull()?'Leave full screen':'Full screen';var B=[].filter.call(document.querySelectorAll('.menu button'),function(b){b.classList.remove('wide');return!b.hidden});if(B.length%2)B[B.length-1].classList.add('wide');$('dMenu').showModal()};
+$('bMenu').onclick=function(){soundLabel();rodLabel();glassLabel();buzzLabel();$('mNext').disabled=$('mRiver').disabled=st==='fight'||st==='land';$('tMenu').textContent=place?place.name:'Today’s water';$('mAt').textContent=(place?place.place+(place.creek?' creek':'')+'. ':'')+clock()+', '+(game.caught.length?game.caught.length+' fish, '+inch(total())+' inches.':'no fish yet.')+(st==='fight'||st==='land'?' Land this one before you move.':'');$('mFull').hidden=!fsOn||standalone;$('mFull').lastElementChild.textContent=isFull()?'Leave full screen':'Full screen';var B=[].filter.call(document.querySelectorAll('.menu button'),function(b){b.classList.remove('wide');return!b.hidden});if(B.length%2)B[B.length-1].classList.add('wide');$('dMenu').showModal()};
 $('mSound').onclick=function(){toggleSound();soundLabel()};
 function buzzLabel(){var b=$('mBuzz');b.hidden=!(navigator.vibrate&&touchy);b.innerHTML=ic('buzz')+'<span>'+(save.buzz?'Turn vibration off':'Turn vibration on')+'</span>'}
 $('mBuzz').onclick=function(){save.buzz=!save.buzz;store();buzzLabel();buzz(60)};
@@ -714,18 +714,30 @@ document.querySelectorAll('dialog').forEach(function(d){
     if(game)cv.focus({preventScroll:true})});
   if(d.id!=='dEnd'&&d.id!=='dInstall')d.addEventListener('click',function(e){if(e.target===d)d.close()})});
 $('eHome').onclick=function(){$('dEnd').close()};
+/* ---------- The rod rack ----------
+   You pick a rod for the day (rods.js) and can swap it until your first cast. A challenge always uses the rod your friend fished. */
+function rodName(r){return r.name+' '+(/bamboo/.test(r.kind)?'bamboo':/glass/.test(r.kind)?'glass':'graphite')}
+function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.art(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
+function openRack(){$('rackBody').innerHTML=Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
+    return'<button type="button" data-rod="'+r.id+'" aria-pressed="'+on+'">'+Rk.art(r)+'<span class="rt"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><span class="nt">'+r.note+'</span>'+(on||c?'<small class="had">'+(on?ic('check')+'In your hand':'')+(on&&c?'. ':'')+(c?c.n+' landed, best '+inch(c.best)+' in':'')+'</small>':'')+'</span><span class="bars">'+
+      Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span></button>'}).join('');
+  $('dRack').showModal();var c=$('rackBody').querySelector('[aria-pressed=true]');c.focus({preventScroll:true});$('dRack').scrollTop=0}
+$('rackBody').addEventListener('click',function(e){var b=e.target.closest('[data-rod]');if(!b)return;save.rod=b.dataset.rod;store();takeRod(save.rod);tip=S.rodTip(ang,{u:ang.u-60,v:200});$('dRack').close();say(rodName(rod)+' in hand')});
+$('hRod').onclick=openRack;$('mRod').onclick=function(){$('dMenu').close();openRack()};takeRod(save.rod);
+function rodLabel(){var b=$('mRod'),set=game.duel?'Your friend’s rod: ':game.casts?'Today’s rod: ':'';b.disabled=!!set;b.innerHTML=ic('rod')+'<span>'+(set?set+rod.name:'Change rods')+'</span>'}
 /* ---------- Challenge a friend ----------
-   The link carries the river, season, day's seed and score, so they get the same water, weather and trout. */
-function duelLink(){return location.href.split(/[?#]/)[0]+'?c='+[game.from,game.sea,game.seed.toString(36),Math.round(total()*4),game.caught.length].join('.')}
-function readDuel(){var m=/[?&]c=([a-z]+)\.(winter|spring|summer|fall|night)\.([0-9a-z]{1,7})\.(\d{1,5})\.(\d{1,3})(?:&|$)/.exec(location.search);if(!m||m[1]!=='t'&&!S.riverById(m[1]))return null;var len=+m[4]/4;return len?{id:m[1]==='t'?null:m[1],sea:m[2],seed:parseInt(m[3],36)>>>0,len:len,n:+m[5]}:null}
+   The link carries the river, season, day's seed, score and rod, so they get the same water, weather and trout, and nobody wins on tackle.
+   Links from before the rod rack carry no rod, and get the 5 weight, which fishes the way the game did then. */
+function duelLink(){return location.href.split(/[?#]/)[0]+'?c='+[game.from,game.sea,game.seed.toString(36),Math.round(total()*4),game.caught.length,rod.id].join('.')}
+function readDuel(){var m=/[?&]c=([a-z]+)\.(winter|spring|summer|fall|night)\.([0-9a-z]{1,7})\.(\d{1,5})\.(\d{1,3})(?:\.([a-z0-9]{1,9}))?(?:&|$)/.exec(location.search);if(!m||m[1]!=='t'&&!S.riverById(m[1]))return null;var len=+m[4]/4;return len?{id:m[1]==='t'?null:m[1],sea:m[2],seed:parseInt(m[3],36)>>>0,len:len,n:+m[5],rod:Rk.get(m[6]).id}:null}
 $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from==='t'?'today’s water':S.riverById(game.from).name,
-  t='I caught '+n+(n===1?' trout':' trout')+', '+inch(total())+' inches, on '+where+' in Dead Drift. Same river, same fish. Beat that:',url=duelLink();
+  t='I caught '+n+(n===1?' trout':' trout')+', '+inch(total())+' inches, on '+where+' in Dead Drift. Same river, same fish, same rod. Beat that:',url=duelLink();
   function no(){b.textContent='Couldn’t copy'}
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
 if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=5';$('uPic').classList.toggle('dk',duel.sea==='night')}
-  $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, the same weather and the same fish.';
+  $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
 var nightNext=null;
@@ -737,7 +749,7 @@ var man=window.Angler.make({calm:calm,lite:function(){return lite}});
 function drawAngler(dt){
   var to=fight?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
   if(fight){head=mouth(fight);if(fight.air){var hd=spine(fight)[0];head=toW(hd.x,hd.y)}}
-  man.draw(g,{ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight?fight.cover?awayDir():fight.side:0,net:st==='land'&&landing&&!landing.up?landing:null,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
+  man.draw(g,{rod:rod,ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight?fight.cover?awayDir():fight.side:0,net:st==='land'&&landing&&!landing.up?landing:null,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
     night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){
       // a trout on the nymph wears that one, with the dry a little way up the tippet
       if(fight&&fight.f.deep){var a=Math.atan2(ang.v-v,ang.u-u),q=12+drop*5;tinyNymph(u,v,k*1.5,fight.fly);u+=Math.cos(a)*q;v+=Math.sin(a)*q}
@@ -852,7 +864,7 @@ function step(dt){
   T+=dt;stepClear(dt);stepSky(dt);stepSpray(dt);stepFoam(dt);stepRings(dt);stepBugs(dt);stepFish(dt);wild.step(dt,night()?.97:game?game.t/DAY:.2);
   if(!game||st==='over')return;
   game.t+=dt;stepKeys(dt);if(tiltOn&&!save.tips.tilt&&game.t>30&&st==='ready'&&coachT<=0&&!aim)tipOnce('tilt','Hard to see fish? Tilt your phone forward or back, like polarized glasses. The glare drops away.',9);snd.tick(dt,night()?.95:game.t/DAY);
-  if(cast){cast.t+=dt;tip=S.rodTip(ang,cast.to);if(cast.t>=cast.d)touchDown()}
+  if(cast){cast.t+=dt*rod.pace;tip=S.rodTip(ang,cast.to);if(cast.t>=cast.d)touchDown()}
   else if(st==='drift')stepDrift(dt);else if(st==='fight'){stepFight(dt);if(fight)swimHooked(dt)}
   else if(st==='land'&&landing&&!landing.up){stepNet(dt);if(fight)swimHooked(dt)}
   var b=bugId();if(b!==lastBug){if(lastBug&&game.t>1)coach(b==='mouse'?'Something’s swimming. Tie on the mouse, let it swing, and don’t mend.':'The hatch is changing. Check your fly box.',b==='mouse'?8:5);lastBug=b}
@@ -876,7 +888,7 @@ layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw
 // Tie the flies while nobody's waiting, so the box opens at once
 (function warm(L){if(!L.length){if(!LACE)setTimeout(lace,200);return}setTimeout(function(){var k=L.shift();A.fly(k[0],k[1]);warm(L)},140)})(S.FLIES.concat(S.NYMPHS).map(function(f){return[f.id]}).concat(Object.keys(S.BUGS).map(function(k){return[k,true]})));
 if(document.fonts)document.fonts.load('700 16px "National Park"');
-if(/[?&]debug\b/.test(location.search))window.__dd={get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
+if(/[?&]debug\b/.test(location.search))window.__dd={get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
   // for make-thumbs.py: the scenery alone, cropped the way the game frames it
   thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};
 })();

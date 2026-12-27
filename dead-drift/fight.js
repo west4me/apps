@@ -94,12 +94,12 @@ function steer(z,d,e){var fresh=d!==z.side,since=z.t-z.sideT;if(since<.3)return'
   if(z.kind==='dig'&&z.mt>0&&fresh){z.mt-=1.1;z.stam=Math.max(0,z.stam-.05/z.k.grit);z.T+=.05;return'dig'}
   return''}
 
-/* One step. e: river, ang, hold (are you pulling), net (how close is close enough), taught (has turned a fish from cover before), findCover(z), fx.
+/* One step. e: rod (give and pull, from rods.js), river, ang, hold (are you pulling), net (how close is close enough), taught (has turned a fish from cover before), findCover(z), fx.
    Returns '' while it goes on, 'land', or why it's gone: 'snap', 'slack', 'cover'. */
 function step(z,e,dt){
-  var hold=e.hold,fx=e.fx,k=z.k,R=e.river,dx=z.u-e.ang.u,dy=z.v-e.ang.v,d=Math.hypot(dx,dy)||1,su,sv;z.t+=dt;dx/=d;dy/=d;z.d=d;
+  var hold=e.hold,give=e.rod?e.rod.give:1,pull=e.rod?e.rod.pull:1,fx=e.fx,k=z.k,R=e.river,dx=z.u-e.ang.u,dy=z.v-e.ang.v,d=Math.hypot(dx,dy)||1,su,sv;z.t+=dt;dx/=d;dy/=d;z.d=d;
   // what it's doing
-  if(z.run>0){if(!z.cover)z.run-=dt;z.stam-=dt*.12/z.big/k.grit*(.75+.6*z.T);if(z.run<=0)rest(z,z.stam>.45&&z.rand()<.12+.12*k.run)}
+  if(z.run>0){if(!z.cover)z.run-=dt;z.stam-=dt*.12/z.big/k.grit*(.75+.6*z.T)*(hold?pull:1);if(z.run<=0)rest(z,z.stam>.45&&z.rand()<.12+.12*k.run)}
   else if(z.mt>0){z.mt-=dt;if(z.mt<=0)rest(z)}
   else if(z.warn>0){z.warn-=dt;if(z.warn<=0&&go(z,e))return''}
   else{z.next-=dt;if(z.next<=0&&z.stam>.16){var deep=0,i;for(i=0;i<8;i++)deep=Math.max(deep,R.depth(z.u+Math.cos(i*.785)*45,z.v+Math.sin(i*.785)*45));
@@ -113,18 +113,20 @@ function step(z,e,dt){
   else if(m==='circle')goal=hold?.5+.3*pow+.1*cur:.14;
   else if(m==='thrash')goal=hold?.52+.45*z.size:.16;
   else goal=hold?.42+.2*z.stam*z.big+.14*cur:.05+.1*cur;
-  z.T+=(goal-z.T)*Math.min(1,dt/(goal>z.T?m==='dig'?.3:.85:m==='charge'?.25:.4));
+  // a soft rod bends before the tippet has to take it; a stiff one doesn't
+  if(hold)goal*=Math.pow(give,-.2);
+  z.T+=(goal-z.T)*Math.min(1,dt/(goal>z.T?(m==='dig'?.3:.85)*give:m==='charge'?.25:.4));
   // where that takes it
   var lean=hold&&z.t-z.sideT<2.5?z.side*20:0;
   if(m==='cover'){var cu=z.cover.u-z.u,cw=z.cover.v-z.v,cd=Math.hypot(cu,cw)||1,cs=z.cs*(hold?.8:1);su=cu/cd*cs;sv=cw/cd*cs;fx.line(z,dt,34);
     if(cd<z.cover.r+17){z.stuck=(z.stuck||0)+dt;if(z.stuck>.3)return'cover'}}
-  else if(m==='run'){z.a+=z.curl*dt;var s=(56+66*z.stam)*k.speed*(hold?lerp(.72,.45,clamp(1.3-pow,0,1)):1),nx=z.u+Math.cos(z.a)*40,ny=z.v+Math.sin(z.a)*40;if(!R.wet(nx,ny,8)||nx<310||nx>1080)z.a=heading(z,e,.5,.6);
+  else if(m==='run'){z.a+=z.curl*dt;var s=(56+66*z.stam)*k.speed*(hold?lerp(.72,.45,clamp(1.3-pow,0,1))/Math.sqrt(pull):1),nx=z.u+Math.cos(z.a)*40,ny=z.v+Math.sin(z.a)*40;if(!R.wet(nx,ny,8)||nx<310||nx>1080)z.a=heading(z,e,.5,.6);
     su=Math.cos(z.a)*s+F.u*.3;sv=Math.sin(z.a)*s+F.v*.3;fx.line(z,dt,24+18*k.speed)}
-  else if(m==='dig'){var q=hold?16:26;su=Math.cos(z.a)*q-(hold?dx*9:0);sv=Math.sin(z.a)*q-(hold?dy*9:0);if(R.depth(z.u+Math.cos(z.a)*20,z.v+Math.sin(z.a)*20)<R.depth(z.u,z.v)-.04)z.a=heading(z,e,2.2,.15);z.stam-=hold?dt*.05/z.big/k.grit:-dt*.02;fx.thump(z,th)}
+  else if(m==='dig'){var q=hold?16:26;su=Math.cos(z.a)*q-(hold?dx*9:0);sv=Math.sin(z.a)*q-(hold?dy*9:0);if(R.depth(z.u+Math.cos(z.a)*20,z.v+Math.sin(z.a)*20)<R.depth(z.u,z.v)-.04)z.a=heading(z,e,2.2,.15);z.stam-=hold?dt*.05/z.big/k.grit*pull:-dt*.02;fx.thump(z,th)}
   else if(m==='charge'){if(d<95)z.mt=0;var c=Math.cos(z.a),n=Math.sin(z.a),p=(88+34*z.stam)*k.speed;su=-(dx*c-dy*n)*p;sv=-(dx*n+dy*c)*p;z.way=Math.atan2(sv,su);if(hold)fx.reel(z,dt,24)}
-  else if(m==='circle'){var tu=-dy,tv=dx;if(tu*z.a<0){tu=-tu;tv=-tv}p=(52+34*z.stam)*k.speed;var w=hold?-.22:.2;su=(tu+dx*w)*p;sv=(tv+dy*w)*p;z.way=Math.atan2(sv,su);z.stam-=dt*.07/z.big/k.grit*(hold?1.2:.5);if(z.u+su*.3<310||z.u+su*.3>1080||!R.wet(z.u+su*.3,z.v+sv*.3,8))z.a=-z.a}
+  else if(m==='circle'){var tu=-dy,tv=dx;if(tu*z.a<0){tu=-tu;tv=-tv}p=(52+34*z.stam)*k.speed;var w=hold?-.22:.2;su=(tu+dx*w)*p;sv=(tv+dy*w)*p;z.way=Math.atan2(sv,su);z.stam-=dt*.07/z.big/k.grit*(hold?1.2*pull:.5);if(z.u+su*.3<310||z.u+su*.3>1080||!R.wet(z.u+su*.3,z.v+sv*.3,8))z.a=-z.a}
   else if(m==='thrash'){su=Math.sin(z.t*17)*38+F.u*.5;sv=Math.cos(z.t*13)*30;z.stam-=dt*.09/z.big/k.grit;fx.thrash(z,dt)}
-  else if(hold){p=(26+52*(1-z.stam)+12/z.big)*(1-.3*cur);su=-dx*p;sv=-dy*p;z.stam-=dt*(.085+.03*cur)/z.big/k.grit;fx.reel(z,dt,9)} // working against the current wears it out sooner
+  else if(hold){p=(26+52*(1-z.stam)+12/z.big)*(1-.3*cur)*pull;su=-dx*p;sv=-dy*p;z.stam-=dt*(.085+.03*cur)/z.big/k.grit*pull;fx.reel(z,dt,9)} // working against the current wears it out sooner
   else{su=dx*6+F.u*.3;sv=dy*6+F.v*.3;z.stam+=dt*.02}
   if(!m)su+=lean;
   z.stam=clamp(z.stam,0,1);
