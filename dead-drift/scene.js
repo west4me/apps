@@ -453,5 +453,5 @@ function paintHook(c,a){
   if(!win)for(i=0;i<220;i++){u=r()*S.U;v=r()*S.V;d=dry(u,v);var br=rr(6,15);if(d<br*.6||u>480&&u<1020&&v>R.near(u)&&v<R.near(u)+34||u>300&&v>R.far(u)-36&&v<R.far(u)-6||!clear(u,v,br))continue;put(c,bushSprite(i%3?'alder':'fern',sea,i%5,pp,0),u,v,br/BB,pp,.34,br*.34,br*.3,i%2)}
   return{solid:endSolid(),logs:logs,tips:tips,wall:300,noSwim:1,trees:trees}}
 
-root.Scene={paint:paint,land:landOf,LANDS:LANDS,rock:rock,crown:crown,css:css,mix:mix,hex:hex};
+root.Scene={paint:paint,land:landOf,LANDS:LANDS,LEAF:LEAF,BUSH:BUSH,rock:rock,crown:crown,css:css,mix:mix,hex:hex};
 })(this);
