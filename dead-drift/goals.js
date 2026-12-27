@@ -32,7 +32,7 @@ var GOALS={
     {id:'big',t:'A trout 18 inches or longer',h:'Look for a nose, not a splash.',ok:function(e){return e.len>=18}},
     LEGEND],
   spring:[
-    {id:'thick',t:'Three trout in the thick of a hatch',h:'When bugs cover the water, big fish get careless.',n:3,ok:function(e){return e.thick}},
+    {id:'thick',t:'Three trout in the thick of a hatch',h:'At the peak of a hatch, big fish get careless.',n:3,ok:function(e){return e.thick}},
     {id:'creeks',t:'Trout from three different creeks',h:'They’re at the bottom of the river list.',n:3,by:function(e){return e.creek?e.at:''}},
     WILD,
     {id:'rain',t:'A trout in the rain',h:'Showers bring olives, and bold fish.',ok:function(e){return e.rain}},
