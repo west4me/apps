@@ -66,7 +66,7 @@ var scenery={logs:[]};
 var runs=0;
 function paintStill(){if(!still)still=document.createElement('canvas');still.run=++runs;still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world(true);g=main;
   scenery=window.Scene.paint(c,{river:river,look:look,season:scn(season),place:place,pp:sc*DPR});
-  wat.reset(river,scenery.solid,river.loop?0:scenery.wall,still,ox*DPR,oy*DPR,sc*DPR,tall);scenery.solid.width=0;scenery.solid=null}
+  wat.reset(river,scenery.solid,river.loop?0:scenery.wall,still,ox*DPR,oy*DPR,sc*DPR,tall);}
 function mix(a,b,t){return[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)})}
 
 /* ---------- Light, weather and the hatch ---------- */
@@ -111,7 +111,7 @@ function curve(q,k){g.moveTo(q[0],q[1]);if(k===2){g.lineTo(q[2],q[3]);return}
   for(var i=1;i<k-1;i++){var x=(q[i*2]+q[i*2+2])/2,y=(q[i*2+1]+q[i*2+3])/2;if(i===k-2){x=q[i*2+2];y=q[i*2+3]}g.quadraticCurveTo(q[i*2],q[i*2+1],x,y)}}
 // The moving surface (water.js), over whatever part of the river the camera sees. False if this device can't, or is struggling.
 function drawWater(){if(lite>1||!wat.ok())return false;var a=toW(0,0),b=toW(W,H),L=sk.look(),k=Math.min(lite?.8:1.5,DPR,Math.sqrt(1.2e6/(W*H))),along=tall?H:W,across=tall?W:H;
-  var c=wat.paint({t:T,box:[a.u,a.v,b.u,b.v],w:along*k,h:across*k,sun:L.sun,low:L.low,am:L.am,night:L.night,mist:L.mist,glare:1-.6*clear,still:calm?0:1});
+  var c=wat.paint({t:T,box:[a.u,a.v,b.u,b.v],w:along*k,h:across*k,sun:L.sun,low:L.low,am:L.am,night:L.night,mist:L.mist,glare:S.clamp((1-clear)/.8,0,1),tip:tiltOn?pitch:0,still:calm?0:1});
   g.drawImage(c,a.u,a.v,b.u-a.u,b.v-a.v);drawFlecks();
   // a rise smooths the surface under it, which keeps its rings easy to see over foam
   rings.forEach(function(r){if(r.r<9||r.t>r.l)return;var q=4+r.r*Math.min(1,.35+r.t/r.l),y=g.createRadialGradient(r.u,r.v,q*.55,r.u,r.v,q*1.25),e=.5*Math.min(1,r.t*8)*(1-r.t/r.l)*(r.s||1);y.addColorStop(0,'rgba(8,38,48,'+e.toFixed(3)+')');y.addColorStop(1,'rgba(8,38,48,0)');g.fillStyle=y;g.beginPath();g.arc(r.u,r.v,q*1.25,0,7);g.fill()});return true}
@@ -188,19 +188,27 @@ function askTilt(done){if(!ASK){listen();if(done)done(true);return}
 function glasses(){if(!TILT||listening||save.glass==='off')return;if(ASK&&save.glass==='on'){askTilt();return}
   // Many phones just send it. Only bring up the question if this one doesn't, and never mid-cast.
   listen();var n=0;(function look(){setTimeout(function(){if(tiltOn||!ASK||!game||save.glass)return;if(st!=='ready'||ptr||turn||document.querySelector('dialog[open]')){if(++n<60)look();return}unlisten();$('dGlass').showModal()},900)})()}
-// Two sheets of sky glare that trade places as you tilt, and one of the riverbed, all cut to the shape of the water
+// Two sheets of sky glare that trade places as you tilt (only for phones that can't run water.js, which does its own), the color of the riverbed, and its cobble
 function paintFilm(){var W0=300,H0=128,N=P.noise(river.seed+5),bed=window.Scene.hex(window.Scene.land(place).bed),L=[0,1,2].map(function(){var c=document.createElement('canvas');c.width=W0;c.height=H0;return c}),D=L.map(function(c){return c.getContext('2d').createImageData(W0,H0)}),x,y,k;
   for(y=0;y<H0;y++)for(x=0;x<W0;x++){var u=(x+.5)*S.U/W0,v=(y+.5)*S.V/H0,i=(y*W0+x)*4,m=S.clamp(river.depth(u,v)*7,0,1);if(!m)continue;
     if(TILT)for(k=0;k<2;k++){var n=N(u*.006+k*40,v*.017+k*17)*.7+N(u*.017+k*9,v*.055+k*31)*.3,g0=S.clamp((n-.38)/.34,0,1);D[k].data[i]=226;D[k].data[i+1]=238;D[k].data[i+2]=246;D[k].data[i+3]=m*(34+128*g0*g0*(3-2*g0))}
     var q=N(u*.09+70,v*.11+70)*.6+N(u*.3+3,v*.33+3)*.4;for(k=0;k<3;k++)D[2].data[i+k]=S.clamp(bed[k]*(.78+q*.62),0,255);D[2].data[i+3]=m*(150+60*(1-river.depth(u,v)))}
-  film=film||{};if(film.L)film.L.forEach(function(c){c.width=0});L.forEach(function(c,j){c.getContext('2d').putImageData(D[j],0,0)});film.L=L}
+  film=film||{};if(film.L)film.L.forEach(function(c){c.width=0});L.forEach(function(c,j){c.getContext('2d').putImageData(D[j],0,0)});film.L=L;paintBed(N)}
+var stones=null;
+function paintBed(N){stones=stones||window.Water.cobble();var c=film.bed||(film.bed=document.createElement('canvas')),b=c.getContext('2d'),W0=175,H0=75,m=document.createElement('canvas'),q=m.getContext('2d'),D,x,y,i;c.width=S.U;c.height=S.V;
+  function tile(k,turn){var p=b.createPattern(stones,'repeat');b.save();b.rotate(turn);b.scale(k,k);b.fillStyle=p;b.fillRect(-S.U/k,-S.U/k,S.U*3/k,S.U*3/k);b.restore()}
+  function mask(f){m.width=W0;m.height=H0;D=q.createImageData(W0,H0);for(y=0;y<H0;y++)for(x=0;x<W0;x++){i=(y*W0+x)*4;D.data[i+3]=255*S.clamp(f((x+.5)*S.U/W0,(y+.5)*S.V/H0),0,1)}q.putImageData(D,0,0);b.globalCompositeOperation='destination-in';b.drawImage(m,0,0,S.U,S.V);b.globalCompositeOperation='source-over'}
+  // bigger stones lie in drifts among the small ones
+  tile(1.15,.5);mask(function(u,v){return (N(u*.011+5,v*.02+5)-.44)*7});b.globalCompositeOperation='destination-over';tile(.72,0);
+  mask(function(u,v){var d=river.depth(u,v);return river.wet(u,v,1)?Math.min(1,d*9)*(1-.45*S.smooth(.35,.95,d)):0});
+  if(scenery.solid){b.globalCompositeOperation='destination-out';b.drawImage(scenery.solid,0,0,S.U,S.V);b.globalCompositeOperation='source-over'}m.width=0}
 // The river as seen through the glasses, kept ready-mixed. It's only mixed again when the tilt changes, so holding still costs nothing.
 var seen={c:null,at:-1,p:0,run:null};
-function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElement('canvas');var c=seen.c,gl=tiltOn,fresh=seen.run!==still.run||seen.sky!==sk.bakeKey()||c.width!==still.width||c.height!==still.height;
-  if(!fresh&&Math.abs(clear-seen.at)<.015&&(clear>.95||Math.abs(pitch-seen.p)<1.2)&&seen.gl===gl)return c;
+function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElement('canvas');var c=seen.c,wg=lite<=1&&wat.ok(),gl=wg?2:tiltOn,fresh=seen.run!==still.run||seen.sky!==sk.bakeKey()||c.width!==still.width||c.height!==still.height;
+  if(!fresh&&Math.abs(clear-seen.at)<.015&&(wg||clear>.95||Math.abs(pitch-seen.p)<1.2)&&seen.gl===gl)return c;
   if(c.width!==still.width||c.height!==still.height){c.width=still.width;c.height=still.height}
   var main=g,k=(1-clear)*.5,w=.5+.5*Math.sin(pitch*.16);g=c.getContext('2d');g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);world(true);
-  function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,.46*clear);if(gl){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
+  function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,.10+.54*clear);g.globalCompositeOperation='overlay';g.globalAlpha=.30+.60*clear;g.drawImage(film.bed,0,0,S.U,S.V);g.globalCompositeOperation='source-over';g.globalAlpha=.26*clear*(night()?.3:1);g.drawImage(film.bed,0,0,S.U,S.V);if(gl===true){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
 function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha,ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:f.up||0,clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
 // A trout turning on a nymph flashes its side. That's how you find the ones that never come up.
 function drawWink(f){if(!f.deep||f.state!=='lie'||f.wink>0||!f.m)return;var k=Math.sin(Math.min(1,-f.wink/.55)*3.1416),L=bodyLen(f);g.save();g.translate(f.m.x,f.m.y);g.rotate(f.m.a);g.globalAlpha=k*(sk.night?.3:.62);g.fillStyle='#f4ecd0';g.beginPath();g.ellipse(0,0,L*.3,L*.055+k*L*.03,0,0,7);g.fill();g.restore()}

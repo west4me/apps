@@ -1,4 +1,5 @@
-/* Dead Drift: the surface of the water. Seams, riffles, whitewater and slicks around boulders, sun on the water, bank reflections and mist.
+/* Dead Drift: the surface of the water, drawn from overhead photos of real trout streams. Mostly you look through it: fine silver glints where
+   it's quick, whitewater only where a boulder makes it, and a sheen of sky that falls away through polarized glasses.
    It's a small WebGL shader that carries its pattern along on the same current that carries the fly (river.flow in sim.js), so what you
    see is what you'll get. Where WebGL is missing or slow, ok() is false and game.js draws its simpler lines instead.
    It draws to its own canvas in river coordinates; game.js lays that over the river, on top of the fish. */
@@ -9,15 +10,14 @@ var VERT='attribute vec2 a;varying vec2 w;uniform vec4 box;void main(){w=mix(box
 var FRAG=[
 'precision highp float;varying vec2 w;',
 'uniform sampler2D flowT,featT,noiseT,bankT;',
-'uniform float t,sun,low,am,cloud,night,mist,glare,still,lake;uniform vec4 box;',
+'uniform float t,sun,low,am,cloud,night,mist,glare,still,lake,tip;uniform vec4 box;',
 'const vec2 WORLD=vec2('+U+'.,'+V+'.);',
 'vec4 o;void over(vec3 c,float a){a=clamp(a,0.,1.);o=vec4(c*a,a)+o*(1.-a);}',
 'vec4 N(vec2 p){return texture2D(noiseT,p);}',
-// one snapshot of the surface, carried downstream: x foam strands, y bubbles, zw slope of the ripples
+// one snapshot of the surface, carried downstream: x foam strands, y bubbles, z lean of the little waves, w how thick they come
 'vec4 snap(vec2 p,vec2 F){vec2 h=F*.05;',
 ' float s=(N((p-h)/vec2(190.,120.)).r+N(p/vec2(190.,120.)).r+N((p+h)/vec2(190.,120.)).r)/3.;',
-' vec2 k=F*.05,r=(N((p-k)/83.).ba+N(p/83.).ba+N((p+k)/83.).ba-1.5)*.62+(N((p-k*.4)/37.+.37).ba+N((p+k*.4)/37.+.37).ba-1.)*.38;',
-' return vec4(s,N(p/58.+.61).g,r);}',
+' return vec4(s,N(p/58.+.61).g,N(p/134.).b*.6+N(p/91.+.37).b*.4,N(p/vec2(420.,300.)+.2).g);}',
 'void main(){o=vec4(0.);vec2 q=w/WORLD;vec4 A=texture2D(flowT,q),B=texture2D(featT,q);',
 ' vec2 F=vec2(A.r*220.-95.,A.g*180.-90.);float edge=A.b*68.-8.,dep=A.a,sp=length(F),front=B.r,slick=B.g,seam=B.b;',
 ' float wet=smoothstep(-1.,2.5,edge),on=wet*(1.-smoothstep(.25,.7,B.a));',
@@ -25,38 +25,48 @@ var FRAG=[
 // two snapshots trade places, so the pattern travels without ever stretching out
 '  float j=t/1.1+N(w/1400.).g*.3,a=fract(j),b=fract(j+.5),ma=1.-abs(2.*a-1.);vec2 ka=floor(j)*vec2(.37,.71)*150.,kb=floor(j+.5)*vec2(.53,.29)*150.+61.;',
 '  vec4 m=mix(snap(w-F*(b-.5)*1.1+kb,F),snap(w-F*(a-.5)*1.1+ka,F),ma);float con=1./sqrt(ma*ma+(1.-ma)*(1.-ma));',
-'  float s=(m.x-.5)*con,bub=(m.y-.5)*con;vec2 n=m.zw*con;',
-'  float fast=smoothstep(20.,78.,sp),shal=1.-smoothstep(.25,.75,dep),amp=(.10+.8*fast+.3*shal*smoothstep(22.,45.,sp))*(1.-.85*slick);n*=amp;',
-// bank and trees, upside down in the quiet water along the edge
-'  vec2 e=vec2(8.,0.)/WORLD.x;float gx=texture2D(flowT,q+vec2(e.x,0.)).b-texture2D(flowT,q-vec2(e.x,0.)).b,gy=texture2D(flowT,q+vec2(0.,8./WORLD.y)).b-texture2D(flowT,q-vec2(0.,8./WORLD.y)).b;',
-'  float gl=length(vec2(gx,gy));if(gl>.03&&edge<58.){vec2 d=vec2(gx,gy)/gl;vec2 at=w-d*(edge*1.5+34.)+n*vec2(9.,15.);vec4 R=texture2D(bankT,at/WORLD);if(R.a>.01)over(R.rgb*mix(.42,.6,low),R.a*smoothstep(lake,lake+80.,w.x+step(300.,w.y)*2000.)*(1.-smoothstep(6.,56.,edge))*(.62+.2*low)*(.4+.6*glare)*(1.-.6*fast));}',
-// ripples: a sky-colored side and a dark side
+'  float s=(m.x-.5)*con,bub=(m.y-.5)*con,l=(m.z-.5)*con*2.,gust=(m.w-.5)*con;',
+'  float fast=smoothstep(24.,84.,sp),shal=1.-smoothstep(.2,.7,dep),day=1.-night;',
+// riffles stay put over the shallow, stony places while the glints run through them
+'  float bar=N(w/vec2(760.,430.)+.13).g*.65+N(w/vec2(300.,190.)+.7).g*.35,rif=clamp(smoothstep(.40,.66,bar+gust*.34)*(.35+.65*fast)*(.55+.6*shal)+.16*fast,0.,1.)*(1.-.9*slick)*smoothstep(3.,26.,edge);',
 '  vec3 sky=mix(mix(vec3(.80,.90,.95),am>.5?vec3(1.,.83,.62):vec3(1.,.72,.55),low*sun*.85),vec3(.62,.75,1.),night);',
-'  float l=dot(n,vec2(-.62,-.78));over(vec3(.01,.07,.10),smoothstep(.02,.6,-l)*.34);over(sky,smoothstep(.03,.62,l)*(.24+.30*glare)*mix(1.,.6,night));',
-'  over(vec3(.02,.09,.11),slick*.16);',
-// foam: gathers in the seams, trails off boulders, and stands up white in front of them
-'  float D=seam*(1.-.45*slick),st=smoothstep(.30-D*.30,.60-D*.24,s*1.9+bub*.42)*smoothstep(.03,.22,D);float lace=smoothstep(-.24,.26,bub+D*.12);',
-'  float churn=(N(w/36.+vec2(-t*.9*still,sin(t*1.7)*.03*still)).g-.5)*1.5+(N(w/17.+vec2(-t*1.3*still,t*.21*still)).g-.5)*.8,pile=smoothstep(.36,.78,front+churn*.62*smoothstep(0.,.3,front));',
+// the far bank, faint and broken, in the quiet water along the edge
+'  vec2 e=vec2(8.,0.)/WORLD.x;float gx=texture2D(flowT,q+vec2(e.x,0.)).b-texture2D(flowT,q-vec2(e.x,0.)).b,gy=texture2D(flowT,q+vec2(0.,8./WORLD.y)).b-texture2D(flowT,q-vec2(0.,8./WORLD.y)).b;',
+'  float gl=length(vec2(gx,gy));if(gl>.03&&edge<44.&&glare>.02){vec2 d=vec2(gx,gy)/gl;vec2 at=w-d*(edge*1.5+34.)+vec2(l*7.,bub*9.);vec4 R=texture2D(bankT,at/WORLD);if(R.a>.01)over(R.rgb*.6,R.a*smoothstep(lake,lake+80.,w.x+step(300.,w.y)*2000.)*(1.-smoothstep(4.,42.,edge))*(.24+.2*low)*glare*(1.-.6*fast));}',
+// sky glare: soft sheets lying along the current. They slide as you tip the glasses, and then they're gone
+'  float sh=N(w/vec2(1900.,900.)+vec2(tip*.0011+t*.0016*still,tip*.0032)).a*.62+N(w/vec2(900.,380.)+vec2(.31-t*.004*still,tip*.0055)).a*.38+l*.07+gust*.06;',
+'  over(sky,(.07+.46*smoothstep(.36,.76,sh))*glare*glare*(.5+.35*sun+.25*cloud)*mix(1.,.34,night)*(1.-.45*slick)*mix(smoothstep(0.,58.,edge),1.,smoothstep(lake,lake+80.,w.x+step(300.,w.y)*2000.)));', // and thin out toward open lake
+// little waves: each has a dark side you can see down into and a bright side that shows the sky
+'  over(vec3(.02,.07,.08),smoothstep(.12,.75,-l)*(.03+.24*rif)*(.45+.55*glare));',
+'  float cut=mix(.74,.02,rif),gs=smoothstep(cut,cut+.30,l+bub*.22);over(sky,gs*(.14+.62*rif)*(.30+.70*glare)*mix(1.,.5,night));',
+'  over(mix(vec3(1.),sky,.35),smoothstep(cut+.24,cut+.40,l+bub*.5)*rif*(.35+.65*glare)*(.55+.45*sun)*mix(1.,.55,night));',
+'  over(vec3(.02,.09,.10),slick*.12*glare);',
+// sun through the ripples, dancing on the bottom where it's thin
+'  float ca=abs(N(w/vec2(118.,150.)+vec2(t*.021,t*.013)*still).g+N(w/vec2(150.,104.)+vec2(.4-t*.017,t*.019)*still+.3).g-1.);',
+'  over(vec3(1.,.97,.78),(1.-smoothstep(.0,.085,ca))*(1.-smoothstep(.12,.55,dep))*smoothstep(2.,16.,edge)*sun*day*(1.-.7*low)*(1.-glare*.75)*.26);',
+// foam: only what a boulder makes, stood up white in front and torn into threads behind, with a few bubble lines down the seams
+'  float D=seam*(1.-.35*slick),st=smoothstep(.40-D*.34,.62-D*.22,s*1.7+bub*.6)*smoothstep(.10,.42,D),lace=smoothstep(-.16,.24,bub+D*.10+l*.12);',
+'  float churn=(N(w/36.+vec2(-t*.9*still,sin(t*1.7)*.03*still)).g-.5)*1.5+(N(w/17.+vec2(-t*1.3*still,t*.21*still)).g-.5)*.8,pile=smoothstep(.40,.80,front+churn*.62*smoothstep(0.,.3,front));',
 '  vec3 white=mix(mix(vec3(.93,.97,.98),vec3(1.,.93,.84),low*sun),vec3(.72,.82,1.),night);',
-'  over(white,st*(.16+.84*lace)*(.44+.5*D)*mix(1.,.62,night));over(vec3(.80,.90,.92),smoothstep(.06,.5,front)*.26);over(white,pile*(.5+.42*lace)*mix(1.,.6,night));',
-// sun: scattered sparks at midday, a broad golden road when it's low. After dark, the moon's
+'  over(white,st*lace*(.25+.75*D)*(.62+.38*glare)*mix(1.,.62,night));over(vec3(.80,.90,.92),smoothstep(.10,.6,front)*.18);over(white,pile*(.42+.5*lace)*(.75+.25*glare)*mix(1.,.6,night));',
+// sun: a few sparks at midday, a broad golden road when it's low. After dark, the moon's
 '  vec2 sunAt=vec2(am>.5?box.x:box.z,box.y);float road=night>.5?exp(-pow((w.x-658.)/150.,2.))*.9:low*(1.-smoothstep(.12,.85,distance(w,sunAt)/(box.z-box.x)));',
-'  vec2 g=n*1.1+(N(w/vec2(130.,50.)+vec2(t*.03,-t*.02)*still).ba-.5)*.7;float tw=N(w/vec2(210.,72.)+vec2(-t*.03,t*.04)*still).g,k=(night>.5?.75:sun)*(.35+.65*glare);',
-'  float gg=dot(g,vec2(am>.5?-.8:.8,-.6))+(tw-.5)*1.1;over(mix(mix(vec3(1.),am>.5?vec3(1.,.95,.78):vec3(1.,.90,.74),low),vec3(.80,.89,1.),night),smoothstep(.60-road*.34,.80-road*.20,gg)*k*(.55+.45*road)*still);',
+'  float tw=N(w/vec2(210.,72.)+vec2(-t*.03,t*.04)*still).g,k=(night>.5?.75:sun)*(.12+.88*glare),gg=l*(.42+.3*fast)+(tw-.5)*1.1+bub*.35;',
+'  over(mix(mix(vec3(1.),am>.5?vec3(1.,.95,.78):vec3(1.,.90,.74),low),vec3(.80,.89,1.),night),smoothstep(.52-road*.34,.72-road*.20,gg)*k*(.45+.5*road)*still);',
 '  o*=on;}',
 // mist rides over everything on the water, boulders too, and thins out at the banks
 ' if(mist>.02){vec2 m=w+vec2(-t*9.,t*1.5);float x=N(m/vec2(2300.,1500.)).g*.62+N(m/vec2(1050.,640.)+.4+t*.002).g*.38;x=x*.72+N((w+vec2(-t*15.,0.)+(x-.5)*70.)/vec2(700.,400.)+.7).g*.28;',
 '  over(mix(mix(vec3(.90,.93,.95),vec3(1.,.90,.78),low*sun),vec3(.70,.78,.92),night),smoothstep(.41,.70,x)*smoothstep(-8.,18.,edge)*mist*.55);}',
 ' gl_FragColor=o;}'].join('\n');
 
-/* A seamless square of noise. r: broad, g: bubbly, b and a: which way the ripples lean */
-function noiseTile(){var r=S.rng(4242),n=TILE,A=new Float32Array(n*n),B=new Float32Array(n*n),H=new Float32Array(n*n),D=new Uint8Array(n*n*4),x,y,i;
+/* A seamless square of noise. r: broad, g: bubbly, b: which way the little waves lean, a: soft sheets of glare */
+function noiseTile(){var r=S.rng(4242),n=TILE,A=new Float32Array(n*n),B=new Float32Array(n*n),H=new Float32Array(n*n),E=new Float32Array(n*n),D=new Uint8Array(n*n*4),x,y,i;
   function add(T,f,k,fy){fy=fy||f;var G=[],i;for(i=0;i<f*fy;i++)G.push(r()); // fy: more rows than columns makes streaks
     for(var y=0;y<n;y++)for(var x=0;x<n;x++){var a=x/n*f,b=y/n*fy,X=a|0,Y=b|0,p=a-X,q=b-Y,X1=(X+1)%f,Y1=(Y+1)%fy;p=p*p*(3-2*p);q=q*q*(3-2*q);
     T[y*n+x]+=k*((G[Y*f+X]*(1-p)+G[Y*f+X1]*p)*(1-q)+(G[Y1*f+X]*(1-p)+G[Y1*f+X1]*p)*q)}}
   function even(T){var s=0,q=0,i;for(i=0;i<n*n;i++)s+=T[i];s/=n*n;for(i=0;i<n*n;i++)q+=(T[i]-s)*(T[i]-s);q=Math.sqrt(q/n/n);for(i=0;i<n*n;i++)T[i]=S.clamp(.5+(T[i]-s)/q*.17,0,1)}
-  add(A,3,.7,9);add(A,5,1,21);add(A,9,.7,43);add(A,21,.3,64);even(A);add(B,14,.7);add(B,29,1);add(B,59,.6);even(B);add(H,11,1);add(H,23,.6);add(H,47,.3);even(H);
-  for(y=0;y<n;y++)for(x=0;x<n;x++){i=y*n+x;var gx=H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n],gy=H[(y+1)%n*n+x]-H[(y+n-1)%n*n+x];D[i*4]=A[i]*255;D[i*4+1]=B[i]*255;D[i*4+2]=S.clamp(127.5+gx*760,0,255);D[i*4+3]=S.clamp(127.5+gy*1000,0,255)}
+  add(A,3,.7,9);add(A,5,1,21);add(A,9,.7,43);add(A,21,.3,64);even(A);add(B,14,.7);add(B,29,1);add(B,59,.6);even(B);add(H,17,.7,11);add(H,37,1,21);add(H,71,.8,37);even(H);add(E,3,1,7);add(E,7,.6,15);add(E,15,.16,31);even(E); // crests lie across the current, as they do in a riffle
+  for(y=0;y<n;y++)for(x=0;x<n;x++){i=y*n+x;var gx=(H[y*n+(x+1)%n]-H[y*n+(x+n-1)%n])*.8+(H[(y+1)%n*n+x]-H[(y+n-1)%n*n+x])*.6;D[i*4]=A[i]*255;D[i*4+1]=B[i]*255;D[i*4+2]=S.clamp(127.5+gx*640,0,255);D[i*4+3]=E[i]*255}
   return D}
 
 /* What the current does everywhere on this river, as two small pictures the shader can look things up in */
@@ -65,7 +75,7 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
   var rocks=R.rocks.map(function(o){R.flow(o.u-o.r-16,o.v,F);if(R.loop)R.flow(o.u,o.v-o.r-14,F);var s=Math.hypot(F.u,F.v)||1;return{u:o.u,v:o.v,r:o.r*1.1,c:F.u/s,s:F.v/s,push:S.clamp(s/58,.25,1.15)}});
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;R.flow((x+.5)*5,(y+.5)*5,F);X[k]=F.u;Y[k]=F.v;P[k]=Math.hypot(F.u,F.v)}
   // where foam is made: along the edges between fast and slow water, and at the shoulders of boulders
-  for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;u=(x+.5)*5;v=(y+.5)*5;if(inside(u,v)<4)continue;var s=P[k]||1,nx=-Y[k]/s,ny=X[k]/s,sh=Math.abs(R.speed(u+nx*9,v+ny*9)-R.speed(u-nx*9,v-ny*9))/18,q=(S.clamp((sh-.6)/3.2,0,.36)*S.smooth(12,42,s)+.22*S.smooth(56,108,s))*S.smooth(8,34,inside(u,v));
+  for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;u=(x+.5)*5;v=(y+.5)*5;if(inside(u,v)<4)continue;var s=P[k]||1,nx=-Y[k]/s,ny=X[k]/s,sh=Math.abs(R.speed(u+nx*9,v+ny*9)-R.speed(u-nx*9,v-ny*9))/18,q=S.clamp((sh-1)/4,0,.24)*S.smooth(16,46,s)*S.smooth(8,34,inside(u,v));
     rocks.forEach(function(o){var a=u-o.u,b=v-o.v,d=Math.hypot(a,b);if(d>o.r+16)return;var al=(a*o.c+b*o.s)/d;q=Math.max(q,o.push*.8*(1-S.smooth(.4,.8,Math.abs(al-.05)))*(1-S.smooth(o.r+2,o.r+9,d)))});Q[k]=q;Z[k]=q}
   // then it drifts away downstream, thinning as it goes
   for(var it=0;it<34;it++){var O=new Float32Array(W*H);for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){k=y*W+x;s=P[k];if(s<2)continue;var gx=S.clamp(x-X[k]/s*1.4,0,W-1.01),gy=S.clamp(y-Y[k]/s*1.4,0,H-1.01),X0=gx|0,Y0=gy|0,p=gx-X0,w=gy-Y0,j=Y0*W+X0;
@@ -90,10 +100,10 @@ function make(){
   function shader(k,src){var s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);return s}
   function build(){var p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,VERT));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;gl.useProgram(p);
     var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);var a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    ['t','sun','low','am','cloud','night','mist','glare','still','lake','box'].forEach(function(n){un[n]=gl.getUniformLocation(p,n)});
+    ['t','sun','low','am','cloud','night','mist','glare','still','lake','tip','box'].forEach(function(n){un[n]=gl.getUniformLocation(p,n)});
     ['flowT','featT','noiseT','bankT'].forEach(function(n,i){tex[n]=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,tex[n]);gl.uniform1i(gl.getUniformLocation(p,n),i);var rep=n==='noiseT'?gl.REPEAT:gl.CLAMP_TO_EDGE;
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,rep);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,rep);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)});
-    noise=noise||noiseTile();put(2,TILE,TILE,noise);upload();return true}
+    noise=noise||noiseTile();put(2,TILE,TILE,noise);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);upload();return true}
   function put(i,w,h,d){gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d)}
   function upload(){if(!gl||gl.isContextLost())return;if(data){put(0,GW,GH,data.A);put(1,GW,GH,data.B)}if(bankC){gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bankC)}}
   try{cv=document.createElement('canvas');gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,failIfMajorPerformanceCaveat:true});if(gl&&!build())gl=null}catch(e){gl=null}
@@ -109,6 +119,21 @@ function make(){
       [[a,0,1,0],[a+w,0,-1,0],[0,b,0,1],[0,b+h,0,-1]].forEach(function(e){var q=c.createLinearGradient(e[0],e[1],e[0]+e[2]*9,e[1]+e[3]*9);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(0,0,350,150)});c.globalCompositeOperation='source-over';if(!dead)upload()},
     /* o: t seconds, box [u0,v0,u1,v1], w and h in pixels, and the light */
     paint:function(o){var w=Math.max(1,Math.round(o.w)),h=Math.max(1,Math.round(o.h));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-      gl.viewport(0,0,w,h);['t','sun','low','am','cloud','night','mist','glare','still'].forEach(function(n){gl.uniform1f(un[n],+o[n]||0)});gl.uniform1f(un.lake,lake);gl.uniform4f(un.box,o.box[0],o.box[1],o.box[2],o.box[3]);gl.drawArrays(gl.TRIANGLES,0,3);return cv}}}
-root.Water={make:make,survey:survey};
+      gl.viewport(0,0,w,h);['t','sun','low','am','cloud','night','mist','glare','still','tip'].forEach(function(n){gl.uniform1f(un[n],+o[n]||0)});gl.uniform1f(un.lake,lake);gl.uniform4f(un.box,o.box[0],o.box[1],o.box[2],o.box[3]);gl.drawArrays(gl.TRIANGLES,0,3);return cv}}}
+
+/* The streambed: a seamless square of cobble, every stone its own size, tone and tint. It's laid over the painted river as light and shade,
+   so mid gray changes nothing */
+function cobble(){var n=512,c=document.createElement('canvas'),r=S.rng(77),i,k,x,y,tint=[[1,1,.95],[1.07,.99,.86],[.95,1,1.03],[1.14,.98,.82],[.98,1.02,.92]];c.width=c.height=n;var g=c.getContext('2d'),I=g.createImageData(n,n),D=I.data;
+  for(i=0;i<n*n;i++){var z=84+r()*34;D[i*4]=z*1.03;D[i*4+1]=z;D[i*4+2]=z*.9;D[i*4+3]=255}g.putImageData(I,0,0);
+  // the big ones settle first and the rest fill in around them
+  function gap(a,b){a=Math.abs(a-b);return a>n/2?n-a:a}
+  var P=[];for(i=0;i<9000;i++){var R0=i<26?15+r()*7:i<330?8.5+r()*4.5:i<2600?5+r()*3:2.6+r()*1.8,X0=r()*n,Y0=r()*n;for(k=0;k<P.length;k++)if(Math.hypot(gap(P[k].x,X0),gap(P[k].y,Y0))<(P[k].r+R0)*.84)break;if(k===P.length)P.push({x:X0,y:Y0,r:R0})}
+  P.forEach(function(p){var o=[],m=6+(r()*3|0),a0=r()*6.3,sq=.72+r()*.26,sp=r()*3.1,t=(94+r()*52+(r()<.05?38:0)),q=tint[Math.floor(r()*5)];for(i=0;i<m;i++){var a=a0+i/m*6.283,R=p.r*(.9+r()*.2),X=Math.cos(a)*R,Y=Math.sin(a)*R*sq;o.push([X*Math.cos(sp)-Y*Math.sin(sp),X*Math.sin(sp)+Y*Math.cos(sp)])}
+    function col(f,al){return 'rgba('+[0,1,2].map(function(k){return Math.min(255,t*q[k]*f)|0})+','+al+')'}
+    function path(cx,cy){g.beginPath();for(var i=0;i<=m;i++){var A=o[i%m],B=o[(i+1)%m],ex=cx+(A[0]+B[0])/2,ey=cy+(A[1]+B[1])/2;i?g.quadraticCurveTo(cx+A[0],cy+A[1],ex,ey):g.moveTo(ex,ey)}}
+    for(var u=-1;u<2;u++)for(var v=-1;v<2;v++){x=p.x+u*n;y=p.y+v*n;if(x<-26||y<-26||x>n+26||y>n+26)continue;
+      g.fillStyle='rgba(34,32,26,.42)';path(x+p.r*.10+.8,y+p.r*.13+1);g.fill();
+      var h=g.createRadialGradient(x-p.r*.35,y-p.r*.4,0,x,y,p.r*1.05);h.addColorStop(0,col(1.09,1));h.addColorStop(.7,col(1,1));h.addColorStop(1,col(.80,1));g.fillStyle=h;path(x,y);g.fill()}});
+  return c}
+root.Water={make:make,survey:survey,cobble:cobble};
 })(this);
