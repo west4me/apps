@@ -119,7 +119,7 @@ function make(o){ // o.calm, o.lite()
 
   // It bends hard, then drives off upstream, turning away from you and fading into the river
   var GONE=2.5;
-  function away(dt){var k=L.kick,n=L.f.len;L.yaw=-1.34*smooth(.05,.58,k)+.62*smooth(.85,1.7,k);L.go+=((k<.12?0:k<.45?7+n*.35:k<1.2?26+n*.6:15+n*.4)*(calm?.7:1)-L.go)*Math.min(1,dt*7);var s=L.go*dt;L.px-=Math.cos(L.yaw)*s;L.pz+=Math.sin(L.yaw)*s;L.py-=s*.045*smooth(.5,1.2,k)}
+  function away(dt){var k=L.kick,n=L.f.len;L.yaw=-1.06*smooth(.05,.58,k)+.36*smooth(.85,1.7,k);L.go+=((k<.12?0:k<.45?7+n*.35:k<1.2?26+n*.6:15+n*.4)*(calm?.7:1)-L.go)*Math.min(1,dt*7);var s=L.go*dt;L.px-=Math.cos(L.yaw)*s;L.pz+=Math.sin(L.yaw)*s;L.py-=s*.045*smooth(.5,1.2,k)}
   function swimmer(){var k=L.kick,m=calm?.35:1,q=L.life*L.life,c=k?Math.sin(clamp(k/.30,0,1)*PI):0,beat=k?lerp(.34,.15,smooth(.3,1.3,k)):L.held?.03+.045*q:.03,
       sway=k?0:Math.sin(L.t*1.1);
     return{x:L.px,y:L.py+(k?0:(1-L.grip)*-.25),z:L.pz,yaw:L.yaw+(k?0:sway*.05*m+(L.held?0:.10)),pitch:(k?-.07*smooth(.5,1.1,k):sway*.012*m+(L.held?0:-.03)),roll:k?.12*Math.sin(k*5)*m:(L.held?.05:.20)+Math.sin(L.t*.83+1)*.035*m,
