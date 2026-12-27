@@ -481,12 +481,13 @@ function stepNet(dt){var L=landing,z=L.z,p=Math.min(1,L.t/SLIDE),e=S.smooth(0,.9
   if(p<1)return;
   snd.land();buzz([30,40,60]);froth(z.u,z.v,3,bodyLen(f)*.6);throwDrops(z.u,z.v,lite?6:20,bodyLen(f)*.35,bodyLen(f)*1.1);
   var la=window.Scene.land(place),wt=place&&place.water||look.mid,sea=scn(season);
-  shore.start({f:f,art:z.art,need:calm?1:S.clamp(.9+z.t*.055,1.1,3.2),shirt:window.Angler.WEAR[sea][0],water:wt,bed:la.bed,rock:la.rock,bar:la.bar,green:la.g[sea],night:night(),cloud:air.cloud,sun:sun(),seed:river.seed});
-  L.up=1;fight=null;mainDown=false;spray=[];foamy=[];cam.z=1;cam.x=cam.y=0;$('hold').textContent=HOLD();$('catch').hidden=false;document.body.classList.add('landing')}
+  shore.start({f:f,art:z.art,need:calm?1:S.clamp(1.5+z.t*.06,1.8,3.6),shirt:window.Angler.WEAR[sea][0],water:wt,bed:la.bed,rock:la.rock,bar:la.bar,green:la.g[sea],night:night(),cloud:air.cloud,sun:sun(),seed:river.seed});
+  L.up=1;fight=null;mainDown=false;spray=[];foamy=[];cam.z=1;cam.x=cam.y=0;$('hold').textContent='In the net';$('hold').style.setProperty('--k',0);$('catch').hidden=false;document.body.classList.add('landing')}
 function HOLD(){return'Press and hold it till it kicks'}
-function stepLanding(dt){var ev=shore.step(dt,mainDown),L=shore.on,h=$('hold');
+function stepLanding(dt){var down=!!ptr||mainDown,ev=shore.step(dt,mainDown,down),L=shore.on,h=$('hold');
   h.style.setProperty('--k',L.life.toFixed(3));
-  if(ev==='held'){snd.swish();buzz(25)}else if(ev==='early'){h.textContent='Not yet. It’s still tired';say(h.textContent)}
+  if(!L.armed&&L.t>1.5&&down)h.textContent='Lift your '+(touchy?'thumb':'finger')+' to let it go';
+  if(ev==='ready'){h.textContent=HOLD();say(h.textContent)}else if(ev==='held'){snd.swish();buzz(25)}else if(ev==='early'){h.textContent='Not yet. It’s still tired';say(h.textContent)}
   else if(ev==='kick'){h.textContent='There it goes';say('It swam off');snd.take(0,L.f.len);buzz([60,30,40])}
   else if(ev==='done')released()}
 function released(){var f=landing.z.f,L=landing;shutNet();st='ready';leaving={f:f,u:L.u,v:L.v,t:0};ring(L.u,L.v,20);snd.splash(panOf(L.u,L.v),f.len);ui();
@@ -504,7 +505,7 @@ function ui(){
   if(key===uiKey)return;uiKey=key;
   // The only controls on the river are the fly and the menu, and the fly steps aside the moment you cast
   if(st!=='drift')tickOff();
-  if(st!==stWas){readyAt=T;fromFight=stWas==='fight';stWas=st}
+  if(st!==stWas){readyAt=T;fromFight=stWas==='fight'||stWas==='land';stWas=st}
   $('tension').hidden=st!=='fight';document.body.classList.toggle('fighting',st==='fight');
   var b=$('bFly'),f=flyBy(fly);b.classList.toggle('away',st!=='ready');b.innerHTML=A.fly(fly)+(rig()?'<span class="dp">'+A.fly(nymph)+dropWord()+'</span>':'');b.title=f.name+', size '+f.size;b.setAttribute('aria-label','Fly box. '+f.name+', size '+f.size+' is tied on'+(rig()?', with a '+flyBy(nymph).name+' '+dropWord()+' under it':''));
 }
@@ -708,7 +709,8 @@ $('rList').addEventListener('click',function(e){var b=e.target.closest('[data-r]
 $('seas').addEventListener('change',fillRivers);
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
 document.querySelectorAll('dialog').forEach(function(d){
-  d.addEventListener('close',function(){last=0;if(d.id==='dEnd'){var nn=nightNext;nightNext=null;goHome();if(nn)startDay(false,nn.id,'night');return}
+  d.addEventListener('close',function(){last=0;if(d.id==='dEnd'){var nn=nightNext;nightNext=null;goHome();if(nn)startDay(false,nn.id,'night');else freshen();return}
+    freshen();
     if(game)cv.focus({preventScroll:true})});
   if(d.id!=='dEnd'&&d.id!=='dInstall')d.addEventListener('click',function(e){if(e.target===d)d.close()})});
 $('eHome').onclick=function(){$('dEnd').close()};
@@ -831,6 +833,15 @@ function lace(){LACE=[0,1,2,3].map(function(k){return[.40,.49,.58].map(function(
 function drawFroth(){if(!foamy.length)return;if(!LACE)lace();foamy.forEach(function(q){var f=q.t/q.l,r=q.r*(.62+.75*Math.pow(f,.45)),x=f*2.99,k=x|0;g.save();g.translate(q.u,q.v);g.rotate(q.a);var al=(sk.night?.6:.95)*Math.min(1,(1-f)*1.7)*Math.min(1,.35+q.t*8);g.globalAlpha=al*(1-(x-k)*.6);g.drawImage(LACE[q.n][Math.min(2,k)],-r,-r,r*2,r*2);if(k<2){g.globalAlpha=al*(x-k);g.drawImage(LACE[q.n][k+1],-r,-r,r*2,r*2)}g.restore()});g.globalAlpha=1}
 function drawSpray(){if(!spray.length)return;g.setTransform(DPR,0,0,DPR,0,0);var k=sc*cam.z;g.fillStyle='rgba(3,16,24,.22)';g.beginPath();spray.forEach(function(q){if(q.e<6)return;var s=toS(q.u,q.v),r=q.r*k*VS;s.x+=q.e*k*.34;s.y+=q.e*k*.3;g.moveTo(s.x+r,s.y);g.arc(s.x,s.y,r,0,7)});g.fill();
   g.fillStyle=sk.night?'rgba(205,222,255,.9)':'rgba(255,255,255,.92)';g.beginPath();spray.forEach(function(q){var s=toS(q.u,q.v),r=q.r*k*VS*(1+q.e*.012);s.y-=q.e*k*.42;g.moveTo(s.x+r,s.y);g.arc(s.x,s.y,r,0,7)});g.fill()}
+
+/* ---------- Staying current ----------
+   A phone can keep this page open for days, so an update never shows up. When you come back to it, ask the server which version is live, and
+   load that one, but only between days on the water. */
+var VER=(/game\.js\?v=(\d+)/.exec((document.querySelector('script[src^="game.js"]')||{}).src)||[])[1],newer=0,askedAt=0;$('ver').textContent='Version '+VER;
+function freshen(){if(!newer||duel||game&&st!=='over'||document.querySelector('dialog[open]'))return;try{if(sessionStorage.ddv===String(newer))return;sessionStorage.ddv=newer}catch(e){return}location.reload()}
+function checkVersion(){if(!window.fetch||document.hidden||Date.now()-askedAt<60000)return;askedAt=Date.now();
+  fetch(location.pathname,{cache:'reload'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/game\.js\?v=(\d+)/.exec(t);if(m&&+m[1]>+VER){newer=+m[1];freshen()}}).catch(function(){})}
+document.addEventListener('visibilitychange',checkVersion);addEventListener('pageshow',checkVersion);
 
 /* ---------- Loop ---------- */
 var last=0,acc=0,lastBug='';

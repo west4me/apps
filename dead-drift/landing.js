@@ -56,7 +56,7 @@ function hands(shirt,q,wt,up){up=Math.ceil(up);var key=[shirt,q.toFixed(1),wt,up
 
 /* ---------- The scene ---------- */
 function make(o){ // o.calm, o.lite()
-  var L=null,calm=o.calm;
+  var L=null,calm=o.calm,LOOK=1.5;
 
   /* Everything that stays put: far water, stones, gravel. Painted once. */
   function backdrop(W,H,q){var c=canvas(W*q,H*q),g=c.getContext('2d'),e=L.env,r=S.rng(e.seed),N=P.noise(e.seed%997+3),i,j,wt=mix(e.water,[70,130,130],.25),night=e.night,dim=night?.3:lerp(1,.8,e.cloud),top=H*L.top,bedY=H*.7;
@@ -84,15 +84,18 @@ function make(o){ // o.calm, o.lite()
     g.putImageData(im,0,0);return c}
 
   function start(e){ // e: f, art (from portrait), need (seconds of holding), W, H, dpr, shirt, water, bed, rock, bar, green, night, cloud, sun, seed
-    L={f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:e.need,held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
+    L={f:e.f,art:e.art,env:e,t:0,look:0,life:0,need:e.need,held:0,hold:false,net:1,grip:0,kick:0,off:0,early:0,armed:false,press:0,bg:null,key:'',swim:0,bits:[],bub:[],puff:[],top:.13,done:false};
     for(var i=0;i<70;i++)L.bits.push({x:Math.random(),y:Math.random(),z:.3+Math.random()*.9,p:Math.random()*9});bubbles(34,.5,.42,.32);need(L.art);return L}
   function bubbles(n,x,y,w){if(calm)n=Math.round(n*.3);for(var i=0;i<n;i++)L.bub.push({x:x+(Math.random()-.5)*w,y:y+(Math.random()-.5)*.36,r:.0025+Math.random()*Math.random()*.011,v:.16+Math.random()*.3,p:Math.random()*6,t:-Math.random()*.25})}
 
-  /* Returns '' or what just happened: 'held' (first grip), 'early' (let go too soon), 'kick', 'done' */
-  function step(dt,hold){var ev='';L.t+=dt;if(!L.kick){
-      if(hold&&L.t>.45){if(!L.held){L.held=1;ev='held'}L.life=Math.min(1,L.life+dt/L.need)}
+  /* down is whether a thumb or key is on the glass at all. The one that was pulling the fish in is usually still there, so nothing counts until you've
+     had a look at the fish, lifted it, and pressed again; and a stray tap isn't a hold.
+     Returns '' or what just happened: 'ready', 'held' (first grip), 'early' (let go too soon), 'kick', 'done' */
+  function step(dt,hold,down){var ev='';L.t+=dt;if(!L.armed){hold=false;if(L.t>LOOK&&!down){L.armed=true;ev='ready'}}L.press=hold?L.press+dt:0;if(!L.held&&L.press<.2)hold=false;
+    if(!L.kick){
+      if(hold){if(!L.held){L.held=1;ev='held'}L.life=Math.min(1,L.life+dt/L.need)}
       else{if(L.hold&&L.life<1&&L.life>.05)ev='early';L.life=Math.max(L.life>.25?.25:0,L.life-dt*.22)}
-      L.hold=hold&&L.t>.45;if(L.life>=1){L.kick=.001;ev='kick';bubbles(26,.5+L.fx*.3,.46,.2);for(var i=0;i<16;i++)L.puff.push({x:.5+L.fx*(.1+Math.random()*.45),y:.74+Math.random()*.08,r:.02+Math.random()*.03,t:-Math.random()*.3})}}
+      L.hold=hold;if(L.life>=1){L.kick=.001;ev='kick';bubbles(26,.5+L.fx*.3,.46,.2);for(var i=0;i<16;i++)L.puff.push({x:.5+L.fx*(.1+Math.random()*.45),y:.74+Math.random()*.08,r:.02+Math.random()*.03,t:-Math.random()*.3})}}
     else{L.kick+=dt;var k=Math.max(0,L.kick-.16);L.off=calm?k*.9:1.7*k*k+.25*k;if(L.kick>1.35&&!L.done){L.done=true;ev='done'}}
     if(L.held)L.net=Math.max(0,L.net-dt/.7);L.grip+=((L.kick>.42?0:L.held?1:0)-L.grip)*Math.min(1,dt*(L.kick?4:7));
     L.swim+=dt*(L.kick?19:2.6+L.life*7.5)*(calm?.4:1);
