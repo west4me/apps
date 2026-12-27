@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=28">
+<link rel="stylesheet" href="style.css?v=29">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -66,9 +66,9 @@
 </div>
 
 <div id="turn" role="status">
-  <svg viewBox="0 0 200 200" aria-hidden="true"><g class="ph"><rect x="65" y="34" width="70" height="132" rx="8" fill="#0d2c36" stroke="#fff" stroke-width="5"/><path d="M92 46h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
-    <g fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M58 22A88 88 0 0 0 14 78"/><path d="M4 64l9 16 16-8"/></g></svg>
-  <p class="tt">Turn your phone sideways</p>
+  <div class="tpic" aria-hidden="true"><div class="ph"><canvas id="turnPic" width="520" height="240"></canvas></div>
+    <svg viewBox="0 0 200 200"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="turnArc" d="M52 20A90 90 0 0 0 13 74M3 60l9 16 16-8"/></g></svg></div>
+  <p class="tt" id="turnTitle"></p>
   <p class="ts" id="turnSub"></p>
   <button type="button" id="bForce">My screen won’t rotate</button>
 </div>
@@ -115,6 +115,6 @@
 <script src="angler.js?v=3"></script>
 <script src="fight.js?v=1"></script>
 <script src="landing.js?v=3"></script>
-<script src="game.js?v=42"></script>
+<script src="game.js?v=43"></script>
 </body>
 </html>
