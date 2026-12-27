@@ -3,7 +3,7 @@
    over the top, rippling, with the sky in it; then whatever sticks out into the air: arms, the net's hoop, the trout's wet back and fin.
    landing.js says what happens when. This draws the whole picture, or says it can't (ok() is false) and landing.js paints a simpler one.
    Units are inches at the size the fish is drawn: x to the right (the tail, and downstream), y up from the surface, z toward you.
-   The hand's shape comes from MakeHuman, and its skin from photographs of real palms; the trout wear skins made from photographs of real trout,
+   The hand's shape comes from MakeHuman, and its skin from photographs of real hands; the trout wear skins made from photographs of real trout,
    models/trout, one a species (all public domain, models/LICENSE.txt). The river bottom was built stone by
    stone in Blender and photographed from above (bed.webp, and bedn.webp for its slopes and heights); water.webp holds ripples and the net of
    light that ripples throw. */
@@ -203,7 +203,7 @@ function make(){
   function upload(){var n=hand.n,m=hand.m;buf.hand=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf.hand);gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(hand.b,8,n*24),gl.STATIC_DRAW);buf.handI=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf.handI);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(hand.b,8+n*24,m*2),gl.STATIC_DRAW);
     T.hand=texture(ims.arm);T.bed=texture(ims.bed,true);T.bedn=texture(ims.bedn,true);T.wat=texture(ims.water,true)}
   // the pictures and the hand are fetched before the first fish
-  function load(){if(asked||!gl)return;asked=true;var v='?v=4',b=null,ready=0,names=['arm','bed','bedn','water'];function fail(){asked=false}
+  function load(){if(asked||!gl)return;asked=true;var v='?v=5',b=null,ready=0,names=['arm','bed','bedn','water'];function fail(){asked=false}
     function got(){if(++ready<5)return;var d=new DataView(b);hand={b:b,n:d.getUint32(0,true),m:d.getUint32(4,true)};if(!dead)upload()}
     names.forEach(function(k){var im=new Image();im.onload=function(){ims[k]=im;got()};im.onerror=fail;im.src='models/'+k+'.webp'+v});
     fetch('models/arm.bin'+v).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){b=a;got()}).catch(fail)}
@@ -253,15 +253,15 @@ function make(){
     var r=new Float32Array(O);normals(0,n,m,true,r,9);return{v:r,i:new Uint16Array(I)}}
   function place(s,F0,B0,at,pc){var b=unit(B0),f=unit(sub(F0,b.map(function(x){return x*dot(F0,b)}))),c=cross(f,b).map(function(x){return x*s}),m=[b[0],-f[0],c[0],0,b[1],-f[1],c[1],0,b[2],-f[2],c[2],0],p=app(m,pc);m[3]=at[0]-p[0];m[7]=at[1]-p[1];m[11]=at[2]-p[2];return m}
   var ROLL=-.38,WR=[];
-  /* Where the hand goes on this fish, as it lies when it's taken hold of: round the wrist of the tail from underneath, thumb on the near side,
-     fingers coming up on the far side. The rest of the trout hangs free in the current. */
+  /* Where the hand goes on this fish, as it lies when it's taken hold of: over the wrist of the tail from above, so you look at the back of your own hand,
+     never the palm. The thumb comes round the near side and the fingers go down the far side. The rest of the trout hangs free in the current. */
   function hold(){var sp=F.shape,L=F.L,cr=Math.cos(ROLL),sr=Math.sin(ROLL);
     function nearFish(p){var t=(p[0]-F.x0)/L+.32,tt=clamp(t,.01,.88),c=(sp.top(tt)+sp.bot(tt))/2*L,H=(sp.top(tt)-sp.bot(tt))/2*L,W=H*wide(tt),y0=p[1]-F.y0,z0=p[2],y=y0*cr+z0*sr-c,z=-y0*sr+z0*cr,e=Math.hypot(y/H,z/W)||.01,g=Math.hypot(y/H/H,z/W/W)||.01;return(e-1)*e/g}
     function on(t,a,out){var c=(sp.top(t)+sp.bot(t))/2*L,H=(sp.top(t)-sp.bot(t))/2*L,W=H*wide(t),y=c+(H+out)*Math.cos(a),z=(W+out)*Math.sin(a);return[F.x0+(t-.32)*L,F.y0+y*cr-z*sr,y*sr+z*cr]} // a point on its skin, a round from the ridge of the back
     var G=HOLD(L),H=[G.tail];
     H.forEach(function(h){h.base=place(h.s,h.f,h.b,on(h.t,h.a,h.out),h.pc);grip(h.base,h,nearFish);h.shut=h.curl.map(function(c){return c.slice()});h.sl=sleeve(pose(h.base,h)[25],h.arm,F.reach,1.36)});return H}
   function HOLD(L){return{
-    tail:{s:1,t:.80,a:2.7,out:.02,f:[-.22,-.16,-1],b:[.20,-1,.22],pc:[-.49,-2.45,-.1],curl:[[.3,.3,.2],[.3,.3,.2],[.3,.3,.2],[.3,.3,.2]],spread:.05,thumb:[.2,.2,.2],arm:unit([.42,.60,1]),max:[1.5,1.75,1.1]}}}
+    tail:{s:1,t:.80,a:.35,out:.02,f:[-.50,-.45,-1],b:[.10,1,.05],pc:[-.49,-2.45,-.1],curl:[[.3,.3,.2],[.3,.3,.2],[.3,.3,.2],[.3,.3,.2]],spread:.05,thumb:[.2,.2,.2],arm:unit([.42,.60,1]),max:[1.5,1.75,1.1]}}}
 
   /* ---------- The net ---------- */
   function dice(a){a=(a|0)+77;return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -349,7 +349,7 @@ function make(){
     // move everything
     dress();solid(o.fish);var GT=.80;if(!F.off){F.off=[0,0,0]}{var m0=mids(GT),h0=home(GT),pw=o.pin||0,sway=o.sway||[0,0,0];for(i=0;i<3;i++){var want=h0[i]+sway[i]-m0[i];F.off[i]=o.kicked?lerp(F.off[i],want,pw):want*pw}for(i=0;i<V.length;i+=Q){V[i]+=F.off[0];V[i+1]+=F.off[1];V[i+2]+=F.off[2]}}balls.fill(0);fists.fill(0);for(i=0;i<14;i++){var a=mids(.05+i/13*.80),b=.05+i/13*.80,r=(F.shape.top(b)-F.shape.bot(b))*F.L*.36;balls[i*4]=a[0];balls[i*4+1]=a[1];balls[i*4+2]=a[2];balls[i*4+3]=r*(1-o.gone)}
     var arms=[],wrists=[],a1=mids(.70),a2=mids(.86),lean=Math.atan2(-(a2[2]-a1[2]),a2[0]-a1[0]);if(o.grip>.004){if(!F.hands)F.hands=hold();
-      F.hands.forEach(function(q,n){var op=ease(o.open),g=ease(o.grip),off=[(1-g)*3+op*.5,(1-g)*F.reach*.45-op*.7,(1-g)*F.reach*.9+op*.9],curl=q.shut.map(function(c,i){return[lerp(c[0],.14+i*.05,op),lerp(c[1],.30+i*.05,op*.85),lerp(c[2],.2,op*.85)]}),M=pose(mul(turn([0,1,0],q.turn=op?q.turn||0:clamp(lean*.75,-.4,.4)*g,home(q.t)),q.base),{curl:curl,spread:lerp(q.spread,.4,op),thumb:q.thumb.map(function(v,i){return lerp(v,[.15,.2,.2][i],op)}),arm:q.arm}),B=new Float32Array(312),md=mids(q.t);
+      F.hands.forEach(function(q,n){var op=ease(o.open),g=ease(o.grip),off=[(1-g)*3+op*.7,(1-g)*F.reach*.45+op*1.0,(1-g)*F.reach*.9+op*.5],curl=q.shut.map(function(c,i){return[lerp(c[0],.14+i*.05,op),lerp(c[1],.30+i*.05,op*.85),lerp(c[2],.2,op*.85)]}),M=pose(mul(turn([0,1,0],q.turn=op?q.turn||0:clamp(lean*.75,-.4,.4)*g,home(q.t)),q.base),{curl:curl,spread:lerp(q.spread,.4,op),thumb:q.thumb.map(function(v,i){return lerp(v,[.15,.2,.2][i],op)}),arm:q.arm}),B=new Float32Array(312),md=mids(q.t);
         if(!q.home){var keep=V;q.home=home(q.t)}if(!op||!q.ride)q.ride=[md[0]-q.home[0],md[1]-q.home[1],md[2]-q.home[2]];for(i=0;i<3;i++)off[i]+=q.ride[i]*g;
         for(i=0;i<26;i++)for(e=0;e<12;e++)B[i*12+e]=M[i][e];
         [6,11,16,1].forEach(function(b,i){for(e=0;e<2;e++){var p=app(M[b+1+e],J[b+1+e].map(function(x,z){return(x+J[b+2+e][z])/2})),k=(n*8+i*2+e)*4;fists[k]=p[0]+off[0];fists[k+1]=p[1]+off[1];fists[k+2]=p[2]+off[2];fists[k+3]=.42*g}});
