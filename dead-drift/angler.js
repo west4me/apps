@@ -59,7 +59,8 @@ function strip(g,p,w0,w1,col,du,dv){var n=p.length,i,L=[],X=[];if(n<2)return;du=
 
 function make(o){ // o.calm, o.lite()
   var calm=o.calm,skin=[222,176,142],body={},cv=document.createElement('canvas'),shade=document.createElement('canvas'),img=null,key='',buf=null,
-    P={a:-1.57,hr:[17,6],hl:[13,-6],load:0,side:1,coil:0,crank:0,walk:0,mend:0,land:9,last:null,river:null,u:0,rod:null},V=null;
+    P={a:-1.57,hr:[17,6],hl:[13,-6],load:0,side:1,coil:0,crank:0,walk:0,mend:0,land:9,last:null,river:null,u:0,rod:null,
+      f:-1.57,st:'',set:9,eye:0,bow:0,back:null,wet:null,cut:0,loadv:0,lean:0,leanv:0,tw:0,twv:0,sway:0,swayv:0,wob:0,wobv:0,ou:0,ov:0},V=null;
 
   /* ---- Paint him: turn the body, pose the arms, then light it ---- */
   function paint(q,season,night){
@@ -99,7 +100,8 @@ function make(o){ // o.calm, o.lite()
     for(k=0;k<14;k++)x2.drawImage(cv,k*.0105*sn,k*.0105*sn*SV/SU,sn*.86,sn*.86);x2.globalCompositeOperation='source-in';x2.fillStyle='#061820';x2.fillRect(0,0,sn,sn)}
 
   /* ---- Where everything is this frame ---- */
-  function local(p){var c=Math.cos(P.a),s=Math.sin(P.a),k=V.ms;return{u:V.ang.u+(c*p[0]-s*p[1])*k,v:V.ang.v+(s*p[0]+c*p[1])*k}}
+  // ou and ov: how far he's leaning off his feet, which stay put
+  function local(p){var c=Math.cos(P.a),s=Math.sin(P.a),k=V.ms;return{u:V.ang.u+P.ou+(c*p[0]-s*p[1])*k,v:V.ang.v+P.ov+(s*p[0]+c*p[1])*k}}
   function lift(q,e){if(V.tall)q.u-=e*UP;else q.v-=e*UP;return q}
   function under(q){var e=q.e||0,h=Math.max(0,e+WAIST),b=Math.max(0,e)*UP;return{u:q.u+h*(V.tall?SV:SU)+(V.tall?b:0),v:q.v+h*(V.tall?SU:SV)+(V.tall?0:b)}}
   // He casts a little sidearm, so raising the rod also carries it out to his right.
@@ -109,27 +111,47 @@ function make(o){ // o.calm, o.lite()
     if(end&&w){q=out[n];var du=end.u-q.u,dv=end.v-q.v,de=end.e-q.e;out.forEach(function(q,i){var k=Math.pow(i/n,1.15)*w;q.u+=du*k;q.v+=dv*k;q.e+=de*k})}
     return out}
 
-  function pose(v){V=v;var dt=Math.min(.05,v.dt||0),st=v.st,c=v.cast,f=v.fight,k=function(r){return 1-Math.exp(-dt*r)},hr,hl,t=c?c.t:0,i;
-    if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.a=-1.6;P.last=null;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
-    P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
-    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);P.a=turnTo(P.a,face,k(f?7:12));
-    if(v.line&&v.line.mt>0)P.mend=v.line.mend;P.mend*=Math.exp(-dt*7);
-    P.land+=dt;P.load+=((f?clamp(f.T,0,1):0)-P.load)*k(9);P.coil+=((st==='drift'?1:0)-P.coil)*k(3);
+  /* Every move has three moments: he gathers for it, does it, and recovers. The gathering and the doing are posed below; the recovery is mostly
+     springs, which carry past the mark and settle. n: lean, twist, sway, load, or wob (the rod shaking itself still). w: how quick, z: how damped */
+  function spring(n,goal,w,z,dt){if(calm){P[n]=goal;P[n+'v']=0;return}P[n+'v']+=((goal-P[n])*w*w-2*z*w*P[n+'v'])*dt;P[n]+=P[n+'v']*dt}
+  function hump(t,a,b,c){return ease((t-a)/(b-a))*(1-ease((t-b)/(c-b)))} // up from a to b, down again by c
+  function changed(st){var was=P.st;P.st=st;if(calm)return;
+    if(was==='cast'&&st==='drift')P.wobv+=9;
+    else if(st==='fight'){P.set=0;P.wobv-=7}
+    else if(st==='ready'&&(was==='drift'||was==='fight')&&P.wet){var lost=was==='fight';P.back={L:P.wet,t:0,lost:lost?V.lost||'slack':'',cut:P.cut};P.wobv+=lost?17:5;if(lost)P.leanv-=V.lost==='slack'?45:95}}
+
+  function pose(v){V=v;var dt=Math.min(.05,v.dt||0),st=v.st,c=v.cast,f=v.fight,k=function(r){return 1-Math.exp(-dt*r)},hr,hl,t=c?c.t:0,i,flex=Math.sqrt(v.rod.give);
+    if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.f=P.a=-1.6;P.last=P.back=P.wet=null;P.st=st;P.set=9;P.lean=P.leanv=P.tw=P.twv=P.sway=P.swayv=P.wob=P.wobv=0;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
+    if(P.st!==st)changed(st);P.set+=dt;if(P.back&&((P.back.t+=dt)>(P.back.lost?1.2:.46)||st!=='ready'))P.back=null;
+    var pace=dt?clamp((v.ang.u-P.u)/dt,-160,160):0;P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
+    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);P.f=turnTo(P.f,face,k(f?7:12));
+    if(v.line&&v.line.mt>0){var wind=v.line.mt>S.FLIP;P.mend+=((wind?-.55:1.1)*v.line.mend-P.mend)*k(wind?24:34);P.flip=1}else{if(P.flip){P.flip=0;P.wobv-=P.mend*7}P.mend*=Math.exp(-dt*7)} // tip down and away first, then over
+    P.land+=dt;var air=f&&f.air>0,gather=f&&f.warn>0&&!air?1:0;
+    spring('load',f?clamp(f.T,0,1)*(air?.5:1)+gather*.16:0,15/flex,.36,dt);P.load=clamp(P.load,0,1.2);spring('wob',0,27/flex,.13,dt);
+    P.eye+=((st==='drift'&&v.eye||0)-P.eye)*k(9);P.bow+=((air?1:0)-P.bow)*k(air?16:6);P.coil+=((st==='drift'?1:0)-P.coil)*k(3);
     if(f){var want=v.away?v.away*(-Math.sin(P.a)<0?-1:1):P.side<0?-1:1;P.side+=(want-P.side)*k(5);P.crank+=dt*(f.run>0?-30:v.hold?10:0)}
-    var back=0,el=.32,vel=0;
+    var back=0,el=.32,vel=0,wd=0,thru=0,set=calm||!f?0:hump(P.set,0,.08,.5),up=P.back&&!calm?hump(P.back.t,.04,P.back.lost?.12:.2,P.back.lost?.8:.46):0;
     if(c&&!calm){ // back cast, a beat while the line straightens behind, then the forward stroke
-      var b0=ease(t/.3),b1=ease((t-.4)/.24);back=b0*(1-b1);el=lerp(.32,.02,ease((t-.62)/.5))+back*1.75;vel=t<.3?Math.sin(t/.3*3.1416):t>.4&&t<.64?-Math.sin((t-.4)/.24*3.1416)*1.2:0}
+      var b0=ease(t/.3),b1=ease((t-.4)/.24);back=b0*(1-b1);el=lerp(.32,.02,ease((t-.62)/.5))+back*1.75;wd=hump(t,-S.WIND,-.02,.1);thru=hump(t,.46,.66,1.1);el-=wd*.24;vel=t<0?0:t<.3?Math.sin(t/.3*3.1416):t>.4&&t<.64?-Math.sin((t-.4)/.24*3.1416)*1.2:0}
     hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
     hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
+    if(c&&!calm){hr[0]+=wd*4;hl[0]+=wd*3}
+    if(set){hr=[lerp(hr[0],1,set),lerp(hr[1],15,set)];hl=[lerp((hl||[12,-4])[0],15,set),lerp((hl||[12,-4])[1],-11,set)]}
+    if(P.bow>.02&&f){hr[0]+=P.bow*7}
+    if(st==='drift'&&!calm){hr[0]+=P.eye*1.5;hl=[hl[0]+P.eye*5,hl[1]+P.eye*4]} // a trout's looking: he hunches over and gets ready to lift
+    if(up){hr=[hr[0]-9*up,hr[1]+6*up]}
+    spring('lean',c&&!calm?wd*4-back*5+thru*5:f?(v.net?5:-1.5-4.5*P.load+gather*2.5)+P.bow*9-set*6:P.eye*3.5-up*(P.back&&P.back.lost?1:3),14,.45,dt);
+    spring('tw',c&&!calm?back*.34-thru*.24:f?set*.3:0,13,.5,dt);spring('sway',calm?0:-pace*.035,11,.38,dt);
+    P.a=P.f+P.tw;P.ou=(Math.cos(P.a)*P.lean+P.sway)*v.ms;P.ov=Math.sin(P.a)*P.lean*v.ms;
     if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
     if(v.net)hl=[21,-4];
-    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(v.hold?26:12)}
-    if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.a=face}
-    var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),flex=Math.sqrt(v.rod.give),tip,A;
-    if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32,rl,-be*(1.1+1.1*P.load)*flex,-.18,null,0)}
+    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(v.hold?26:12)}
+    if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.f=P.a=face}
+    var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
+    if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32+set*.85-P.bow*.24,rl,-be*(1.1+1.1*P.load)*flex+P.wob,-.18-set*.5,null,0)}
     else if(c){tip=S.rodTip(v.ang,c.to);tip.e=-8;P.rod=rodCurve(h,face+back*.42,el,lerp(rl,l,ease((t-.62)/.4)),0,vel*.75*flex,tip,calm?1:ease((t-.7)/.4))}
-    else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6,-.1,tip,1)}
-    else P.rod=rodCurve(h,P.a-.05,.3,rl-2,0,-.22*flex,null,0);
+    else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6+P.wob*1.6,-.1,tip,1)}
+    else P.rod=rodCurve(h,P.a-.05+up*.2,.3+up*.75,rl-2,P.wob,-.22*flex-up*.4,null,0);
     P.hand=h}
 
   /* ---- The line in the air: it unrolls behind him, straightens, then unrolls out over the water ---- */
@@ -144,8 +166,16 @@ function make(o){ // o.calm, o.lite()
       out.push(lift({u:base.u+du*x-bdv*side+(fwd?V.reach*b*Math.min(85,full*.28)*p*p:0),v:base.v+dv*x+bdu*side,e:e},Math.max(0,e)))}
     out[0]={u:tip.u,v:tip.v,e:e0};return out}
   // On the water: easing out of the cast for a moment, and lifted clear for a mend
-  function wetLine(){var p=V.line.p,L=P.last,k=L&&!calm?1-ease(P.land/.16):0,m=V.line.mt>0&&!calm?Math.sin(V.line.mt/.26*3.1416)*17:0,N=S.N;
+  function wetLine(){var p=V.line.p,L=P.last,k=L&&!calm?1-ease(P.land/.16):0,m=V.line.mt>0&&!calm?Math.sin(Math.min(1,V.line.mt/S.FLIP)*3.1416)*17:0,N=S.N;
     return p.map(function(q,i){var s=i/N,e=-WAIST+(i<5?(1-i/5)*14:0)+m*Math.sin(3.1416*Math.min(1,s/.8)),o={u:q.u,v:q.v,e:e};if(m)lift(o,(e+WAIST)*.8);if(k){o.u=lerp(o.u,L[i].u,k);o.v=lerp(o.v,L[i].v,k)}return o})}
+  // The fly pinched in his line hand, the leader hanging in a bow from the tip
+  function hang(n){var tip=P.rod[P.rod.length-1],h=local([P.hl[0]+2.4,P.hl[1]]),B=[],s=calm?0:Math.sin(V.T*1.3)*1.6+P.wob*9,i,q,c;
+    for(i=0;i<=n;i++){q=i/n;c=4*q*(1-q);B.push({u:lerp(tip.u,h.u,q)+Math.sin(P.a)*c*(7+s),v:lerp(tip.v,h.v,q)-Math.cos(P.a)*c*(7+s),e:lerp(tip.e,0,q)-c*8})}return B}
+  // Getting the line back. Lifting it off: it slides up and swings to hand. Broken off: it springs back at him, curls, falls limp, and he gathers it in.
+  function backLine(){var b=P.back,t=b.t,n=b.L.length-1,H=hang(n),tip=H[0],o=b.L[0],e=b.L[n],d=Math.hypot(e.u-o.u,e.v-o.v)||1,nu=-(e.v-o.v)/d,nv=(e.u-o.u)/d,lost=b.lost,
+      k=lost?ease((t-.66)/.5):ease((t-.04)/.4),r=lost?1-Math.pow(1-Math.min(1,t/.24),3):0,limp=ease((t-.24)/.5),amp=lost==='slack'?9:24;
+    return b.L.map(function(q,i){var s=i/n,x=tip.u+(q.u-o.u)*(1-r*.52*s),y=tip.v+(q.v-o.v)*(1-r*.52*s),w=lost?Math.sin(s*9-t*15)*amp*s*r*(1-limp*.8):Math.sin(s*5-t*9)*9*Math.sin(k*3.1416)*s,
+        up=(lost?r*(1-limp)*26:Math.sin(k*3.1416)*20)*Math.sin(3.1416*Math.min(1,s/.9)),p={u:lerp(x+nu*w,H[i].u,k),v:lerp(y+nv*w,H[i].v,k),e:lerp(q.e+(tip.e-o.e)*(1-s),H[i].e,k)+up};return lift(p,up)})}
   function shadowOf(g,p,w,a){strip(g,p.map(under),w,w,'rgba(4,20,28,'+a.toFixed(3)+')')}
   // Fly line, then a clear leader tapering down to tippet. cut is where the leader is tied on.
   function drawTackle(g,p,cut,hot){
@@ -215,34 +245,37 @@ function make(o){ // o.calm, o.lite()
     var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
 
   /* ---- The net, held out low with the hoop just under the surface: bent wood, thin cord, and the trout sliding in ---- */
-  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,x,i,out=calm?1:ease(n.t/.35),dim=V.night?function(c){return'rgb('+hex(c).map(function(v){return Math.round(v*.7)})+')'}:function(c){return c};
-    g.save();g.translate(h.u,h.v);g.rotate(a);var d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+4*k,d,out),rx=r,ry=r*.62;
-    g.fillStyle='rgba(4,22,28,.24)';g.beginPath();g.ellipse(cx+3,3,rx,ry,0,0,7);g.fill();
+  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,x,i,out=calm?1:ease((n.t-.2)/.42)-.16*hump(n.t,0,.16,.34),rise=calm?0:n.lift||0,dim=V.night?function(c){return'rgb('+hex(c).map(function(v){return Math.round(v*.7)})+')'}:function(c){return c};
+    g.save();if(rise){V.tall?g.translate(rise*7,0):g.translate(0,-rise*7)}g.translate(h.u,h.v);g.rotate(a);var d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+4*k,d,out),rx=r,ry=r*.62;
+    g.fillStyle='rgba(4,22,28,.24)';g.beginPath();g.ellipse(cx+3+rise*4,3+rise*7,rx,ry,0,0,7);g.fill();
     g.save();g.beginPath();g.ellipse(cx,0,rx,ry,0,0,7);g.clip();g.strokeStyle=V.night?'rgba(150,170,190,.4)':'rgba(34,46,36,.42)';g.lineWidth=.45*k;g.beginPath();for(x=-rx*2;x<rx*2;x+=2.7*k){g.moveTo(cx+x-ry,-ry);g.lineTo(cx+x+ry,ry);g.moveTo(cx+x+ry,-ry);g.lineTo(cx+x-ry,ry)}g.stroke();g.restore();
     [['#4a2811',2.7],['#a5662f',1.9],['#dba664',.6]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.beginPath();g.ellipse(cx,i>1?-.4*k:0,rx,ry,0,0,7);g.stroke()});
     [['#4a2811',3.6],['#8d5426',2.7],['#d09a58',.7]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.lineCap='round';g.beginPath();g.moveTo(-3*k,i>1?-.7*k:0);g.lineTo(cx-rx,i>1?-.7*k:0);g.stroke()});g.restore()}
 
   /* ---- All of it ----
-     v: rod (one of rods.js), ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, net (once a trout is coming to it: u, v, r, t), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
+     v: rod (one of rods.js), ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, eye (0-1, a trout is looking at the fly), lost (how the last one got off: snap, slack or cover), net (once a trout is coming to it: u, v, r, t, lift), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.
      fly(u,v,k) draws the fly. The one on the water is left to game.js, which also shows its drag. */
   function draw(g,v){v.ms=1.08+(v.VS-1)*.6;pose(v);g.save();
     var L=null,cut=Math.floor(S.N*.7),k=v.ms,tip=P.rod[P.rod.length-1],i,q;
-    if(v.cast){L=airLine();P.last=L;P.land=0}else if(v.line)L=wetLine();else P.last=null;
+    if(v.cast){L=airLine();P.last=L;P.land=0;q=calm?1:ease(v.cast.t/.15);if(q<1){var H0=hang(S.N);L=L.map(function(p,i){return{u:lerp(H0[i].u,p.u,q),v:lerp(H0[i].v,p.v,q),e:lerp(H0[i].e,p.e,q)}})}} // out of his fingers and into the air
+    else if(v.line){P.wet=L=wetLine();P.cut=cut}else P.last=null;
     if(v.fight){var F=v.fish,sag=(1-clamp(v.fight.T*2.2,0,1))*46,d=Math.hypot(F.u-tip.u,F.v-tip.v),hum=calm||v.fight.T<.7?0:Math.sin(v.T*70)*(v.fight.T-.7)*2.4;L=[];cut=Math.round(24*(1-Math.min(62,d*.4)/Math.max(1,d)));
-      for(i=0;i<=24;i++){q=i/24;var b=2*q*(1-q);L.push({u:lerp(tip.u,F.u,q)+b*sag+Math.sin(q*3.14)*hum,v:lerp(tip.v,F.v,q)+b*sag*.3,e:lerp(tip.e*.5,-WAIST,Math.min(1,q*(1.2+(1-v.fight.T)*2)))})}}
+      for(i=0;i<=24;i++){q=i/24;var b=2*q*(1-q);L.push({u:lerp(tip.u,F.u,q)+b*sag+Math.sin(q*3.14)*hum,v:lerp(tip.v,F.v,q)+b*sag*.3,e:lerp(tip.e*.5,-WAIST,Math.min(1,q*(1.2+(1-v.fight.T)*2)))})}
+      if(P.set<.17&&P.wet&&!calm){q=ease(P.set/.17);var W0=P.wet;L=L.map(function(p,i){var o=W0[Math.round(i/24*(W0.length-1))];return{u:lerp(o.u,p.u,q),v:lerp(o.v,p.v,q),e:lerp(o.e,p.e,q)+Math.sin(q*3.14)*14}})} // the line rips up off the water
+      else{P.wet=L;P.cut=cut}}
+    else if(P.back){L=backLine();cut=P.back.cut}
     if(v.net)drawNet(g,v.net);
     if(v.wade)drawWake(g);drawLegs(g);
     // repaint him only when something about him has changed
     var qx=clamp(v.px*k*(o.lite()?.75:1),.8,3.4);qx=Math.round(qx*5)/5;var step=o.lite()?.09:.035,K=[!!v.net,Math.round(P.a/step),qx,v.season,v.night].concat(P.hr.concat(P.hl).map(function(x){return Math.round(x*(o.lite()?1:2.5))})).join();
     if(K!==key){key=K;paint(qx,v.season,v.night)}
-    var W=R*2*k;g.globalAlpha=v.night?.3:.2+.16*v.sun;g.drawImage(shade,v.ang.u-W/2+3*k,v.ang.v-W/2+2.6*k,W/.86,W/.86);g.globalAlpha=1;
+    var W=R*2*k;g.globalAlpha=v.night?.3:.2+.16*v.sun;g.drawImage(shade,v.ang.u+P.ou-W/2+3*k,v.ang.v+P.ov-W/2+2.6*k,W/.86,W/.86);g.globalAlpha=1;
     var bl=bend(P.rod);strip(g,bl.map(under),2.3*k,.9*k,'rgba(4,20,28,'+(v.night?.12:.25)+')');
-    drawCoil(g);g.drawImage(cv,v.ang.u-W/2,v.ang.v-W/2,W,W);drawRod(g);
-    if(L){drawTackle(g,L,cut,v.fight&&v.fight.T>.8);if(v.cast){q=L[S.N];v.fly(q.u,q.v,.7)}
+    drawCoil(g);g.drawImage(cv,v.ang.u+P.ou-W/2,v.ang.v+P.ov-W/2,W,W);drawRod(g);
+    if(L){drawTackle(g,L,cut,v.fight&&v.fight.T>.8);if(v.cast){q=L[S.N];v.fly(q.u,q.v,.7)}else if(P.back&&(!P.back.lost||P.back.lost==='slack'||P.back.t>.8)){q=L[L.length-1];v.fly(q.u,q.v,.65)}
       if(v.fight&&!v.fight.air&&!v.mouse)v.fly(v.fish.u,v.fish.v,.4)}   // the fly in the corner of its jaw
-    else if(v.st==='ready'){ // the fly pinched in his line hand, the leader hanging in a bow from the tip
-      var h=local([P.hl[0]+2.4,P.hl[1]]),B=[],s=calm?0:Math.sin(v.T*1.3)*1.6;for(i=0;i<=12;i++){q=i/12;var c=4*q*(1-q);B.push({u:lerp(tip.u,h.u,q)+Math.sin(P.a)*c*(7+s),v:lerp(tip.v,h.v,q)-Math.cos(P.a)*c*(7+s),e:lerp(tip.e,0,q)-c*8})}
-      var m=bend(B);shadowOf(g,m,.9*v.VS,v.night?.08:.18);strip(g,m,.95*v.VS,.6*v.VS,'rgba(240,250,250,.8)');v.fly(h.u,h.v,.62)}
+    else if(v.st==='ready'){
+      var B=hang(12),h=B[12],m=bend(B);shadowOf(g,m,.9*v.VS,v.night?.08:.18);strip(g,m,.95*v.VS,.6*v.VS,'rgba(240,250,250,.8)');v.fly(h.u,h.v,.62)}
     if(v.night){q=local([12.5,0]);var gl=g.createRadialGradient(q.u,q.v,0,q.u,q.v,9*k);gl.addColorStop(0,'rgba(255,246,214,.95)');gl.addColorStop(.18,'rgba(255,232,170,.5)');gl.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=gl;g.beginPath();g.arc(q.u,q.v,9*k,0,7);g.fill()}
     g.restore()}
   return{draw:draw}}

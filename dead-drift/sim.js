@@ -262,7 +262,7 @@ function makeDeep(R,seed,o,others,lg){
 /* Water depth in feet, for the dropper */
 function feet(R,o,u,v){return .6+R.depth(u,v)*(o&&o.creek?2.2:3.8)}
 /* ---------- Fly line ---------- */
-var N=40;
+var N=40,FLIP=.26,WIND=.14; // seconds a mend takes to flip over (after a short dip of the rod), and that he gathers himself before a cast
 function makeLine(tip,target,reach,r){
   var pts=[],i,du=target.u-tip.u,dv=target.v-tip.v,D=Math.hypot(du,dv)||1,nx=-dv/D,ny=du/D;
   for(i=0;i<=N;i++){var s=i/N,b=Math.sin(Math.PI*Math.min(1,s/.95)),lead=s>.72?1:.35;
@@ -272,13 +272,13 @@ function makeLine(tip,target,reach,r){
   return {p:pts,L:L,fed:1,drag:0,raw:0,mend:0,mt:0,mends:0};
 }
 var F={u:0,v:0};
-function mend(line,dir){if(line.mt>0)return false;line.mend=dir;line.mt=.26;line.mends++;
+function mend(line,dir){if(line.mt>0)return false;line.mend=dir;line.mt=FLIP+.09;line.mends++;
   if(line.fed<1.24){line.fed*=1.07;for(var i=0;i<N;i++)line.L[i]*=1.07}return true}
 function stepLine(line,R,tip,dt){
   var p=line.p,i,k,f=p[N];
   p[0].u=tip.u;p[0].v=tip.v;
   var ou=f.u,ov=f.v;R.flow(ou,ov,F);var wu=F.u,wv=F.v;
-  var m=0;if(line.mt>0){m=line.mend*Math.min(dt,line.mt)/.26*66*(line.rod||1);line.mt-=dt}
+  var m=0;if(line.mt>0){m=line.mend*Math.max(0,Math.min(FLIP,line.mt)-Math.max(0,line.mt-dt))/FLIP*66*(line.rod||1);line.mt-=dt}
   for(i=1;i<=N;i++){
     var q=p[i],air=i<4?i/4:1;R.flow(q.u,q.v,F);
     q.u+=F.u*dt*air;q.v+=F.v*dt*air;
@@ -420,7 +420,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
 function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
 
-var api={makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
