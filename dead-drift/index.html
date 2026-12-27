@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/national-park-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -29,6 +29,7 @@
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 <symbol id="i-sun" viewBox="0 0 24 24"><path d="M3 17.5h18M6.5 21h11M7 17.5a5 5 0 0 1 10 0M12 5v3.5M5.200 9.200l2 2M18.800 9.200l-2 2"/></symbol>
 <symbol id="i-glass" viewBox="0 0 24 24"><path d="M2.5 9h19M3 9c0 5 1.5 7.5 4.5 7.5S11 14 11 10.5a1 1 0 0 1 2 0c0 3.5.5 6 3.5 6S21 14 21 9"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 3.5v17M8.5 7.5L3 17h5.5zM15.5 7.5L21 17h-5.5z"/></symbol>
 <symbol id="i-buzz" viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="1.5"/><path d="M4.5 8.5v7M19.5 8.5v7M1.8 10.5v3M22.2 10.5v3"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.700 4.700L19 7.5"/></symbol>
 <symbol id="i-rings" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="2.5" ry="1.700"/><ellipse cx="12" cy="12" rx="6" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="6.800"/></symbol>
@@ -79,7 +80,7 @@
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><fieldset id="boxTabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="btab" value="dry" checked><span>Dry fly</span></label><label><input type="radio" name="btab" value="drop"><span>Dropper</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="boxBody"></div></dialog>
 <dialog id="dMenu" aria-labelledby="tMenu"><div class="dh"><div><h2 id="tMenu">Paused</h2><p id="mAt"></p></div><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-  <div class="db"><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mSound"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mBuzz" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
+  <div class="db"><div class="menu"><button type="button" id="mNext"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-next"/></svg><span>Walk to the next run</span></button><button type="button" id="mRiver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg><span>Go to another river</span></button><button type="button" id="mLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span>Logbook</span></button><button type="button" id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg><span>How to play</span></button><button type="button" id="mSound"></button><button type="button" id="mHand"></button><button type="button" id="mGlass" hidden></button><button type="button" id="mBuzz" hidden></button><button type="button" id="mFull" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-full"/></svg><span></span></button></div>
   <div class="acts"><button type="button" class="pri" data-close autofocus>Keep fishing</button><button type="button" id="mEnd">Call it a day</button></div></div></dialog>
 <dialog id="dRiver" aria-labelledby="tRiver"><div class="dh"><h2 id="tRiver">Choose a river</h2>
   <fieldset id="seas" class="seg"><legend class="sr">Season</legend><label><input type="radio" name="sea" value="winter"><span>Winter</span></label><label><input type="radio" name="sea" value="spring"><span>Spring</span></label><label><input type="radio" name="sea" value="summer"><span>Summer</span></label><label><input type="radio" name="sea" value="fall"><span>Fall</span></label><label><input type="radio" name="sea" value="night"><span>Night</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -89,11 +90,12 @@
   <div class="db"><ol class="how">
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rings"/></svg><h3>Find a fish</h3><p>Rings mean a trout just ate. It stays in that spot and keeps eating. Big ones show their nose.<span class="onTouch"> Tilt your phone to cut the glare.</span></p></li>
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fly"/></svg><h3>Match the hatch</h3><p>Tap your fly, top corner, and pick the closest match to what’s on the water. Big trout are fussy. See a flash but no rings? Add a dropper, and set the hook when the dry goes under.</p></li>
-    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cast"/></svg><h3>Cast above it</h3><p>Press the water just upstream of the rings and let go. Drag the angler to move. Too close scares fish.</p></li>
-    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mend"/></svg><h3>Beat the drag</h3><p>A V behind the fly means it’s dragging. <span class="noTouch">Drag</span><span class="onTouch">Swipe</span> upstream (left) while the line’s in the air, or once it lands, to give it slack.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cast"/></svg><h3>Cast above it</h3><p><span class="noTouch">Press the water just upstream of the rings and let go.</span><span class="onTouch">Press the water, slide the target just upstream of the rings and let go. Slide back to the angler to cancel.</span> Drag the angler to move. Too close scares fish.</p></li>
+    <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mend"/></svg><h3>Beat the drag</h3><p>A V behind the fly means it’s dragging. <span class="noTouch">Drag</span><span class="onTouch">Swipe</span> upstream (<span id="upSide">left</span>) while the line’s in the air, or once it lands, to give it slack.</p></li>
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hook"/></svg><h3>Set the hook</h3><p>When the trout takes, tap anywhere. Too soon pulls it away. Too late and it spits.</p></li>
     <li><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-reel"/></svg><h3>Land it</h3><p>Press and hold to pull, let go to give line. Watch the fish: some run, some dig, some come right at you. <span class="noTouch">Drag</span><span class="onTouch">Swipe</span> the other way to turn one.</p></li></ol>
     <p class="keys"><b>Keyboard</b><kbd>Arrows</kbd> aim <kbd>Space</kbd> cast, set, pull <kbd>Z</kbd> <kbd>X</kbd> reach or mend <kbd>A</kbd> <kbd>D</kbd> walk <kbd>F</kbd> fly box <kbd>M</kbd> sound</p>
+    <p class="fine onTouch">Left-handed? Tap Fish left-handed in the Menu and the river flips to suit.</p>
     <p id="ver"></p>
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2>
@@ -115,6 +117,6 @@
 <script src="angler.js?v=3"></script>
 <script src="fight.js?v=1"></script>
 <script src="landing.js?v=2"></script>
-<script src="game.js?v=41"></script>
+<script src="game.js?v=42"></script>
 </body>
 </html>
