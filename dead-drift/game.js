@@ -61,10 +61,12 @@ function toS(u,v){var x=tall?v*sc+ox:u*sc+ox,y=tall?u*sc+oy:v*sc+oy;return{x:x*c
 function toW(x,y){x=(x-cam.x)/cam.z;y=(y-cam.y)/cam.z;return tall?{u:(y-oy)/sc,v:(x-ox)/sc}:{u:(x-ox)/sc,v:(y-oy)/sc}}
 
 /* ---------- Things that don't move (scene.js) ---------- */
+var wat=window.Water.make();
 var scenery={logs:[]};
 var runs=0;
 function paintStill(){if(!still)still=document.createElement('canvas');still.run=++runs;still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world(true);g=main;
-  scenery=window.Scene.paint(c,{river:river,look:look,season:scn(season),place:place,pp:sc*DPR})}
+  scenery=window.Scene.paint(c,{river:river,look:look,season:scn(season),place:place,pp:sc*DPR});
+  wat.reset(river,scenery.solid,river.loop?0:scenery.wall,still,ox*DPR,oy*DPR,sc*DPR,tall);scenery.solid.width=0;scenery.solid=null}
 function mix(a,b,t){return[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)})}
 
 /* ---------- Light, weather and the hatch ---------- */
@@ -107,6 +109,13 @@ function traceFoam(p){
   p.n=k;p.sp=s}
 function curve(q,k){g.moveTo(q[0],q[1]);if(k===2){g.lineTo(q[2],q[3]);return}
   for(var i=1;i<k-1;i++){var x=(q[i*2]+q[i*2+2])/2,y=(q[i*2+1]+q[i*2+3])/2;if(i===k-2){x=q[i*2+2];y=q[i*2+3]}g.quadraticCurveTo(q[i*2],q[i*2+1],x,y)}}
+// The moving surface (water.js), over whatever part of the river the camera sees. False if this device can't, or is struggling.
+function drawWater(){if(lite>1||!wat.ok())return false;var a=toW(0,0),b=toW(W,H),L=sk.look(),k=Math.min(lite?.8:1.5,DPR,Math.sqrt(1.2e6/(W*H))),along=tall?H:W,across=tall?W:H;
+  var c=wat.paint({t:T,box:[a.u,a.v,b.u,b.v],w:along*k,h:across*k,sun:L.sun,low:L.low,am:L.am,night:L.night,mist:L.mist,glare:1-.6*clear,still:calm?0:1});
+  g.drawImage(c,a.u,a.v,b.u-a.u,b.v-a.v);drawFlecks();return true}
+// Flecks of foam riding the current, so you can read its speed in the smooth water too
+function drawFlecks(){for(var b=0;b<2;b++){g.fillStyle=sk.night?'rgba(200,218,255,'+[.2,.38][b]+')':'rgba(250,252,250,'+[.34,.66][b]+')';g.beginPath();for(var i=0;i<foam.length;i+=3){var p=foam[i],e=Math.min(1,p.age*1.6,(p.life-p.age)*1.6);if((e<.5?0:1)!==b||e<.1)continue;
+    for(var k=0;k<1+i%4;k++){var r=(.55+(i*7+k*5)%5*.13)*VS,u=p.u+((i*13+k*31)%9-4)*.8*(k?1:0),v=p.v+((i*5+k*17)%7-3)*.55*(k?1:0);g.moveTo(u+r,v);g.arc(u,v,r,0,7)}}g.fill()}}
 function drawFoam(){g.lineCap=g.lineJoin='round';var i,p,b;
   for(i=0;i<foam.length;i++)traceFoam(foam[i]);
   for(b=0;b<3;b++){
@@ -705,7 +714,7 @@ function drawClouds(){if(lite)return;if(!cloud){cloud=document.createElement('ca
 function draw(dt){
   var rv=riverView();g.setTransform(cam.z,0,0,cam.z,cam.x*DPR,cam.y*DPR);g.drawImage(rv,0,0);world();
   shake();if(iph&&!$('tick').hidden)tickOff();
-  var home=st==='home',ink=sk.night;drawFish();if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1;sk.surface(g,VS);if(!ink)drawRings();bugs.forEach(function(b){tinyBug(b.u,b.v,b.id,bugScale(b.id))});if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g);sk.fog(g);
+  var home=st==='home',ink=sk.night;drawFish();var gl=drawWater();if(!gl){if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1}sk.surface(g,VS,gl);if(!ink)drawRings();bugs.forEach(function(b){tinyBug(b.u,b.v,b.id,bugScale(b.id))});if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g);if(!gl)sk.fog(g);
   function people(){drawFroth();if(fight){if(fight.cover)drawCover(fight.cover);if(!fight.air)drawTrout(fight.u,fight.v,(fight.run>0?fight.h:Math.atan2(ang.v-fight.v,ang.u-fight.u))+Math.PI,fight.f.len,.78,T*(fight.run>0?22:11),fight.f)}
     if(!home){var t=drawAngler();drawLine(t);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}
