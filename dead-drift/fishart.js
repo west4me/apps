@@ -261,7 +261,7 @@ function draw(w,sp,seed,morph,len,flat){
   fin([.2145,.034],[.2235,.056],[[.316,.0600],[.338,.0745],[.335,.0865],[.312,.0915],[.276,.0855]],{rays:13,bow:.05,c0:mixc(F0,o.ramp[4][1],.28),c1:F1,dark:dusk,darkA:.12,alpha:.96,edge:char||o.edge?white:0,ew:char?.75:.5});
   g.putImageData(im,0,flat?h:0);return cv}
 // The outline of one fish: how far the back and belly are above the middle at each point along it, as shares of its length
-function shape(seed,len){var r=S.rng(seed^0x9e37),fat=(.94+r()*.11)*(.90+.19*smooth(8,20,len||12));function f(K,t){return prof(K,t)*(.65+.35*fat+(fat-1)*.65*smooth(.10,.34,t))}function mid(t){return .004-.0075*Math.sin(t*3.3)}
+function shape(seed,len,fat){var r=S.rng(seed^0x9e37);fat=fat||(.94+r()*.11)*(.90+.19*smooth(8,20,len||12));function f(K,t){return prof(K,t)*(.65+.35*fat+(fat-1)*.65*smooth(.10,.34,t))}function mid(t){return .004-.0075*Math.sin(t*3.3)}
   return{top:function(t){return f(KT,t)-mid(t)},bot:function(t){return-f(KB,t)-mid(t)}}}
 
 /* Brushwork. Each pixel looks at the four squares it's a corner of and takes most of its color from the calmest one, which gathers fine grain

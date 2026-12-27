@@ -19,7 +19,7 @@ function startWorker(){if(worker!==null)return;worker=false;
     var code='self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts('+JSON.stringify(src('sim.js'))+','+JSON.stringify(src('fishart.js'))+');onmessage=function(e){var a=e.data;var c=Fish.paint.apply(null,a.a),b=c.transferToImageBitmap();postMessage({id:a.id,b:b},[b])}';
     var w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=function(e){var j=jobs[e.data.id];if(j)j.img=e.data.b;delete jobs[e.data.id]};w.onerror=function(){worker=false};worker=w}catch(e){worker=false}}
 var solid=null;function deep(){if(solid===null)solid=root.CloseUp?root.CloseUp.make():false;return solid&&solid.ok()?solid:null}
-function portrait(f,w){startWorker();var d=deep(),j={img:null,skin:!!d,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len,!!d]};if(d)d.load();if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
+function portrait(f,w){startWorker();var d=deep(),j={img:null,skin:!!d,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len,!!d]};if(d){d.load();if(!f.morph)d.coat(f.sp)}if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
 function need(j){if(!j.img){j.a[0]=Math.min(j.a[0],800);j.img=P.paint.apply(null,j.a)}return j.img}
 
 /* ---------- Hands ----------
@@ -139,7 +139,7 @@ function make(o){ // o.calm, o.lite(), o.left(): is the picture mirrored for a l
   // the whole picture, from closeup.js
   function real(g,W,H,dpr){var e=L.env,D=L.deep,tall=H>W,n=L.f.len,w=Math.min(W*(tall?.92:.80),H*(tall?9:1.52))*lerp(tall?.88:.78,1,smooth(9,22,n)),k=w/Math.max(n,10),key=W+'x'+H,c=L.key2;
     if(!c){var bd=lin(hex(e.bed)),l=bd[0]*.3+bd[1]*.55+bd[2]*.15,gr=lin(hex(e.green[1]));c=L.key2={tint:bd.map(function(v,i){return lerp(1,v/l*[.80,1.0,1.42][i],.5)*lerp(1,clamp(l/.16,.6,1.4),.5)}),water:lin(mix(e.water,[1,1,1].map(function(){return(e.water[0]+e.water[1]+e.water[2])/3}),.35)),green:gr.map(function(v){return Math.max(.02,v)}),mud:mix(bd,[.20,.16,.10],.5),shirt:hex(e.shirt).map(function(v){return v/255})}}
-    if(L.cut!==true){L.cut=D.start({art:L.art.img,shape:P.shape(L.f.seed,n),L:n,sil:P.shine(L.f.sp),reach:Math.max(24,H/k*1.15),seed:e.seed,left:o.left&&o.left()});if(!L.cut)return false}
+    if(L.cut!==true){L.cut=D.start({art:L.art.img,shape:P.shape(L.f.seed,n),plan:P.shape(0,0,1),sp:L.f.morph?'':L.f.sp,fseed:L.f.seed,L:n,sil:P.shine(L.f.sp),reach:Math.max(24,H/k*1.15),seed:e.seed,left:o.left&&o.left()});if(!L.cut)return false}
     if(!D.at())return false; // the phone took its graphics back
     var stir=L.hits||[],T,m=calm?.4:1;L.hits=[];if(L.wr&&L.grip>.3)L.wr.forEach(function(q,i){stir.push([q[0]-.8,q[1],1.0,(.0105+.006*Math.sin(L.t*7+i*2))*m,0],[q[0]+1.3,q[1],1.0,-.0085*m,.004])});
     if(D.at()&&L.beat){T=D.mid(.86);if(!L.kick)stir.push([T[0],T[2],1.1,Math.sin(L.swim)*(.004+.022*L.life*L.life)*m,0]);else if(L.kick<1){var z=smooth(.1,.2,L.kick)*(1-smooth(.35,1,L.kick));stir.push([T[0],T[2],1.8,Math.sin(L.kick*26)*.16*z*m,.10*z]);T=D.mid(.3);stir.push([T[0],T[2],2,.05*z*m,0])}}L.beat=1;
