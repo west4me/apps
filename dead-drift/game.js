@@ -629,9 +629,9 @@ function drawInNet(g,L,a){var f=L.z.f,m=f.m,n=bodyLen(f),w=S.clamp((L.t-SCOOP)/(
 /* ---------- Letting it go ----------
    Your press takes you back up over the river. He passes the rod across and takes the trout's tail in his casting hand (angler.js); it wakes up as you hold, kicks harder and harder,
    and then it's off up the river. a is how the trout lies (0: head upstream), hu and hv where his hand is. */
-function lower(){var L=landing,f=L.z.f,n=bodyLen(f),k=.88+(VS-1)*.5,c=document.createElement('canvas'),want=[-1.55,-1.8,-1.3,-2.1,-1,-2.4,-2.8],i,q;
+function lower(){var L=landing,f=L.z.f,n=bodyLen(f),k=.88+(VS-1)*.5,c=document.createElement('canvas'),want=tall?[-1.75,-1.55,-2,-1.3,-2.3]:[3.1,-2.95,-2.75,-2.55,-2.35,-2.1,-1.85,-1.55,-1.3,-1],i,q;
   c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);var top=L.top||topOf(L.z);shore.end();
-  for(i=0;i<want.length;i++){q={u:ang.u+Math.cos(want[i])*28*k,v:ang.v+Math.sin(want[i])*28*k};if(river.wet(q.u-n*.6,q.v-n*.15,4)&&river.wet(q.u-n*.2,q.v,4))break}
+  for(i=0;i<want.length;i++){q={u:ang.u+Math.cos(want[i])*31*k,v:ang.v+Math.sin(want[i])*31*k};if(river.wet(q.u-n*.6,q.v-n*.15,4)&&river.wet(q.u-n*.2,q.v,4))break}
   if(i===want.length)q={u:ang.u+Math.cos(-1.55)*28*k,v:ang.v+Math.sin(-1.55)*28*k};
   if(!f.m)f.m={x:q.u,y:q.v,a:0,ph:0,fl:0,side:1,ox:0,next:5,hold:0,h:null};
   L.up=0;L.go={f:f,n:n,t:0,life:.12,need:calm?1.2:S.clamp(.95+L.z.t*.015,1.05,1.4),was:1,kick:0,a:.2,a0:.2,amp:.5,hu:q.u,hv:q.v,u:q.u-n*.27,v:q.v,low:0,sp:0,shot:c,next:0,top:top};pin(L.go);
