@@ -13,6 +13,7 @@ var LINE=['#e9f58a','#8f9b3c','#fbffd4'],HOT=['#ff8d70','#a8432c','#ffd9cc'];
 function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 var clamp=S.clamp,lerp=S.lerp,smooth=S.smooth;
 function ease(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function lerpA(a,b,t){return a.map(function(v,i){return lerp(v,b[i],t)})}
 function turnTo(a,b,k){var d=(b-a)%6.28319;if(d>3.14159)d-=6.28319;if(d<-3.14159)d+=6.28319;return a+d*k}
 
 /* ---------- The body ----------
@@ -124,7 +125,8 @@ function make(o){ // o.calm, o.lite()
     if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.f=P.a=-1.6;P.last=P.back=P.wet=null;P.st=st;P.set=9;P.lean=P.leanv=P.tw=P.twv=P.sway=P.swayv=P.wob=P.wobv=0;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
     if(P.st!==st)changed(st);P.set+=dt;if(P.back&&((P.back.t+=dt)>(P.back.lost?1.2:.46)||st!=='ready'))P.back=null;
     var pace=dt?clamp((v.ang.u-P.u)/dt,-160,160):0;P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
-    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);P.f=turnTo(P.f,face,k(f?7:12));
+    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);if(v.free&&!v.free.kick)face+=.32; // his left hand's the one reaching
+    P.f=turnTo(P.f,face,k(f?7:12));
     if(v.line&&v.line.mt>0){var wind=v.line.mt>S.FLIP;P.mend+=((wind?-.55:1.1)*v.line.mend-P.mend)*k(wind?24:34);P.flip=1}else{if(P.flip){P.flip=0;P.wobv-=P.mend*7}P.mend*=Math.exp(-dt*7)} // tip down and away first, then over
     P.land+=dt;var air=f&&f.air>0,gather=f&&f.warn>0&&!air?1:0;
     spring('load',f?clamp(f.T,0,1)*(air?.5:1)+gather*.16:0,15/flex,.36,dt);P.load=clamp(P.load,0,1.2);spring('wob',0,27/flex,.13,dt);
@@ -136,19 +138,23 @@ function make(o){ // o.calm, o.lite()
     hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
     hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
     if(c&&!calm){hr[0]+=wd*4;hl[0]+=wd*3}
+    // holding a trout by the tail at arm's length, rod tucked under the other arm; then the hand flicks open and he straightens up to watch
+    var fr=v.free;if(fr){var fd=[(fr.hu-v.ang.u-P.ou)/v.ms,(fr.hv-v.ang.v-P.ov)/v.ms],fc=Math.cos(P.a),fs=Math.sin(P.a),fl=0;hr=[7,14];if(!fr.kick){hl=[fc*fd[0]+fs*fd[1],-fs*fd[0]+fc*fd[1]];fl=Math.hypot(hl[0],hl[1]+15);if(fl>26){hl[0]*=26/fl;hl[1]=(hl[1]+15)*26/fl-15}}else hl=lerpA([25,-9],[14,-11],ease((fr.kick-.15)/.6))}
     if(set){hr=[lerp(hr[0],1,set),lerp(hr[1],15,set)];hl=[lerp((hl||[12,-4])[0],15,set),lerp((hl||[12,-4])[1],-11,set)]}
     if(P.bow>.02&&f){hr[0]+=P.bow*7}
     if(st==='drift'&&!calm){hr[0]+=P.eye*1.5;hl=[hl[0]+P.eye*5,hl[1]+P.eye*4]} // a trout's looking: he hunches over and gets ready to lift
     if(up){hr=[hr[0]-9*up,hr[1]+6*up]}
-    spring('lean',c&&!calm?wd*4-back*5+thru*5:f?(v.net?5:-1.5-4.5*P.load+gather*2.5)+P.bow*9-set*6:P.eye*3.5-up*(P.back&&P.back.lost?1:3),14,.45,dt);
+    spring('lean',fr?(fr.kick?-3.5*hump(fr.kick,0,.16,.7):5+Math.sin(v.T*17)*fr.life*fr.life*.5):c&&!calm?wd*4-back*5+thru*5:f?(v.net?5:-1.5-4.5*P.load+gather*2.5)+P.bow*9-set*6:P.eye*3.5-up*(P.back&&P.back.lost?1:3),14,.45,dt);
     spring('tw',c&&!calm?back*.34-thru*.24:f?set*.3:0,13,.5,dt);spring('sway',calm?0:-pace*.035,11,.38,dt);
     P.a=P.f+P.tw;P.ou=(Math.cos(P.a)*P.lean+P.sway)*v.ms;P.ov=Math.sin(P.a)*P.lean*v.ms;
     if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
     if(v.net)hl=[21,-4];
-    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(v.hold?26:12)}
+    if(fr&&!P.fr){P.f=P.a=face;P.lean=5;P.leanv=0;P.hr=hr.slice();P.hl=[23,-4]}P.fr=!!fr;
+    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(fr?30:v.hold?26:12)}
     if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.f=P.a=face}
     var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
-    if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32+set*.85-P.bow*.24,rl,-be*(1.1+1.1*P.load)*flex+P.wob,-.18-set*.5,null,0)}
+    if(fr)P.rod=rodCurve(h,P.a+2.05+P.wob*.2,.16,rl-2,.10,-.12,null,0);
+    else if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32+set*.85-P.bow*.24,rl,-be*(1.1+1.1*P.load)*flex+P.wob,-.18-set*.5,null,0)}
     else if(c){tip=S.rodTip(v.ang,c.to);tip.e=-8;P.rod=rodCurve(h,face+back*.42,el,lerp(rl,l,ease((t-.62)/.4)),0,vel*.75*flex,tip,calm?1:ease((t-.7)/.4))}
     else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6+P.wob*1.6,-.1,tip,1)}
     else P.rod=rodCurve(h,P.a-.05+up*.2,.3+up*.75,rl-2,P.wob,-.22*flex-up*.4,null,0);
@@ -216,7 +222,7 @@ function make(o){ // o.calm, o.lite()
     // guides stand off the blank, each on its wraps, with the line running through
     var lp=[],ns=k*(V.tall?-1:1);for(i=0;i<GUIDES.length;i++){f=GUIDES[i];wrap(f,i?1.7:2.5,C.wrap,1.24);q=at(f);var o=(i?1.15-f*.35:1.75)*ns;lp.push({u:q.u+Math.sin(q.a)*o,v:q.v-Math.cos(q.a)*o,r:i?.85-f*.3:1.25,a:q.a})}
     q=at(1);lp.push({u:q.u,v:q.v,r:.6,a:q.a});
-    if(V.st!=='over'){var hl=local([P.hl[0]+1,P.hl[1]]),L0=lp[0],lw=V.VS*.62;if(V.fight&&(V.hold||V.fight.run>0))hl={u:q0.u,v:q0.v};
+    if(V.st!=='over'){var hl=local([P.hl[0]+1,P.hl[1]]),L0=lp[0],lw=V.VS*.62;if(V.free||V.fight&&(V.hold||V.fight.run>0))hl={u:q0.u,v:q0.v};
       g.strokeStyle=V.fight&&V.fight.T>.8?HOT[0]:LINE[0];g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(hl.u,hl.v);g.quadraticCurveTo((hl.u+L0.u)/2+(V.fight?0:2),(hl.v+L0.v)/2+(V.fight?0:2),L0.u,L0.v);for(i=1;i<lp.length;i++)g.lineTo(lp[i].u,lp[i].v);g.stroke()}
     g.lineWidth=.45*k;g.strokeStyle=dim('#e6ecef');lp.forEach(function(q){g.beginPath();g.ellipse(q.u,q.v,q.r*k*.6,q.r*k,q.a,0,7);g.stroke()});
     // fingers closed over the cork

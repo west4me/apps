@@ -102,11 +102,12 @@ function stepSky(dt){var t=hour();air=sky.now(t);level=game?S.hatchLevel(plan,t)
 function starFish(f){return f.legend||!f.guest&&f.len>=(place?place.big[0]:16.5)}
 function stepCam(dt){var q=st==='drift'&&!calm&&lite<2&&fish.filter(function(f){return(f.state==='look'||f.state==='take')&&starFish(f)})[0],jz=!q&&!calm&&lite<2&&st==='fight'&&(fight.air||fight.kind==='jump'&&fight.warn>0)?fight:null,far=1.75;
   if(jz){q={x:jz.u,y:jz.v,state:jz.air?'leap':''};far=starFish(jz.f)?2.5:2.3}
-  if(st==='land'&&landing&&!landing.up&&!calm&&lite<2){q={x:landing.u,y:landing.v,state:''};far=2.3}
+  if(st==='land'&&landing&&!landing.up&&!landing.go&&!calm&&lite<2){q={x:landing.u,y:landing.v,state:''};far=2.3}
+  if(landing&&landing.go){q=focus(landing.go);far=landing.go.kick?reachIn(landing.go)*.82:reachIn(landing.go)}
   if(q){var bx=tall?q.y*sc+ox:q.x*sc+ox,by=tall?q.x*sc+oy:q.y*sc+oy;cam.fx=cam.z<1.01?bx:cam.fx+(bx-cam.fx)*Math.min(1,dt*4);cam.fy=cam.z<1.01?by:cam.fy+(by-cam.fy)*Math.min(1,dt*4)}
   slow+=((q&&q.state==='look'?.42:q&&q.state==='leap'?.55:1)-slow)*Math.min(1,dt*7);
-  cam.z+=((q?far:1)-cam.z)*Math.min(1,dt*(jz?6:q?3.4:fight?2.6:5));if(!q&&cam.z<1.004){cam.z=1;cam.x=cam.y=0;return}
-  var h=Math.min(1,(cam.z-1)/.75);cam.x=S.clamp(S.lerp(cam.fx,W/2,.65*h)-cam.fx*cam.z,W-W*cam.z,0);cam.y=S.clamp(S.lerp(cam.fy,H*.55,.65*h)-cam.fy*cam.z,H-H*cam.z,0)}
+  cam.z+=((q?far:1)-cam.z)*Math.min(1,dt*(jz?6:q?3.4:fight?2.6:5));if(!q&&cam.z<1.004){cam.z=1;cam.x=cam.y=0;return}aimCam()}
+function aimCam(){var h=Math.min(1,(cam.z-1)/.75);cam.x=S.clamp(S.lerp(cam.fx,W/2,.65*h)-cam.fx*cam.z,W-W*cam.z,0);cam.y=S.clamp(S.lerp(cam.fy,H*.55,.65*h)-cam.fy*cam.z,H-H*cam.z,0)}
 
 /* ---------- Water that moves ---------- */
 var F={u:0,v:0};
@@ -192,7 +193,7 @@ function bugId(){return S.hatchAt(plan,game?game.t/DAY:.2,air.rain)}
 /* Trout see far more bugs than you do. Only a few are drawn, well apart, so there's always one to match your fly to and the water stays clear.
    The rest drift by undrawn, which keeps the trout rising as often as a real hatch would. */
 function shown(u,v){var n=0,i,b;for(i=0;i<bugs.length;i++){b=bugs[i];if(!b.show)continue;n++;if(Math.abs(b.u-u)<110&&Math.abs(b.v-v)<50)return false}return n<Math.round(S.lerp(3,7,level))}
-function drawBugs(){bugs.forEach(function(b){if(!b.show)return;g.globalAlpha=Math.max(0,Math.min(1,(b.t-b.on)*2,(9-b.t)*2));tinyBug(b.u,b.v,b.id,bugScale(b.id))});g.globalAlpha=1}
+function drawBugs(){if(quiet>.98)return;bugs.forEach(function(b){if(!b.show)return;g.globalAlpha=(1-quiet)*Math.max(0,Math.min(1,(b.t-b.on)*2,(9-b.t)*2));tinyBug(b.u,b.v,b.id,bugScale(b.id))});g.globalAlpha=1}
 function spawnBug(pre){
   var f=null,c=fish.filter(function(x){return x.state==='feed'}),q;
   if(c.length&&fxr()<.8){f=c[Math.floor(fxr()*c.length)];q={u:f.u,v:f.v+(fxr()-.5)*8};var back=pre?fxr()*3:2+fxr()*2.2;
@@ -201,12 +202,14 @@ function spawnBug(pre){
   if(river.wet(q.u,q.v,3)){var id=bugId();bugs.push({u:q.u,v:q.v,id:id==='mouse'?'caddis':id,t:0,on:0,a:fxr()*6,show:shown(q.u,q.v)})}
 }
 function stepBugs(dt){
+  // nothing else gets to steal the moment you let one go: flies and other trout fade back until it's away
+  var hush=landing&&landing.go||leaving&&leaving.kick<1.7?1:0;quiet=S.clamp(quiet+(hush?dt*5:-dt*2),0,1);
   spawnT-=dt;if(spawnT<0){spawnT=(.7+fxr()*.7)*S.lerp(1.15,.2,level);if(bugs.length<S.lerp(14,46,level))spawnBug()}
   for(var i=bugs.length;i--;){var b=bugs[i];river.flow(b.u,b.v,F);b.u+=F.u*dt;b.v+=F.v*dt;b.t+=dt;
     var gone=b.t>9||!river.wet(b.u,b.v,2);
     if(!gone)for(var j=0;j<fish.length;j++){var f=fish[j];if(f.state!=='feed'||f.wait>0)continue;
       if(b.u<f.u-5&&b.u>f.u-5-Math.max(12,F.u*.42)&&Math.abs(b.v-f.v)<12)f.see=.12; // it's seen this one, and tips up to meet it
-      if(Math.abs(b.u-f.u+5)<6&&Math.abs(b.v-f.v)<12){gone=true;f.wait=S.lerp(2.9,1.1,level);f.up=1;f.x=b.u+bodyLen(f)*.42;f.y=b.v;rise(b.u,b.v,f);snd.rise(f.len,panOf(b.u,b.v));break}}
+      if(!(landing&&landing.go||leaving)&&Math.abs(b.u-f.u+5)<6&&Math.abs(b.v-f.v)<12){gone=true;f.wait=S.lerp(2.9,1.1,level);f.up=1;f.x=b.u+bodyLen(f)*.42;f.y=b.v;rise(b.u,b.v,f);snd.rise(f.len,panOf(b.u,b.v));break}}
     if(gone)bugs.splice(i,1)}
   // never leave the water bare while something's hatching
   if(!bugs.some(function(b){return b.show})){var h=bugs.filter(function(b){return b.t<6})[0];if(h){h.show=true;h.on=h.t}}
@@ -263,7 +266,7 @@ function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElem
   if(c.width!==still.width||c.height!==still.height){c.width=still.width;c.height=still.height}
   var main=g,k=(1-clear)*.5,w=.5+.5*Math.sin(pitch*.16);g=c.getContext('2d');g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);world(true);
   function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,.10+.54*clear);g.globalCompositeOperation='overlay';g.globalAlpha=.30+.60*clear;g.drawImage(film.bed,0,0,S.U,S.V);g.globalCompositeOperation='source-over';g.globalAlpha=.26*clear*(night()?.3:1);g.drawImage(film.bed,0,0,S.U,S.V);if(gl===true){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
-function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha,ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:Math.max(f.up||0,(f.brew||0)*.6),clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
+function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha*(1-.6*quiet),ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:Math.max(f.up||0,(f.brew||0)*.6),clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
 // A trout turning on a nymph flashes its side. That's how you find the ones that never come up.
 function drawWink(f){if(!f.deep||f.state!=='lie'||f.wink>0||!f.m)return;var k=Math.sin(Math.min(1,-f.wink/.55)*3.1416),L=bodyLen(f);g.save();g.translate(f.m.x,f.m.y);g.rotate(f.m.a);g.globalAlpha=k*(sk.night?.3:.62);g.fillStyle='#f4ecd0';g.beginPath();g.ellipse(0,0,L*.3,L*.055+k*L*.03,0,0,7);g.fill();g.restore()}
 function drawFish(){fish.forEach(function(f){if(f.state==='caught'||f.state==='gone'||f.state==='down'||!f.m||fight&&fight.f===f)return;
@@ -567,8 +570,8 @@ function steer(d){var z=fight;if(!z||z.air)return;var r=B.steer(z,d);if(!r)retur
 var lost='';
 function lose(a,b){var z=fight,f=z.f,k=weight(f);lost=/hook/.test(a)?'slack':'snap';fx.dim(lost==='slack'?.14:.3,ang.u,ang.v);fx.kick(z.u,z.v,14+22*k,bed());if(lost==='snap')fx.soak(z.u,z.v,k*.5,river);bolt(f,z.u,z.v,'lost');f.state=f.guest||f.legend?'gone':'down';if(f.legend){burn(f,'lost');b=f.legend.name+' got away, and it’ll know that '+flyBy(fly).name+' next time.'}f.down=45;f.x=f.u;f.y=f.v;ring(z.u,z.v,30);snd.snap();buzz(160);jolt=4;fight=null;st='ready';letGo();ui();float(z.u,z.v,a,'bad');coach(b,6)}
 /* ---------- The landing ----------
-   First he reaches out and the trout slides into the net (here, on the river), then the close-up in landing.js until it swims off. */
-var shore=window.Landing.make({warm:true,calm:calm,lite:function(){return lite},left:function(){return save.left}}),landing=null,leaving=null,SLIDE=1.4,SCOOP=.98;
+   First he reaches out and the trout slides into the net (here, on the river), then the close-up in landing.js. Press, and you're back over the river to let it go. */
+var shore=window.Landing.make({warm:true,calm:calm,lite:function(){return lite},left:function(){return save.left}}),landing=null,leaving=null,quiet=0,SLIDE=1.4,SCOOP=.98;
 function land(){
   var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
@@ -590,21 +593,55 @@ function stepNet(dt){var L=landing,z=L.z,p=Math.min(1,L.t/SCOOP),e=S.smooth(.08,
   if(p<1&&Math.random()<dt*9){ring(z.u,z.v,12+f.len*.5,.6);if(Math.random()<.4)snd.splash(panOf(z.u,z.v),f.len*.5)}
   if(L.t<SLIDE)return;
   var la=window.Scene.land(place),wt=place&&place.water||look.mid,sea=scn(season);
-  shore.start({f:f,art:z.art,need:calm?1:S.clamp(.95+z.t*.02,1.05,1.5),shirt:window.Angler.WEAR[sea][0],water:wt,bed:la.bed,rock:la.rock,bar:la.bar,moss:la.moss||0,green:la.g[sea],night:night(),cloud:air.cloud,sun:sun(),seed:river.seed});
+  shore.start({f:f,art:z.art,water:wt,bed:la.bed,rock:la.rock,bar:la.bar,moss:la.moss||0,green:la.g[sea],night:night(),cloud:air.cloud,sun:sun(),seed:river.seed});
   L.up=1;fight=null;mainDown=false;spray=[];foamy=[];cam.z=1;cam.x=cam.y=0;$('hold').textContent='In the net!';$('hold').style.setProperty('--k',0);$('catch').hidden=false;document.body.classList.add('landing')}
-function HOLD(){return'Hold until it kicks'}
+function HOLD(){return'Hold to release'}
 function stepLanding(dt){var down=touching()||mainDown,ev=shore.step(dt,mainDown,down),L=shore.on,h=$('hold');
-  h.style.setProperty('--k',L.life.toFixed(3));
   if(!L.armed&&L.t>1.5&&down)h.textContent='Lift your '+(touchy?'thumb':'finger')+' first';
-  if(ev==='ready'){h.textContent=HOLD();say(h.textContent)}else if(ev==='held'){snd.swish();buzz(25)}else if(ev==='early'){h.textContent='Keep holding. It’s still tired';say(h.textContent)}
-  else if(ev==='kick'){h.textContent='There it goes';say('It swam off');snd.take(0,L.f.len);buzz([60,30,40])}
-  else if(ev==='done')released()}
-function released(){var f=landing.z.f,L=landing;shutNet();st='ready';leaving={f:f,u:L.u,v:L.v,t:0};ring(L.u,L.v,20);snd.splash(panOf(L.u,L.v),f.len);ui();
+  if(ev==='ready'){h.textContent=HOLD();say(h.textContent)}else if(ev==='held')lower()}
+
+/* ---------- Letting it go ----------
+   Your press takes you back up over the river. He has the trout by the tail at arm's length; it wakes up as you hold, kicks harder and harder,
+   and then it's off up the river. a is how the trout lies (0: head upstream), hu and hv where his hand is. */
+function lower(){var L=landing,f=L.z.f,n=bodyLen(f),k=.88+(VS-1)*.5,c=document.createElement('canvas'),want=[-1.9,-1.6,-2.2,-1.3,-2.5,-1,-2.8],i,q;
+  c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);var wear=shore.skin(),top=null;if(wear)try{top=Tr.plate(f,wear.img,wear.photo)}catch(e){}shore.end();
+  for(i=0;i<want.length;i++){q={u:ang.u+Math.cos(want[i])*28*k,v:ang.v+Math.sin(want[i])*28*k};if(river.wet(q.u-n*.6,q.v-n*.15,4)&&river.wet(q.u-n*.2,q.v,4))break}
+  if(i===want.length)q={u:ang.u+Math.cos(-1.9)*28*k,v:ang.v+Math.sin(-1.9)*28*k};
+  if(!f.m)f.m={x:q.u,y:q.v,a:0,ph:0,fl:0,side:1,ox:0,next:5,hold:0,h:null};
+  L.up=0;L.go={f:f,n:n,t:0,life:.12,need:calm?1.2:S.clamp(.95+L.z.t*.015,1.05,1.4),was:1,kick:0,a:.2,a0:.2,amp:.5,hu:q.u,hv:q.v,u:q.u-n*.27,v:q.v,low:0,sp:0,shot:c,next:0,top:top};pin(L.go);
+  document.body.classList.add('letgo');rings.length=0;q=focus(L.go);cam.fx=q.x*1;cam.z=1;stepCam(0);cam.z=reachIn(L.go)*(calm?1:1.45);aimCam();snd.swish();snd.splash(panOf(L.go.u,L.go.v),f.len*.4);buzz(25);ring(L.go.hu,L.go.hv,16)}
+function reachIn(q){return S.clamp(150/(q.n*sc),2,3.8)}
+// where the camera looks: between him and the trout, then the trout
+function focus(q){var k=q.kick?S.smooth(.05,.7,q.kick):0;return{x:S.lerp(q.u,ang.u,.4-.12*k),y:S.lerp(q.v,ang.v,.4-.12*k),state:''}}
+// The wrist of the tail stays in his hand, so when it kicks it's the head and body that swing
+function pin(q){var m=q.f.m,x=q.n*.266,y=q.n*q.amp*(calm?.4:1)*.0705*Math.sin(m.ph-2.9),c=Math.cos(q.a),s=Math.sin(q.a);q.u=q.hu-(c*x-s*y);q.v=q.hv-(s*x+c*y)}
+function stepFree(dt){var q=landing.go,f=q.f,m=f.m,h=$('hold'),s;q.t+=dt;if(q.kick){swimOff(q,dt);if(q.kick>1.25)released();return}
+  if(mainDown){q.was=1;q.life=Math.min(1,q.life+dt/q.need)}
+  else{if(q.was){q.was=0;if(q.life<.95){h.textContent='Keep holding. It’s still tired';say(h.textContent)}}q.life=Math.max(.12,q.life-dt*.35)}
+  if(q.was&&h.textContent!==HOLD())h.textContent=HOLD();h.style.setProperty('--k',q.life.toFixed(3));
+  // it wakes up: a slow wag, then real kicks, then it bends and gathers itself for the last one
+  s=q.life*q.life;var wind=S.smooth(.84,1,q.life);m.ph+=dt*(6+30*s)*(calm?.4:1);q.amp+=((.55+2.3*s)*(1-wind*.45)-q.amp)*Math.min(1,dt*10);q.a=q.a0+(calm?0:Math.sin(m.ph*.5)*.10*s-wind*.26);m.fl=Math.max(0,m.fl-dt*2.6);
+  if(!calm&&s>.2&&Math.random()<dt*7*s){m.fl=.4+.5*Math.random();m.side=Math.random()<.5?-1:1}pin(q);
+  if((q.next-=dt)<=0){q.next=calm?.6:.34-.22*s;ring(q.hu+(Math.random()-.5)*4,q.hv,8+12*s+f.len*.25,.3+.3*s);if(s>.12){throwDrops(q.hu+q.n*.1,q.hv,lite?2:3+s*9|0,q.n*.22,18+q.n*.5*s);froth(q.hu+q.n*.12,q.hv,1,q.n*(.10+.14*s),.5,.7);snd.splash(panOf(q.u,q.v),f.len*(.25+.4*s));if(!calm)buzz(10+20*s|0)}}
+  if(q.life>=1)kickOff(q)}
+function kickOff(q){var f=q.f,w=weight(f),x=q.hu,y=q.hv,h=$('hold');q.kick=.001;h.textContent='There it goes!';say('It swam off');f.m.fl=1;f.m.side=1;snd.take(panOf(x,y),f.len);snd.splash(panOf(x,y),f.len);buzz([60,30,40]);jolt=2+w*1.6;
+  mark(x,y,w*.55);froth(x,y,2,q.n*.24,.7,.7);throwDrops(x,y,lite?8:26,q.n*.5,q.n*1.2);ring(x,y,20+q.n*.5);ring(q.u,q.v,14+q.n*.3,.7)}
+function swimOff(q,dt){var k=q.kick+=dt,m=q.f.m,c,s,sp=q.n*(1.7+4.6*Math.exp(-Math.pow(k/.42,2)))*S.smooth(0,.09,k)*(calm?.7:1);
+  // one hard turn out toward the current, then it straightens and settles into its stride
+  var want=q.a0-.26+.95*S.smooth(0,.20,k)-.62*S.smooth(.34,.95,k)+(q.veer||0);c=Math.cos(want);s=Math.sin(want);
+  if(!river.wet(q.u-c*q.n*.9,q.v-s*q.n*.9,5))q.veer=S.clamp((q.veer||0)+(river.wet(q.u-Math.cos(want+.8)*q.n,q.v-Math.sin(want+.8)*q.n,5)?1:-1)*dt*6,-1.6,1.6);
+  q.a+=(want-q.a)*Math.min(1,dt*13);q.sp+=(sp-q.sp)*Math.min(1,dt*22);river.flow(q.u,q.v,F);
+  q.u+=(-Math.cos(q.a)*q.sp+F.u*.2)*dt;q.v+=(-Math.sin(q.a)*q.sp+F.v*.2)*dt;q.low=S.smooth(.1,1.5,k);
+  m.ph+=dt*S.lerp(38,17,S.smooth(.15,1.1,k))*(calm?.4:1);q.amp+=(S.lerp(2.5,1,S.smooth(.1,.9,k))-q.amp)*Math.min(1,dt*9);m.fl=Math.max(0,m.fl-dt*2.4);
+  // the wash off its tail, while it's still near the top
+  if(k<.6&&(q.next-=dt)<=0){q.next=.05;var tu=q.u+Math.cos(q.a)*q.n*.45,tv=q.v+Math.sin(q.a)*q.n*.45;froth(tu,tv,1,q.n*.17*(1-k),.5,.8*(1-k));if(k<.3){throwDrops(tu,tv,lite?1:4,q.n*.3,q.n*.7);ring(tu,tv,12+q.n*.2,.6)}}}
+function drawFree(q){var d=q.low,end=1-S.smooth(1.35,2.2,q.kick);if(end<=0)return;var f=q.f,m=f.m,o={L:q.n*(1-.07*d),a:end*(q.top?1-.25*d:.98-.42*d),ang:q.a,ph:m.ph,amp:q.amp*(calm?.4:1),fl:m.fl*(1-d),side:m.side,up:1-d,clear:Math.max(clear,1-d),lite:lite,night:sk.night,px:sc*cam.z*(q.top?DPR:1),
+    deep:d,fast:q.kick?S.smooth(0,.15,q.kick)*(1-.7*S.smooth(.6,1.3,q.kick)):0,water:place&&place.water||look.mid};q.top?Tr.near(g,q.u,q.v,q.top,o):Tr.draw(g,q.u,q.v,f,o)}
+// the close-up melts into the river
+function drawShot(){var q=landing&&landing.go;if(!q||!q.shot)return;var a=1-S.smooth(0,.30,q.t);if(a<=0){q.shot=null;return}g.setTransform(1,0,0,1,0,0);g.globalAlpha=a;g.drawImage(q.shot,0,0,cv.width,cv.height);g.globalAlpha=1}
+function released(){var q=landing.go;shutNet();st='ready';leaving=q;ui();
   if(!fish.some(function(f){return f.state!=='caught'}))coach('You’ve caught everything here. The next run is in the Menu.',8);cv.focus({preventScroll:true})}
-function shutNet(){landing=null;shore.end();mainDown=false;$('catch').hidden=true;document.body.classList.remove('landing')}
-// The one you let go, heading back up the river
-function drawLeaving(dt){var q=leaving;if(!q)return;q.t+=dt;if(q.t>1.7){leaving=null;return}var s=(60+70*q.t)*dt,f=q.f;river.flow(q.u,q.v,F);if(river.wet(q.u-14,q.v-s*.45,6)){q.u-=s;q.v-=s*.45}else q.v-=s;
-  f.m.ph+=dt*24;f.m.fl=0;drawTrout(q.u,q.v,.42,.8*Math.min(1,(1.7-q.t)*1.3),f,1.4)}
+function shutNet(){landing=null;shore.end();mainDown=false;$('catch').hidden=true;document.body.classList.remove('landing','letgo')}
 
 /* ---------- Controls ---------- */
 var uiKey='';
@@ -894,9 +931,9 @@ $('eNight').onclick=function(){nightNext={id:place&&place.id};$('dEnd').close()}
 // The angler, rod, line and tippet are drawn in angler.js; this hands it the state of play
 var man=window.Angler.make({calm:calm,lite:function(){return lite}});
 function drawAngler(dt){
-  var to=fight?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
+  var fg=landing&&landing.go,to=fg?fg.kick?fg:{u:fg.hu,v:fg.hv}:fight?{u:fight.u,v:fight.v}:cast?cast.to:aim||keyAim||(line?line.p[S.N]:{u:ang.u-60,v:200}),head=null;
   if(fight){head=mouth(fight);if(fight.air){flyer(fight);var hd=air3.spot(.012,-.012),ho=toS(fight.u,fight.v);head=toW(ho.x+hd.x,ho.y+hd.y)}}
-  man.draw(g,{rod:rod,ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight?fight.cover?awayDir():fight.side:0,net:st==='land'&&landing&&!landing.up?landing:null,eye:line?fish.reduce(function(a,q){return Math.max(a,q.state==='take'?1:q.state==='look'?.7:0)},0):0,lost:lost,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
+  man.draw(g,{rod:rod,ang:ang,st:st,to:to,line:line,cast:cast,fight:fight,fish:head,mouse:fly==='mouse',hold:mainDown,away:fight?fight.cover?awayDir():fight.side:0,net:st==='land'&&landing&&!landing.up&&!landing.go?landing:null,free:landing&&landing.go||null,eye:line?fish.reduce(function(a,q){return Math.max(a,q.state==='take'?1:q.state==='look'?.7:0)},0):0,lost:lost,reach:reach,river:river,VS:VS,cam:cam.z,px:sc*DPR*cam.z,tall:tall,wade:!(place&&place.creek),
     night:night(),sun:sun(),season:scn(season),T:T,dt:dt,fly:function(u,v,k){
       // a trout on the nymph wears that one, with the dry a little way up the tippet
       if(fight&&fight.f.deep){var a=Math.atan2(ang.v-v,ang.u-u),q=12+drop*5;tinyNymph(u,v,k*1.5,fight.fly);u+=Math.cos(a)*q;v+=Math.sin(a)*q}
@@ -943,12 +980,12 @@ function draw(dt){
   shake();if(iph&&!$('tick').hidden)tickOff();
   var home=st==='home',ink=sk.night;drawFish();var gl=drawWater();if(!gl){if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1}sk.surface(g,VS,gl);drawBulges();if(!ink)drawRings();drawBugs();if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g);if(!gl)sk.fog(g);
   function people(){drawFroth();if(fight){if(fight.cover)drawCover(fight.cover);if(!fight.air&&fight.f.m)drawHooked(fight)}
-    drawLeaving(dt*slow);if(!home){drawAngler(dt*slow);drawAim()}}
+    var fr=landing&&landing.go||leaving;if(fr)drawFree(fr);if(!home){drawAngler(dt*slow);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}
   // After dark the angler's lamp, his line and the rings are drawn on top of the dark, so they're what you see
   if(ink){world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();drawRings();people()}
   else{people();world();sk.snow(g);wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g)}
-  drawCrowns(false);drawJump();drawCrowns(true);drawSpray();world();fx.over(g,VS);if(turn)return;drawFloats(dt);drawCue();drawHint(dt)}
+  drawCrowns(false);drawJump();drawCrowns(true);drawSpray();world();fx.over(g,VS);if(turn)return;drawShot();drawFloats(dt);drawCue();drawHint(dt)}
 function drawLamp(){var q=g.createRadialGradient(ang.u,ang.v,4,ang.u,ang.v,74);q.addColorStop(0,'rgba(255,226,160,.34)');q.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=q;g.beginPath();g.arc(ang.u,ang.v,74,0,7);g.fill()}
 // Where it's headed, circled, with the line it's taking
 function drawCover(o){var k=calm?.8:.65+.35*Math.sin(T*9);g.strokeStyle='rgba(255,210,63,'+k.toFixed(2)+')';g.lineWidth=3;g.setLineDash([9,7]);g.lineDashOffset=calm?0:-T*30;g.beginPath();g.arc(o.u,o.v,o.r+13,0,7);g.stroke();g.setLineDash([])}
@@ -995,10 +1032,11 @@ var slowT=0,slowN=0;
 function watchSpeed(dt){if(lite>1||!game||dt<=0||dt>.09)return;slowT+=dt;if(++slowN<150)return;var a=slowT/slowN;slowT=slowN=0;if(a>.027){lite++;if(lite>1)layout()}}
 function step(dt){
   T+=dt;stepClear(dt);stepSky(dt);stepSpray(dt);stepMark(dt);stepBolts(dt);stepFoam(dt);stepRings(dt);stepBugs(dt);stepFish(dt);wild.step(dt,night()?.97:game?game.t/DAY:.2);
-  if(!game||st==='over')return;
+  if(!game||st==='over')return;if(leaving){swimOff(leaving,dt);if(leaving.kick>2.2)leaving=null}
   game.t+=dt;stepKeys(dt);if(tiltOn&&!save.tips.tilt&&game.t>30&&st==='ready'&&coachT<=0&&!aim)tipOnce('tilt','Hard to see fish? Tilt your phone forward or back to cut the glare.',9);snd.tick(dt,night()?.95:game.t/DAY);
   if(cast){cast.t+=dt*rod.pace;tip=S.rodTip(ang,cast.to);if(cast.t>=cast.d)touchDown()}
   else if(st==='drift')stepDrift(dt);else if(st==='fight'){stepFight(dt);if(fight)swimHooked(dt)}
+  else if(st==='land'&&landing&&landing.go)stepFree(dt);
   else if(st==='land'&&landing&&!landing.up){stepNet(dt);if(fight)swimHooked(dt)}
   if(news.length&&coachT<=0&&(st==='ready'||st==='drift')&&!aim)coach(news.shift(),5);
   var b=bugId();if(b!==lastBug){if(lastBug&&game.t>1)coach(b==='mouse'?'Tie on the mouse. Let it swing, and don’t mend.':'Check your fly box. The hatch is changing.',b==='mouse'?8:5);lastBug=b}
@@ -1007,7 +1045,7 @@ function frame(now){
   requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;
   if(turn){stepTurn(dt);return}
   if(document.querySelector('dialog[open]'))return;
-  if(landing&&landing.up){acc=0;stepLanding(dt);if(landing){shake();shore.draw(g,W,H,DPR);return}}
+  if(landing&&landing.up){acc=0;stepLanding(dt);if(landing&&landing.up){shake();shore.draw(g,W,H,DPR);return}}
   stepCam(dt);acc+=dt*slow;while(acc>=1/60){step(1/60);acc-=1/60;if(document.querySelector('dialog[open]')){acc=0;break}}
   stepBar(dt);
   if(game){var c=clock();if($('clock').textContent!==c){$('clock').textContent=c;$('day').style.transform='scaleX('+(1-Math.min(1,game.t/DAY)).toFixed(3)+')'}}
@@ -1023,7 +1061,7 @@ layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw
 // Tie the flies while nobody's waiting, so the box opens at once
 (function warm(L){if(!L.length){if(!LACE)setTimeout(lace,200);return}setTimeout(function(){var k=L.shift();A.fly(k[0],k[1]);warm(L)},140)})(S.FLIES.concat(S.NYMPHS).map(function(f){return[f.id]}).concat(Object.keys(S.BUGS).map(function(k){return[k,true]})));
 if(document.fonts)document.fonts.load('700 16px "National Park"');
-if(/[?&]debug\b/.test(location.search))window.__dd={get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
+if(/[?&]debug\b/.test(location.search))window.__dd={get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing&&landing.up){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
   // for make-thumbs.py: the scenery alone, cropped the way the game frames it
   thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};
 })();

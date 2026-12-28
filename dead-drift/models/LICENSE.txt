@@ -1,12 +1,3 @@
-arm.bin and arm.webp
-
-The shape of the hand and forearm is taken from the MakeHuman base mesh, morph targets and skeleton weights
-(http://www.makehumancommunity.org), released under CC0 1.0 Universal (public domain dedication) in September 2020
-by Data Collection AB, Joel Palmius and Jonas Hauquier, read from the npm package ara3d-data 1.4.0.
-The skin of the palm and wrist comes from two photographs on iNaturalist, also CC0 1.0: photos 81238790 and 298668924.
-The skin on the back of the hand comes from two of MakeHuman's own skins (old and young caucasian male), CC0 1.0 as above and
-from the same npm package. The rest of the skin, the veins, the hair and the nails were painted for this game.
-
 trout/*.webp
 
 Cut out, straightened and colored for this game from photographs of real trout on iNaturalist, all CC0 1.0. Some kinds
