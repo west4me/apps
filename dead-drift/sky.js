@@ -13,10 +13,11 @@ var LIGHT=[[0,212,206,230],[.07,255,236,212],[.17,255,248,234],[.3,255,255,255],
 function at(K,t){var i=1;while(i<K.length-1&&K[i][0]<t)i++;var a=K[i-1],b=K[i],f=S.clamp((t-a[0])/(b[0]-a[0]),0,1);return a.slice(1).map(function(x,j){return x+(b[j+1]-x)*f})}
 
 function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a slow device
-  var river=null,trees=[],night=false,t=0,now={cloud:0,rain:0,snow:0},T=0,mask=null,tint=canvas(MW,MH),tintKey='',moon=null,shade=canvas(SW,SH),shadeKey='',puff=null,glints=[],drops=[],flakes=[],mist=0;
+  var river=null,clean=false,trees=[], // clean: clear water, where low sun colors the surface less
+    night=false,t=0,now={cloud:0,rain:0,snow:0},T=0,mask=null,tint=canvas(MW,MH),tintKey='',moon=null,shade=canvas(SW,SH),shadeKey='',puff=null,glints=[],drops=[],flakes=[],mist=0;
   function wetSpot(q){for(var i=0;i<12;i++){q.u=rnd(230,1150);q.v=rnd(100,560);if(river.wet(q.u,q.v,5))return q}return q}
 
-  function reset(e){river=e.river;trees=e.trees||[];night=!!e.night;tintKey=shadeKey='';glints=[];drops=[];flakes=[];var x,y,i;
+  function reset(e){river=e.river;clean=!!e.clean;trees=e.trees||[];night=!!e.night;tintKey=shadeKey='';glints=[];drops=[];flakes=[];var x,y,i;
     // the shape of the water, soft at the edges
     mask=canvas(MW,MH);var c=mask.getContext('2d'),D=c.createImageData(MW,MH);
     for(y=0;y<MH;y++)for(x=0;x<MW;x++){i=(y*MW+x)*4;D.data[i]=D.data[i+1]=D.data[i+2]=255;D.data[i+3]=255*S.clamp(river.depth((x+.5)*S.U/MW,(y+.5)*S.V/MH)*6,0,1)}c.putImageData(D,0,0);
@@ -36,7 +37,7 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
 
   /* On the water, under the fish: the sky's color */
   function reflect(g){if(night){g.globalAlpha=.9;g.drawImage(moon,0,0,S.U,S.V);g.globalAlpha=1;return}
-    var k=at(SKY,t),c=k.slice(0,3),a=k[3]*(1-now.cloud*.8),gr=S.smooth(.4,.8,now.cloud)*.2;if(gr>a*.6){c=mix(c,[186,200,208],gr/(gr+a+.001));a=Math.max(a,gr)}if(a<.02)return;
+    var k=at(SKY,t),c=k.slice(0,3),a=k[3]*(1-now.cloud*.8),gr=S.smooth(.4,.8,now.cloud)*.2;if(gr>a*.6){c=mix(c,[186,200,208],gr/(gr+a+.001));a=Math.max(a,gr)}if(clean)a*=.35;if(a<.02)return;
     var key=c.map(function(x){return x>>2}).join();if(key!==tintKey){tintKey=key;var x=tint.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';var am=t<.5,L=x.createLinearGradient(am?0:MW,0,am?MW:0,0);L.addColorStop(0,rgb(c));L.addColorStop(1,rgb(c,.4));x.fillStyle=L;x.fillRect(0,0,MW,MH)}
     g.globalAlpha=Math.min(1,a*1.35);g.drawImage(tint,0,0,S.U,S.V);g.globalAlpha=1}
 
@@ -71,7 +72,7 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
     g.globalCompositeOperation='source-over';
     if(f>.05&&!o.calm){g.strokeStyle='rgba(225,238,246,.34)';g.lineWidth=1.1*px;g.beginPath();for(var i=0,n=Math.round(34*f);i<n;i++){var x=R()*w,y=R()*h,l=rnd(10,24)*px;g.moveTo(x,y);g.lineTo(x-l*.22,y+l)}g.stroke()}}
   /* The parts that change slowly, painted into the river picture itself (riverView in game.js) instead of every frame */
-  function bake(g,vw){reflect(g);if(!night)shadows(g);var k=low()*sun();if(k<.05)return;var am=t<.5,hot=am?[255,190,110]:[255,150,96],x=am?vw.u0:vw.u1,q=g.createRadialGradient(x,vw.v0,0,x,vw.v0,(vw.u1-vw.u0)*.85);q.addColorStop(0,rgb(hot,.3*k));q.addColorStop(1,rgb(hot,0));g.fillStyle=q;g.fillRect(vw.u0,vw.v0,vw.u1-vw.u0,vw.v1-vw.v0)}
+  function bake(g,vw){reflect(g);if(!night)shadows(g);var k=low()*sun();if(k<.05)return;var am=t<.5,hot=am?[255,190,110]:[255,150,96],x=am?vw.u0:vw.u1,q=g.createRadialGradient(x,vw.v0,0,x,vw.v0,(vw.u1-vw.u0)*.85);q.addColorStop(0,rgb(hot,(clean?.12:.3)*k));q.addColorStop(1,rgb(hot,0));g.fillStyle=q;g.fillRect(vw.u0,vw.v0,vw.u1-vw.u0,vw.v1-vw.v0)}
   function bakeKey(){return night?'n':[Math.round(t*90),Math.round(now.cloud*16)].join()}
   function look(){return{sun:sun(),low:low(),am:t<.5?1:0,night:night?1:0,mist:mist}} // the light, for water.js
   function snow(g){if(!flakes.length)return;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();flakes.forEach(function(q){g.moveTo(q.u+q.z,q.v);g.arc(q.u,q.v,q.z,0,6.29)});g.fill()}

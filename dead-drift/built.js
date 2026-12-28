@@ -133,17 +133,17 @@ function post(pp,seed,sn){var N=noise(seed+3);return relief([-3,-3,6,6],pp,funct
    stone: its color, n: how many steps, line(x): how far that part of the outcrop is shifted, moss and sn: how green or snowy the steps are */
 function strata(pp,seed,len,deep,n,stone,o1){var N=noise(seed+3),line=o1.line||function(){return 0},drop=o1.drop||5,lo=0,hi=0,q;for(q=0;q<=len;q+=8){lo=Math.min(lo,line(q));hi=Math.max(hi,line(q))}
   // each step's own set of upright cracks
-  var J=[],T=[0];for(q=0;q<n;q++)T.push(T[q]+.55+hash(q,9,seed)*.95);T=T.map(function(t){return t/T[n]}); // beds are thick and thin
+  var J=[],T=[0];for(q=0;q<n;q++)T.push(T[q]+(o1.big?[1.5,.55,1.05,.8][q%4]:.55+hash(q,9,seed)*.95));T=T.map(function(t){return t/T[n]}); // beds are thick and thin
   for(q=0;q<n;q++){var a=[],x=-20;while(x<len+30){a.push(x);x+=18+Math.pow(hash(a.length,q,seed),2)*110}a.push(x);J.push(a)}
   return relief([0,lo-4,len,deep+hi-lo+12],pp,function(x,y,o){y-=line(x);var z=0,k,near=9,front=9,wob=(N(x*.05+3,seed%9)-.5)*9,big=N(x*.03+9,y*.05+3),fine=N(x*.42+5,y*.62+5),top=0,tone=0;
     for(k=0;k<n;k++){var s0=hash(k,5,seed)*Math.min(80,len*.2),s1=hash(k,6,seed)*Math.min(80,len*.2),tap=smooth(0,26,Math.min(x-s0,len-s1-x)-N(y*.1+k,x*.03+7)*12);if(tap<=0)continue; // every bed runs out in its own place
-      var a=J[k],i=0;while(i<a.length-2&&a[i+1]<x)i++;var c=Math.min(x-a[i],a[i+1]-x),edge=deep*(T[k]+(T[k+1]-T[k])*tap)+wob*(.7+k*.12)+(N(x*.017+k*3,k*7+2)-.5)*deep/n*1.1+(hash(i,k,seed+4)-.5)*Math.min(5,deep/n*.45)+(N(x*.13+k*9,k*5)-.5)*5+(N(x*.45+k*9,k*5)-.5)*1.6-smooth(1.3,0,c)*.8,t=edge-y;
+      var a=J[k],i=0;while(i<a.length-2&&a[i+1]<x)i++;var c=Math.min(x-a[i],a[i+1]-x),edge=deep*(T[k]+(T[k+1]-T[k])*tap)+wob*(.7+k*.12)+(N(x*(o1.big?.008:.017)+k*3,k*7+2)-.5)*deep/n*(o1.big?.8:1.1)+(hash(i,k,seed+4)-.5)*Math.min(5,deep/n*.45)+(N(x*.13+k*9,k*5)-.5)*5+(N(x*.45+k*9,k*5)-.5)*1.6-smooth(1.3,0,c)*.8,t=edge-y;
       if(t>0){z+=drop*tap*smooth(0,1.3,t)*(.8+hash(k,2,seed)*.4);if(t<front){front=t;near=c;top=k;tone=hash(i,k,seed+8)}}}
     if(z<=.3)return NONE;
     var back=y+(N(x*.07+2,8)-.5)*12+(N(x*.4,y*.4)-.5)*5;if(back<0)return NONE;
-    var crack=near<.55?1-near/.55:0,l=.92+tone*.13+(big-.5)*.3+(fine-.5)*.26;set(o,stone[0]*(1+(big-.5)*.10),stone[1],stone[2]*(1-(big-.5)*.12),l);
-    blend(o,66,62,54,smooth(1.6,.2,front)*.35+smooth(.62,.78,N(x*.5+3,y*.06+4))*.22); // stains run down over the edge
-    z+=(fine-.5)*.42+(big-.5)*1.4+tone*.3-crack*.9;if(crack)blend(o,46,42,36,crack*.6);
+    var crack=near<.55?1-near/.55:0,l=.92+tone*(o1.big?.24:.13)+(big-.5)*(o1.big?.16:.3)+(fine-.5)*(o1.big?.13:.26);set(o,stone[0]*(1+(big-.5)*.10),stone[1],stone[2]*(1-(big-.5)*.12),l);
+    blend(o,66,62,54,smooth(1.6,.2,front)*.35+smooth(.62,.78,N(x*(o1.big?.16:.5)+3,y*.06+4))*(o1.big?.14:.22)); // stains run down over the edge
+    z+=(fine-.5)*(o1.big?.2:.42)+(big-.5)*1.4+tone*.3-crack*.9;if(crack)blend(o,46,42,36,crack*.6);
     if(o1.sn){z+=snowOn(o,smooth(.44,.56,patchy(N,x,y,.05)*.75+smooth(1,6,front)*.24),x,y,N)*1.2}
     else{var ms=smooth(.55,.72,patchy(N,x+40,y,.06)+smooth(2,9,front)*.10)*(o1.moss||0);if(ms>0){blend(o,o1.green[0],o1.green[1],o1.green[2],ms*.85);z+=ms*(.5+fine)}}
     o[3]=smooth(0,5,back);return z},{top:Math.min(26,drop*2.6)})}
