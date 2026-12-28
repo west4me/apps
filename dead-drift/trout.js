@@ -64,6 +64,51 @@ function draw(g,u,v,f,o){var L=o.L,c=coat(f),al=f.morph==='albino',a=al?Math.min
   g.restore()}
 function side(g,sd,k0,k1){g.beginPath();g.moveTo(X[1]+NX[1]*sd*HW[1]*k0,Y[1]+NY[1]*sd*HW[1]*k0);edge(g,sd,1,N-1,k1,0);edge(g,sd,N-1,1,k0,0);g.closePath()}
 
+/* ---------- Close enough to see its spots ----------
+   When you let one go you're right over it, so it wears the skin from its own portrait, seen from above: the picture is wrapped over the
+   back and looked down on. img is that picture, photo says it's one of the real ones (they're laid out a little differently). */
+function wide(t){return t<.2?S.lerp(.80,.64,S.smooth(0,.2,t)):t<.6?.64-.05*S.smooth(.3,.6,t):S.lerp(.59,.22,S.smooth(.6,.89,t))}
+var PW=720,PH=200,HALF=.10;
+function plate(f,img,photo){
+  var c=document.createElement('canvas'),w=1024,h=photo?819:Math.round(1024*img.height/img.width),x=c.getContext('2d',{willReadFrequently:true}),A,D,im,sp=P.shape(f.seed,f.len),pl=photo?P.shape(0,0,1):sp,i,j,k,al=f.morph==='albino',sum=[0,0,0],n=0;
+  c.width=w;c.height=h;x.drawImage(img,0,0,w,h);A=x.getImageData(0,0,w,h).data;c.width=PW;c.height=PH;im=x.createImageData(PW,PH);D=im.data;
+  for(i=0;i<PW;i++){var t=.002+.884*(i+.5)/PW,H=(sp.top(t)-sp.bot(t))/2,W=H*wide(t),m=(pl.top(t)+pl.bot(t))/2,d=(pl.top(t)-pl.bot(t))/2;
+    for(j=0;j<PH;j++){var q=((j+.5)/PH*2-1)*HALF/W,a=Math.abs(q),o=(j*PW+i)*4;if(a>1.02)continue;
+      var ph=Math.asin(Math.min(1,a)),r=ph<.55?.55+(.55-ph)*.8:ph,y=m+d*Math.cos(r),u=(.022+t*.955)*w,v=(photo?.2525-y*1.19375:(.202-y*.955)/.8)*h,x0=S.clamp(u|0,0,w-2),y0=S.clamp(v|0,0,h-2),fx=u-x0,fy=v-y0,C=[0,0,0],z=0;
+      for(k=0;k<4;k++){var e=((y0+(k>>1))*w+x0+(k&1))*4,b=(k&1?fx:1-fx)*(k>>1?fy:1-fy)*A[e+3];z+=b;C[0]+=A[e]*b;C[1]+=A[e+1]*b;C[2]+=A[e+2]*b}
+      if(!z)continue;var up=Math.sqrt(Math.max(0,1-a*a)),li=(.60+.86*Math.pow(up,.7))*(1-(al?.2:.24)*S.smooth(.55,.05,a))*(1+.16*Math.exp(-Math.pow((q+.34)/.16,2)));
+      var g0=(C[0]+C[1]+C[2])/3;for(k=0;k<3;k++){D[o+k]=(al?C[k]:g0+(C[k]-g0)*1.18)/z*li;if(i>PW*.5&&a>.5&&a<.8)sum[k]+=C[k]/z}if(i>PW*.5&&a>.5&&a<.8)n++;D[o+3]=255*S.clamp((1-a)*W/HALF*PH*.5+.5,0,1)}}
+  x.putImageData(im,0,0);
+  // eyes, just showing at the edges of the head
+  [-1,1].forEach(function(s){var t=.082,W=(sp.top(t)-sp.bot(t))/2*wide(t),ex=t/.884*PW,ey=PH/2+s*W*.86/HALF*PH/2;x.fillStyle=al?'#f0b0a0':'#a8894a';x.beginPath();x.ellipse(ex,ey,8,4.6,0,0,7);x.fill();x.fillStyle=al?'#c02a30':'#0a0c0a';x.beginPath();x.ellipse(ex,ey+s*.6,5,3.6,0,0,7);x.fill()});
+  return{c:c,fin:sum.map(function(q){return q/Math.max(1,n)})}}
+var pad=null;
+// o: as in draw, and deep 0-1 (how far down it is), water its color
+function near(g,u,v,p,o){var L=o.L,q=Math.min(4,o.px),n=Math.ceil(L*1.25*q),m=Math.ceil(L*.62*q),x,i,k=o.night?.5:1,X0=n*.5,Y0=m*.5,sl=48,F=p.fin.map(function(c){return c*.8});
+  if(!pad)pad=document.createElement('canvas');if(pad.width<n||pad.height<m){pad.width=Math.max(pad.width,n);pad.height=Math.max(pad.height,m)}x=pad.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,pad.width,pad.height);x.setTransform(q,0,0,q,X0,Y0);
+  function at(t){var a=.0705*t*t+.009;return[L*(-.42+.78*t),L*o.amp*a*Math.sin(o.ph-t*3.3)]}
+  function dir(t){var a=at(t-.02),b=at(t+.02);return Math.atan2(b[1]-a[1],b[0]-a[0])}
+  // fins under the body: the front pair held out like wings when it's slow, folded back at speed
+  function pair(t,out,len,w){var c=at(t),a=dir(t),s;for(s=-1;s<2;s+=2){x.save();x.translate(c[0],c[1]);x.rotate(a);x.scale(1,s);x.translate(0,L*out);x.rotate(S.lerp(.95,.28,o.fast)+Math.sin(o.ph*.5+s)*.06);var l=L*len,b=L*w;
+    x.fillStyle=rgba(F,.86);x.beginPath();x.moveTo(-b*.3,0);x.quadraticCurveTo(l*.5,-b*.75,l,-b*.25);x.quadraticCurveTo(l*1.02,b*.5,l*.72,b*.8);x.quadraticCurveTo(l*.3,b*.75,-b*.3,0);x.fill();
+    x.strokeStyle=rgba(mix(F,[0,0,0],.5),.4);x.lineWidth=L*.0028;x.beginPath();for(i=0;i<5;i++){x.moveTo(0,0);x.lineTo(l*(.96-i*.05),b*(-.18+i*.21))}x.stroke();x.restore()}}
+  pair(.24,.050,.125,.052);pair(.60,.036,.075,.034);
+  // the tail stands upright, so from up here it's thin, and opens as it twists through each sweep
+  var e=at(.985),ta=dir(.97)+.30*o.amp*Math.cos(o.ph-3.9)*.35,tw=.42+.30*Math.abs(Math.sin(o.ph-3.4)),tl=L*.165,ts=L*.105*tw;x.save();x.translate(e[0],e[1]);x.rotate(ta);
+  var tg=x.createLinearGradient(0,0,tl,0);tg.addColorStop(0,rgba(F,1));tg.addColorStop(1,rgba(mix(F,[20,18,10],.35),.80));x.fillStyle=tg;x.beginPath();x.moveTo(-L*.02,-L*.017);x.quadraticCurveTo(tl*.45,-ts*.5,tl,-ts);x.quadraticCurveTo(tl*.80,0,tl,ts);x.quadraticCurveTo(tl*.45,ts*.5,-L*.02,L*.017);x.fill();
+  x.strokeStyle=rgba(mix(F,[0,0,0],.6),.35);x.lineWidth=L*.0028;x.beginPath();for(i=-3;i<4;i++){x.moveTo(0,i*L*.004);x.lineTo(tl*.88,i*ts*.27)}x.stroke();x.restore();
+  for(i=sl-1;i>=0;i--){var t=(i+.5)/sl,c=at(t),a=dir(t),w=L*.78/sl,sw=PW/sl;x.save();x.translate(c[0],c[1]);x.rotate(a);var hh=L*.88*HALF;x.drawImage(p.c,Math.max(0,i*sw-1),0,Math.min(sw+2,PW-Math.max(0,i*sw-1)),PH,-w*.5-w*.2,-hh,w*1.4,hh*2);x.restore()}
+  // the back fin, folded to one side by the water, and the little one behind it
+  [[.47,.60,.030],[.83,.865,.014]].forEach(function(d,j){var A=at(d[0]),B=at(d[1]),a=dir((d[0]+d[1])/2),s=Math.sin(o.ph-1.8)*.5+.55,hx=-Math.sin(a)*L*d[2]*s,hy=Math.cos(a)*L*d[2]*s;x.fillStyle=rgba(mix(F,[16,14,8],.5),.82);x.beginPath();x.moveTo(A[0],A[1]);x.quadraticCurveTo((A[0]+B[0])/2+hx*1.2,(A[1]+B[1])/2+hy*1.2,B[0]+L*.03+hx,B[1]+hy);x.quadraticCurveTo(B[0],B[1]+hy*.3,B[0],B[1]);x.closePath();x.fill()});
+  // the deeper it goes the more it takes on the color of the water
+  var ha=S.clamp((o.night?.45:.08)+.62*o.deep,0,.85);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgba(o.night?[14,24,46]:mix(o.water,[20,34,30],.62),ha);x.fillRect(0,0,n,m);
+  // its shadow on the bottom, then the fish
+  bend(L,o.ph,o.amp);g.save();g.translate(u,v);var far=1+1.2*(1-o.deep);g.save();g.translate(L*.085*far,L*.10*far);g.rotate(o.ang);g.fillStyle='rgba(2,14,20,'+(o.a*(o.night?.08:.15)).toFixed(3)+')';for(i=0;i<4;i++){var ad=L*(.030-.017*i);body(g,1.1,ad);g.fill()}g.restore();
+  g.rotate(o.ang);g.globalAlpha=o.a;g.imageSmoothingQuality='high';g.drawImage(pad,0,0,n,m,-X0/q,-Y0/q,n/q,m/q);
+  // it rolls as it kicks, and the sun catches a flank
+  if(o.fl>.03&&!o.night){g.globalCompositeOperation='screen';g.strokeStyle='rgba(255,250,225,'+(o.fl*.6*o.a).toFixed(3)+')';g.lineCap='round';g.lineWidth=L*.020;g.beginPath();edge(g,o.side,3,9,.72,0);g.stroke()}
+  g.restore()}
+
 /* ---------- Rises ----------
    Three ways to eat a bug, so you can read the fish before you cast:
    sip     a dimple and a few fine, slow rings. Small flies that can't get away.
@@ -111,5 +156,5 @@ function nose(g,r,t,o){var L=r.L,c=coat(r.f),dim=o.night,H=L*.38,w=L*.145,e=hump
     g.strokeStyle='rgba(255,255,255,'+(.8*d).toFixed(3)+')';g.lineWidth=Math.max(.8,L*.02);g.beginPath();g.moveTo(x+L*.19,-L*.075);g.quadraticCurveTo(x-L*.12,-L*.085,x-L*.17,0);g.quadraticCurveTo(x-L*.12,L*.085,x+L*.19,L*.075);g.stroke()}
   if(q>0){x=L*.86;var lean=o.calm?0:Math.sin(t*26)*L*.02;g.fillStyle=col(mix(c.top,c.lip,.15),q*.92);g.beginPath();g.moveTo(x-L*.07,0);g.quadraticCurveTo(x+L*.02,-L*.04,x+L*.08,-L*.1*q+lean);g.quadraticCurveTo(x+L*.045,lean*.5,x+L*.08,L*.1*q+lean);g.quadraticCurveTo(x+L*.02,L*.04,x-L*.07,0);g.fill()}
   g.restore()}
-root.Trout={motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
+root.Trout={plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
 })(this);
