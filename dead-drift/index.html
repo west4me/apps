@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -57,8 +57,8 @@
 <div id="tension" hidden><span id="tlabel">Line tension</span><div class="tbar"><i id="tfill"></i><u></u></div></div>
 <div id="catch" hidden><div><h2 id="fTitle"></h2><p id="fRare" hidden></p><p id="fSub"></p></div><p id="hold"></p></div>
 <main id="home">
-  <div class="mast"><h1>Dead Drift</h1><span id="hFly" aria-hidden="true"></span></div>
-  <p class="lede">Trout are rising. Put a dry fly over them with no drag on the line, and they’ll eat it.</p>
+  <div class="mast"><h1><span class="sr">Dead Drift</span><svg aria-hidden="true" viewBox="6 4 640 134" class="logo"><defs><path id="ddl" d="M55.1 30.0C53.2 35.7 48.2 50.9 44.2 62.0C40.2 73.1 36.3 85.2 32.5 92.0C28.8 98.8 25.7 99.6 23.0 100.0C20.3 100.4 16.6 96.1 17.5 94.0C18.3 91.9 22.9 87.8 27.7 88.0C32.5 88.2 37.5 93.2 44.4 95.0C51.3 96.8 57.8 100.7 66.4 98.0C75.0 95.3 85.8 87.9 92.6 80.0C99.4 72.1 104.0 62.9 104.6 54.0C105.1 45.1 102.3 36.1 95.8 30.0C89.3 23.9 78.7 20.9 68.4 20.0C58.1 19.1 46.8 21.4 38.0 25.0C29.3 28.6 22.6 37.3 19.2 40.0M100.0 90.0C103.0 88.9 111.1 87.6 117.0 84.0C123.0 80.4 131.3 74.3 133.4 70.0C135.4 65.7 132.2 60.4 128.6 60.0C125.0 59.6 117.5 63.7 113.4 68.0C109.4 72.3 106.0 78.6 105.7 84.0C105.5 89.4 107.9 96.0 112.0 98.0C116.0 100.0 123.1 97.1 128.4 95.0C133.7 92.9 139.1 87.6 141.5 86.0M176.7 68.0C175.0 66.6 171.8 59.5 167.0 60.0C162.3 60.5 154.4 65.8 150.1 71.0C145.9 76.2 142.9 84.0 143.1 89.0C143.4 94.0 147.0 99.2 151.3 99.0C155.6 98.8 161.7 94.4 167.1 88.0C172.4 81.6 180.1 63.0 181.1 63.0C182.1 63.0 173.2 81.6 172.7 88.0C172.2 94.4 174.9 98.3 178.4 99.0C181.9 99.7 188.3 94.7 192.3 92.0C196.2 89.3 199.1 85.4 200.6 84.0M235.5 68.0C233.7 66.6 230.5 59.5 225.8 60.0C221.0 60.5 213.2 65.8 208.9 71.0C204.6 76.2 201.9 84.0 201.9 89.0C201.9 94.0 204.9 99.2 208.9 99.0C213.0 98.8 219.1 95.7 224.7 88.0C230.3 80.3 235.1 69.2 240.1 56.0C245.2 42.8 253.1 14.0 253.1 14.0C253.1 14.0 244.0 42.8 240.1 56.0C236.3 69.2 232.4 80.3 231.5 88.0C230.5 95.7 231.6 98.3 234.9 99.0C238.2 99.7 245.5 94.7 249.9 92.0C254.3 89.3 257.7 85.4 259.4 84.0M317.1 30.0C315.2 35.7 310.2 50.9 306.2 62.0C302.2 73.1 298.3 85.2 294.6 92.0C290.8 98.8 287.7 99.6 285.0 100.0C282.3 100.4 278.6 96.1 279.5 94.0C280.3 91.9 284.9 87.8 289.7 88.0C294.5 88.2 299.5 93.2 306.4 95.0C313.3 96.8 319.8 100.7 328.4 98.0C337.0 95.3 347.8 87.9 354.6 80.0C361.4 72.1 366.0 62.9 366.6 54.0C367.1 45.1 364.3 36.1 357.8 30.0C351.3 23.9 340.7 20.9 330.4 20.0C320.1 19.1 308.8 21.4 300.0 25.0C291.3 28.6 284.6 37.3 281.2 40.0M361.1 92.0C363.5 89.9 370.5 85.4 374.8 80.0C379.1 74.6 382.2 65.9 385.2 62.0C388.2 58.1 390.5 57.3 391.6 58.0C392.7 58.7 389.2 64.6 391.1 66.0C393.1 67.4 400.2 64.9 402.4 66.0C404.6 67.1 404.6 67.7 403.5 72.0C402.4 76.3 396.9 85.2 396.5 90.0C396.2 94.8 398.3 98.6 401.5 99.0C404.6 99.4 410.2 95.0 414.2 92.0C418.2 89.0 422.3 83.8 424.1 82.0M424.1 82.0C426.2 78.4 435.4 60.9 436.0 62.0C436.6 63.1 427.9 81.4 427.4 88.0C426.9 94.6 429.8 98.3 433.1 99.0C436.4 99.7 441.2 95.8 445.8 92.0C450.4 88.2 456.5 80.5 458.8 78.0M458.8 78.0C462.7 72.6 474.8 58.0 480.6 48.0C486.5 38.0 490.6 28.2 491.5 22.0C492.3 15.8 488.4 11.9 485.4 13.0C482.3 14.1 478.2 18.5 474.4 28.0C470.7 37.5 468.4 52.1 464.6 66.0C460.8 79.9 456.9 94.6 453.2 106.0C449.5 117.4 446.9 126.1 443.9 130.0C440.9 133.9 436.5 131.2 436.4 128.0C436.2 124.8 438.4 117.7 443.0 112.0C447.5 106.3 455.4 100.6 462.0 96.0C468.6 91.4 474.6 89.6 479.8 86.0C485.0 82.4 488.9 77.8 490.8 76.0M490.8 76.0C494.3 71.0 504.7 57.3 510.0 48.0C515.3 38.7 520.8 22.2 520.5 24.0C520.1 25.8 512.1 46.6 508.0 58.0C503.9 69.4 498.3 80.7 497.5 88.0C496.6 95.3 499.3 98.1 503.2 99.0C507.0 99.9 513.9 95.7 519.1 93.0C524.3 90.3 529.8 85.6 532.2 84.0"/></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#071d26"><use href="#ddl" stroke-width="13.6"/><path d="M484.0 58.0C487.6 57.1 495.4 54.1 504.0 53.0C512.6 51.9 522.0 51.3 532.0 52.0C542.0 52.7 550.0 54.1 560.0 57.0C570.0 59.9 578.0 65.0 588.0 68.0C598.0 71.0 606.7 73.3 616.0 74.0C625.3 74.7 635.7 72.4 640.0 72.0" stroke-width="9"/><path d="M445 40l.1 0" stroke-width="18"/></g><g stroke="#b9791f"><use href="#ddl" stroke-width="8.4"/><path d="M484.0 58.0C487.6 57.1 495.4 54.1 504.0 53.0C512.6 51.9 522.0 51.3 532.0 52.0C542.0 52.7 550.0 54.1 560.0 57.0C570.0 59.9 578.0 65.0 588.0 68.0C598.0 71.0 606.7 73.3 616.0 74.0C625.3 74.7 635.7 72.4 640.0 72.0" stroke-width="4.6"/></g><g stroke="#f3cf62"><use href="#ddl" stroke-width="6.2" transform="translate(-.5 -.9)"/><path d="M484.0 58.0C487.6 57.1 495.4 54.1 504.0 53.0C512.6 51.9 522.0 51.3 532.0 52.0C542.0 52.7 550.0 54.1 560.0 57.0C570.0 59.9 578.0 65.0 588.0 68.0C598.0 71.0 606.7 73.3 616.0 74.0C625.3 74.7 635.7 72.4 640.0 72.0" stroke-width="3" transform="translate(0 -.5)"/></g><g stroke="#fff3c4" opacity=".85"><use href="#ddl" stroke-width="1.6" transform="translate(-1.4 -2.3)"/></g><path d="M445 40l.1 0" stroke="#7c1f2b" stroke-width="11.5"/><path d="M443.6 38.3l.1 0" stroke="#c8505c" stroke-width="4"/></g></svg></h1><span id="hFly" aria-hidden="true"></span></div>
+  <p class="lede">Dry-fly fishing on sixteen trout streams.</p>
   <div class="acts">
     <button type="button" class="pri" id="goToday">Fish today’s water</button>
     <button type="button" id="goPick">Choose a river</button>
@@ -112,16 +112,16 @@
 <dialog id="dDuel" aria-labelledby="uTitle"><div class="db"><img id="uPic" width="320" height="222" alt="" hidden><div><h2 id="uTitle"></h2><p id="uText"></p><div class="acts"><button type="button" class="pri" id="uGo" autofocus>Take the challenge</button><button type="button" data-close>Not now</button></div></div></div></dialog>
 <dialog id="dEnd" aria-labelledby="eTitle"><div class="db"><h2 id="eTitle"></h2><p id="eDuel" class="flag" hidden></p><p id="eSub"></p><p id="eGoals"></p><div id="eList" class="cats"></div><div class="acts"><button type="button" class="pri" id="eHome" autofocus>Done</button><button type="button" id="eNight" hidden>Stay after dark</button><button type="button" id="eCopy">Challenge a friend</button><button type="button" id="eInstall" hidden>Add to Home Screen</button></div></div></dialog>
 
-<script src="sim.js?v=16"></script>
+<script src="sim.js?v=17"></script>
 <script src="art.js?v=8"></script>
 <script src="fishart.js?v=13"></script>
 <script src="trout.js?v=3"></script>
 <script src="nature.js?v=3"></script>
-<script src="built.js?v=2"></script>
-<script src="scene.js?v=13"></script>
+<script src="built.js?v=3"></script>
+<script src="scene.js?v=14"></script>
 <script src="wildlife.js?v=11"></script>
 <script src="audio.js?v=5"></script>
-<script src="sky.js?v=3"></script>
+<script src="sky.js?v=4"></script>
 <script src="fx.js?v=1"></script>
 <script src="water.js?v=2"></script>
 <script src="angler.js?v=8"></script>
@@ -132,6 +132,6 @@
 <script src="leap.js?v=2"></script>
 <script src="snap.js?v=2"></script>
 <script src="goals.js?v=2"></script>
-<script src="game.js?v=69"></script>
+<script src="game.js?v=70"></script>
 </body>
 </html>

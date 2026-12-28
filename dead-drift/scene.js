@@ -179,13 +179,17 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     var wh=cover>=1?1:cover?smooth(lim-.035,lim+.045,n3*.8+n*.2+(n2-.5)*.10):0,tx=.20;
     if(wh>0){var gx=N(u*.026+40.4,v*.036+40.4)-N(u*.026+40,v*.036+40),li=.62+gx*2.3+(n2-.5)*.06,w=li<.6?mix(SN[0],SN[1],smooth(.1,.6,li)):mix(SN[1],SN[2],smooth(.6,.9,li));q=mix(q,w,wh);tx=.20-.17*wh}
     for(k=0;k<3;k++)o[k]=q[k]*(1+(n2-.5)*tx)});
-  function barAt(u,side){return land.bars&&(!land.barSide||land.barSide===side)?land.bars*smooth(.42,.72,N(u*.0062+(side<0?4:27),7)):0} // wide gravel bars come and go along the bank
+  var lay=pl.lay; // a run composed by hand (LAYS in sim.js)
+  function barAt(u,side){if(lay==='pool')return side<0?74*S.hump(u,215,175):70*S.hump(u,1190,165);return land.bars&&(!land.barSide||land.barSide===side)?land.bars*smooth(.42,.72,N(u*.0062+(side<0?4:27),7)):0} // wide gravel bars come and go along the bank
   [[R.far,-1],[R.near,1]].forEach(function(q){bank(q[0],q[1])});free(ground);
   function bank(fn,side){
     // shade on the water under the bank, wet stones, dry gravel, a cut edge, then turf
     c.fillStyle='rgba(6,26,32,.16)';edgePath(c,fn,side<0?-15:-6,side,2.2);c.fill();c.fillStyle='rgba(6,26,32,.2)';edgePath(c,fn,side<0?-8:-3,side,1.8);c.fill();
     var gr=barc,out=function(u){return fn(u)+side*barAt(u,side)};c.fillStyle=css(mix(gr,[40,46,46],.5));edgePath(c,fn,0,side,1.8);c.fill();c.fillStyle=css(mix(gr,[60,60,54],.2));edgePath(c,fn,4*barw,side,2);c.fill();c.fillStyle=css(gr);edgePath(c,fn,9*barw,side,2.4);c.fill();
-    var n=760+(land.bars||0)*16,k,turf=15.5*barw;for(k=0;k<n;k++){var u=r()*S.U,f=r(),v=fn(u)+side*(f*(turf+8+barAt(u,side))-3),z=.10+Math.pow(r(),3)*(barw<.5?.3:.62);put(c,peb[k%6],u,v,z,pp,z>.25?.3:0,1.6,1.4)}
+    var n=760+(land.bars||0)*(lay?26:16),k,turf=15.5*barw;for(k=0;k<n;k++){var u=r()*S.U,f=r(),v=fn(u)+side*(f*(turf+8+barAt(u,side))-3),z=.10+Math.pow(r(),3)*(barw<.5?.3:.62);
+      // floods sort a bar: cobble in long drifts, sand between
+      if(lay){var hi=smooth(.40,.66,N(u*.016+11,v*.03+4));if(barAt(u,side)>12){if(r()>.16+hi*.95)continue;z=.07+Math.pow(r(),2.2)*(.14+hi*.62)*(1.15-f*.55)}}
+      put(c,peb[k%6],u,v,z,pp,z>.25?.3:0,1.6,1.4)}
     c.fillStyle=css(cover>.9?mix(SN[0],[90,110,130],.4):mix(soil,[40,30,18],.35),.9);edgePath(c,out,turf,side,3.6);c.fill();
     c.save();edgePath(c,out,turf+(barw<.5?4:2.5),side,3.9);c.clip();c.drawImage(ground,0,0,S.U,S.V);c.restore();
     grass(fn,side)}
@@ -230,8 +234,12 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
   /* Bushes and trees. A strip beside the far bank stays open for the animals. */
   var spots=[];if(lake)for(v=-20;v<R.far(400);v+=34)for(u=-20;u<shoreU(v)+34;u+=40)spots.push({u:u,v:v,r:36,skip:1});var kinds=land.trees,farD=R.far(700),gap=land.gap||52;
   function shoreRock(u,v,rad,col,mossy){var ee=get(['l',(u*7|0)%9,id,sn,col?col.join('.'):'',pp.toFixed(2)].join(),function(){return rock(rad>22?34:12,500+((u*7|0)%9)*13,pp,col||stone,{long:1,form:land.rockform,snow:sn,moss:sn?0:(mossy===undefined?land.moss*.8:mossy),warm:land.warm})});put(c,ee,u,v,rad/(rad>22?34:12),pp,.36,rad*.3,rad*.26);spots.push({u:u,v:v,r:rad*.9,skip:1})}
+  // the one big sycamore, leaning out over the tail of the pool
+  if(lay==='pool'){[[1092,R.far(1092)-26,92,'sycamore',2],[1010,30,66,'oak',4],[250,592,84,'sycamore',5]].forEach(function(q){spots.push({u:q[0],v:q[1],r:q[2],kind:q[3],k:q[4],f:false,x:1.06,y:.98})})}
   var EX=extras(),fence=(land.extras||[]).some(function(k){return/wall|fence/.test(k)});(land.extras||[]).forEach(function(k){EX[k]()});
   function pick(q){if(land.dens>.3&&r()<.035)return'snag';var t=0;for(var k=0;k<kinds.length;k++){t+=kinds[k][1];if(q<=t)return kinds[k][0]}return kinds[0][0]}
+  // where trees stand on a composed run: a wall of them behind the bluff and down the far side, one grove behind the angler, open gravel and grass between
+  function wooded(u,far){return far?smooth(330,450,u)*(1-.75*S.hump(u,1235,60)):Math.max(smooth(470,330,u),.0)+smooth(1330,1380,u)}
   function clear(u,v,rad){return spots.every(function(p){return Math.hypot(p.u-u,p.v-v)>(p.r+rad)*(p.b||p.skip?.86:land.dens>.9?.56:.64)})}
   var size=(tr[0]+tr[1])/56,nt=0,want=Math.round((58+Math.max(0,farD-90)*.42)*land.dens/Math.max(.55,size)/Math.pow(TREE,.55));
   for(i=0;i<want*22&&nt<want;i++){u=r()*S.U;var far=r()<(farD>150?.74:.6),z=r(),rad=(z<.26?tr[0]*(.42+r()*.4):z<.92?tr[0]*.8+r()*(tr[1]*.98-tr[0]*.8):tr[1]*(1.02+r()*.24))*(pl.creek?.94:1);
@@ -239,8 +247,9 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     else if(land.line)v=far?R.far(u)-gap-rad*.7-Math.pow(r(),3)*farD:R.near(u)+34+rad*.55+Math.pow(r(),2)*62;
     else v=far?R.far(u)-gap-rad*.72-barAt(u,-1)*.6-r()*Math.max(26,farD-20):R.near(u)+Math.max(34,gap-14)+barAt(u,1)*.7+rad*.45+r()*62;
     if(v<-rad||v>S.V+rad)continue;
+    if(lay&&r()>wooded(u,far))continue;
     if((land.open||land.dens<.4&&!land.line)&&N(u*.0075+13,(far?0:9)+3)<.48)continue;if(clear(u,v,rad)){spots.push({u:u,v:v,r:rad,kind:pick(r()),k:r()*VAR|0,f:r()<.5,x:.88+r()*.24,y:.88+r()*.24});nt+=Math.min(1,Math.pow(rad/(tr[0]+tr[1])*2,2)*(land.dens>.9?.55:.8))}}
-  land.bushes.forEach(function(B){var many=B[1]/BUSH_K;for(i=0,j=0;i<many*8&&j<many;i++){u=r()*S.U;far=r()<.62;rad=((B[0]==='sage'?5:B[0]==='fern'?5:7)+r()*7)*BUSH_K;v=far?R.far(u)-40-barAt(u,-1)-r()*Math.max(20,farD-30):R.near(u)+25+barAt(u,1)+r()*62;if(v<-10||v>S.V+10||!clear(u,v,rad))continue;if(BUSH[B[0]][sea]===-1){j++;continue}spots.push({u:u,v:v,r:rad*(.8+r()*.5),b:B[0],k:r()*5|0,f:r()<.5,x:.85+r()*.3,y:.85+r()*.3});j++}});
+  land.bushes.forEach(function(B){var many=B[1]/BUSH_K;for(i=0,j=0;i<many*8&&j<many;i++){u=r()*S.U;far=r()<.62;rad=((B[0]==='sage'?5:B[0]==='fern'?5:7)+r()*7)*BUSH_K;v=far?R.far(u)-40-barAt(u,-1)-r()*Math.max(20,farD-30):R.near(u)+25+barAt(u,1)+r()*62;if(v<-10||v>S.V+10||!clear(u,v,rad))continue;if(lay&&!spots.some(function(p){return p.kind&&Math.hypot(p.u-u,p.v-v)<p.r+46}))continue;if(BUSH[B[0]][sea]===-1){j++;continue}spots.push({u:u,v:v,r:rad*(.8+r()*.5),b:B[0],k:r()*5|0,f:r()<.5,x:.85+r()*.3,y:.85+r()*.3});j++}});
   // loose rock on shore
   for(i=0;i<(land.land||7);i++){u=r()*S.U;far=r()<.62;v=far?R.far(u)-40-barAt(u,-1)-r()*Math.max(16,farD-40):R.near(u)+30+barAt(u,1)+r()*50;rad=4+r()*r()*13;if(clear(u,v,rad))shoreRock(u,v,rad)}
   spots.sort(function(a,b){return a.v-b.v}).forEach(function(p){if(p.skip)return;
@@ -291,10 +300,13 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       c.lineCap='round';for(k=0;k<130;k++){x=(r()*2-1)*(w+3);if(N(x*.06+9,n*5+3)<.42)continue;var sd=r()<.5?-1:1;y=v+mid(x)+sd*(wide(x)+r()*4);for(j=0;j<5;j++){var x0=u+x+(r()-.5)*5,l=4+r()*6;c.strokeStyle=css(win?mix([176,150,98],[120,98,60],r()):mix(mix(lush,G[0],.4),G[2],r()),.9);c.lineWidth=.6+r()*.5;c.beginPath();c.moveTo(x0,y+1);c.quadraticCurveTo(x0+(r()-.4)*2,y-l*.6,x0+(r()-.35)*6,y-l);c.stroke()}}
       for(k=-4;k<5;k++)keep(u+k*w/4,v+dn*34*(1-k*k/16),30)})},
     // stacked limestone, stepping down to the river
-    bluff:function(){var a=300+r()*60,b=a+600+r()*120,k,q,u,deep=Math.min(92,farD-34);
+    bluff:function(){var a=300+r()*60,b=a+600+r()*120,k,q,u,deep=Math.min(92,farD-34);if(lay){a=470;b=1010;deep=Math.round(farD-12)}
       dirt((a+b)/2,farD-70,(b-a)*.5,58,mix(stone,[96,84,60],.5),.8);
-      set(built(['bluff',R.seed,sn,sea],function(B,p){return B.strata(Math.min(p,1.7),R.seed,b-a,deep,5,[214,205,184],{sn:sn,moss:.62,green:win?[138,128,84]:mix(G[0],G[1],.6),drop:7,line:function(x){return R.far(a+x)-R.far(a)}})}),a,R.far(a)-34-deep);
-      for(k=a+30;k<b-20;k+=28){keep(k,R.far(k)-60,26);keep(k,R.far(k)-92,24)}for(q=0;q<18;q++){u=a+40+r()*(b-a-80);shoreRock(u,R.far(u)-22+r()*14,4+r()*r()*13,null,0)}},
+      set(built(['bluff',R.seed,sn,sea],function(B,p){return B.strata(Math.min(p,1.7),R.seed,b-a,deep,lay?4:5,[214,205,184],{sn:sn,big:lay?1:0,moss:lay?.5:.62,green:win?[138,128,84]:mix(G[0],G[1],.6),drop:lay?13:7,line:function(x){return R.far(a+x)-R.far(a)}})}),a,R.far(a)-(lay?1:34)-deep);
+      if(lay){c.fillStyle='rgba(3,26,34,.30)';for(q=0;q<3;q++){c.beginPath();c.moveTo(a+30,R.far(a)-2);for(u=a+30;u<=b-20;u+=8)c.lineTo(u,R.far(u)+(16+q*13)*smooth(a+20,a+120,u)*smooth(b-10,b-110,u)+Math.sin(u*.05+q)*3);c.lineTo(b-20,R.far(b)-2);for(u=b-20;u>=a+30;u-=8)c.lineTo(u,R.far(u)+2);c.fill()}
+        var path=[];for(q=0;q<=70;q++){var pt=q/70;path.push([S.lerp(905,800,pt)+Math.sin(pt*5)*16,S.lerp(S.V+16,R.near(800)+9,pt)])}track(path,15,mix(G[0],[176,150,108],.75));keep(850,560,34);keep(815,535,22);
+        for(q=0;q<9;q++)spots.push({u:[610,640,662,980,1004,1020,548,930,450][q]+r()*12,v:R.near(700)+[52,38,60,46,62,40,66,78,46][q],r:[17,13,11,19,14,12,15,17,16][q],b:'alder',k:q%5,f:q%2>0,x:1,y:1})}
+      for(k=a+30;k<b-20;k+=28){keep(k,R.far(k)-60,26);keep(k,R.far(k)-92,24)}for(q=0;q<(lay?0:18);q++){u=a+40+r()*(b-a-80);shoreRock(u,R.far(u)-22+r()*14,4+r()*r()*13,null,0)}},
     // cedars undercut by the current, lying out over the water
     sweepers:function(){for(var k=0;k<7;k++){var u=150+k*175+r()*90,near=k%3===2,fn=near?R.near:R.far,sd=near?-1:1;if(near?u>420&&u<1000:dockU>0&&u<dockU+90)continue;var tip={u:u+32+r()*20,v:fn(u)+sd*(24+r()*12)};
         c.strokeStyle='#5b4a38';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(u-8,fn(u)-sd*16);c.lineTo(tip.u,tip.v);c.stroke();
@@ -363,7 +375,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     function blob(x,y,a,b,s){c.beginPath();for(var k=0;k<=20;k++){var t=k/20*6.283,q=1+Math.sin(t*3+s)*.16+Math.sin(t*5+s*2)*.08;k?c.lineTo(x+Math.cos(t)*a*q,y+Math.sin(t)*b*q):c.moveTo(x+Math.cos(t)*a*q,y+Math.sin(t)*b*q)}c.fill()}
     function cressAt(x,y){if(r()<.62)return;var k=r()*6|0;put(c,get(['cress',k,sn,win,pp.toFixed(2)].join(),function(){return crown(6,S.hash('cress'+k),pp,win?['#24401f','#4f7a38','#86a65a']:['#235a22','#4d9636','#98cc5e'],{m:3,reach:.5,sz:.46,cl:.24,open:.1})}),x,y,.45+r()*.75,pp,.25,1,1.2,r()<.5,.8+r()*.4,.8+r()*.4)}
   }
-  return{solid:endSolid(),logs:logs,tips:tips,wall:wall,fence:fence,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
+  return{solid:endSolid(),logs:logs,tips:tips,wall:wall,wallR:lay?480:0,fence:fence,trees:spots.filter(function(p){return p.kind}).map(function(p){return{u:p.u,v:p.v,r:p.r}})}}
 
 /* ---------- Lane Spring ----------
    A channel that hooks back on itself can't use the two-bank painter, so it gets its own. Everything is placed by R.bank (how far inside the

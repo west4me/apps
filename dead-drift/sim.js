@@ -25,7 +25,8 @@ var RIVERS=[
   {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that forgive a bit of drag, and now and then a cutbow.',
     speed:36,rocks:[2,3],rockR:[12,16],far:172,flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[74,118,94]},
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
-    speed:52,rocks:[4,6],rockR:[14,26],far:158,fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[26,138,150]},
+    speed:52,rocks:[4,6],rockR:[14,26],far:158,fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[26,138,150],clean:1,pic:[345,0,860],
+    first:{lay:'pool'}}, // the first run is laid out by hand: see LAYS
   {id:'ausable',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
     speed:44,rocks:[1,2],rockR:[10,15],far:156,flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,water:[122,84,36]},
   {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
@@ -68,7 +69,7 @@ function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o
 var LEGENDS={
   rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[660,244],[760,234],[560,310],[860,234],[740,276]]},
   slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[660,262],[800,200],[660,304]]},
-  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[820,274],[560,222],[620,278],[720,236],[640,180]]},
+  northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[500,170],[820,160],[900,314]]},
   madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[540,188],[860,194],[660,180],[760,190],[500,150]]},
   platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[560,316],[900,194],[700,296],[840,170],[640,306]]},
@@ -142,17 +143,30 @@ function makeLoop(seed,o){
   R.depth=function(u,v){return samp(D,u,v)};
   R.wet=function(u,v,pad){pad=pad||0;if(sd(u,v)<=pad&&R.creek(u)-v<=pad)return false;for(var i=0;i<R.rocks.length;i++)if(Math.hypot(u-R.rocks[i].u,v-R.rocks[i].v)<R.rocks[i].r+pad)return false;return true};
   return R}
+/* Runs composed by hand. far and near are added to the banks, mid is where the fast water runs, rocks are [u, v, radius], and pool is
+   [u, v, half length, half width, how much deeper]. scene.js sets the bluff, the gravel bars and the trees to match.
+   pool: gravel pushes the river across, it speeds up over a riffle, then swings under a bluff and drops into one deep hole behind the
+   ledge blocks that have fallen out of it. */
+function hump(u,at,w){u=(u-at)/w;return Math.exp(-u*u)}
+var LAYS={pool:{
+  far:function(u){return 128*hump(u,150,190)-6*hump(u,740,220)+22*hump(u,1290,130)},
+  near:function(u){return 14*hump(u,330,170)-84*hump(u,1240,170)},
+  mid:function(u){return lerp(.60,.44,hump(u,790,330))-.06*hump(u,1240,160)},
+  rocks:[[596,236,34],[650,214,17],[566,282,13],[1010,366,17],[1040,342,10],[330,420,12],[368,398,9]],
+  pool:[765,262,185,72,.62]}};
 function makeRiver(seed,o,shapeOnly){
   o=o||{};if(o.loop)return makeLoop(seed,o);
-  var r=rng(seed),p=[],i;
+  var r=rng(seed),p=[],i,lay=LAYS[o.lay];
   for(i=0;i<8;i++)p.push(r()*6.283);
   var R={seed:seed,rocks:[]};
   R.far=function(u){return (o.far||118)+16*Math.sin(u/190+p[0])+8*Math.sin(u/71+p[1])};
   R.near=function(u){return (o.near||512)+12*Math.sin(u/230+p[2])+6*Math.sin(u/83+p[3])};
+  if(lay){var far0=R.far,near0=R.near;R.far=function(u){return far0(u)+lay.far(u)};R.near=function(u){return near0(u)+lay.near(u)}}
   var c0=.3+r()*.26,cw=.08+r()*.08;
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
+  if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0})})}
   var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=o.creek?92:rk[1]>7?112:150,span=o.creek?96:o.far>150?115:190;
-  while(R.rocks.length<n&&tries++<200){
+  while(!lay&&R.rocks.length<n&&tries++<200){
     var u=230+r()*820,rad=rr0[0]+r()*(rr0[1]-rr0[0]),v=R.far(u)+45+r()*(R.near(u)-R.far(u)-span),ok=true;
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
@@ -162,11 +176,12 @@ function makeRiver(seed,o,shapeOnly){
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
   var K=new Float32Array(NX*NY),D=new Float32Array(NX*NY),x,y,k;
   for(y=0;y<NY;y++)for(x=0;x<NX;x++){
-    var cu=(x+.5)*C,cv=(y+.5)*C,a=R.far(cu),b=R.near(cu),t=(cv-a)/(b-a),kk=1e-4,d=0;
+    var cu=(x+.5)*C,cv=(y+.5)*C,a=R.far(cu),b=R.near(cu),t=(cv-a)/(b-a),kk=1e-4,d=0,pu=0,pv,pq;
     if(t>0&&t<1){
       var e=Math.min(1,Math.min(t,1-t)/.16),g=(t-R.mid(cu))/tw;
       d=e*(.42+.58*Math.exp(-g*g*.7));
-      kk=e*(base+peak*Math.exp(-g*g))+.03;
+      if(lay&&lay.pool){pq=lay.pool;pu=(cu-pq[0])/pq[2];pv=(cv-pq[1])/pq[3];pu=Math.exp(-pu*pu-pv*pv);d=Math.min(1,d*.80+pq[4]*e*pu)}
+      kk=e*(base+peak*Math.exp(-g*g))*(1-.45*(pu||0))+.03; // deep holes run slow, with the fast water going by along the edge
       for(i=0;i<R.rocks.length;i++){
         var b0=R.rocks[i],du=cu-b0.u,dv=cv-b0.v,dd=Math.hypot(du,dv);
         if(dd<b0.r)kk=1e-4;
@@ -420,7 +435,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
 function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
 
-var api={FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,LAYS:LAYS,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
