@@ -60,7 +60,7 @@ function strip(g,p,w0,w1,col,du,dv){var n=p.length,i,L=[],X=[];if(n<2)return;du=
 
 function make(o){ // o.calm, o.lite()
   var calm=o.calm,skin=[222,176,142],body={},cv=document.createElement('canvas'),shade=document.createElement('canvas'),img=null,key='',buf=null,
-    P={a:-1.57,hr:[17,6],hl:[13,-6],load:0,side:1,coil:0,crank:0,walk:0,mend:0,land:9,last:null,river:null,u:0,rod:null,
+    P={rs:0,a:-1.57,hr:[17,6],hl:[13,-6],load:0,side:1,coil:0,crank:0,walk:0,mend:0,land:9,last:null,river:null,u:0,rod:null,
       f:-1.57,st:'',set:9,eye:0,bow:0,back:null,wet:null,cut:0,loadv:0,lean:0,leanv:0,tw:0,twv:0,sway:0,swayv:0,wob:0,wobv:0,ou:0,ov:0},V=null;
 
   /* ---- Paint him: turn the body, pose the arms, then light it ---- */
@@ -125,7 +125,7 @@ function make(o){ // o.calm, o.lite()
     if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.f=P.a=-1.6;P.last=P.back=P.wet=null;P.st=st;P.set=9;P.lean=P.leanv=P.tw=P.twv=P.sway=P.swayv=P.wob=P.wobv=0;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
     if(P.st!==st)changed(st);P.set+=dt;if(P.back&&((P.back.t+=dt)>(P.back.lost?1.2:.46)||st!=='ready'))P.back=null;
     var pace=dt?clamp((v.ang.u-P.u)/dt,-160,160):0;P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
-    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);if(v.free&&!v.free.kick)face+=.32; // his left hand's the one reaching
+    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);if(v.free&&!v.free.kick)face-=.32; // it's his casting hand that reaches
     P.f=turnTo(P.f,face,k(f?7:12));
     if(v.line&&v.line.mt>0){var wind=v.line.mt>S.FLIP;P.mend+=((wind?-.55:1.1)*v.line.mend-P.mend)*k(wind?24:34);P.flip=1}else{if(P.flip){P.flip=0;P.wobv-=P.mend*7}P.mend*=Math.exp(-dt*7)} // tip down and away first, then over
     P.land+=dt;var air=f&&f.air>0,gather=f&&f.warn>0&&!air?1:0;
@@ -138,8 +138,12 @@ function make(o){ // o.calm, o.lite()
     hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
     hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
     if(c&&!calm){hr[0]+=wd*4;hl[0]+=wd*3}
-    // holding a trout by the tail at arm's length, rod tucked under the other arm; then the hand flicks open and he straightens up to watch
-    var fr=v.free;if(fr){var fd=[(fr.hu-v.ang.u-P.ou)/v.ms,(fr.hv-v.ang.v-P.ov)/v.ms],fc=Math.cos(P.a),fs=Math.sin(P.a),fl=0;hr=[7,14];if(!fr.kick){hl=[fc*fd[0]+fs*fd[1],-fs*fd[0]+fc*fd[1]];fl=Math.hypot(hl[0],hl[1]+15);if(fl>26){hl[0]*=26/fl;hl[1]=(hl[1]+15)*26/fl-15}}else hl=lerpA([25,-9],[14,-11],ease((fr.kick-.15)/.6))}
+    // The casting hand lets the trout go. He brings both hands together on the grip, passes the rod to the other one and tucks it back under that arm,
+    // then reaches down for the tail. When it kicks the hand flicks open, he straightens up to watch, and the rod comes back across. tuck: 0 rod out front, 1 tucked
+    var fr=v.free,tuck=0;if(fr){var ft=calm?9:fr.t,fk=calm&&fr.kick?9:fr.kick,fd=[(fr.hu-v.ang.u-P.ou)/v.ms,(fr.hv-v.ang.v-P.ov)/v.ms],fc=Math.cos(P.a),fs=Math.sin(P.a),grip=[14,0],fl;
+      hr=[fc*fd[0]+fs*fd[1],-fs*fd[0]+fc*fd[1]];fl=Math.hypot(hr[0],hr[1]-15);if(fl>26){hr[0]*=26/fl;hr[1]=(hr[1]-15)*26/fl+15}
+      hr=lerpA(grip,hr,ease((ft-.16)/.3));hl=lerpA(grip,[7,-14],ease((ft-.12)/.36));tuck=ease((ft-.08)/.44);
+      if(fr.kick){hr=lerpA([25,9],grip,ease((fk-.2)/.5));hl=lerpA(hl,grip,ease((fk-.4)/.32));tuck*=1-ease((fk-.44)/.6);if(fk>.8){hr=lerpA(grip,[17,6],ease((fk-.8)/.35));hl=lerpA(grip,[13,-7],ease((fk-.8)/.35))}}}
     if(set){hr=[lerp(hr[0],1,set),lerp(hr[1],15,set)];hl=[lerp((hl||[12,-4])[0],15,set),lerp((hl||[12,-4])[1],-11,set)]}
     if(P.bow>.02&&f){hr[0]+=P.bow*7}
     if(st==='drift'&&!calm){hr[0]+=P.eye*1.5;hl=[hl[0]+P.eye*5,hl[1]+P.eye*4]} // a trout's looking: he hunches over and gets ready to lift
@@ -149,11 +153,11 @@ function make(o){ // o.calm, o.lite()
     P.a=P.f+P.tw;P.ou=(Math.cos(P.a)*P.lean+P.sway)*v.ms;P.ov=Math.sin(P.a)*P.lean*v.ms;
     if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
     if(v.net)hl=[21,-4];
-    if(fr&&!P.fr){P.f=P.a=face;P.lean=5;P.leanv=0;P.hr=hr.slice();P.hl=[23,-4]}P.fr=!!fr;
-    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(fr?30:v.hold?26:12)}
+    if(fr&&!P.fr){P.f=P.a=face;P.lean=5;P.leanv=0;P.hr=hr.slice();P.hl=hl.slice();P.rs=1}P.fr=!!fr;P.rs+=((fr&&!(fr.kick>.76||calm&&fr.kick)?1:0)-P.rs)*(c||f?1:k(26)); // rs: which hand has the rod, 1 for the off hand
+    for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up||fr?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(fr?30:v.hold?26:12)}
     if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.f=P.a=face}
-    var h=local(P.hr),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
-    if(fr)P.rod=rodCurve(h,P.a+2.05+P.wob*.2,.16,rl-2,.10,-.12,null,0);
+    var h=local(lerpA(P.hr,P.hl,P.rs)),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
+    if(fr)P.rod=rodCurve(h,P.a-lerp(.05,2.05,tuck)+P.wob*.2,lerp(.3,.16,tuck),rl-2,-.10*tuck,lerp(-.22*flex,-.12,tuck),null,0);
     else if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32+set*.85-P.bow*.24,rl,-be*(1.1+1.1*P.load)*flex+P.wob,-.18-set*.5,null,0)}
     else if(c){tip=S.rodTip(v.ang,c.to);tip.e=-8;P.rod=rodCurve(h,face+back*.42,el,lerp(rl,l,ease((t-.62)/.4)),0,vel*.75*flex,tip,calm?1:ease((t-.7)/.4))}
     else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6+P.wob*1.6,-.1,tip,1)}
