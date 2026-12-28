@@ -107,8 +107,8 @@ function make(o){ // o.calm, o.lite()
   function under(q){var e=q.e||0,h=Math.max(0,e+WAIST),b=Math.max(0,e)*UP;return{u:q.u+h*(V.tall?SV:SU)+(V.tall?b:0),v:q.v+h*(V.tall?SU:SV)+(V.tall?0:b)}}
   // He casts a little sidearm, so raising the rod also carries it out to his right.
   // The rod: starts at the hand pointing az (across the river) and el (up), and bends by baz and bel, most of it near the tip
-  function rodCurve(h,az,el,len,baz,bel,end,w){var out=[],n=16,u=h.u,v=h.v,e=0,i,st=len/n;
-    for(i=0;i<=n;i++){var t=i/n,k=t*t,A=az+baz*k,E=el+bel*k,q=lift({u:u,v:v,e:e},Math.max(0,e));out.push(q);var z=Math.sin(E)*st;u+=Math.cos(A)*Math.cos(E)*st-Math.sin(A)*z*.66;v+=Math.sin(A)*Math.cos(E)*st+Math.cos(A)*z*.66;e+=z*.75}
+  function rodCurve(h,az,el,len,baz,bel,end,w,arm){var out=[],n=16,u=h.u,v=h.v,e=0,i,st=len/n,ow=arm===undefined?.66:arm;
+    for(i=0;i<=n;i++){var t=i/n,k=t*t,A=az+baz*k,E=el+bel*k,q=lift({u:u,v:v,e:e},Math.max(0,e));out.push(q);var z=Math.sin(E)*st;u+=Math.cos(A)*Math.cos(E)*st-Math.sin(A)*z*ow;v+=Math.sin(A)*Math.cos(E)*st+Math.cos(A)*z*ow;e+=z*.75}
     if(end&&w){q=out[n];var du=end.u-q.u,dv=end.v-q.v,de=end.e-q.e;out.forEach(function(q,i){var k=Math.pow(i/n,1.15)*w;q.u+=du*k;q.v+=dv*k;q.e+=de*k})}
     return out}
 
@@ -125,8 +125,8 @@ function make(o){ // o.calm, o.lite()
     if(P.river!==v.river||Math.abs(P.u-v.ang.u)>40){P.river=v.river;P.f=P.a=-1.6;P.last=P.back=P.wet=null;P.st=st;P.set=9;P.lean=P.leanv=P.tw=P.twv=P.sway=P.swayv=P.wob=P.wobv=0;P.coil=0;P.land=9;P.side=1;P.load=0;P.hr=[17,6];P.hl=[13,-6];P.u=v.ang.u}
     if(P.st!==st)changed(st);P.set+=dt;if(P.back&&((P.back.t+=dt)>(P.back.lost?1.2:.46)||st!=='ready'))P.back=null;
     var pace=dt?clamp((v.ang.u-P.u)/dt,-160,160):0;P.walk+=Math.abs(v.ang.u-P.u);P.u=v.ang.u;
-    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);if(v.free&&!v.free.kick)face-=.32; // it's his casting hand that reaches
-    P.f=turnTo(P.f,face,k(f?7:12));
+    var face=Math.atan2(v.to.v-v.ang.v,v.to.u-v.ang.u);if(v.free&&!v.free.kick)face-=1.24; // he's side on to it, so his casting hand has the trout and the rod is away on the other side
+    P.f=turnTo(P.f,face,k(f?7:v.free?5:12));
     if(v.line&&v.line.mt>0){var wind=v.line.mt>S.FLIP;P.mend+=((wind?-.55:1.1)*v.line.mend-P.mend)*k(wind?24:34);P.flip=1}else{if(P.flip){P.flip=0;P.wobv-=P.mend*7}P.mend*=Math.exp(-dt*7)} // tip down and away first, then over
     P.land+=dt;var air=f&&f.air>0,gather=f&&f.warn>0&&!air?1:0;
     spring('load',f?clamp(f.T,0,1)*(air?.5:1)+gather*.16:0,15/flex,.36,dt);P.load=clamp(P.load,0,1.2);spring('wob',0,27/flex,.13,dt);
@@ -138,11 +138,11 @@ function make(o){ // o.calm, o.lite()
     hr=f?[14+3*P.load,8*P.side+2]:c?[lerp(lerp(17,21,ease((t-.4)/.24)),5,back),lerp(6,15,back)]:st==='drift'?[20,5]:[17,6];
     hl=f?(f.run>0?[13,-11]:v.hold?null:[12,-4]):c?[lerp(12,15,back),-8+2*back]:st==='drift'?[11,-7]:[13,-7];
     if(c&&!calm){hr[0]+=wd*4;hl[0]+=wd*3}
-    // The casting hand lets the trout go. He brings both hands together on the grip, passes the rod to the other one and tucks it back under that arm,
-    // then reaches down for the tail. When it kicks the hand flicks open, he straightens up to watch, and the rod comes back across. tuck: 0 rod out front, 1 tucked
+    // The casting hand lets the trout go. He brings both hands together on the grip, passes the rod to the other one and holds it up and out on that side,
+    // reel hanging under his hand, to balance him while he reaches down for the tail. When it kicks the hand flicks open, he straightens up to watch, and the rod comes back across. tuck: 0 rod out front, 1 up and out to the side
     var fr=v.free,tuck=0;if(fr){var ft=calm?9:fr.t,fk=calm&&fr.kick?9:fr.kick,fd=[(fr.hu-v.ang.u-P.ou)/v.ms,(fr.hv-v.ang.v-P.ov)/v.ms],fc=Math.cos(P.a),fs=Math.sin(P.a),grip=[14,0],fl;
       hr=[fc*fd[0]+fs*fd[1],-fs*fd[0]+fc*fd[1]];fl=Math.hypot(hr[0],hr[1]-15);if(fl>26){hr[0]*=26/fl;hr[1]=(hr[1]-15)*26/fl+15}
-      hr=lerpA(grip,hr,ease((ft-.16)/.3));hl=lerpA(grip,[7,-14],ease((ft-.12)/.36));tuck=ease((ft-.08)/.44);
+      hr=lerpA(grip,hr,ease((ft-.16)/.3));hl=lerpA(grip,[6,-22],ease((ft-.12)/.36));tuck=ease((ft-.08)/.44);
       if(fr.kick){hr=lerpA([25,9],grip,ease((fk-.2)/.5));hl=lerpA(hl,grip,ease((fk-.4)/.32));tuck*=1-ease((fk-.44)/.6);if(fk>.8){hr=lerpA(grip,[17,6],ease((fk-.8)/.35));hl=lerpA(grip,[13,-7],ease((fk-.8)/.35))}}}
     if(set){hr=[lerp(hr[0],1,set),lerp(hr[1],15,set)];hl=[lerp((hl||[12,-4])[0],15,set),lerp((hl||[12,-4])[1],-11,set)]}
     if(P.bow>.02&&f){hr[0]+=P.bow*7}
@@ -157,7 +157,7 @@ function make(o){ // o.calm, o.lite()
     for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up||fr?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(fr?30:v.hold?26:12)}
     if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.f=P.a=face}
     var h=local(lerpA(P.hr,P.hl,P.rs)),D=Math.hypot(v.to.u-v.ang.u,v.to.v-v.ang.v),full=v.ang.tip||74,rl=full-8,len=Math.min(full,D*.57),l=Math.max(24,len-17*v.ms),tip,A;
-    if(fr)P.rod=rodCurve(h,P.a-lerp(.05,2.05,tuck)+P.wob*.2,lerp(.3,.16,tuck),rl-2,-.10*tuck,lerp(-.22*flex,-.12,tuck),null,0);
+    if(fr){var az=v.tall?2.5:-.5+.3*clamp(Math.atan2(Math.sin(P.a-1.9),Math.cos(P.a-1.9)),0,1),bal=calm?0:Math.sin(v.T*1.9)*.03+(fr.kick?0:Math.sin(v.T*17-1)*.05*fr.life*fr.life);P.rod=rodCurve(h,turnTo(P.a-.05,az,tuck)+P.wob*.2+bal,lerp(.3,.72,tuck),rl-2,0,lerp(-.22*flex,-.30*flex,tuck),null,0,lerp(.66,0,tuck));P.off=tuck}
     else if(f){var be=(.3+.62*P.load)*P.side;P.rod=rodCurve(h,P.a+be,.32+set*.85-P.bow*.24,rl,-be*(1.1+1.1*P.load)*flex+P.wob,-.18-set*.5,null,0)}
     else if(c){tip=S.rodTip(v.ang,c.to);tip.e=-8;P.rod=rodCurve(h,face+back*.42,el,lerp(rl,l,ease((t-.62)/.4)),0,vel*.75*flex,tip,calm?1:ease((t-.7)/.4))}
     else if(st==='drift'&&v.line){tip={u:v.line.p[0].u,v:v.line.p[0].v,e:-8};A=Math.atan2(tip.v-h.v,tip.u-h.u);var m=P.mend*.5*(calm?0:1)*(Math.sin(P.a)<0?-1:1);P.rod=rodCurve(h,A+m,.12,Math.hypot(tip.u-h.u,tip.v-h.v),-m*1.6+P.wob*1.6,-.1,tip,1)}
@@ -206,7 +206,7 @@ function make(o){ // o.calm, o.lite()
     g.save();g.translate(q0.u,q0.v);g.rotate(q0.a);g.scale(k,k);
     function box(x,y,w,h,c){g.fillStyle=dim(c);g.fillRect(x,y,w,h)}
     // reel hanging under the seat, line on the spool, crank turning
-    g.save();g.translate(-5.4,-3.7);g.fillStyle='rgba(4,16,20,.34)';g.beginPath();g.ellipse(1.2,1.3,4.6,3.9,0,0,7);g.fill();
+    var ro=V.free&&!V.tall?P.off||0:0;g.save();g.translate(-5.4,lerp(-3.7,3.7,ro));g.fillStyle='rgba(4,16,20,.34)';g.beginPath();g.ellipse(1.2,1.3,4.6,3.9,0,0,7);g.fill();
     g.fillStyle=dim('#59636a');g.beginPath();g.ellipse(0,0,4.6,3.9,0,0,7);g.fill();g.fillStyle=dim('#c4ccd1');g.beginPath();g.ellipse(-.3,-.35,4.1,3.4,0,0,7);g.fill();
     g.fillStyle=dim('#cbd873');g.beginPath();g.ellipse(-.15,-.2,3.1,2.55,0,0,7);g.fill();g.fillStyle=dim('#8c979d');g.beginPath();g.ellipse(-.15,-.2,1.9,1.55,0,0,7);g.fill();g.fillStyle=dim('#eef2f4');g.beginPath();g.arc(-.4,-.5,.6,0,7);g.fill();
     var w=calm?1:P.crank;g.fillStyle=dim('#23292d');g.beginPath();g.arc(Math.cos(w)*2.5,Math.sin(w)*2.1,.85,0,7);g.fill();g.restore();
@@ -224,13 +224,13 @@ function make(o){ // o.calm, o.lite()
     wrap(.118,.7,C.check,1.3);wrap(.137,1.3,C.trim);wrap(.165,2,C.butt);if(C.cup)wrap(.2,.9,'#d6b45a',.7);     // winding check, tipping, signature wrap, cup decal
     wrap(.51,2.6,C.wrap,1.34);wrap(.531,.5,C.trim,1.3);                                                   // ferrule
     // guides stand off the blank, each on its wraps, with the line running through
-    var lp=[],ns=k*(V.tall?-1:1);for(i=0;i<GUIDES.length;i++){f=GUIDES[i];wrap(f,i?1.7:2.5,C.wrap,1.24);q=at(f);var o=(i?1.15-f*.35:1.75)*ns;lp.push({u:q.u+Math.sin(q.a)*o,v:q.v-Math.cos(q.a)*o,r:i?.85-f*.3:1.25,a:q.a})}
+    var lp=[],ns=k*(V.tall?-1:1)*(V.free?1-2*(P.off||0):1);for(i=0;i<GUIDES.length;i++){f=GUIDES[i];wrap(f,i?1.7:2.5,C.wrap,1.24);q=at(f);var o=(i?1.15-f*.35:1.75)*ns;lp.push({u:q.u+Math.sin(q.a)*o,v:q.v-Math.cos(q.a)*o,r:i?.85-f*.3:1.25,a:q.a})}
     q=at(1);lp.push({u:q.u,v:q.v,r:.6,a:q.a});
     if(V.st!=='over'){var hl=local([P.hl[0]+1,P.hl[1]]),L0=lp[0],lw=V.VS*.62;if(V.free||V.fight&&(V.hold||V.fight.run>0))hl={u:q0.u,v:q0.v};
       g.strokeStyle=V.fight&&V.fight.T>.8?HOT[0]:LINE[0];g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(hl.u,hl.v);g.quadraticCurveTo((hl.u+L0.u)/2+(V.fight?0:2),(hl.v+L0.v)/2+(V.fight?0:2),L0.u,L0.v);for(i=1;i<lp.length;i++)g.lineTo(lp[i].u,lp[i].v);g.stroke()}
     g.lineWidth=.45*k;g.strokeStyle=dim('#e6ecef');lp.forEach(function(q){g.beginPath();g.ellipse(q.u,q.v,q.r*k*.6,q.r*k,q.a,0,7);g.stroke()});
     // fingers closed over the cork
-    g.save();g.translate(q0.u,q0.v);g.rotate(q0.a);g.scale(k,k);g.lineCap='round';
+    g.save();g.translate(q0.u,q0.v);g.rotate(q0.a);g.scale(k,ro>.5?-k:k);g.lineCap='round';
     [['#8f5f43',1.75],['#dcae8b',1.25]].forEach(function(c){g.strokeStyle=dim(c[0]);g.lineWidth=c[1];g.beginPath();for(i=0;i<4;i++){g.moveTo(-1+i*1.45,1.9);g.quadraticCurveTo(-.7+i*1.45,-.2,-1.1+i*1.45,-1.5)}g.stroke()});
     g.strokeStyle=dim('#e3b793');g.lineWidth=1.4;g.beginPath();g.moveTo(1,1.2);g.lineTo(5.6,.2);g.stroke();g.restore()}
 
