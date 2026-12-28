@@ -439,7 +439,7 @@ function doCast(p){
   p=fixTarget({u:p.u,v:p.v});var d=Math.hypot(p.u-ang.u,p.v-ang.v),e=(2+d*.012)*rod.miss;
   p.u+=(Math.random()-.5)*2*e;p.v+=(Math.random()-.5)*1.4*e;
   cast={to:p,from:{u:tip.u,v:tip.v},t:calm?0:-S.WIND,d:1.15};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');
-  var shy=standoff();if(shy)fish.forEach(function(f){if(f.state==='feed'&&Math.hypot(f.u-ang.u,f.v-ang.v)<shy){spook(f,'It saw you cast');tipOnce('standT','Get farther away before you cast. The dashed ring shows how close is too close.',8)}});
+  var shy=standoff();if(shy)fish.forEach(function(f){if(f.state==='feed'&&Math.hypot(f.u-ang.u,f.v-ang.v)<shy){spook(f,'It saw you cast');tipOnce('standT','Keep rising trout outside the dashed ring when you cast.',8)}});
   ui()}
 function upWord(){return tall?'up':save.left?'right':'left'}
 function touchDown(){
@@ -541,7 +541,7 @@ function refuse(q,txt,why){q.refusals++;float(q.x,q.y,txt,'bad');ring(q.x,q.y,16
     q.wait=9;coach(q.wary>2?q.legend.name+' has gone down for the day.':why==='fly'?q.legend.name+' won’t look at that '+flyBy(fly).name+' again. Try the next best match.':why==='leader'?q.legend.name+' saw your leader before the fly. Wade upstream of it and drift the fly down.':why==='drag'?q.legend.name+' won’t stand for any drag. Try it from another spot, or mend sooner.':'So close. '+q.legend.name+' looked it right in the eye. Rest it, then try again.',6);return}
   if(way.once&&why!=='again')q.burned=q.deep?nymph:fly;
   if(why==='again')tipOnce('againT','Change flies. These trout won’t take one they’ve already turned down.',8);
-  if(why==='leader')tipOnce('leaderT','Wade upstream of it, then let the fly drift down ahead of your line.',8);
+  if(why==='leader')tipOnce('leaderT','Wade upstream and drift the fly down to it.',8);
   if(why==='drag')tipOnce('dragT',(touchy?'Swipe ':'Drag ')+upWord()+' mid-cast to give it slack.',8);
   if(why==='fly'&&q.deep)tipOnce('nymphT','Check the Dropper side of your fly box to see what’s down there.',8);
   else if(why==='fly')tipOnce('fly','Tap your fly to see what they’re eating.',8);

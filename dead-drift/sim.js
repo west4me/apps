@@ -27,7 +27,7 @@ function lerp(a,b,t){return a+(b-a)*t}
    leader: the fly has to reach the trout ahead of the leader, so it has to come from upstream of it. from: how far down the run the trout start.
    tip is said the first time you fish that kind of water. */
 var PLAIN={head:20,line:11,see:56,float:0,stand:0,leader:false,once:false,from:420},WATERS={
-  glass:{head:64,line:26,see:78,leader:true,from:640,tip:'Wade upstream of a trout. On water this flat, the fly has to reach it before your leader does.'},
+  glass:{head:64,line:26,see:78,leader:true,from:640,tip:'Wade upstream of a trout. Here the fly has to get there before your leader.'},
   smooth:{head:56,line:20,tip:'Land the fly well upstream. On smooth water, a close landing scares them.'},
   shy:{head:52,line:18,stand:185,tip:'Stay well back. These trout bolt if you cast from close by.'},
   shycreek:{head:48,line:16,stand:120,tip:'Stay well back. These trout bolt if you cast from close by.'},
