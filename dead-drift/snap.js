@@ -37,6 +37,8 @@ var WHITE='#eef3f7',VIEW={
   willow:{hills:[['bluffs',370,'#a5684f',.12]],wood:.8,stones:6},
   herman:{hills:[['peaks',400,'#858c96',.22]],wood:.45,small:1,stones:7},
   firehole:{hills:[['ridge',170,'#55704e',.35]],wood:.7,far:1,fog:.3},
+  taylor:{hills:[['domes',390,'#a98a7c',.25],['ridge',200,'#3f5b45',.2]],wood:1.2,stones:8},
+  springcreek:{hills:[['ridge',300,'#3f5f4c',.35]],wood:.3,far:1,stones:2},
   thorofare:{hills:[['peaks',390,'#857a6e',.3],['ridge',170,'#46604a',.25]],wood:.9,stones:7},
   eagle:{hills:[['ridge',320,'#39564c',.5]],wood:2,made:['deadfall'],fog:.35}};
 

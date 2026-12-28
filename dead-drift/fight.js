@@ -132,6 +132,7 @@ function step(z,e,dt){
   z.stam=clamp(z.stam,0,1);
   su+=Math.sin(z.t*3.1)*12*(m?.5:1);sv+=Math.cos(z.t*2.3)*9*(m?.5:1);
   var nu=clamp(z.u+su*dt,300,1090),nv=clamp(z.v+sv*dt,R.far(z.u)+14,R.near(z.u)-10);
+  if(R.dam)nu=Math.max(nu,R.dam(nv)+52); // no trout goes through a beaver dam
   R.rocks.forEach(function(o){var x=nu-o.u,y=nv-o.v,q=Math.hypot(x,y)||1;if(q<o.r+8){nu=o.u+x/q*(o.r+8);nv=o.v+y/q*(o.r+8)}});
   if(Math.abs(nu-z.u)+Math.abs(nv-z.v)>1e-4)z.h=Math.atan2(nv-z.v,nu-z.u);z.u=nu;z.v=nv;
   if(z.T>=1)return'snap';

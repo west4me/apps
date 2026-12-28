@@ -432,6 +432,7 @@ function fixTarget(p){
   var far=RANGE*rod.reach;if(d>far){if(d>far+40&&rod.reach<1&&game)tipOnce('farT','Wade closer to reach it. That’s as far as this rod throws.',6);p={u:ang.u+du/d*far,v:ang.v+dv/d*far}}
   var near0=place&&place.creek?52:95;if(d<near0&&d>0){p={u:ang.u+du/d*near0,v:ang.v+dv/d*near0}}
   p.v=S.clamp(p.v,river.far(p.u)+9,river.near(p.u)-9);
+  if(river.dam)p.u=Math.max(p.u,river.dam(p.v)+50);
   river.rocks.forEach(function(o){var x=p.u-o.u,y=p.v-o.v,q=Math.hypot(x,y)||1;if(q<o.r+6){p.u=o.u+x/q*(o.r+7);p.v=o.v+y/q*(o.r+7)}});
   return p}
 // On shy water they bolt if you cast from too close. Clouds, rain and low light let you get nearer

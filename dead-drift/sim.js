@@ -19,7 +19,7 @@ function lerp(a,b,t){return a+(b-a)*t}
    how wide the fast lane is, fish: how many, mix: species odds, big: length range of the best fish, max: longest of the rest,
    near: where the near bank is, creek: narrow enough to fish from the bank, land: which landscape and wildlife (scene.js, wildlife.js),
    fussy: added to how closely the fly must match, tol: added to how much drag they put up with, way: what kind of water it is and
-   so how it has to be fished (WATERS below), deep: how many trout feed near the bottom. */
+   so how it has to be fished (WATERS below), deep: how many trout feed near the bottom, from: no trout upstream of here. */
 /* What each kind of water asks of you. A river with no way set fishes like PLAIN: a few feet of lead and a reach upstream.
    head: how close to a trout a fly can land without scaring it, line: the same for the fly line, see: how far off it notices the fly,
    float: seconds before broken water drowns the fly (0 is never), stand: how far back you have to be when you cast,
@@ -56,6 +56,10 @@ var RIVERS=[
   {id:'platte',way:'deep',deep:[6,8],land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Trout that have seen every fly in the box. Most feed deep, so hang a nymph.',
     speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[2,3],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[96,112,74],pic:[330,0,860],
     tone:[[0,[196,142,64],.12],[.30,[156,122,58],.34],[.55,[88,106,62],.56],[.78,[34,78,60],.77],[1,[12,44,42],.90]],first:{lay:'canyon'}},
+  // The Taylor in its canyon, between the dam and Almont: a cold tailwater pushing through pink granite that came down off the walls. The green drakes in July are what people drive for
+  {id:'taylor',way:'pocket',land:'taylor',name:'Taylor River',place:'Colorado',level:'Medium',note:'Quick canyon water over pink granite. Come in summer for the green drakes.',
+    speed:58,rocks:[7,9],rockR:[15,32],far:162,fish:[6,8],mix:{brown:.54,rainbow:.36,cutbow:.1},big:[17,22],max:15.5,fussy:.05,tol:2,water:[92,92,56],pic:[500,0,860],
+    tone:[[0,[186,138,82],.12],[.30,[140,114,64],.34],[.55,[82,90,54],.56],[.78,[34,64,52],.76],[1,[10,32,36],.91]],riffle:1.3,first:{lay:'chute'}},
   {id:'battenkill',way:'shy',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. Stand well back and cast long.',
     speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[112,106,50],pic:[560,0,840],
     first:{lay:'bridge'}},
@@ -81,6 +85,10 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'crane',creek:1,way:'shycreek',land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Keep your distance from the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[104,134,96],pic:[340,20,680],
     tone:[[0,[214,186,122],.10],[.30,[172,162,106],.28],[.55,[108,138,102],.48],[.78,[50,98,82],.68],[1,[16,56,56],.88]],first:{lay:'trestle'}},
+  // Spring Creek, which runs into the Taylor above Almont. In spite of its name it's a freestone creek: a sage meadow and beaver ponds below the reservoir, then a canyon
+  {id:'springcreek',creek:1,way:'shycreek',land:'springcreek',name:'Spring Creek',place:'Colorado',level:'Easy',note:'It joins the Taylor near Almont. Lots of small browns in the willows, below a beaver dam.',
+    speed:41,rocks:[4,6],rockR:[7,12],far:256,near:452,fish:[8,10],mix:{brown:.94,cutthroat:.06},big:[13,16],max:12,min:6.5,fussy:-.12,tol:2,water:[112,106,70],pic:[160,60,640],
+    tone:[[0,[206,172,116],.10],[.30,[156,138,88],.30],[.55,[98,108,74],.52],[.78,[46,76,62],.72],[1,[16,40,44],.90]],first:{lay:'beaver',from:575}},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
     speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[96,108,80],pic:[330,60,640],
     tone:[[0,[158,136,92],.12],[.30,[118,112,76],.34],[.55,[78,88,66],.56],[.78,[40,60,50],.76],[1,[16,34,34],.92]],first:{lay:'coulee'}},
@@ -122,7 +130,9 @@ var LATER={
   herman:[{plan:'steps'},{plan:'bend'},{plan:'narrows'},{plan:'isle',turf:1}],
   eagle:[{plan:'bend'},{plan:'isle'},{plan:'steps'},{plan:'narrows'}],
   firehole:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'narrows'},{plan:'bar',form:0}],
-  thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}]};
+  thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}],
+  taylor:[{plan:'narrows'},{plan:'bend'},{plan:'steps'},{plan:'isle'}],
+  springcreek:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'steps'},{plan:'narrows'}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
 /* One old trout per river, on the first run. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
@@ -139,6 +149,8 @@ var LEGENDS={
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[840,254],[900,254],[800,274],[820,224],[860,284]]},
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[760,214],[840,204],[900,204],[720,244],[780,184]]},
   firehole:{name:'Brimstone',sp:'brown',len:23.75,when:'dawn',at:[[660,244],[620,264],[840,254],[620,224],[560,334]]},
+  taylor:{name:'Avalanche',sp:'rainbow',len:27.5,when:'peak',at:[[720,244],[780,334],[760,364],[820,314],[660,224]]},
+  springcreek:{name:'The Engineer',sp:'brown',len:20.5,when:'night',at:[[720,304],[700,264],[800,264],[760,244],[840,284]]},
   thorofare:{name:'The Outfitter',sp:'cutthroat',len:26.25,when:'noon',at:[[760,274],[700,264],[720,294],[640,294],[640,194]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[900,294],[840,314],[840,264],[640,354],[900,334]]},
@@ -232,6 +244,27 @@ var LAYS={
   pool:[748,254,180,64,.56],bars:[[1,800,190,.13],[-1,1235,150,.13]],
   giants:[[-1,118,56,40,'round'],[1,1118,36,46,'round'],[-1,640,62,34,'round'],[-1,1006,40,50,'round'],[1,470,40,32,'round']],
   big:[[452,-1,64,1.25,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[-1,150,560],[-1,680,960],[1,40,430],[1,1010,1390]],woods:function(){return .25}},
+  // the Taylor in its canyon, from photos: willows shoulder to shoulder, tall spruce, blocks of pink granite as big as trucks with one split in two out in the
+  // current, and the track of an avalanche coming down to the water. chute: [u where it reaches the river, half width there, u at the top, half width there]
+  chute:{
+  far:function(u){return 24*hump(u,250,150)-34*hump(u,770,170)+40*hump(u,1040,120)-14*hump(u,1300,120)},
+  near:function(u){return -44*hump(u,215,150)+12*hump(u,740,190)-46*hump(u,1200,130)},
+  mid:function(u){return .50-.12*hump(u,780,200)+.10*hump(u,1040,140)+.05*hump(u,250,150)},
+  rocks:[[604,284,50],[667,316,31],[566,352,16],[454,392,25],[422,366,12],[318,250,28],[284,280,13],[968,330,30],[1004,352,15],[944,404,18],[1196,318,25],[1222,346,12],[846,412,11],[168,360,22]],
+  pool:[786,264,165,76,.62],bars:[[1,770,170,.10],[-1,1040,120,.12]],chute:[1036,128,930,46],
+  giants:[[-1,10,70,118,'block'],[-1,176,104,96,'block'],[-1,330,62,88,'block'],[-1,470,120,80,'block'],[-1,548,34,42,'block'],[-1,1290,84,116,'block'],[-1,1400,40,80,'block'],[1,60,54,92,'block'],[1,372,60,50,'block'],[1,1216,64,98,'block'],[1,1092,46,36,'block']],
+  big:[[700,-1,66,1.35,'spruce'],[1160,-1,70,1.3,'spruce'],[250,1,74,1.3,'spruce'],[800,-1,92,1.15,'lodgepole']],path:800,grove:0,bluff:[0,0],willows:[[-1,560,900],[-1,1130,1230],[1,130,560],[1,1000,1180],[1,1290,1400]],
+  woods:function(u,far){return far?1:u<520||u>1050?.85:.04},wood:function(u,far,q){return q<.62?'spruce':q<.84?'lodgepole':'aspen'}},
+  // Spring Creek below its reservoir, from photos: a beaver pond full of drowned willow, the dam, and the creek slipping out below it through brush and sage.
+  // dam: [u at the banks, how far its middle bows downstream], and nothing gets through it but water. A fourth number on a rock marks the lodge
+  beaver:{
+  far:function(u){return -104*smooth(486,360,u)*(1-.45*smooth(150,-20,u))+16*hump(u,560,80)-42*hump(u,840,170)+40*hump(u,1240,150)},
+  near:function(u){return 34*smooth(480,370,u)+10*hump(u,560,90)-50*hump(u,850,175)+36*hump(u,1240,150)},
+  mid:function(u){return .50-.13*hump(u,840,190)+.11*hump(u,1240,150)},
+  rocks:[[232,296,60,1],[640,300,13],[660,322,8],[606,384,11],[1040,330,14],[1062,350,8],[1010,372,9]],
+  pool:[826,276,150,46,.62],bars:[[1,846,150,.14],[-1,1240,110,.12]],dam:[470,26],falls:[[538,274,362,.06],[542,362,452,-.08]],
+  big:[[1010,-1,58,1.25,'lodgepole'],[664,-1,132,1.1,'lodgepole'],[1180,1,60,1.1,'spruce']],path:800,grove:0,bluff:[0,0],willows:[[-1,520,980],[-1,1060,1390],[1,500,600],[1,1000,1390],[1,20,420],[-1,20,440]],
+  woods:function(u,far){return far?u>1090?1:u<120?.8:.1:u<60||u>1300?.6:0},wood:function(u,far,q){return q<.5?'lodgepole':q<.82?'spruce':'aspen'}},
   // the Firehole, from photos: grass right down to dark water, dead lodgepoles standing in the meadow, then a white shelf of sinter with a blue spring on top
   // and its hot water running orange into the river. spring: [u, v, radius], vent: [u, v] of the geyser beside it
   geysers:{
@@ -446,7 +479,7 @@ function makeRiver(seed,o,shapeOnly){
   if(lay){var far0=R.far,near0=R.near;R.far=function(u){return far0(u)+lay.far(u)};R.near=function(u){return near0(u)+lay.near(u)}}
   var c0=.3+r()*.26,cw=.08+r()*.08;
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
-  if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0})});
+  if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0,lodge:q[3]||0})});
     if(lay.isle){var is=lay.isle;for(i=-7;i<8;i++){var it0=i/7.6;R.rocks.push({u:is[0]+it0*is[2],v:is[1]+isleBend(it0),r:is[3]*Math.pow(1-it0*it0,.42)*(1-.22*it0),s:i+20,isle:1})}}}
   var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=o.creek?92:rk[1]>7?112:150,span=o.creek?96:o.far>150?115:190;
   while(!lay&&R.rocks.length<n&&tries++<200){
@@ -454,6 +487,8 @@ function makeRiver(seed,o,shapeOnly){
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
+  // a beaver dam, bowed downstream: where its crest is, straight across from v
+  if(lay&&lay.dam){var da=R.far(lay.dam[0])-26,db=R.near(lay.dam[0])+26;R.dam=function(v){var q=clamp((v-da)/(db-da),0,1);return lay.dam[0]+lay.dam[1]*4*q*(1-q)}}
   if(shapeOnly)return R;var shelf=lay&&lay.shelf,inn=lay&&lay.in;
   var fl=o.flat||0,tw=.17*(1+fl*.9),base=.36+fl*.34,peak=1.05-fl*.55;
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
@@ -502,7 +537,7 @@ function makeRiver(seed,o,shapeOnly){
   R.flow=function(u,v,out){out.u=samp(fu,u,v);out.v=samp(fv,u,v);return out};
   R.speed=function(u,v){return Math.hypot(samp(fu,u,v),samp(fv,u,v))};
   R.depth=function(u,v){return samp(D,u,v)};
-  R.wet=function(u,v,pad){pad=pad||0;if(v<R.far(u)+pad||v>R.near(u)-pad)return false;
+  R.wet=function(u,v,pad){pad=pad||0;if(v<R.far(u)+pad||v>R.near(u)-pad)return false;if(R.dam){var w=u-R.dam(v);if(w>-16-pad&&w<42+pad)return false}
     for(var i=0;i<R.rocks.length;i++)if(Math.hypot(u-R.rocks[i].u,v-R.rocks[i].v)<R.rocks[i].r+pad)return false;return true};
   return R;
 }
@@ -514,7 +549,7 @@ function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.007?'albino':
 function makeFish(R,seed,o,lg){
   o=o||{};
   var r=rng(seed^0x5bd1e995),c=[],u,v,k=(o.speed||48)/48,fl=o.flat||0;
-  for(u=waterOf(o).from;u<=980;u+=14)for(v=100;v<=470;v+=10){
+  for(u=Math.max(waterOf(o).from,o.from||0);u<=980;u+=14)for(v=100;v<=470;v+=10){
     if(!R.wet(u,v,16))continue;
     var s=R.speed(u,v),f=Math.max(R.speed(u,v-28),R.speed(u,v+28));
     if(s<16*Math.min(1,k)||s>62*Math.max(1,k))continue;
@@ -552,7 +587,7 @@ function makeFish(R,seed,o,lg){
 /* Trout that feed near the bottom and won't come up for a dry. They have their own seed, so the risers and the legend are the same with or without them. */
 function makeDeep(R,seed,o,others,lg){
   o=o||{};var r=rng(hash('deep'+seed)),c=[],out=[],u,v,i,dp=o.deep||[3,5],n=dp[0]+(r()*(dp[1]-dp[0]+1)|0),lo=o.min||7.5,hi=o.max||16.5,all=others.concat(others.extra||[]),at=lg?lg.at.map(function(q){return{u:q[0],v:q[1]}}):[];
-  for(u=440;u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
+  for(u=Math.max(440,o.from||0);u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
   c.sort(function(a,b){return a.k-b.k});
   for(i=0;i<c.length&&out.length<n;i++){var p=c[i];
     if(all.concat(out,at).some(function(q){return Math.abs(q.u-p.u)<62&&Math.abs(q.v-p.v)<38}))continue;
@@ -680,6 +715,8 @@ var HATCH={
   henrysfork:{winter:'midge 1.5 bwo .5',spring:'bwo 1.2 caddis 1 midge .7 march .7',summer:'pmd 1.3 drake 1.3 ant .9 trico .8 caddis .7 rusty 1 hopper .5',fall:'bwo 1.4 trico .6 ant .5 hopper .4 midge .6 rusty .4'},
   kern:{winter:'midge 1 stone .6 bwo .5',spring:'bwo 1 caddis 1 midge .6 march .4 stone .3',summer:'caddis 1.1 ant 1 hopper 1 pmd .6 sally .9 rusty .4',fall:'caddis .7 ant .8 bwo 1 hopper .7 midge .6 ocaddis .3'},
   firehole:{winter:'midge 1.4 bwo 1',spring:'bwo 1.2 pmd 1.3 caddis 1.3 midge .6 stone .3',summer:'caddis 1.6 pmd 1 rusty .8 ant .7 hopper .6 sally .4 bwo .4',fall:'bwo 1.5 caddis 1.2 midge .9 ant .4 hopper .3'},
+  taylor:{winter:'midge 1.6 bwo .8',spring:'bwo 1.4 caddis 1 midge .8 stone .7',summer:'drake 1.5 pmd 1.1 caddis 1.1 sally .8 rusty .5 ant .5 hopper .4',fall:'bwo 1.4 midge .9 caddis .5 ant .4 hopper .4'},
+  springcreek:{winter:'midge 1.2 stone .7 bwo .4',spring:'caddis 1.3 bwo 1 stone .9 midge .5',summer:'caddis 1.1 hopper 1.1 sally 1 ant .9 pmd .8 drake .4',fall:'bwo 1 hopper .8 caddis .7 ant .7 midge .6'},
   thorofare:{winter:'midge 1 stone .7 bwo .4',spring:'bwo 1 caddis .9 stone .6 march .7 midge .6',summer:'sally 1.1 pmd 1 caddis 1.1 hopper 1.1 drake .8 ant .8',fall:'hopper .7 bwo 1.1 drake .6 ant .7 midge .6 caddis .5'},
   lane:{winter:'midge 1.2 bwo 1 stone .7 caddis .2',spring:'bwo 1.1 caddis 1.2 march .8 pmd .7 midge .5 stone .3',summer:'caddis 1 hopper 1.1 ant 1.1 pmd .6 bwo .4 trico .4 sally .4',fall:'drake .9 bwo 1.2 caddis .8 midge .8 hopper .6 ant .5'},
   crane:{winter:'midge 1.2 bwo 1 stone .7',spring:'bwo 1 caddis 1.2 pmd .7 march .6 midge .5',summer:'hopper 1.3 ant 1.1 caddis .8 trico .6 pmd .4 rusty .3',fall:'bwo 1.1 midge .9 caddis .7 hopper .7 ant .5'},

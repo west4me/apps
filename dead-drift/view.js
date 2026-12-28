@@ -15,7 +15,7 @@ function plan(e){var R=e.river,L=R.lay||{},z=e.scenery,f=canvas(FW,FH),g=f.getCo
   for(j=0;j<MH;j++)for(i=0;i<MW;i++)wet[j*MW+i]=R.depth((i+.5)*S.U/MW,(j+.5)*S.V/MH)>.004?1:0;
   for(i=0;i<=70;i++)far.push(R.far?R.far(i*20):0);
   return{floor:g.getImageData(0,0,FW,FH).data,wet:wet,far:far,at:{u:e.at.u,v:e.at.v},id:e.id,season:e.season,water:e.water,w:e.W,h:e.H,day:e.day,cloud:e.cloud||0,snow:e.snow||0,night:!!e.night,seed:R.seed,
-    rocks:R.rocks.filter(function(o){return!o.isle}).map(function(o){return{u:o.u,v:o.v,r:o.r,s:o.s}}),trees:z.trees||[],bushes:z.bushes||[],stones:z.stones||[],cliff:z.cliff||null,props:z.props||[],
+    rocks:R.rocks.filter(function(o){return!o.isle&&!o.lodge}).map(function(o){return{u:o.u,v:o.v,r:o.r,s:o.s}}),trees:z.trees||[],bushes:z.bushes||[],stones:z.stones||[],cliff:z.cliff||null,props:z.props||[],
     bridge:L.bridge||null,trestle:L.trestle||null,plank:L.plank||null,isle:!!L.isle}}
 
 /* ---------- Growing things, from the side ----------
