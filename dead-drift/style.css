@@ -178,7 +178,7 @@ kbd{font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--pale);bord
 #iTip{margin-top:12px;font-size:15px;line-height:1.35;color:#c9dce2}#iTip:empty{display:none}
 .iact{display:grid;gap:10px;position:sticky;bottom:0;background:var(--deep);padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px))}.iact button{min-height:52px;font-size:17px}
 #iGo{background:#ffd23f;border-color:#ffd23f}#iGo:hover{background:#ffdf73}
-#iSkip{background:var(--mid);border-color:transparent;color:var(--pale)}#iSkip:hover{background:var(--midh)}
+#iSkip,#iBack{background:var(--mid);border-color:transparent;color:var(--pale)}#iSkip:hover,#iBack:hover{background:var(--midh)}
 #dInstall :focus-visible{outline-color:#fff}
 @media (orientation:portrait){body.turn #dInstall{background:linear-gradient(rgba(11,37,47,.72),var(--deep) 130px)}body.turn #dInstall::backdrop{background:none}#dInstall .in{justify-content:flex-end}}
 @media (orientation:portrait) and (min-height:740px){body.turn #dInstall{background:linear-gradient(rgba(11,37,47,0) calc(100% - 700px),var(--deep) calc(100% - 560px))}}
@@ -207,7 +207,7 @@ body.turn:has(#dInstall[open]) #turn{visibility:hidden}
 .ts{font-size:18px;line-height:1.35;margin-top:10px;text-wrap:pretty}
 #bForce{margin-top:18px;min-height:50px;background:var(--mid);border-color:transparent;color:var(--pale)}#bForce:hover{background:var(--midh)}
 #turn :focus-visible{outline-color:#fff}
-body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibility:hidden}
+body.turn dialog:not(#dInstall):not(#dBack),body.turn dialog:not(#dInstall):not(#dBack)::backdrop{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.ph{animation:none}}
 
 /* Phone held sideways */
@@ -349,3 +349,15 @@ body:not(.short) .rack .tile .nt{white-space:normal}body:not(.short) .rack .tile
 .tight .rack .rod{aspect-ratio:320/44}.tight .rack .tile small{font-size:12.5px;line-height:1.15}
 @media (max-height:600px){body:not(.short) .rack .tile small{font-size:13.5px;line-height:1.22}}
 @media (max-height:350px){.short h1 .logo{width:280px}.short #hFly .fly{width:66px;height:47px}}
+
+/* Backing up the logbook */
+#bBack{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:44px;min-height:44px;padding:0 16px 0 12px}#bBack .ic{width:22px;height:22px}
+.short #bBack{padding:0}.short #bBack span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.short.slim #bBack{min-width:36px}
+#dBack p{font-size:16px;line-height:1.4;color:var(--mu)}#dBack h3{margin-bottom:3px}#dBack .fine{font-size:15px;margin-top:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 28px}.two button{margin-top:12px;width:100%;min-height:50px}.two section{display:flex;flex-direction:column}
+.ksay{display:flex;align-items:center;gap:12px;margin-top:14px;min-height:44px}#dBack #kSay{flex:1;color:var(--pale);font-weight:600}#dBack #kSay.bad{color:var(--set)}
+.short .ksay{margin-top:6px}.short #dBack p{font-size:15px}
+.tight:not(.slim) #dLog .seg span{padding:0 10px}
+.short #dBack .two{gap:12px 24px}.short .two button{margin-top:8px;min-height:46px}.short #dBack .fine{margin-top:6px;font-size:14px}
+.short.slim #dBack .db{padding-bottom:8px}.short.slim #dBack p{font-size:14px;line-height:1.3}.short.slim #dBack .fine{font-size:13px;margin-top:4px}.short.slim #dBack h3{font-size:16px;margin:0}.short.slim .two button{min-height:44px}.short.slim .ksay{margin-top:2px;min-height:40px}.short.slim .ksay button{min-height:40px}
+.none+.none{padding-top:0;margin-top:-8px}.tiles:has(>.none){display:block}

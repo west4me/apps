@@ -115,6 +115,6 @@ function patch(k,state){var s=seasonIn(k),a=ART[s],id='gp'+(++uid),nm=name(k),ed
     '<path d="M10 74c18-9 30-9 48-2s34 4 52-4v40H10z" fill="'+a.near+'"/><path d="M50 73c14 6 4 10-6 15s-16 10-20 20h62c4-12-2-17-10-21s-10-9-26-14z" fill="'+a.water+'"/><path d="M52 82h12M44 90h13M66 91h11M52 98h18" stroke="#fff" stroke-opacity=".65" stroke-width="1.800" stroke-linecap="round"/>'+MOTIF[s]+'</g>'+
     '<circle cx="60" cy="60" r="43" fill="none" stroke="'+(state==='gold'?'#ffd23f':'#fff')+'" stroke-width="1.800"/></svg>'}
 
-root.Goals={GOALS:GOALS,PATCH:PATCH,open:open,land:land,see:see,list:list,next:next,finished:finished,keyOf:keyOf,seasonIn:seasonIn,name:name,last:last,patch:patch};
+root.Goals={GOALS:GOALS,count:count,PATCH:PATCH,open:open,land:land,see:see,list:list,next:next,finished:finished,keyOf:keyOf,seasonIn:seasonIn,name:name,last:last,patch:patch};
 if(typeof module!=='undefined'&&module.exports)module.exports=root.Goals;
 })(typeof window==='undefined'?globalThis:window);

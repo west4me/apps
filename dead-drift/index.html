@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=46">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body class="home">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -77,7 +77,7 @@
 <dialog id="dInstall" aria-labelledby="iTitle"><div class="in">
   <div class="itop"><img src="icon-192.png?v=3" width="60" height="60" alt=""><div><h2 id="iTitle" tabindex="-1">Put Dead Drift on your Home Screen</h2><p id="iSub"></p></div></div>
   <div class="ist"><ol id="iSteps"></ol><p id="iTip"></p></div>
-  <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iSkip">Play in the browser</button></div>
+  <div class="iact"><button type="button" id="iGo" hidden></button><button type="button" id="iBack" hidden>Back up my logbook</button><button type="button" id="iSkip">Play in the browser</button></div>
 </div></dialog>
 <dialog id="dBox" aria-labelledby="tBox"><div class="dh"><h2 id="tBox">Fly box</h2><fieldset id="boxTabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="btab" value="dry" checked><span>Dry fly</span></label><label><input type="radio" name="btab" value="drop"><span>Dropper</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="boxBody"></div></dialog>
 <dialog id="dRack" aria-labelledby="tRack"><div class="dh"><h2 id="tRack">Rod rack</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
@@ -104,7 +104,12 @@
   </div></dialog>
 <dialog id="dLog" aria-labelledby="tLog"><div class="dh"><h2 id="tLog">Logbook</h2>
   <fieldset id="tabs" class="seg"><legend class="sr">Show</legend><label><input type="radio" name="tab" value="trout" checked><span>Trout</span></label><label><input type="radio" name="tab" value="goals"><span>Goals</span></label><label><input type="radio" name="tab" value="recent"><span>Catches</span></label><label><input type="radio" name="tab" value="legends"><span>Legends</span></label><label><input type="radio" name="tab" value="wild"><span>Wildlife</span></label></fieldset><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div><div class="db" id="logBody"></div>
-  <div class="df"><p id="logNote"></p><nav class="pg" aria-label="Pages" hidden><button type="button" data-pg="-1" aria-label="Previous page" title="Previous page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" data-pg="1" aria-label="Next page" title="Next page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav></div></dialog>
+  <div class="df"><p id="logNote"></p><button type="button" id="bBack" title="Back up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.500M7.500 10.500l4.500 4.500 4.500-4.500M4 16v4.500h16V16"/></svg><span>Back up</span></button><nav class="pg" aria-label="Pages" hidden><button type="button" data-pg="-1" aria-label="Previous page" title="Previous page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span></span><button type="button" data-pg="1" aria-label="Next page" title="Next page"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></nav></div></dialog>
+<dialog id="dBack" aria-labelledby="tBack"><div class="dh"><h2 id="tBack">Back up your logbook</h2><button type="button" class="x" data-close aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+  <div class="db"><div class="two"><section><h3>Save a backup</h3><p><span id="kHow"></span></p><button type="button" class="pri" id="kSave">Save a backup</button><p class="fine" id="kLast"></p></section>
+    <section><h3>Load a backup</h3><p>Adds the file to this logbook. Nothing already here gets erased.</p><button type="button" id="kLoad">Choose a file</button><input type="file" id="kFile" accept=".json,application/json" hidden></section></div>
+    <div class="ksay"><p id="kSay" role="status"></p><button type="button" id="kUndo" hidden>Undo</button></div>
+    <p class="fine">Moving to a Home Screen icon or another device? Save here, then open Dead Drift there and load the file.<span id="kWarn"> Your browser can clear this logbook if you don’t play for a while.</span></p></div></dialog>
 <dialog id="dSnap" aria-labelledby="nName"><div class="print"><div id="nPic"></div><div class="label"><div><h2 id="nName"></h2><p id="nAt"></p></div><button type="button" class="x" data-close autofocus aria-label="Close" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-x"/></svg></button></div></div></dialog>
 <dialog id="dGlass" aria-labelledby="tGlass"><div class="db"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-glass"/></svg><h2 id="tGlass">Put on your polarized glasses?</h2><p>Tilt your phone forward or back to cut the glare and see the trout. Your phone will ask to use motion. It stays on this device.</p><p id="gNote" role="status"></p><div class="acts"><button type="button" class="pri" id="gYes" autofocus>Turn on tilt</button><button type="button" id="gNo">Not now</button></div></div></dialog>
 <dialog id="dDuel" aria-labelledby="uTitle"><div class="db"><img id="uPic" width="320" height="222" alt="" hidden><div><h2 id="uTitle"></h2><p id="uText"></p><div class="acts"><button type="button" class="pri" id="uGo" autofocus>Take the challenge</button><button type="button" data-close>Not now</button></div></div></div></dialog>
@@ -130,7 +135,8 @@
 <script src="leap.js?v=2"></script>
 <script src="snap.js?v=3"></script>
 <script src="view.js?v=1"></script>
-<script src="goals.js?v=3"></script>
-<script src="game.js?v=84"></script>
+<script src="goals.js?v=4"></script>
+<script src="logbook.js?v=2"></script>
+<script src="game.js?v=85"></script>
 </body>
 </html>
