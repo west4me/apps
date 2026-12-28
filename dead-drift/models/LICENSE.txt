@@ -12,8 +12,3 @@ Each number is a page at https://www.inaturalist.org/photos/<number>.
   apache, gila                148064725
 
 CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
-
-bed.webp, bedn.webp and water.webp
-
-Made for this game: the river bottom was modeled stone by stone in Blender and rendered from straight above (color, then slopes and
-heights), and the ripples and the net of sunlight they throw were computed. No photographs or other people's work are in them.

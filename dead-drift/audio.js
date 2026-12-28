@@ -108,6 +108,7 @@ function make(Ctx,isOn){
     land:function(){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(0,0);hiss(t,.4,.2,[1500,420],.7,o);drops(t+.05,26,1.1,500,2800,.07,o);hiss(t+.35,.3,.08,[1900,600],.8,o)},
     reel:function(dt,rate){if(!ac||!isOn())return;reelT-=dt;if(reelT>0)return;reelT=1/rate*rnd(.93,1.07);var t=ac.currentTime,o=clicks,fast=rate>20; // a click-pawl: a dry tick with a little metal in it
       hiss(t,.012,fast?.2:.13,[fast?3600:2500,1700],1.6,o,'bandpass',.0008);sine(t,[fast?2350:1750,fast?2200:1650],.02,.035,o,'triangle',.0008)},
+    inch:function(k){if(!ac||!isOn())return;var t=ac.currentTime,o=clicks;hiss(t,.012,.10,[2600,1700],1.6,o,'bandpass',.0008);sine(t,[700+700*k,680+680*k],.03,.05,o,'triangle',.001)}, // a mark goes by on the ruler
     wake:function(){if(ac&&live&&isOn()&&!document.hidden&&ac.state!=='running')ac.resume()},
     pause:function(p){live=!p;if(ac)p?ac.suspend():isOn()&&ac.resume()},
     changed:function(){if(isOn()){init();if(ac&&live)ac.resume()}else if(ac)ac.suspend()}}

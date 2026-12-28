@@ -68,6 +68,9 @@ function side(g,sd,k0,k1){g.beginPath();g.moveTo(X[1]+NX[1]*sd*HW[1]*k0,Y[1]+NY[
    When you let one go you're right over it, so it wears the skin from its own portrait, seen from above: the picture is wrapped over the
    back and looked down on. img is that picture, photo says it's one of the real ones (they're laid out a little differently). */
 function wide(t){return t<.2?S.lerp(.80,.64,S.smooth(0,.2,t)):t<.6?.64-.05*S.smooth(.3,.6,t):S.lerp(.59,.22,S.smooth(.6,.89,t))}
+// the real photos, each fetched the first time one of that kind is hooked
+var photos={};
+function photo(sp){var c=photos[sp];if(c)return c.ok?c:null;c=photos[sp]=new Image();c.onload=function(){c.ok=true};c.onerror=function(){delete photos[sp]};c.src='models/trout/'+sp+'.webp?v=1';return null}
 var PW=720,PH=200,HALF=.10;
 function plate(f,img,photo){
   var c=document.createElement('canvas'),w=1024,h=photo?819:Math.round(1024*img.height/img.width),x=c.getContext('2d',{willReadFrequently:true}),A,D,im,sp=P.shape(f.seed,f.len),pl=photo?P.shape(0,0,1):sp,i,j,k,al=f.morph==='albino',sum=[0,0,0],n=0;
@@ -156,5 +159,5 @@ function nose(g,r,t,o){var L=r.L,c=coat(r.f),dim=o.night,H=L*.38,w=L*.145,e=hump
     g.strokeStyle='rgba(255,255,255,'+(.8*d).toFixed(3)+')';g.lineWidth=Math.max(.8,L*.02);g.beginPath();g.moveTo(x+L*.19,-L*.075);g.quadraticCurveTo(x-L*.12,-L*.085,x-L*.17,0);g.quadraticCurveTo(x-L*.12,L*.085,x+L*.19,L*.075);g.stroke()}
   if(q>0){x=L*.86;var lean=o.calm?0:Math.sin(t*26)*L*.02;g.fillStyle=col(mix(c.top,c.lip,.15),q*.92);g.beginPath();g.moveTo(x-L*.07,0);g.quadraticCurveTo(x+L*.02,-L*.04,x+L*.08,-L*.1*q+lean);g.quadraticCurveTo(x+L*.045,lean*.5,x+L*.08,L*.1*q+lean);g.quadraticCurveTo(x+L*.02,L*.04,x-L*.07,0);g.fill()}
   g.restore()}
-root.Trout={plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
+root.Trout={photo:photo,plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
 })(this);
