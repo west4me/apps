@@ -34,7 +34,7 @@ function make(o){ // o.calm
 
   /* ---- Getting ready: its skin, shrunk to about the size it'll be drawn so it doesn't shimmer ---- */
   function skin(z,px){var w=clamp(Math.round(px*1.15),150,640),h=Math.round(w*.8),c;if(tex&&own===z&&Math.abs(TW-w)<w*.2)return;
-    var a=z.pelt&&z.pelt.img||z.art&&z.art.skin&&z.art.img||(z.hide||(z.hide=P.paint(360,z.f.sp,z.f.seed,z.f.morph||'',z.f.len,true)));
+    var a=z.pelt&&z.pelt.img||z.art&&z.art.img||(z.hide||(z.hide=P.paint(360,z.f.sp,z.f.seed,z.f.morph||'',z.f.len,true)));
     c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);tex=x.getImageData(0,0,w,h).data;TW=w;TH=h;c.width=c.height=0;if(own!==z)shp=P.shape(z.f.seed,z.f.len);own=z}
 
   /* ---- Where every part of it is ---- */
