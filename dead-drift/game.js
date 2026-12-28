@@ -38,7 +38,7 @@ function layout(later){
   setTurn(up&&!save.sideways);side90=up&&!turn;if(side90){W=innerHeight;H=innerWidth}
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   tall=H>W;short=!tall&&(H<=480||phone());
-  var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('sideways',side90);
+  var bc=document.body.classList,rs=document.documentElement.style;bc.toggle('tall',tall);bc.toggle('short',short);bc.toggle('slim',short&&W<640);bc.toggle('tight',short&&W<830);bc.toggle('sideways',side90);
   rs.setProperty('--w',W+'px');rs.setProperty('--h',H+'px');
   var along=tall?H:W,across=tall?W:H;
   sc=Math.max(across/S.V,along/S.U);
@@ -540,7 +540,7 @@ function stepFight(dt){
   if(fightSay&&!z.cover)lb=fightSay.txt;
   var hot=z.cover||teach&&/!$/.test(lb)&&!fightSay;
   if($('tlabel').textContent!==lb){$('tlabel').textContent=lb;if(teach)say(lb)}$('tension').classList.toggle('run',!!hot)}
-function makeSkin(z){if(!LACE)setTimeout(lace,420);var f=z.f;setTimeout(function(){if(fight===z)air3.ready(z,bodyLen(f)*1.3*sc*2.2*DPR)},900);z.art=window.Landing.portrait(f,900);if(!f.morph)Tr.photo(f.sp)}
+function makeSkin(z){if(!LACE)setTimeout(lace,420);var f=z.f;setTimeout(function(){if(fight===z)air3.ready(z,bodyLen(f)*1.3*sc*2.2*DPR)},900);z.art=window.Landing.portrait(f,900);z.shot=window.Landing.portrait(f,Math.min(1500,Math.max(900,W*.66*DPR)),true);if(!f.morph)Tr.photo(f.sp)}
 function grow(){return 1+(VS-1)*.5}
 function bodyLen(f){return S.drawn(f.len)*grow()}
 // Whitewater: froth that spreads and drifts off with the current, and drops thrown up and out
@@ -593,7 +593,7 @@ function stepNet(dt){var L=landing,z=L.z,p=Math.min(1,L.t/SCOOP),e=S.smooth(.08,
   z.u=S.lerp(L.su,L.u,e);z.v=S.lerp(L.sv,L.v,e);if(L.lift){if(tall)z.u-=L.lift*7;else z.v-=L.lift*7}z.T+=(.34*(1-p)-z.T)*Math.min(1,dt*6);if(f.m){f.m.fl=Math.max(f.m.fl,.55);f.m.side=1}
   if(p<1&&Math.random()<dt*9){ring(z.u,z.v,12+f.len*.5,.6);if(Math.random()<.4)snd.splash(panOf(z.u,z.v),f.len*.5)}
   if(L.t<SLIDE)return;
-    shore.start({f:f,id:place?place.scene||place.id:'',land:window.Scene.land(place),season:scn(season),water:place&&place.water||look.mid,night:night(),cloud:air.cloud,day:game.t/DAY,seed:river.seed});
+    shore.start({f:f,art:z.shot,id:place?place.scene||place.id:'',land:window.Scene.land(place),season:scn(season),water:place&&place.water||look.mid,night:night(),cloud:air.cloud,day:game.t/DAY,seed:river.seed});
   L.up=1;fight=null;mainDown=false;spray=[];foamy=[];cam.z=1;cam.x=cam.y=0;$('hold').textContent='Landed!';$('hold').style.setProperty('--k',0);$('catch').hidden=false;document.body.classList.add('landing')}
 function HOLD(){return'Hold to release'}
 function stepLanding(dt){var down=touching()||mainDown,ev=shore.step(dt,mainDown,down),L=shore.on,h=$('hold');
@@ -727,7 +727,7 @@ function drawHint(dt){
   for(k=-1;k<2;k+=2)for(j=0;j<2;j++){var o=k*(38+j*13+sway*k),x=tall?p.x:p.x+o,y=tall?p.y+o:p.y;
     [['rgba(8,26,32,.55)',8],['#fff',4]].forEach(function(s){g.strokeStyle=s[0];g.lineWidth=s[1];g.beginPath();
       if(tall){g.moveTo(x-9,y-k*7);g.lineTo(x,y);g.lineTo(x+9,y-k*7)}else{g.moveTo(x-k*7,y-9);g.lineTo(x,y);g.lineTo(x-k*7,y+9)}g.stroke()})}
-  g.font='700 15px "National Park",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.font='700 15px "Hanken Grotesk",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
   var t=place&&place.creek?'Drag to walk':'Drag to wade',w=g.measureText(t).width+16,tx=tall?p.x-w/2-26:p.x+68+w/2,ty=p.y;if(!tall&&tx+w/2>W-6)tx=p.x-68-w/2;g.fillStyle='#14242a';g.beginPath();rbox(tx-w/2,ty-13,w,26,4);g.fill();g.fillStyle='#fff';g.fillText(t,tx,ty+1);g.globalAlpha=1}
 document.addEventListener('keydown',function(e){
   if(!game||document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey||e.altKey)return;var k=e.key.toLowerCase(),onBtn=e.target.closest&&e.target.closest('button');
@@ -774,10 +774,10 @@ var PIC=(function(){
     dots26:back+bar(34,80)+ln('M46 30h40','#8a999f')+ln('M106 27a5 5 0 1 0 1 4M107 24v4h-4','#8a999f')+hit(131,30)+dots(131,30),
     tool:ln('M20 24l-6 6 6 6M42 24l6 6-6 6','#8a999f')+hit(74,30)+share(74,30)+ln('M97 25c4-1 6 0 7 1 1-1 3-2 7-1v11c-4-1-6 0-7 1-1-1-3-2-7-1zM104 26v11','#8a999f')+'<rect x="125" y="25" width="10" height="10" rx="2" fill="none" stroke="#8a999f" stroke-width="2"/>',
     chrome:bar(10,128)+ln('M22 30h62','#8a999f')+hit(121,30)+share(121,30),
-    list:'<rect x="6" y="6" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/>'+share(22,18,.62)+'<text x="38" y="23" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Share</text>'+row(42,96)+row(53,74),
+    list:'<rect x="6" y="6" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/>'+share(22,18,.62)+'<text x="38" y="23" font-size="14" font-weight="700" fill="#14242a" font-family="Hanken Grotesk,system-ui,sans-serif">Share</text>'+row(42,96)+row(53,74),
     more:[20,56,92].map(function(x){return'<circle cx="'+x+'" cy="25" r="11" fill="#cfdade"/>'+ln('M'+(x-9)+' 46h18','#9db0b7')}).join('')+hit(127,25)+ln('M121.5 22.5l5.5 5.5 5.5-5.5')+ln('M118 46h18','#9db0b7'),
-    add:row(9,84)+'<rect x="6" y="18" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="12" y="34" font-size="10.4" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add to Home Screen</text>'+plus.replace(/^/,'<g transform="translate(9 0)">')+'</g>'+row(52,70),
-    done:'<rect x="96" y="6" width="46" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="119" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#14242a" font-family="National Park,system-ui,sans-serif">Add</text><image href="icon-192.png?v=3" x="10" y="7" width="22" height="22"/>'+row(47,72)+'<rect x="112" y="39" width="28" height="16" rx="5" fill="#0e6b57"/><circle cx="131" cy="47" r="6" fill="#fff"/>',
+    add:row(9,84)+'<rect x="6" y="18" width="136" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="12" y="34" font-size="10.4" font-weight="700" fill="#14242a" font-family="Hanken Grotesk,system-ui,sans-serif">Add to Home Screen</text>'+plus.replace(/^/,'<g transform="translate(9 0)">')+'</g>'+row(52,70),
+    done:'<rect x="96" y="6" width="46" height="24" rx="4" fill="#ffd23f" stroke="#14242a" stroke-width="2.5"/><text x="119" y="23" text-anchor="middle" font-size="14" font-weight="700" fill="#14242a" font-family="Hanken Grotesk,system-ui,sans-serif">Add</text><image href="icon-192.png?v=3" x="10" y="7" width="22" height="22"/>'+row(47,72)+'<rect x="112" y="39" width="28" height="16" rx="5" fill="#0e6b57"/><circle cx="131" cy="47" r="6" fill="#fff"/>',
     kebab:bar(10,104)+ln('M22 30h62','#8a999f')+hit(131,30)+dots(131,30,1),
     bars:ln('M14 30h8M40 30h8M66 30h8M92 30h8','#9db0b7')+hit(128,30)+ln('M122 25h12M122 30h12M122 35h12'),
     link:'<g transform="translate(74 30)">'+hit(0,0,18)+ln('M-2 3a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M2-3a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1')+'</g>',
@@ -831,50 +831,69 @@ function fillDry(){var id=bugId(),bug=S.BUGS[id];
 $('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]');if(!b)return;if(b.dataset.ny!==undefined){nymph=b.dataset.ny;if(nymph&&fly==='mouse')fly='adams'}else fly=b.dataset.fly;ui();showBox();landOn('boxBody');say((b.dataset.ny!==undefined?nymph?'Dropper tied on':'No dropper':'Fly tied on'))});
 // Picking something leaves the window open. The new pick dips, pops and settles, and keeps the keyboard's place
 function landOn(id){var c=$(id).querySelector('[aria-pressed=true]');if(c){c.classList.add('pick');c.focus({preventScroll:true})}}
-/* Every rod, river, trout and legend fits its window, with nothing to scroll. Tries the fullest tile first (lv 0), in the
-   column counts that suit the space best, and drops detail until nothing is cut off. Style for each lv is in style.css. */
-var FIT={rackBody:{ideal:1.25,lv:4},rList:{ideal:1.05,lv:4},logBook:{ideal:1.75,lv:4}};
-function fits(id){var el=$(id),o=FIT[id],n,W,H,L=[],c,r,tw,th,lv,i;if(!el||!(n=el.children.length)||!(W=el.clientWidth)||!(H=el.clientHeight))return;
-  function clear(){return[].every.call(el.children,function(k){return k.scrollHeight<=k.clientHeight+1&&k.scrollWidth<=k.clientWidth+1})}
-  // pictures in one height, so the names line up across a row
-  function even(el){var m=1e9;[].forEach.call(el.children,function(k){var h=k.firstElementChild.clientHeight;if(h<m)m=h});el.style.setProperty('--ih',m+'px')}
-  el.style.removeProperty('--ih');
-  for(c=1;c<=n;c++){r=Math.ceil(n/c);tw=W/c;th=H/r;L.push({c:c,r:r,s:Math.abs(Math.log(tw/th/o.ideal))+(c*r-n)/n*1.6})}
-  L.sort(function(a,b){return a.s-b.s});
-  for(lv=0;lv<o.lv;lv++){el.dataset.lv=lv;for(i=0;i<L.length&&L[i].s<L[0].s+.45;i++){el.style.setProperty('--c',L[i].c);el.style.setProperty('--r',L[i].r);el.style.setProperty('--x',L[i].c*L[i].r-n+1);if(clear())return even(el)}}
-  el.style.setProperty('--c',L[0].c);el.style.setProperty('--r',L[0].r)}
-function fitAll(){for(var k in FIT)fits(k)}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
+/* ---------- Pages ----------
+   Rods, rivers and the logbook show one page of tiles at a time, so nothing scrolls and the window stays one comfortable size.
+   PG remembers the page of each list. pages() fills the grid and the pager in the same window's bottom bar (top bar on a phone). */
+var PG={},PER={rackBody:function(){return short?[3,2]:W<900?[2,3]:[3,2]}};
+function pages(id,key,items,none){var el=$(id),pg=el.closest('dialog').querySelector('.pg'),per=(PER[id]||function(){return W<900&&!short?[2,3]:[4,2]})(),n=per[0]*per[1],N=Math.max(1,Math.ceil(items.length/n)),p=PG[key]=S.clamp(PG[key]||0,0,N-1);
+  el.style.setProperty('--c',per[0]);el.style.setProperty('--r',per[1]);el.innerHTML=items.length?items.slice(p*n,p*n+n).join(''):none||'';pg.hidden=N<2;pg.dataset.key=key;
+  pg.querySelector('span').innerHTML='<b>'+(p+1)+'</b> of '+N;pg.querySelectorAll('button').forEach(function(b){b.disabled=+b.dataset.pg<0?!p:p===N-1});return n}
+// the page that item i is on
+function pageWith(id,i){var c=(PER[id]||function(){return W<900&&!short?[2,3]:[4,2]})();return Math.max(0,Math.floor(i/(c[0]*c[1])))}
+var FILL={dRack:function(){fillRack()},dRiver:function(){fillRivers()},dLog:function(){fillLog()}};
+function turnPage(d,by){var pg=d.querySelector('.pg'),k=pg&&pg.dataset.key,was=PG[k];if(!pg||pg.hidden)return;PG[k]=was+by;FILL[d.id]();if(PG[k]===was)return;
+  var g=d.querySelector('.tiles');g.style.setProperty('--d',by);g.classList.remove('turn');void g.offsetWidth;g.classList.add('turn');say('Page '+pg.querySelector('span').textContent);
+  var a=document.activeElement;if(!a||a===document.body||a.disabled||!d.contains(a)){var b=pg.querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true})}}
+Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
+  d.querySelector('.pg').addEventListener('click',function(e){var b=e.target.closest('[data-pg]');if(b)turnPage(d,+b.dataset.pg)});
+  d.addEventListener('keydown',function(e){var by=e.key==='ArrowRight'||e.key==='PageDown'?1:e.key==='ArrowLeft'||e.key==='PageUp'?-1:0;if(!by||e.target.type==='radio'&&e.key.indexOf('Page'))return;e.preventDefault();e.stopPropagation();turnPage(d,by)});
+  // a sideways swipe turns the page too
+  d.addEventListener('touchstart',function(e){x0=null;if(e.touches.length===1&&e.target.closest('.db')){x0=side90?e.touches[0].clientY:e.touches[0].clientX;y0=side90?e.touches[0].clientX:e.touches[0].clientY}},{passive:true});
+  d.addEventListener('touchend',function(e){if(x0===null)return;var t=e.changedTouches[0],dx=(side90?t.clientY:t.clientX)-x0,dy=(side90?t.clientX:t.clientY)-y0;x0=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.6)turnPage(d,dx<0?1:-1)},{passive:true})});
+function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
 function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=7"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
-  function card(o){var here=!!place&&o.id===place.id;return'<button type="button" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'>'+thumb(o,sea)+'<b>'+o.name+'</b><small><span class="pl">'+o.place+(o.creek?' creek':'')+' </span><span class="lv">'+(here?'You’re here':o.level)+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></button>'}
-  $('rList').innerHTML=S.RIVERS.filter(function(o){return!o.creek}).concat(S.RIVERS.filter(function(o){return o.creek})).map(card).join('')+
-    '<button type="button" data-r="any" class="any"><svg class="art" viewBox="0 0 104 72" aria-hidden="true"><rect width="104" height="72" fill="#eef2f4"/><path d="M18 26h14c14 0 22 22 36 22h12M18 48h14c5 0 9-3 13-7M57 32c4-4 8-6 12-6h11M74 18l8 8-8 8M74 40l8 8-8 8" fill="none" stroke="#14242a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Surprise me</b><small>Any river on the list</small></button>';fits('rList')}
+  function card(o){var here=!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
+  pages('rList','rivers',riverList().map(card))}
+function riverList(){return S.RIVERS.filter(function(o){return!o.creek}).concat(S.RIVERS.filter(function(o){return o.creek}))}
 function openRivers(){$('seas').hidden=!!game;$('tRiver').textContent=game?'Go to another river':'Choose a river';
-  $('rNote').textContent=game?'The drive costs you some daylight. You keep the fish you’ve caught.':'';
+  $('rNote').textContent=game?'The drive costs some daylight. You keep your fish.':'Named for real rivers and built to fish like them.';
   if(!document.querySelector('#seas input:checked'))document.querySelector('#seas input[value='+S.seasonOf(new Date())+']').checked=true;
-  $('dRiver').showModal();fillRivers();$('dRiver').scrollTop=0}
-function openLog(tab){if(tab)LOGTAB=tab;$('dLog').showModal();fillLog();$('dLog').scrollTop=0}
+  $('dRiver').classList.toggle('go',!!game);$('dRiver').showModal();PG.rivers=place&&game?pageWith('rList',riverList().map(function(o){return o.id}).indexOf(place.id)):0;fillRivers();$('dRiver').scrollTop=0}
+function openLog(tab){if(tab)LOGTAB=tab;Object.keys(PG).forEach(function(k){if(/^log/.test(k))PG[k]=0});$('dLog').showModal();fillLog();$('dLog').scrollTop=0}
 var LOGTAB='trout',WHENS={dawn:'Early morning',noon:'Midday',dusk:'Last light',gray:'Clouds or rain',peak:'Thick hatch',night:'Summer nights'}; // when a legend feeds, for small tiles
 function goalPage(){var b=goalBook(),s=Q.seasonIn(b.k),L=Q.list(b,today()),n=Q.finished(b),left=Q.PATCH-n;
   return'<div class="gtop">'+Q.patch(b.k,n>=L.length?'gold':left<=0?'got':'')+'<div><h3>'+Q.name(b.k)+': '+n+' of '+L.length+'</h3><p>'+(n>=L.length?'Every one of them. The patch and its gold edge are yours.':left>0?'Finish '+(n?left+' more':left)+' to earn the '+s+' patch, or all '+L.length+' for a gold edge.':'The patch is yours. Finish the last '+(L.length-n===1?'one':L.length-n)+' for a gold edge.')+' They run through '+Q.last(b.k)+'. Any river counts, in any season you fish it.</p></div></div><ul class="goals">'+
     L.map(function(q){return'<li'+(q.day?' class="did"':'')+'><span class="gn">'+(q.day?ic('check')+'<span class="sr">Done</span>':q.n+'<i>/'+q.of+'</i>')+'</span><div><b>'+q.t+'</b><small>'+(q.day?'Done '+shortDay(q.day):q.h)+'</small></div></li>'}).join('')+'</ul>'+
     (b.past.length?'<h3 class="sec">Past seasons</h3><ul class="pasts">'+b.past.slice().reverse().map(function(p){var of=Q.GOALS[Q.seasonIn(p[0])].length;return'<li>'+Q.patch(p[0],p[1]>=of?'gold':p[1]>=Q.PATCH?'got':'')+'<b>'+Q.name(p[0])+'</b><small>'+p[1]+' of '+of+'</small></li>'}).join('')+'</ul>':'')}
-function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value='+tab+']').checked=true;
-  if(tab==='trout')h='<div class="book" id="logBook">'+Object.keys(P.SP).map(function(s){var best=save.best[s],c=save.log.filter(function(c){return c.sp===s&&c.len===best})[0]||{seed:7,m:''},o=S.RIVERS.filter(function(o){return o.mix[s]||o.also===s})[0];
-    return'<div class="'+(best?'got':'todo')+'">'+P.trout(s,c.seed,{at:!best?'!'+o.id:c.at?homeOf(c):o.id,lazy:1,w:300,morph:c.m,len:best||11})+'<b>'+P.SP[s].name+'</b><small>'+(best?'Best '+inch(best)+' inches':o.name)+'</small></div>'}).join('')+'</div>';
-  if(tab==='goals')h=goalPage();
-  if(tab==='recent'){var odd=save.log.filter(function(c){return c.m||c.sp==='tiger'});h=save.log.length?(odd.length?'<h3 class="sec">Rare ones</h3><div class="cats">'+odd.map(row).join('')+'</div>':'')+'<h3 class="sec">Latest</h3><div class="cats">'+save.log.slice(0,24).map(row).join('')+'</div>':'<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>'}
-  if(tab==='legends')h='<p class="lgn">Every river holds one old trout with a name, always on the first run you come to. It won’t eat a fly that’s fooled it before.</p><div class="book" id="logBook">'+S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
-    return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):'<span class="lw">'+S.WHEN[L.when]+(L.not?'. Away in summer.':'.')+'</span><span class="sw">'+WHENS[L.when]+'</span>')+'</small>'+(m.burn&&!got?'<small><span class="lw">Won’t touch: </span><span class="sw">Not </span>'+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
-  if(tab==='wild'){var Sn=window.Snap,seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});h=seen.length?'<ul class="snaps">'+seen.map(function(k){var o=Sn.sighting(k,save.seen[k]);return'<li><button type="button" data-id="'+k+'">'+Sn.img(k,save.seen[k])+'<b>'+window.Wild.name(k)+'</b><small>'+snapAt(o)+'</small><small>'+(o.old?'':Sn.when(o))+'</small></button></li>'}).join('')+'</ul>':'<p class="none">Nothing yet. Keep an eye on the far bank and the sky while you fish. You’ll get a photo of everything you see.</p>'}
-  $('logBody').innerHTML=h;fits('logBook')}
+// One tile: a picture and a few lines under it. Every trout here is painted by the same hand as the one on the catch screen (fishart.js)
+var TW=440,WHENS={dawn:'Early morning',noon:'Midday',dusk:'Last light',gray:'Clouds or rain',peak:'Thick hatch',night:'Summer nights'}; // when a legend feeds, for a phone's small tiles
+function tile(cls,pic,b,lines){return'<div class="tile '+cls+'"><span class="pic">'+pic+'</span><span class="tx"><b>'+b+'</b>'+lines.filter(Boolean).map(function(t){return t.charAt(0)==='<'?t:'<small>'+t+'</small>'}).join('')+'</span></div>'}
+var KINDS=Object.keys(window.Wild.LAND).concat(Object.keys(window.Wild.SWIM),Object.keys(window.Wild.AIR)).filter(function(k,i,a){return window.Wild.name(k)&&a.indexOf(k)===i}).length;
+function kind(c){return inch(c.len)+' inch '+(c.m==='albino'?'albino ':c.m?'piebald ':'')+P.low(c.sp)}
+function fillLog(){var tab=LOGTAB,L=[],none='',note='';document.querySelector('#tabs input[value='+tab+']').checked=true;var body=$('logBody'),grid=tab!=='goals';
+  if(!grid){body.innerHTML=goalPage();$('dLog').querySelector('.pg').hidden=true;$('logNote').textContent='';return}
+  if(!$('logGrid'))body.innerHTML='<div class="tiles" id="logGrid"></div>';
+  if(tab==='trout'){var K=Object.keys(P.SP);L=K.map(function(s){var best=save.best[s],c=save.log.filter(function(c){return c.sp===s&&c.len===best})[0]||{seed:7,m:''},o=S.RIVERS.filter(function(o){return o.mix[s]||o.also===s})[0];
+      return tile(best?'got':'todo',P.trout(s,c.seed,{at:!best?'!'+o.id:c.at?homeOf(c):o.id,lazy:1,w:TW,morph:c.m,len:best||11}),P.SP[s].name,[best?'<small class="wh">Best '+inch(best)+' inches</small>':'Not caught yet',best?'':'Try '+o.name])});
+    note=K.filter(function(s){return save.best[s]}).length+' of '+K.length+' kinds caught'}
+  if(tab==='recent'){L=save.log.map(function(c){return tile('got',P.trout(c.sp,c.seed,{at:homeOf(c),lazy:1,w:TW,morph:c.m,len:c.len}),c.lg||kind(c),[c.lg?'<small class="wh">'+kind(c)+'</small>':flyBy(c.fly).name+' #'+flyBy(c.fly).size,[c.day?shortDay(c.day):'',c.at].filter(Boolean).join(', ')])});
+    none='<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>';note=L.length?'Newest first':''}
+  if(tab==='legends'){L=S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
+      return tile(got?'got':'todo',P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:TW,len:L.len}),L.name,[o.name,got?'<small class="wh">'+inch(m.len)+' inches, '+shortDay(m.day)+'</small>':short||H<600?WHENS[L.when]+(m.burn?'. Not '+flyBy(m.burn).name:''):S.WHEN[L.when]+(L.not?'. Away in summer':''),m.burn&&!got&&!short&&H>=600?'Won’t touch: '+flyBy(m.burn).name:''])});
+    note='One old trout per river, on the first run. It won’t eat a fly that’s fooled it before.'}
+  if(tab==='wild'){var Sn=window.Snap,seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});
+    L=seen.map(function(k){var o=Sn.sighting(k,save.seen[k]);return'<button type="button" class="tile snaps" data-id="'+k+'"><span class="pic">'+Sn.img(k,save.seen[k])+'</span><span class="tx"><b>'+window.Wild.name(k)+'</b><small>'+snapAt(o)+'</small><small>'+(o.old?'':Sn.when(o))+'</small></span></button>'});
+    // the album has a place waiting for the next few
+    while(L.length<KINDS&&(!L.length||L.length%8))L.push('<div class="tile blank"><span class="pic"></span><span class="tx"><small>Not seen yet</small></span></div>');
+    note=seen.length+' of '+KINDS+' seen. Watch the far bank and the sky while you fish.'}
+  $('logGrid').classList.toggle('lg',tab==='legends');$('logNote').textContent=note;pages('logGrid','log'+tab,L,none)}
 function snapAt(o){return o.at.charAt(0).toUpperCase()+o.at.slice(1)}
 // One snapshot, as big as the screen allows
-$('logBody').addEventListener('click',function(e){var b=e.target.closest('.snaps button');if(!b)return;var id=b.dataset.id,o=window.Snap.sighting(id,save.seen[id]),r=S.riverById(o.p);
+$('logBody').addEventListener('click',function(e){var b=e.target.closest('.snaps');if(!b)return;var id=b.dataset.id,o=window.Snap.sighting(id,save.seen[id]),r=S.riverById(o.p);
   $('nPic').innerHTML=window.Snap.img(id,save.seen[id]);$('nName').textContent=window.Wild.name(id);$('nAt').textContent=snapAt(o)+(r?', '+r.place:'')+(o.old?'':'. '+window.Snap.when(o)+', '+shortDay(o.day))+'.';$('dSnap').showModal()});
 // Tabs open on the press, not the release: a thumb that slides a little would turn the tap into a scroll and lose it
 document.querySelectorAll('.dh .seg').forEach(function(s){s.addEventListener('pointerdown',function(e){var l=e.target.closest('label'),r=l&&l.querySelector('input');if(!r||e.button>0||r.checked)return;r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))})});
@@ -903,9 +922,9 @@ $('mHand').onclick=function(){setHand(!save.left);handLabel();draw(0);say(save.l
 var openAt=-999;['dBox','dMenu'].forEach(function(i){$(i).addEventListener('click',function(e){if(e.detail&&performance.now()-openAt<300){e.stopPropagation();e.preventDefault()}},true)});
 $('goToday').onclick=function(){startDay(true)};$('goPick').onclick=function(){openRivers()};
 $('mRiver').onclick=function(){$('dMenu').close();openRivers()};
-$('rList').addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(!b)return;var id=b.dataset.r,sea=pickSea();
-  if(id==='any'){var o=S.RIVERS.filter(function(x){return!place||x.id!==place.id});id=o[Math.random()*o.length|0].id}
-  $('dRiver').close();if(game)travel(id);else startDay(false,id,sea)});
+function goRiver(id){var sea=pickSea();$('dRiver').close();if(game)travel(id);else startDay(false,id,sea)}
+$('rList').addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b)goRiver(b.dataset.r)});
+$('rAny').onclick=function(){var o=S.RIVERS.filter(function(x){return!place||x.id!==place.id});goRiver(o[Math.random()*o.length|0].id)};
 $('seas').addEventListener('change',fillRivers);
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
 document.querySelectorAll('dialog').forEach(function(d){
@@ -918,12 +937,11 @@ $('eHome').onclick=function(){$('dEnd').close()};
 /* ---------- The rod rack ----------
    You pick a rod for the day (rods.js) and can swap it until your first cast. A challenge always uses the rod your friend fished. */
 function rodName(r){return r.name+' '+(/bamboo/.test(r.kind)?'bamboo':/glass/.test(r.kind)?'glass':'graphite')}
-function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.art(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
-function openRack(){$('dRack').showModal();fillRack();landOn('rackBody')}
-function fillRack(){$('kSay').textContent=rod.note;$('rackBody').innerHTML=Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
-    return'<button type="button" data-rod="'+r.id+'" aria-pressed="'+on+'">'+Rk.art(r)+'<span class="rt"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><span class="nt">'+r.note+'</span>'+(on||c?'<small class="had">'+(on?ic('check')+'In your hand':'')+(on&&c?'. ':'')+(c?c.n+' landed, best '+inch(c.best)+' in':'')+'</small>':'')+'</span><span class="bars">'+
-      Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span></button>'}).join('');
-  fits('rackBody')}
+function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.photo(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
+function openRack(){PG.rods=pageWith('rackBody',Rk.list.indexOf(rod));$('dRack').showModal();fillRack();landOn('rackBody')}
+function fillRack(){pages('rackBody','rods',Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
+    return'<button type="button" class="tile" data-rod="'+r.id+'" aria-pressed="'+on+'"><span class="pic">'+Rk.photo(r)+(on?'<i class="had">'+ic('check')+'In your hand</i>':'')+'</span><span class="tx"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><small class="nt">'+r.note+'</small><span class="bars">'+
+      Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span>'+(c?'<small class="rec">'+c.n+' landed, best '+inch(c.best)+' in</small>':'')+'</span></button>'}))}
 $('rackBody').addEventListener('click',function(e){var b=e.target.closest('[data-rod]');if(!b)return;save.rod=b.dataset.rod;store();takeRod(save.rod);tip=S.rodTip(ang,{u:ang.u-60,v:200});fillRack();landOn('rackBody');say(rodName(rod)+' in hand')});
 $('hRod').onclick=openRack;$('mRod').onclick=function(){$('dMenu').close();openRack()};takeRod(save.rod);
 function rodLabel(){var b=$('mRod'),set=game.duel?'Your friend’s rod: ':game.casts?'Today’s rod: ':'';b.disabled=!!set;b.innerHTML=ic('rod')+'<span>'+(set?set+rod.name:'Change rods')+'</span>'}
@@ -970,7 +988,7 @@ function drawFly(){
   g.strokeStyle='rgba(255,255,255,'+(.55+.4*dip).toFixed(2)+')';g.lineWidth=1+dip;g.beginPath();g.arc(f.u,f.v,(9+4*dip)*VS,0,7);g.stroke();g.globalAlpha=1-.72*dip;tinyBug(f.u,f.v,fly,bugScale(flyLook())*1.15*(1-.35*dip));g.globalAlpha=1}
 function hang(u,v,x,y,w){g.strokeStyle='rgba(235,246,248,.7)';g.lineWidth=w;g.beginPath();g.moveTo(u,v);g.lineTo(x,y);g.stroke()}
 function tinyNymph(u,v,k,id){var o=A.B[id||nymph],s=VS*k*(.72+o.th*.045);g.save();g.translate(u,v);g.scale(s,s);g.fillStyle=o.b;g.beginPath();g.ellipse(1,0,3.8,1.5,0,0,7);g.fill();g.fillStyle=o.bead;g.beginPath();g.arc(-2.8,0,1.5,0,7);g.fill();g.restore()}
-function tag(t,x,y){g.save();g.setTransform(DPR,0,0,DPR,0,0);g.font='700 15px "National Park",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';var m=g.measureText(t).width+16;x=S.clamp(x,m/2+8,W-m/2-8);g.fillStyle='#14242a';g.beginPath();rbox(x-m/2,y-12.5,m,25,4);g.fill();g.fillStyle='#fff';g.fillText(t,x,y+.5);g.restore()}
+function tag(t,x,y){g.save();g.setTransform(DPR,0,0,DPR,0,0);g.font='700 15px "Hanken Grotesk",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';var m=g.measureText(t).width+16;x=S.clamp(x,m/2+8,W-m/2-8);g.fillStyle='#14242a';g.beginPath();rbox(x-m/2,y-12.5,m,25,4);g.fill();g.fillStyle='#fff';g.fillText(t,x,y+.5);g.restore()}
 function drawAim(){var a=st==='ready'&&(aim||keyAim);if(st==='ready'&&ptr&&ptr.mode==='aim'&&ptr.off){var o=toS(ang.u,ang.v);tag('Let go to cancel',o.x,o.y-84);return}
   if(!a||aim&&ptr&&resting(ptr,performance.now()))return;var t=S.rodTip(ang,a),mu=(t.u+a.u)/2+reach*Math.min(85,Math.hypot(a.u-t.u,a.v-t.v)*.28)*2*.9,mv=(t.v+a.v)/2;
   g.setLineDash([7,7]);g.lineCap='butt';g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(t.u,t.v);g.quadraticCurveTo(mu,mv,a.u,a.v);g.stroke();g.setLineDash([]);
@@ -1078,7 +1096,7 @@ $('hFly').innerHTML=A.fly('adams');
 layout();openRun(S.hash('drift'+today()),S.seasonOf(new Date()));homeNote();draw(0);if(duel)$('dDuel').showModal();else if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
 // Tie the flies while nobody's waiting, so the box opens at once
 (function warm(L){if(!L.length){if(!LACE)setTimeout(lace,200);return}setTimeout(function(){var k=L.shift();A.fly(k[0],k[1]);warm(L)},140)})(S.FLIES.concat(S.NYMPHS).map(function(f){return[f.id]}).concat(Object.keys(S.BUGS).map(function(k){return[k,true]})));
-if(document.fonts)document.fonts.load('700 16px "National Park"');
+if(document.fonts)document.fonts.load('700 16px "Hanken Grotesk"');
 if(/[?&]debug\b/.test(location.search))window.__dd={get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing&&landing.up){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
   // for make-thumbs.py: the scenery alone, cropped the way the game frames it
   thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};

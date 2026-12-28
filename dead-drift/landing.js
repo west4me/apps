@@ -15,7 +15,8 @@ function startWorker(){if(worker!==null)return;worker=false;
   try{if(!root.OffscreenCanvas||!root.Worker||!new OffscreenCanvas(1,1).getContext('2d'))return;
     var code='self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts('+JSON.stringify(src('sim.js'))+','+JSON.stringify(src('fishart.js'))+');onmessage=function(e){var a=e.data;var c=Fish.paint.apply(null,a.a),b=c.transferToImageBitmap();postMessage({id:a.id,b:b},[b])}';
     var w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=function(e){var j=jobs[e.data.id];if(j)j.img=e.data.b;delete jobs[e.data.id]};w.onerror=function(){worker=false};worker=w}catch(e){worker=false}}
-function portrait(f,w){startWorker();var j={img:null,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len,true]};if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
+// lit: finished, with light on it, for the catch poster. Otherwise it's a plain skin for the 3D jump
+function portrait(f,w,lit){startWorker();var j={img:null,a:[Math.round(w),f.sp,f.seed,f.morph||'',f.len,!lit]};if(worker){var id=++n0;jobs[id]=j;worker.postMessage({id:id,a:j.a})}return j}
 
 /* ---------- The logbook's water ---------- */
 /* Everything that stays put: far water, stones, gravel. Painted once. */
@@ -53,7 +54,7 @@ function plate(fc,w,h,id,hid){var e=beds[id];if(!e){var pl=S.RIVERS.filter(funct
   if(!hid){g.globalCompositeOperation='lighter';q=g.createLinearGradient(0,0,0,h*.95);q.addColorStop(0,'rgba(255,250,214,.03)');q.addColorStop(1,'rgba(255,250,214,0)');g.fillStyle=q;for(i=0;i<3;i++)for(var m=0;m<6;m++){var sx=w*(.06+i*.33),ex=w*.012*m;g.beginPath();g.moveTo(sx-ex,0);g.lineTo(sx+w*.05+ex,0);g.lineTo(sx+w*.17+ex*2,h);g.lineTo(sx+w*.09-ex,h);g.fill()}g.globalAlpha=.2;for(i=0;i<3;i++)g.drawImage(lace,i*h*.9,h*.74,h*.9,h*.36);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,'rgba(4,18,22,.5)');q.addColorStop(1,'rgba(4,18,22,0)');g.save();g.translate(w*.53,h*.9);g.scale(w*.42,h*.09);g.fillStyle=q;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
   var b=fc.getContext('2d');b.globalCompositeOperation='source-atop';
-  if(hid){b.fillStyle=rgb(mix(wt,[4,20,28],.80));b.fillRect(0,0,fw,fh)}
+  if(hid){b.fillStyle=rgb(mix(wt,[4,20,28],.80),.86);b.fillRect(0,0,fw,fh)}
   else{q=b.createLinearGradient(0,0,0,fh);q.addColorStop(.15,rgb(mix(wt,[225,250,235],.6),.14));q.addColorStop(.5,rgb(wt,.06));q.addColorStop(.9,rgb(mix(wt,[6,30,36],.5),.36));b.fillStyle=q;b.fillRect(0,0,fw,fh);b.globalAlpha=.2;for(i=0;i<3;i++)b.drawImage(lace,i*fh*1.1,-fh*.1,fh*1.1,fh*.75);b.globalAlpha=1}
   if(hid){g.fillStyle=rgb(mix(wt,[8,40,50],.72),.66);g.fillRect(0,0,w,h);g.globalAlpha=.8}g.drawImage(fc,x,y);g.globalAlpha=1;fc.width=fc.height=0;return c}
 root.Landing={portrait:portrait,plate:plate};

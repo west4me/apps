@@ -1,15 +1,13 @@
-@font-face{font-family:"National Park";font-weight:500;font-display:swap;src:url(fonts/national-park-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"National Park";font-weight:700;font-display:swap;src:url(fonts/national-park-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"National Park";font-weight:800;font-display:swap;src:url(fonts/national-park-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(fonts/hanken-grotesk-latin.woff2) format("woff2")}
 :root{--ink:#14242a;--mu:#4c5d64;--pn:#fff;--ln:#d3dbde;--well:#eff3f4;--go:#0e6b57;--goh:#0a5445;--set:#ffd23f;--r:4px;--lift:0 1px 2px rgba(8,24,30,.28);--pale:#f2f6f3;
   --deep:#0f2f3a;--mid:#1c4957;--midh:#265c6d;--paper:#e9f0f1;
   --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--rr:env(safe-area-inset-right,0px);--w:100vw;--h:100vh}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#17414d;color:var(--ink);font:500 17px/1.45 "National Park",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#17414d;color:var(--ink);font:450 17px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #cv{position:fixed;top:0;left:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}
-button{font:700 16px/1.15 "National Park",system-ui,sans-serif;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;transition:background .15s ease-out,border-color .15s ease-out,scale .32s cubic-bezier(.3,1.9,.5,1)}button:active{scale:.965;transition-duration:.15s,.15s,.06s}
+button{font:600 16px/1.15 "Hanken Grotesk",system-ui,sans-serif;color:var(--ink);background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);min-height:44px;padding:8px 16px;cursor:pointer;touch-action:manipulation;transition:background .15s ease-out,border-color .15s ease-out,scale .32s cubic-bezier(.3,1.9,.5,1)}button:active{scale:.965;transition-duration:.15s,.15s,.06s}
 button:hover{background:var(--well);border-color:#aebbc0}
 button:disabled{color:#74838a;background:var(--well);border-color:var(--ln);cursor:not-allowed}
 button.pri{background:var(--go);border-color:var(--go);color:#fff}
@@ -17,9 +15,9 @@ button.pri:hover{background:var(--goh);border-color:var(--goh)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.15;text-wrap:balance}
-h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
-h3{font-size:17px;font-weight:700}
-small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:17px;font-weight:600}
+small{font-size:14px;font-weight:450;line-height:1.3;color:var(--mu)}
 .ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* On the river: the time, a message when there's one worth giving, the fly and the menu. All one height, the color of deep water. */
@@ -29,14 +27,14 @@ small{font-size:14px;font-weight:500;line-height:1.3;color:var(--mu)}
 #hud :focus-visible{outline-color:#fff}
 #tick{position:absolute;inset:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}#tick input,#hap{position:absolute;left:0;top:0;opacity:0;pointer-events:none}#hap{left:-99px}
 .read{position:relative;overflow:hidden;height:46px;padding:0 12px 3px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.2;color:#c3d8de;font-variant-numeric:tabular-nums;white-space:nowrap}
-.read b{font-size:17px;font-weight:800;color:#fff}
+.read b{font-size:17px;font-weight:700;color:#fff}
 #day{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--set);transform-origin:0 50%}
 .hbtns{display:flex;gap:6px;pointer-events:auto}
 .hbtns button{padding:0;display:grid;place-items:center;height:46px;min-height:46px}
 #hud #bFly{width:84px;background:var(--paper)}#hud #bFly:hover{background:#fff}#bFly .fly{width:68px;height:42px;object-fit:contain;display:block}#bFly{animation:drop .34s}#bFly.away{visibility:hidden;animation:tuck .26s}
 #bMenu{width:46px}#bMenu .ic{stroke-width:2.4}
-#coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 300px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:5px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none;text-wrap:balance}
-#tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));height:46px;padding:5px 12px 0;font-weight:700;font-size:15px;line-height:1.25;pointer-events:none}
+#coach{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:max-content;max-width:min(430px,calc(var(--w) - 300px - var(--l) - var(--rr)));min-height:46px;display:grid;place-items:center;padding:5px 16px;text-align:center;font-weight:600;font-size:15px;line-height:1.25;pointer-events:none;text-wrap:balance}
+#tension{position:fixed;top:calc(8px + var(--t));left:50%;transform:translateX(-50%);width:min(300px,calc(var(--w) - 300px - var(--l) - var(--rr)));height:46px;padding:5px 12px 0;font-weight:600;font-size:15px;line-height:1.25;pointer-events:none}
 #tension.run{background:var(--set);color:var(--ink)}
 .tbar{position:relative;height:10px;background:rgba(0,0,0,.4);border-radius:3px;overflow:hidden;margin-top:4px}.run .tbar{background:rgba(20,36,42,.2)}
 .tbar i{display:block;height:100%;width:0;background:#3fc79a}.run .tbar i{background:#0e6b57}
@@ -55,7 +53,7 @@ dialog:not(#dInstall) button:disabled{color:#8fb0ba;background:transparent;borde
 #home{position:fixed;left:0;top:0;bottom:0;width:min(880px,100%);display:flex;flex-direction:column;justify-content:flex-end;padding:24px calc(clamp(20px,34vw,370px)) calc(clamp(14px,5vh,48px) + var(--b)) calc(clamp(20px,5vw,64px) + var(--l));background:linear-gradient(90deg,rgba(11,37,47,.95) 48%,rgba(11,37,47,.8) 66%,rgba(11,37,47,0))}
 @media (max-width:760px),(orientation:portrait){body:not(.short) #home{top:auto;width:100%;padding:130px 20px calc(16px + var(--b));background:linear-gradient(rgba(11,37,47,0),rgba(11,37,47,.93) 130px)}}
 .mast{display:flex;gap:22px!important;align-items:flex-end;gap:12px;margin-bottom:12px}
-h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:800;letter-spacing:-.035em;line-height:.9}
+h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:700;letter-spacing:-.035em;line-height:.9}
 #hFly .fly{width:112px;height:80px;object-fit:contain;display:block;filter:drop-shadow(1.5px 0 0 #e9f0f1) drop-shadow(-1.5px 0 0 #e9f0f1) drop-shadow(0 1.5px 0 #e9f0f1) drop-shadow(0 -1.5px 0 #e9f0f1)}
 @media (max-width:440px){#hFly{display:none}}
 .lede{font-size:18px;margin-bottom:18px;text-wrap:pretty}
@@ -63,7 +61,7 @@ h1{white-space:nowrap;font-size:clamp(42px,12vw,58px);font-weight:800;letter-spa
 .acts button{flex:1 1 auto;min-height:50px}
 .fine{color:var(--mu);font-size:15px;margin-top:12px}
 .links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:12px;padding-top:8px;border-top:1px solid var(--ln)}
-.lnk{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:7px;font:700 15px/1 "National Park",system-ui,sans-serif;color:inherit;text-decoration:none}
+.lnk{background:none;border:0;padding:0;min-height:44px;display:inline-flex;align-items:center;gap:7px;font:600 15px/1 "Hanken Grotesk",system-ui,sans-serif;color:inherit;text-decoration:none}
 .lnk:hover{background:none!important;text-decoration:underline;text-underline-offset:4px}.lnk .ic{width:20px;height:20px}
 .links a{margin-left:auto}
 
@@ -83,7 +81,7 @@ dialog[open]{animation:settle .3s}
 .seg label{position:relative;cursor:pointer}.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 /* the whole height of the title bar counts as the tab, and a sliding thumb doesn't scroll */
 .dh .seg{touch-action:none;user-select:none;-webkit-user-select:none}.dh .seg label::after{content:"";position:absolute;inset:-7px 0}.dh .x{position:relative;z-index:1}
-.seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:700;font-size:15px;color:#d5e4e8}
+.seg span{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:3px;font-weight:600;font-size:15px;color:#d5e4e8}
 .seg label:hover span{color:#fff}
 .seg input:checked+span{background:var(--pale);color:var(--ink)}
 .seg input:focus-visible+span{outline:3px solid #fff;outline-offset:1px}
@@ -93,8 +91,8 @@ dialog[open]{animation:settle .3s}
 #dBox #boxBody{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:10px;padding:5px 16px 16px}
 .now{background:var(--paper);color:var(--ink);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;justify-content:center}
 .now .fly{width:100%;height:auto;margin:10px 0 12px}
-.tag{font-size:14px;font-weight:700}
-.now h3{font-size:20px;font-weight:800;margin-bottom:3px}.now p:last-child{font-size:16px;line-height:1.35;color:#24343a}
+.tag{font-size:14px;font-weight:600}
+.now h3{font-size:20px;font-weight:700;margin-bottom:3px}.now p:last-child{font-size:16px;line-height:1.35;color:#24343a}
 .flies{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
 .flies button{position:relative;display:flex;flex-direction:column;padding:10px;text-align:center;font-size:15px;line-height:1.2;border:0;border-radius:var(--r);background:var(--paper);color:var(--ink)!important}
 .flies button:hover{background:#fff}
@@ -102,16 +100,8 @@ dialog[open]{animation:settle .3s}
 /* fixed height, so one-line and two-line names keep every fly and name level */
 .cap{display:block;height:3.7em;margin-top:6px}.cap b,.cap small{display:block}.cap b{text-wrap:balance}
 .flies small{color:#33454c}.flies .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
-.flies [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}[aria-pressed=true] small{color:#0a5243;font-weight:700}
+.flies [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}[aria-pressed=true] small{color:#0a5243;font-weight:600}
 
-/* Rod rack: each rod lying across its own light tile */
-#kNote{margin-bottom:12px}#dRack a{color:var(--pale)}
-.rack button{display:grid;grid-template-columns:1fr 104px;gap:8px 14px;align-content:start;padding:0 14px 12px 0;overflow:hidden;text-align:left;border:0;background:var(--paper);color:var(--ink)!important}
-.rack button:hover{background:#fff}.rack .rod{grid-column:1/-1;width:calc(100% + 14px);height:auto;display:block}
-.rt{padding-left:14px}.rt b{font-size:18px;font-weight:800}.rt>*{display:block}#dRack .rack small{color:#33454c;font-weight:500}.rack .nt{font-weight:500;font-size:15px;line-height:1.3;margin-top:5px}
-#dRack .rack .had{margin-top:5px;color:#0a5243;font-weight:700}.rack .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
-.bars{display:grid;gap:6px;align-content:start}.bars small{display:block}.bars i{display:flex;gap:3px;margin-top:2px}.bars s{flex:1;height:7px;border-radius:2px;background:#bccacd}.bars .on{background:#1c4957}
-.rack [aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}
 #home #hRod{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;margin-top:8px;padding:0 14px 0 0;overflow:hidden;text-align:left;background:var(--paper);color:var(--ink)}#home #hRod:hover{background:#fff}
 #hRod .rod{width:0;flex:1 1 0;min-width:0;height:50px}#hRod span{flex:none}#hRod small{display:block;color:#33454c}
 
@@ -126,39 +116,23 @@ dialog[open]{animation:settle .3s}
 .short .menu{grid-template-columns:repeat(3,1fr)}.short .menu .wide{grid-column:auto}.short.slim .menu button{line-height:1.05}
 .short.slim #todayNote{display:none}.short.slim #home #hRod{min-height:42px;margin-top:6px}.short.slim #hRod .rod{height:40px}.short.slim .lede{margin-bottom:8px}
 
-/* Rivers */
-#rNote{margin-bottom:14px}#rNote:empty{display:none}
-.rivers button{border:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;text-align:left;padding:0 0 12px;overflow:hidden}
-.rivers button>b,.rivers small{padding:0 12px}
-.rivers img,.rivers .art{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;object-position:50% 38%;display:block;background:var(--midh);margin-bottom:9px}
-.rivers b{font-size:17px}.rivers .lv{font-weight:700;color:var(--pale)}.rivers .pl{margin-right:4px}.rivers .art{background:#eef2f4!important}
-.rivers .sp{color:#8fdcc6;font-weight:700}.sp::first-letter,.cat div::first-letter{text-transform:uppercase}
-.rivers .nt{margin-top:5px}
-.rivers button[aria-current=true]{box-shadow:0 0 0 3px var(--set)}
-
 /* How to play */
 #dHow{width:min(900px,calc(var(--w) - 24px))}
 .how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px 28px}
 .how li{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;align-content:start}.how .ic{width:28px;height:28px;color:var(--set);grid-row:1/3}
 .how h3{align-self:center;min-height:24px}.how p{font-size:15px;line-height:1.4;color:var(--mu)}
 .keys{margin-top:18px;padding-top:14px;border-top:1px solid var(--ln);font-size:15px;color:var(--mu);line-height:1.9}.keys b{color:var(--pale);margin-right:10px}
-kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);border-radius:3px;padding:4px 7px;background:var(--mid);margin-left:10px}kbd+kbd{margin-left:2px}
+kbd{font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--pale);border-radius:3px;padding:4px 7px;background:var(--mid);margin-left:10px}kbd+kbd{margin-left:2px}
 @media (hover:none){.keys{display:none}}
 .onTouch{display:none}.touch .onTouch{display:inline}.touch .noTouch{display:none}
 
 #ver{margin-top:14px;font-size:14px;color:var(--mu)}
 
 /* Logbook */
-.book>div{background:var(--mid);border-radius:var(--r);overflow:hidden;padding:0 12px 10px;line-height:1.25}
-.book .tr{width:calc(100% + 24px);max-width:none;height:auto;display:block;margin:0 -12px 7px}.book b,.book small{display:block}
-.todo b{color:var(--mu)}
 .sec{margin:18px 0 8px}.sec:first-child{margin-top:0}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
-.cat{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--ln);line-height:1.25;font-weight:700}
-.cat .tr{width:112px;height:auto;aspect-ratio:112/52;object-fit:cover;display:block;border-radius:var(--r)}.cat small{display:block}.cat>b{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
-.snaps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.snaps button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:100%;height:100%;padding:7px 7px 10px;text-align:left;border:0;background:var(--paper);color:var(--ink)!important;line-height:1.25}.snaps button:hover{background:#fff}.snaps b,.snaps small{display:block;padding:0 4px}.snaps small{color:#4c5d64}.snaps b{font-size:17px}
-.snap{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#c3cfd2}.snaps .snap{margin-bottom:8px}
+.cat{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--ln);line-height:1.25;font-weight:600}
+.cat .tr{width:112px;height:auto;aspect-ratio:112/52;object-fit:cover;display:block;border-radius:var(--r)}.cat small{display:block}.cat>b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
 #dSnap{width:min(900px,calc(var(--w) - 24px),calc((var(--h) - 112px)*1.5));background:var(--paper);color:var(--ink)}.short dialog#dSnap:not(#dInstall){width:min(900px,calc(var(--w) - 24px),calc((var(--h) - 88px)*1.5))}.print{padding:10px 10px 0}
 .label{display:flex;align-items:center;gap:12px;padding:8px 0 8px 4px}.label h2{color:var(--ink);font-size:22px;line-height:1.15}.label p{color:#4c5d64;font-size:15px;line-height:1.3}#dSnap .x{color:var(--ink)}#dSnap .x:hover{background:#d3dbde}
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
@@ -170,15 +144,15 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 /* thumbs rest at the sides, so what to do goes along the top and what you caught in the bottom middle */
 #catch>div,#hold{position:fixed;left:50%;transform:translateX(-50%);width:max-content}
 #catch>div{bottom:calc(16px + var(--b));text-align:center;color:#f6eed8;max-width:min(560px,calc(var(--w) - 24px))}
-#hold{top:calc(8px + var(--t));white-space:nowrap;overflow:hidden;isolation:isolate;background:var(--pale);color:var(--ink);border-radius:var(--r);font-weight:700;font-size:17px;padding:13px 18px}
+#hold{top:calc(8px + var(--t));white-space:nowrap;overflow:hidden;isolation:isolate;background:var(--pale);color:var(--ink);border-radius:var(--r);font-weight:600;font-size:17px;padding:13px 18px}
 #hold::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--set);transform-origin:0 0;transform:scaleX(var(--k,0))}
 .landing #hud .read{visibility:hidden}
 #catch>div{transition:opacity .2s}.letgo #catch>div{opacity:0}
 #catch h2,#eTitle{font-size:clamp(28px,7vw,38px);letter-spacing:-.025em;line-height:1.05}
-#fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:15px;line-height:1.3}
+#fRare{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
 .dk{filter:brightness(.42) saturate(.75) hue-rotate(18deg)}
-.flag{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:700;font-size:16px;line-height:1.3}
-.lgn{color:var(--mu);font-size:15px;line-height:1.4;margin:4px 0 12px;max-width:74ch}.book .wh{margin-top:3px}.got .wh{color:var(--set);font-weight:700}
+.flag{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:var(--r);background:var(--set);color:var(--ink);font-weight:600;font-size:16px;line-height:1.3}
+
 /* A friend's challenge */
 #dDuel{width:min(620px,calc(var(--w) - 24px))}#dDuel .db{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:center}#dDuel .db>div:only-of-type{min-width:0}#uPic{width:100%;height:auto;border-radius:var(--r);display:block}#uPic[hidden]+div{grid-column:1/-1}
 #uTitle{font-size:32px;letter-spacing:-.025em;line-height:1.05}#uText{margin:8px 0 16px;color:var(--mu)}
@@ -200,8 +174,8 @@ kbd{font:700 13px/1 "National Park",system-ui,sans-serif;color:var(--pale);borde
 .itop img{display:block;border-radius:var(--r)}
 #dInstall h2{font-size:26px;outline:none}#iSub{margin-top:4px;font-size:16px;line-height:1.35;color:#c9dce2}
 #iSteps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-#iSteps li{display:grid;grid-template-columns:148px 1fr;gap:14px;align-items:center;font-weight:700;font-size:17px;line-height:1.25}
-#iSteps li small{display:block;font-weight:500;font-size:15px;color:#c9dce2}
+#iSteps li{display:grid;grid-template-columns:148px 1fr;gap:14px;align-items:center;font-weight:600;font-size:17px;line-height:1.25}
+#iSteps li small{display:block;font-weight:450;font-size:15px;color:#c9dce2}
 #iSteps svg{width:148px;height:60px;background:var(--paper);border-radius:var(--r);display:block}
 #iTip{margin-top:12px;font-size:15px;line-height:1.35;color:#c9dce2}#iTip:empty{display:none}
 .iact{display:grid;gap:10px;position:sticky;bottom:0;background:var(--deep);padding:8px 0 calc(16px + env(safe-area-inset-bottom,0px))}.iact button{min-height:52px;font-size:17px}
@@ -231,7 +205,7 @@ body.turn:has(#dInstall[open]) #turn{visibility:hidden}
 .ph{position:absolute;left:0;right:0;top:50%;padding:6px;border-radius:18px;background:var(--ink);box-shadow:0 0 0 2px var(--pale),0 10px 30px rgba(4,16,22,.6);transform:translateY(-50%);animation:turnit 3.4s ease-in-out infinite}
 .ph canvas{display:block;width:100%;height:auto;border-radius:12px}
 @keyframes turnit{0%,14%{transform:translateY(-50%) rotate(90deg)}22%{transform:translateY(-50%) rotate(97deg)}44%{transform:translateY(-50%) rotate(-5deg)}52%{transform:translateY(-50%) rotate(2deg)}58%,100%{transform:translateY(-50%)}}
-.tt{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}body.home .tt{font-size:clamp(42px,12vw,58px);letter-spacing:-.035em;line-height:.9}
+.tt{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}body.home .tt{font-size:clamp(42px,12vw,58px);letter-spacing:-.035em;line-height:.9}
 .ts{font-size:18px;line-height:1.35;margin-top:10px;text-wrap:pretty}
 #bForce{margin-top:18px;min-height:50px;background:var(--mid);border-color:transparent;color:var(--pale)}#bForce:hover{background:var(--midh)}
 #turn :focus-visible{outline-color:#fff}
@@ -275,8 +249,8 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short.slim .seg span{padding:0 8px;font-size:13px}.short.slim #uTitle{font-size:26px}.short.slim #dDuel .db{padding:14px;gap:14px}.short.slim #uText{font-size:15px;line-height:1.35;margin:4px 0 10px}
 
 /* The dropper: its side of the fly box, and the tag on the fly button */
-#hud #bFly{position:relative}#bFly .dp{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:2px;padding:1px 4px;font-size:12px;font-weight:700;line-height:1.2;background:var(--ink);color:#fff;border-radius:3px}#hud #bFly .dp .fly{width:20px;height:14px;background:var(--paper);border-radius:2px}
-.now.dn h3{margin-top:6px}.now.dn p{font-size:16px;line-height:1.35;color:#24343a}.now .len{margin:12px 0 8px;padding:0;background:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.now .len legend{font-size:15px;font-weight:700;margin-bottom:4px;padding:0}
+#hud #bFly{position:relative}#bFly .dp{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:2px;padding:1px 4px;font-size:12px;font-weight:600;line-height:1.2;background:var(--ink);color:#fff;border-radius:3px}#hud #bFly .dp .fly{width:20px;height:14px;background:var(--paper);border-radius:2px}
+.now.dn h3{margin-top:6px}.now.dn p{font-size:16px;line-height:1.35;color:#24343a}.now .len{margin:12px 0 8px;padding:0;background:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.now .len legend{font-size:15px;font-weight:600;margin-bottom:4px;padding:0}
 .now .len span{justify-content:center;min-height:44px;padding:0 2px!important;font-size:15px;white-space:nowrap;color:var(--ink);background:#dfe7ea}.now .len label:hover span{color:var(--ink);background:#cfdade}.now .len input:checked+span{background:var(--ink);color:#fff}.now .len input:focus-visible+span{outline-color:var(--set)}
 .flies.ny{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:960px){body:not(.short) .now.dn{display:block}}
@@ -284,13 +258,13 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 .short.slim .now.dn p{font-size:13px;line-height:1.2}.short.slim .now .len{gap:3px;margin:5px 0}.short.slim .now .len span{font-size:12px;letter-spacing:-.03em}
 
 /* Season goals: the patch you're working toward, then the list */
-.gtop{display:flex;gap:18px;align-items:center;margin-bottom:12px}.gtop .patch{width:104px;flex:none;color:#8fb0ba}.gtop h3{font-size:22px;font-weight:800}.gtop p{margin-top:4px;color:var(--mu);font-size:16px;line-height:1.4;max-width:62ch}
+.gtop{display:flex;gap:18px;align-items:center;margin-bottom:12px}.gtop .patch{width:104px;flex:none;color:#8fb0ba}.gtop h3{font-size:22px;font-weight:700}.gtop p{margin-top:4px;color:var(--mu);font-size:16px;line-height:1.4;max-width:62ch}
 .patch{display:block;height:auto}
 .goals,.pasts{list-style:none;margin:0;padding:0}.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
 .goals li{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--ln);line-height:1.25}.goals b,.goals small{display:block}.goals small{font-size:15px;margin-top:1px}
-.gn{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}.gn i{font-style:normal;font-size:15px;color:var(--mu)}.gn .ic{display:block;width:28px;height:28px;stroke-width:3;color:var(--set)}
+.gn{font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}.gn i{font-style:normal;font-size:15px;color:var(--mu)}.gn .ic{display:block;width:28px;height:28px;stroke-width:3;color:var(--set)}
 .pasts{display:flex;flex-wrap:wrap;gap:14px 22px}.pasts li{width:112px;text-align:center;line-height:1.25;font-size:15px}.pasts .patch{width:88px;margin:0 auto 6px;color:#8fb0ba}.pasts b,.pasts small{display:block}
-#eGoals{margin:-6px 0 16px;font-weight:700}
+#eGoals{margin:-6px 0 16px;font-weight:600}
 @media (max-width:640px){body:not(.short) .goals{grid-template-columns:1fr}body:not(.short) .gtop .patch{width:76px}body:not(.short) .gtop{gap:14px}}
 .short .gtop{gap:14px;margin-bottom:8px}.short .gtop .patch{width:76px}.short .gtop h3{font-size:19px}.short .gtop p{font-size:14px;line-height:1.32;margin-top:2px}.short .goals{gap:0 22px}.short .goals li{padding:6px 0;grid-template-columns:36px 1fr;font-size:15px}.short .goals small{font-size:14px}.short #eGoals{margin:-4px 0 10px;font-size:15px;line-height:1.3}
 
@@ -305,64 +279,62 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 #coach:not([hidden]),#tension:not([hidden]){animation:drop .34s}
 
 /* Messages: the big line is what to do, the small one is why. Yellow means now. */
-#coach b,#coach span{display:block}#coach b{font-size:17px;font-weight:800;line-height:1.2}#coach span{font-size:14px;font-weight:500;line-height:1.25;color:#c3d8de;margin-top:1px}
+#coach b,#coach span{display:block}#coach b{font-size:17px;font-weight:700;line-height:1.2}#coach span{font-size:14px;font-weight:450;line-height:1.25;color:#c3d8de;margin-top:1px}
 #coach.act{background:var(--set);color:var(--ink);padding:5px 26px}#coach.act b{font-size:24px}
-#tension{height:52px;font-size:18px;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}#tension .tbar{margin-top:5px}
+#tension{height:52px;font-size:18px;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap}#tension .tbar{margin-top:5px}
 .short.slim #coach b{font-size:15px}.short.slim #coach span{font-size:13px}.short.slim #coach.act b{font-size:20px}.short.slim #tension{font-size:15px;padding-left:8px;padding-right:8px}
 
-/* ---------- Everything on one screen ----------
-   These three windows fill the space and never scroll. game.js fits() picks the columns (--c, --r) and how much each tile says (data-lv, 0 is everything). */
-body #dRack,body #dRiver,body #dLog{width:min(1500px,calc(var(--w) - 24px));height:min(900px,calc(var(--h) - 24px));overflow:hidden}
-body #dRack{height:min(600px,calc(var(--h) - 24px))}
-body.short #dRack,body.short #dRiver,body.short #dLog{width:min(1000px,calc(var(--w) - 12px - var(--l) - var(--rr)));height:calc(var(--h) - 12px);max-height:none}
+
+/* ---------- Pages of tiles ----------
+   Rods, rivers and the logbook share one window size and one kind of tile. game.js pages() sets the columns (--c) and rows (--r).
+   --tx is the height kept for a tile's words, so every picture on a page is the same size and the names line up. */
+body #dRack,body #dRiver,body #dLog{width:min(1040px,calc(var(--w) - 24px));height:min(660px,calc(var(--h) - 24px));overflow:hidden}
 #dRack[open],#dRiver[open],#dLog[open]{display:flex;flex-direction:column}
-#dRack .dh,#dRiver .dh,#dLog .dh{flex:none}
-#dRack .db,#dRiver .db,#dLog .db{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:14px}
-#dRack .db>p,#dRiver .db>p,.lgn{flex:none}
-#logBody{overflow:hidden auto;overscroll-behavior:contain}#logBody>*{flex:none}
-.rack,.rivers,#logBody>.book{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-template-rows:repeat(var(--r,2),minmax(0,1fr));gap:8px}
-.rack>*,.rivers>*,.book>*{min-width:0;min-height:0;overflow:hidden}
-.short #dRack .db,.short #dRiver .db,.short #dLog .db{padding:0 10px 10px}
-.short .rack,.short .rivers,.short #logBody>.book{gap:6px}
-.short #dRiver .fine,.short #dRack .fine{display:none}
-.short #kNote,.short #rNote,.short .lgn{font-size:14px;line-height:1.25;margin:0 4px 7px}#kSay{display:none}.short #kSay{display:inline;color:var(--mu)}
-.lgn{margin-bottom:12px;max-width:none}.sw{display:none}.book[data-lv="2"] .sw,.book[data-lv="3"] .sw{display:inline}.book[data-lv="2"] .lw,.book[data-lv="3"] .lw{display:none}
-.rivers>:last-child{grid-column:span var(--x,1)}
+#dRack .dh,#dRiver .dh,#dLog .dh,.df{flex:none}
+#dRack .db,#dRiver .db,#dLog .db{flex:1;min-height:0;padding-bottom:0;display:flex;flex-direction:column}
+#logBody{overflow:hidden auto}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-template-rows:repeat(var(--r,2),minmax(0,1fr));gap:12px;--tx:92px}
+.tiles.rivers{--tx:140px}.tiles.rack{--tx:158px}.tiles.lg{--tx:112px}
+.tile{min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) var(--tx);text-align:left;background:var(--mid);color:var(--pale);line-height:1.3;font-weight:450}
+.tile .pic{position:relative;display:block;min-height:0;overflow:hidden;background:var(--midh)}.tile .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile .tx{display:block;min-height:0;overflow:hidden;padding:9px 13px 0}.tile b,.tile small{display:block}.tile b{font-size:17px;font-weight:650;letter-spacing:-.005em;line-height:1.25;margin-bottom:2px}.tile small{font-size:14.5px;color:var(--mu)}
+.tile .had{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:3px;background:var(--set);color:var(--ink);font:600 13.5px/1.3 "Hanken Grotesk",system-ui,sans-serif}.tile .had .ic{width:14px;height:14px;stroke-width:3.4}
+#home button.tile:hover,dialog:not(#dInstall) button.tile:hover{background:var(--midh)}
+dialog button.tile[aria-pressed=true],dialog button.tile[aria-current=true]{box-shadow:0 0 0 3px var(--set)}
+.tile .lv{font-weight:600;color:var(--pale);margin-left:4px}.tile .sp{color:#8fdcc6}.sp::first-letter{text-transform:uppercase}.tile .nt{margin-top:5px;line-height:1.35}
+.todo b{color:#d5e4e8}.tile .wh{color:var(--set);font-weight:600}
+.rivers .pic img{object-position:50% 38%}
+.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.tile .bars small{font-size:12.5px}.bars i{display:flex;gap:2px;margin-top:2px}.bars s{flex:1;height:5px;border-radius:1px;background:rgba(255,255,255,.18)}.bars .on{background:var(--pale)}
+.tile .rec{position:absolute;right:8px;top:8px;padding:3px 8px;border-radius:3px;background:rgba(11,37,47,.82);color:var(--pale);font-size:13px}.rack .tile{position:relative}
+.snap{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#c3cfd2}.blank{background:none;box-shadow:inset 0 0 0 1px var(--ln)}.blank .pic{background:none}.blank .tx{padding-top:0;align-self:center;text-align:center;grid-row:1/3}
+#logBody>.none,.tiles>.none{grid-column:1/-1}
+.df{display:flex;align-items:center;gap:16px;min-height:60px;padding:0 20px}.df p{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.35;color:var(--mu)}.df a{color:var(--pale)}
+.pg{display:flex;align-items:center;gap:4px;margin-left:auto;flex:none}.pg[hidden]{display:none}.pg span{min-width:58px;text-align:center;font-size:15px;color:var(--mu);font-variant-numeric:tabular-nums}.pg b{color:var(--pale);font-weight:650}
+.pg button,#rAny{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 10px}#rAny{flex:none;padding:0 16px 0 12px}
+#dLog .pg button svg,.pg .ic{width:22px;height:22px}
+dialog:not(#dInstall) .pg button:disabled{background:none;opacity:.45}
+/* turning a page: a small draw back, across, and it settles */
 .pick{animation:pick .32s}
 @keyframes pick{0%{scale:1;animation-timing-function:ease-out}30%{scale:.965;animation-timing-function:cubic-bezier(.2,.7,.3,1)}70%{scale:1.012;animation-timing-function:ease-in-out}100%{scale:1}}
-
-/* rivers: the picture takes whatever height the words leave */
-.rivers button{padding-bottom:9px}.rivers img,.rivers .art{flex:1 1 var(--ih,0);max-height:var(--ih,none);min-height:64px;aspect-ratio:auto}.rivers button>*{flex-shrink:0}
-.rivers[data-lv="1"] .nt,.rivers[data-lv="2"] .nt,.rivers[data-lv="3"] .nt,.rivers[data-lv="2"] .sp,.rivers[data-lv="3"] .sp{display:none}
-.rivers[data-lv="2"] button{padding-bottom:6px}.rivers[data-lv="2"] img,.rivers[data-lv="2"] .art{min-height:44px;margin-bottom:5px}
-.rivers[data-lv="3"] button{position:relative;justify-content:flex-end;padding:0 0 5px}
-.rivers[data-lv="3"] img,.rivers[data-lv="3"] .art{max-height:none;position:absolute;inset:0;height:100%;min-height:0;margin:0}
-.rivers[data-lv="3"] button::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,37,47,0) 5%,rgba(11,37,47,.9) 62%)}
-.rivers[data-lv="3"] b,.rivers[data-lv="3"] small{position:relative;z-index:1;padding:0 8px;line-height:1.1;color:#fff}
-.rivers[data-lv="3"] b{font-size:15px;letter-spacing:-.02em}.rivers[data-lv="3"] small{font-size:12.5px;white-space:nowrap}.rivers[data-lv="3"] small .pl{display:none}.rivers[data-lv="3"] .lv{margin:0}
-
-/* rods */
-.rack button{align-content:start}.rack .rod{aspect-ratio:320/60}.rack:not([data-lv="3"]) .rt{min-width:148px}
-.rack[data-lv="1"] .nt,.rack[data-lv="2"] .nt,.rack[data-lv="3"] .nt{display:none}
-.rack[data-lv="2"] button,.rack[data-lv="3"] button{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px;padding:0 0 8px}
-.rack[data-lv="2"] .rod,.rack[data-lv="3"] .rod{width:100%}
-.rack[data-lv="2"] .bars,.rack[data-lv="3"] .bars{grid-template-columns:repeat(3,minmax(0,1fr));padding:0 10px;gap:9px}.rack[data-lv="2"] .bars,.rack[data-lv="3"] .bars{grid-template-columns:1fr 1.3fr 1fr}
-.rack[data-lv="2"] .rt,.rack[data-lv="3"] .rt{padding:0 10px;line-height:1.15}.rack[data-lv="2"] .rt b,.rack[data-lv="3"] .rt b{font-size:16px}
-.rack[data-lv="2"] small,.rack[data-lv="3"] small{font-size:12.5px;line-height:1.15}.rack[data-lv="2"] .bars small,.rack[data-lv="3"] .bars small{white-space:nowrap;letter-spacing:-.02em}#dRack .rack[data-lv="2"] .had,#dRack .rack[data-lv="3"] .had{margin-top:1px}
-.rack[data-lv="3"] .rt small:not(.had){display:none}.rack[data-lv="3"] .rod{height:auto;aspect-ratio:320/48}#dRack .rack[data-lv="3"] .bars{gap:6px;padding:0 9px}#dRack .rack[data-lv="3"] .bars small{font-size:11.5px;letter-spacing:-.04em}.rack[data-lv="3"] .bars i{gap:2px}.rack[data-lv="3"] .bars s{height:5px}.rack[data-lv="3"] .rt b{font-size:14.5px;letter-spacing:-.03em;white-space:nowrap}
-
-/* trout and legends */
-.book>div{display:flex;flex-direction:column}.book>div>*{flex-shrink:0}.book>div .tr{flex:1 1 var(--ih,0);max-height:var(--ih,none);min-height:70px;object-fit:cover}
-.book[data-lv="1"]>div{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-content:center;column-gap:10px;padding:0 6px 0 0;line-height:1.15;font-size:15px}
-.book[data-lv="1"] small{font-size:13px}
-.book[data-lv="2"]>div,.book[data-lv="3"]>div{display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);align-content:center;column-gap:7px;padding:0 4px 0 0;line-height:1.08;font-size:13.5px;letter-spacing:-.015em}
-.book[data-lv="2"] small,.book[data-lv="3"] small{font-size:12px}
-.book[data-lv="1"]>div,.book[data-lv="2"]>div,.book[data-lv="3"]>div{position:relative}
-.book[data-lv="1"] .tr,.book[data-lv="2"] .tr,.book[data-lv="3"] .tr{max-height:none;position:absolute;left:0;top:0;height:100%;min-height:0;margin:0;width:46%}.book[data-lv="2"] .tr,.book[data-lv="3"] .tr{width:30%}
-.book[data-lv="1"]>div>:not(.tr),.book[data-lv="2"]>div>:not(.tr),.book[data-lv="3"]>div>:not(.tr){grid-column:2}
-.book[data-lv="3"]>div{line-height:1.02;font-size:13px}.book[data-lv="3"] b{white-space:nowrap}.book[data-lv="3"] small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book[data-lv="2"] .wh,.book[data-lv="3"] .wh{margin-top:1px}
-@media (min-width:1100px){body:not(.short) .goals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tiles.turn{animation:turn .3s}
+@keyframes turn{0%{opacity:.2;translate:calc(var(--d)*22px) 0;animation-timing-function:ease-out}20%{opacity:.4;translate:calc(var(--d)*26px) 0;animation-timing-function:cubic-bezier(.2,.7,.3,1)}72%{opacity:1;translate:calc(var(--d)*-3px) 0;animation-timing-function:ease-in-out}100%{translate:0 0}}
+#home #hRod .rod{height:50px;object-fit:cover;object-position:50% 60%}
+@media (max-width:899px){body:not(.short) #dRack,body:not(.short) #dRiver,body:not(.short) #dLog{height:min(860px,calc(var(--h) - 24px))}body:not(.short) .df{padding:0 14px;gap:10px}}
+@media (max-height:600px){body:not(.short) .tiles.rivers .nt,body:not(.short) .rack .nt{display:none}body:not(.short) .tiles.rivers{--tx:86px}body:not(.short) .tiles.rack{--tx:112px}body:not(.short) .tile b,body:not(.short) .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.short) .tiles.lg{--tx:92px}body:not(.short) .gtop .patch{width:72px}body:not(.short) .goals li{padding:5px 0}}
+/* on a phone the pager moves up beside the X, and the tiles get the whole window */
+body.short #dRack,body.short #dRiver,body.short #dLog{width:min(900px,calc(var(--w) - 12px - var(--l) - var(--rr)));height:calc(var(--h) - 12px);max-height:none}
+.short #dRack .db,.short #dRiver .db,.short #dLog .db{padding:0 10px 10px}
+.short .tiles{gap:7px;--tx:58px}.short .tiles.lg{--tx:58px}.short .tiles.rivers{--tx:60px}.short .tiles.rack{--tx:86px}
+.short .df{position:absolute;top:0;right:58px;min-height:48px;padding:0;gap:6px;z-index:3}.short .df p{display:none}
+.short #dRack .df{left:118px}.short #dRiver.go .df{left:216px}.short #dRack .df p,.short #dRiver.go .df p{display:block;font-size:14px;line-height:1.2}.short .df a{display:none}
+.short #rAny{padding:0;min-width:44px}.short #rAny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.short .pg span{min-width:46px;font-size:14px}.short .pg{gap:0}.short .pg button{padding:0}
+.short .tile .tx{padding:5px 9px 0}.short .tile{line-height:1.2}.short .tile b{font-size:15px;line-height:1.2;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.short .tile small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.short .tile .nt{display:none}.short .bars{margin-top:3px;gap:9px}.short .tile .bars small{font-size:12px}.short .bars s{height:4px}.short .tile .had,.short .tile .rec{left:5px;top:5px;padding:2px 6px;font-size:12px}.short .tile .rec{left:auto;right:5px}
+.tight #dRiver:not(.go) h2,.tight #dLog h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.short.slim .tiles,.short.slim .tiles.rivers,.short.slim .tiles.lg{--tx:56px}.short.slim .tiles.rack{--tx:66px}.short.slim .rack .tx>small:nth-of-type(2){display:none}
+.short.slim #dRiver .dh,.short.slim #dLog .dh{padding-left:10px}.short.slim #dRiver .seg span,.short.slim #dLog .seg span{padding:0 7px}.short.slim .df{right:48px;gap:2px}.short.slim .pg span{min-width:38px;font-size:13px}.short.slim .pg button,.short.slim #rAny{min-width:36px}
 .short .goals li{padding:4px 0}.short .gtop{margin-bottom:5px}
 body:not(.short) .flies .art .fly{max-height:max(56px,calc((var(--h) - 310px)/2))}
-#dRack:has(.rack:not([data-lv="0"])) #kSay{display:inline;color:var(--mu)}
 .short.slim #dBox #boxBody{overflow:hidden}
+.tight .rack [aria-pressed=true] .rec{display:none}.tight #dRiver.go .df p,.tight #dRack .df p{font-size:12.5px;line-height:1.15}.tight .tile .tx{padding:5px 7px 0}.tight .tile b{font-size:14px}.tight .tile small{font-size:12.5px;letter-spacing:-.01em}
+@media (max-height:375px){.short .gtop{margin-bottom:2px}.short .gtop .patch{width:42px}.short .gtop>div{display:flex;gap:14px;align-items:center}.short .gtop h3{font-size:16px;line-height:1.2;flex:none}.short .gtop p{font-size:12.5px;line-height:1.25;margin:0}.short .goals li{padding:2px 0;grid-template-columns:30px 1fr;font-size:14px;line-height:1.2}.short .goals small{font-size:12.5px;letter-spacing:-.01em;margin-top:0}}
