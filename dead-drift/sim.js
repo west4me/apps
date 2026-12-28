@@ -52,14 +52,16 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[80,134,104]},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
-    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[90,128,102]},
+    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[96,108,80],pic:[330,60,640],
+    tone:[[0,[158,136,92],.12],[.30,[118,112,76],.34],[.55,[78,88,66],.56],[.78,[40,60,50],.76],[1,[16,34,34],.92]],first:{lay:'coulee'}},
   {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. These trout live here and nowhere else.',
     speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[104,104,70],pic:[470,60,620],
     tone:[[0,[168,132,78],.12],[.30,[128,108,66],.36],[.55,[84,86,58],.58],[.78,[44,58,48],.78],[1,[18,32,34],.92]],first:{lay:'cienega'}},
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
-    speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[84,152,156]},
+    speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[112,128,104],pic:[400,110,620],
+    tone:[[0,[204,172,132],.08],[.30,[164,146,112],.26],[.55,[104,118,96],.48],[.78,[48,80,76],.70],[1,[16,44,52],.90]],first:{lay:'gulch'}},
   /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
      Fishery Data Series 09-14), arriving mid-March to late May with a few in winter; sockeye come in July. */
   {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water on Prince of Wales Island.',
@@ -85,10 +87,10 @@ var LEGENDS={
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[760,214],[840,204],[900,204],[720,244],[780,184]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[720,324],[660,324],[780,314],[840,314],[600,334]]},
-  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[760,314],[700,304],[820,304],[880,304],[540,304]]},
+  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[800,274],[900,274],[740,294],[880,234],[860,294]]},
   black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[880,254],[820,274],[740,274],[780,254],[680,294]]},
   willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[700,334],[700,294],[760,294],[640,304],[620,334]]},
-  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[760,334],[800,314],[720,314],[880,314],[580,324]]},
+  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[740,294],[640,304],[720,324],[780,314],[840,284]]},
   eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
   gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
@@ -179,6 +181,26 @@ var LAYS={
   giants:[[-1,744,26,54,'block'],[-1,836,40,74,'block'],[-1,932,26,50,'block'],[-1,790,112,48,'block'],[-1,892,122,56,'block'],[1,1330,36,40,'block'],[-1,120,60,36,'block']],
   big:[[1010,-1,40,1.25,'spruce'],[640,-1,58,1.2,'ponderosa'],[1130,1,58,1.05,'spruce']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?u<430||u>990?1:.45:u<250||u>1190?.9:0},wood:function(u,far,q){return q<.66?'spruce':q<.88?'ponderosa':'aspen'}},
+  // Timber Coulee, from photos of it and of Rullands Coulee next door: a clear creek looping through tall grass until it runs up against the hill,
+  // where it has cut a wall of limestone and a deep hole under it. plank: [u, half width], an old farm footbridge
+  coulee:{
+  far:function(u){return -58*hump(u,300,170)+72*hump(u,540,120)-54*hump(u,850,190)+58*hump(u,1260,150)},
+  near:function(u){return -62*hump(u,300,170)+44*hump(u,540,130)-66*hump(u,850,190)+42*hump(u,1260,150)},
+  mid:function(u){return .50+.10*hump(u,300,170)+.10*hump(u,540,120)-.15*hump(u,850,200)+.10*hump(u,1260,150)},
+  rocks:[[690,254,15],[716,238,9],[580,354,11],[548,410,9],[1062,300,13],[1086,312,8]],
+  pool:[856,250,165,48,.62],bars:[[1,850,150,.14],[-1,545,95,.12]],falls:[[578,322,474,-.42]],plank:[318,30],
+  big:[[116,1,64,1.2,'oak'],[470,-1,118,1.1,'maple'],[66,-1,60,1.15,'oak']],path:800,grove:0,bluff:[676,1470],woods:function(u,far){return far&&u<250?.9:0}},
+  // Herman Gulch, from photos: quick little drops between tan granite boulders, a green hole under each one, round willows, spruce, and a meadow of yellow flowers
+  gulch:{
+  far:function(u){return 30*hump(u,250,130)-34*hump(u,700,190)+34*hump(u,1180,150)},
+  near:function(u){return 34*hump(u,250,130)-22*hump(u,740,200)+36*hump(u,1180,150)},
+  mid:function(u){return .50+.10*hump(u,250,140)-.10*hump(u,740,200)+.12*hump(u,1180,150)},
+  rocks:[[338,330,22],[372,380,13],[404,434,18],[612,262,17],[584,316,26],[540,376,14],[522,410,20],[986,292,14],[1022,340,21],[1050,398,12],[1216,366,24],[1180,432,14],[902,390,10],[150,372,18],[186,428,11],[462,344,9]],
+  pool:[742,316,132,50,.62],bars:[[1,760,130,.10],[-1,440,90,.10]],falls:[[340,298,478,.52],[622,238,424,-.60],[992,262,424,.42],[1232,304,484,-.34]],
+  giants:[[-1,628,34,54,'round'],[-1,560,84,30,'block'],[1,486,30,40,'round'],[-1,318,20,28,'block'],[1,1078,26,44,'round'],[-1,884,58,62,'round'],[-1,952,32,30,'block'],[1,1160,60,28,'round'],[-1,1254,30,46,'round'],[-1,120,44,56,'round'],[1,236,40,34,'block']],
+  big:[[1096,-1,56,1.2,'spruce'],[474,-1,92,1.25,'spruce'],[1128,1,48,1.1,'spruce']],path:800,grove:0,bluff:[0,0],
+  willows:[[-1,190,330],[-1,400,560],[-1,900,1190],[1,30,330],[1,1040,1200],[1,1240,1400]],
+  woods:function(u,far){return far?u<330||u>1040?1:u<520?.6:0:u<230||u>1180?.9:0}},
   // the Rapidan below Rapidan Camp, from photos: mossy bedrock steps with the river pouring over them, a long dark pool between, and slabs of pale rock off the ridge.
   // falls: [u, from v, to v, how much it slants], where the water goes white
   hollow:{

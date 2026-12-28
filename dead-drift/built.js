@@ -122,6 +122,16 @@ function bridge(pp,seed,len,sn){var N=noise(seed+3),E=13,W=262,mid=138,h2=124;
     if(r<1)z+=1.8*(1-r);if(d<4){set(o,112,150,134,1);z+=1.6}else if(d<5)o[0]*=.8,o[1]*=.8,o[2]*=.8;
     if(sn){var s=N(x*.03,y*.018)*.5+N(x*.09+7,y*.03+2)*.12+(N(x*.3,y*.3+5)-.5)*.10+(x<mid?.26:.27)-smooth(h2-26,h2-2,d)*.34;s=smooth(.26,.38,s);z+=.5*s+snowOn(o,s,x*.35,y*.35,N)*.8}
     return z},{top:66,fine:1.2})}
+/* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
+function plank(pp,seed,len,half,sn){var N=noise(seed+3);
+  return relief([-half-5,-2,half*2+10,len+4],pp,function(x,y,o){var z=NONE,i=Math.floor(y/9.4),f=y/9.4-i,e=half+(hash(i,7,seed)-.5)*4,a=Math.abs(x);if(y<0||y>len)return NONE;
+    var gone=hash(i,4,seed)>.965; // a board that rotted out
+    if(a<e&&f>.07&&!gone){z=9+boards(o,y,x,9.4,[168,156,138],seed+1,N,0)+hash(i,2,seed)*.7;if(hash(i,3,seed)>.93)blend(o,196,164,112,.7); // and one the farmer replaced
+      if(Math.abs(a-half*.62)<.7&&Math.abs(Math.abs(f-.5)-.22)<.06)blend(o,58,48,42,.8);blend(o,110,112,84,smooth(.60,.78,N(x*.07+4,y*.05+2))*.4);
+      var worn=smooth(half*.5,2,a)*.22;blend(o,206,196,176,worn);if(sn)z+=snowOn(o,smooth(.30,.5,patchy(N,x,y,.05)+smooth(4,half,a)*.22-worn*.6),x,y,N)*1.4}
+    else if(Math.abs(a-half*.62)<3.4){z=4;set(o,92,78,62,.9)}
+    if(Math.abs(a-(half-4))<2.7&&y>3&&y<len-3){var g=N(y*.12+3,x*.9+9);z=14.5+g*.6;set(o,150,138,120,.82+g*.36);if(Math.abs((y+20)%74-37)<.5)blend(o,50,42,36,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.05,3)+.12),x,y,N)*1.2}
+    return z},{top:17})}
 /* What it stands on: fieldstone laid in mortar. x across, y toward the water */
 function abutment(pp,seed,w,d,sn){var N=noise(seed+5);return relief([0,0,w,d],pp,function(x,y,o){var e=Math.min(x,w-x,d-y)-N(x*.12,y*.12)*3;if(e<0)return NONE;var row=Math.floor(y/8+N(x*.03,y*.02)*.6),fx=x/13+hash(row,1,seed)*3,c=Math.floor(fx),t=hash(c,row,seed),m=Math.min(Math.abs(fx-c),Math.abs(1-fx+c))*13,m2=Math.min(y/8%1,1-y/8%1)*8,j=Math.min(m,m2);
     set(o,146+t*22,142+t*16,132+t*8,.70+t*.36+(N(x*.4,y*.4)-.5)*.3);if(j<1)blend(o,186,180,166,.55);var z=9+smooth(0,2,j)*1.4+t*.8;if(sn&&t>.5)z+=snowOn(o,.7,x,y,N);return z},{top:12})}
@@ -172,5 +182,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
