@@ -74,6 +74,10 @@ var write=g.fillText;g.fillText=function(t,x,y){if(!save.left||g!==this){write.c
 function setHand(left){save.left=!!left;store();document.body.classList.toggle('lefty',save.left);$('upSide').textContent=save.left?'right':'left'}
 function clampView(u,along){return S.clamp(u,0,Math.max(0,S.U-along/sc))}
 function world(base){var z=base?1:cam.z,k=sc*DPR*z,x=(base?ox:ox*z+cam.x)*DPR,y=(base?oy:oy*z+cam.y)*DPR;if(tall)g.setTransform(0,k,k,0,x,y);else g.setTransform(k,0,0,k,x,y)}
+// How an animal walks under a tree: the picture around it is copied before it's drawn, and the leaves are painted back over it (wildlife.js says where)
+var patch=null,patchAt=null;
+function grab(u,v,r){var p=toS(u,v),q=r*sc*cam.z,x=Math.floor((p.x-q)*DPR),y=Math.floor((p.y-q)*DPR),w=Math.ceil(q*2*DPR);if(!patch)patch=document.createElement('canvas');if(patch.width<w||patch.height<w){patch.width=patch.height=w}var c=patch.getContext('2d');c.globalCompositeOperation='copy';c.drawImage(cv,-x,-y);patchAt=[x,y]}
+function ungrab(g){g.setTransform(1,0,0,1,0,0);g.drawImage(patch,patchAt[0],patchAt[1])}
 function toS(u,v){var x=tall?v*sc+ox:u*sc+ox,y=tall?u*sc+oy:v*sc+oy;return{x:x*cam.z+cam.x,y:y*cam.z+cam.y}}
 function toW(x,y){x=(x-cam.x)/cam.z;y=(y-cam.y)/cam.z;return tall?{u:(y-oy)/sc,v:(x-ox)/sc}:{u:(x-ox)/sc,v:(y-oy)/sc}}
 
@@ -158,7 +162,7 @@ var fx=window.Fx.make({calm:calm,lite:function(){return lite}}),bedCol=null;
 function weight(f){return S.clamp(f.len/15,.4,1.45)*(f.legend?1.1:1)}
 function lightNow(){var L=sk.look();return night()?{c:[150,184,255],s:.8}:{c:mix([232,240,244],L.low>.35?[255,206,138]:[255,246,218],L.sun),s:.5+.5*L.sun}}
 function bed(){return bedCol||(bedCol=mix(window.Scene.hex(window.Scene.land(place).bed),[214,196,158],.35))}
-function mark(u,v,k){var L=lightNow();fx.bloom(u,v,k,L.c,L.s);fx.kick(u,v,16+26*k,bed());fx.soak(u,v,k,river);
+function mark(u,v,k){wild.startle(u,v,1+k*.7);var L=lightNow();fx.bloom(u,v,k,L.c,L.s);fx.kick(u,v,16+26*k,bed());fx.soak(u,v,k,river);
   rings.push({u:u,v:v,r:60+70*k,t:0,s:.55,l:2.6,n:Math.random()*6});for(var i=0;i<(lite?1:3);i++){var a=Math.random()*6.283;froth(u+Math.cos(a)*(10+16*k),v+Math.sin(a)*(8+12*k),1,7+9*k,3,.5)}} // a last wide swell, and foam that hangs around after
 // The light holds its breath while a good trout has the fly, or a hooked one's about to leave the water
 function stepMark(dt){var q=st==='drift'&&fish.filter(function(f){return f.state==='take'||f.state==='look'&&starFish(f)})[0],z=st==='fight'?fight:null;
@@ -339,7 +343,7 @@ function showSound(){document.querySelectorAll('.snd').forEach(function(b){b.set
 function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();say(save.sound?'Sound on':'Sound off')}
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var wild=window.Wild.make({ring:function(u,v){ring(u,v,7,.6);fx.drop(u,v,3)},say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]&&typeof save.seen[id]!=='string'){store();return}
+var wild=window.Wild.make({ring:function(u,v,k){k=k||1;ring(u,v,7*k,.6);if(k>.6)fx.drop(u,v,3)},splash:function(u,v,k){ring(u,v,16+18*k,.8);ring(u,v,7+8*k,.6);fx.drop(u,v,5+6*k);for(var i=0;i<2+3*k;i++)froth(u+(Math.random()-.5)*24*k,v+(Math.random()-.5)*18*k,1,4+5*k,2,.5)},say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]&&typeof save.seen[id]!=='string'){store();return}
   // the first good look gets a photograph (snap.js), so keep what the river was like just then. A sighting from before the camera is only a name: it gets one now.
   var q=wild.s,many=q.bank.concat(q.swim,q.air).filter(function(o){return(o.A.see||o.id)===id}).length,two=function(x){return Math.round((x||0)*100)/100};
   save.seen[id]={at:place?place.name:'today’s water',p:place?place.id:'',s:season,t:two(hour()),c:two(air.cloud),r:two(air.rain),n:two(air.snow),k:many,v:Math.random()*99991|0,day:today()};store();float(u,Math.max(v,view.v0+70),name)}});
@@ -364,7 +368,7 @@ function openRun(seed,sea,fishSeed){stWas='ready';readyAt=-9;season=sea;look=tin
   if(sea!=='night')S.makeDeep(river,fishSeed===undefined?seed:fishSeed,o,fish,place&&!(game&&game.run)?S.LEGENDS[place.id]:null).forEach(function(f){fish.push(f)});
   fish.forEach(function(f){if(f.legend){var m=save.legends[place.id]||{};f.burned=m.burn;if(game.done[place.id])f.state='gone'}});
   sky=S.makeSky(game?game.seed:seed,sea,place&&place.rainy);if(game)plan=S.makePlan(game.seed,sea,place&&place.id,sky.kind);air=sky.now(hour());level=0;wasPeak=false;wasRain=air.rain>.3;lastBug='';bugs=[];rings=[];floats=[];passed={};layout(true);
-  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,sunny:scenery.sunny,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,sunny:scenery.sunny,trees:scenery.trees,bushes:scenery.bushes,blocks:scenery.blocks,shut:!!river.loop||scenery.noSwim,ang:ang,grab:grab,put:ungrab,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 // Named rivers keep the same water every visit; the fish in it come from the day's seed, so a challenge finds the same ones
 function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(S.hash(place.id+':'+game.run),sea,S.hash(game.seed+':'+place.id+':'+game.run))}
 // A new day at random, but never one that opens on the same bug or with the same fly as the last one
@@ -862,7 +866,7 @@ Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
 function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=10"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=11"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!game&&!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
@@ -965,7 +969,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=10';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=11';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
@@ -1028,15 +1032,13 @@ function draw(dt){
     var fr=landing&&landing.go||leaving;if(fr)drawFree(fr);if(!home){drawAngler(dt*slow);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}
   // After dark the angler's lamp, his line and the rings are drawn on top of the dark, so they're what you see
-  if(ink){drawOver(dt);world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();if(scenery.lamps)scenery.lamps.forEach(lamplight);drawRings();people()}
+  if(ink){drawOver(dt);world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();drawRings();people()}
   else{people();drawOver(dt);world();sk.snow(g);wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g)}
   drawCrowns(false);drawJump();drawCrowns(true);drawSpray();world();fx.over(g,VS);if(turn)return;drawShot();drawFloats(dt);drawCue();drawHint(dt)}
 // The covered bridge goes on last, so fish, line and fly pass under it. It thins out when there's something under there to watch.
 var overA=1;
 function drawOver(dt){var o=scenery.over;if(!o)return;function under(u){return u>o.u0-24&&u<o.u1+24}var f=line&&st==='drift'&&line.p[S.N];
   overA+=((fight&&under(fight.u)?.34:f&&under(f.u)?.6:1)-overA)*Math.min(1,dt*5);world();g.globalAlpha=overA;g.drawImage(o.c,o.u,o.v,o.w,o.h);g.globalAlpha=1}
-// Somebody's left a light on in the chapel
-function lamplight(p){var q=g.createRadialGradient(p[0],p[1],1,p[0],p[1],46);q.addColorStop(0,'rgba(255,206,120,.62)');q.addColorStop(.22,'rgba(255,190,96,.26)');q.addColorStop(1,'rgba(255,176,80,0)');g.fillStyle=q;g.beginPath();g.arc(p[0],p[1],46,0,7);g.fill();g.fillStyle='rgba(255,226,150,.92)';g.beginPath();g.moveTo(p[0]-5,p[1]+10);g.lineTo(p[0]-5,p[1]-6);g.quadraticCurveTo(p[0],p[1]-13,p[0]+5,p[1]-6);g.lineTo(p[0]+5,p[1]+10);g.fill()}
 function drawLamp(){var q=g.createRadialGradient(ang.u,ang.v,4,ang.u,ang.v,74);q.addColorStop(0,'rgba(255,226,160,.34)');q.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=q;g.beginPath();g.arc(ang.u,ang.v,74,0,7);g.fill()}
 // Where it's headed, circled, with the line it's taking
 function drawCover(o){var k=calm?.8:.65+.35*Math.sin(T*9);g.strokeStyle='rgba(255,210,63,'+k.toFixed(2)+')';g.lineWidth=3;g.setLineDash([9,7]);g.lineDashOffset=calm?0:-T*30;g.beginPath();g.arc(o.u,o.v,o.r+13,0,7);g.stroke();g.setLineDash([])}
