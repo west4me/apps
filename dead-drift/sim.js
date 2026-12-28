@@ -18,9 +18,27 @@ function lerp(a,b,t){return a+(b-a)*t}
    speed: average current, rocks: how many, rockR: their size, far: how close the far bank is, tongue/flat: how strong and
    how wide the fast lane is, fish: how many, mix: species odds, big: length range of the best fish, max: longest of the rest,
    near: where the near bank is, creek: narrow enough to fish from the bank, land: which landscape and wildlife (scene.js, wildlife.js),
-   fussy: added to how closely the fly must match, tol: added to how much drag they put up with. */
+   fussy: added to how closely the fly must match, tol: added to how much drag they put up with, way: what kind of water it is and
+   so how it has to be fished (WATERS below), deep: how many trout feed near the bottom. */
+/* What each kind of water asks of you. A river with no way set fishes like PLAIN: a few feet of lead and a reach upstream.
+   head: how close to a trout a fly can land without scaring it, line: the same for the fly line, see: how far off it notices the fly,
+   float: seconds before broken water drowns the fly (0 is never), stand: how far back you have to be when you cast,
+   once: a trout that turns a fly down, or breaks off on it, won't take that fly again, but it's easier to please with another.
+   leader: the fly has to reach the trout ahead of the leader, so it has to come from upstream of it. from: how far down the run the trout start.
+   tip is said the first time you fish that kind of water. */
+var PLAIN={head:20,line:11,see:56,float:0,stand:0,leader:false,once:false,from:420},WATERS={
+  glass:{head:64,line:26,see:78,leader:true,from:640,tip:'Wade upstream of a trout. On water this flat, the fly has to reach it before your leader does.'},
+  smooth:{head:56,line:20,tip:'Land the fly well upstream. On smooth water, a close landing scares them.'},
+  shy:{head:52,line:18,stand:185,tip:'Stay well back. These trout bolt if you cast from close by.'},
+  shycreek:{head:48,line:16,stand:120,tip:'Stay well back. These trout bolt if you cast from close by.'},
+  pocket:{head:11,line:7,see:36,float:1.1,tip:'Make short casts. Land the fly just above the trout, before the rough water sinks it.'},
+  steps:{head:11,line:7,see:44,float:1.4,tip:'Make short casts. Land the fly just above the trout, before the rough water sinks it.'},
+  deep:{once:true,tip:'Try a dropper here. Most of these trout feed near the bottom.'}};
+function waterOf(o){var w=o&&WATERS[o.way],q={},k;for(k in PLAIN)q[k]=PLAIN[k];if(w)for(k in w)q[k]=w[k];return q}
+/* Would a trout see the leader before the fly? Measured where the leader joins the line: it has to trail upstream of the fly. */
+function leaderFirst(line){return line.p[N-9].u>line.p[N].u-8}
 var RIVERS=[
-  {id:'rapidan',land:'blueridge',name:'Rapidan River',place:'Virginia',level:'Easy',note:'A small mountain stream full of boulders. Eager little brook trout.',
+  {id:'rapidan',way:'steps',land:'blueridge',name:'Rapidan River',place:'Virginia',level:'Easy',note:'A small mountain stream full of boulders. Eager little brook trout, on short casts.',
     speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3,water:[92,100,70],pic:[360,0,860],
     tone:[[0,[150,122,70],.10],[.30,[116,106,62],.32],[.55,[70,82,58],.55],[.78,[32,52,46],.77],[1,[12,28,30],.92]],first:{lay:'hollow'}},
   {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that forgive a bit of drag, and now and then a cutbow.',
@@ -29,20 +47,20 @@ var RIVERS=[
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
     speed:52,rocks:[4,6],rockR:[14,26],far:158,fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[26,138,150],clean:1,pic:[345,0,860],
     first:{lay:'pool'}},
-  {id:'ausable',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
+  {id:'ausable',way:'smooth',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Land the fly well upstream of its browns and brook trout.',
     speed:44,rocks:[1,2],rockR:[10,15],far:156,flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,tame:1,water:[122,84,36],pic:[430,0,860],
     tone:[[0,[190,146,84],.16],[.30,[142,100,52],.42],[.55,[86,62,34],.66],[.78,[46,38,24],.84],[1,[20,22,18],.95]],first:{lay:'cedars'}},
-  {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
+  {id:'madison',way:'pocket',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Fish short casts into the soft spots.',
     speed:63,rocks:[8,10],rockR:[15,30],far:140,fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4,water:[62,104,128],pic:[330,0,860],
     tone:[[0,[168,158,126],.12],[.30,[108,126,118],.34],[.55,[62,98,116],.56],[.78,[28,66,96],.75],[1,[10,32,58],.90]],riffle:1.5,first:{lay:'riffle'}},
-  {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
-    speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[96,112,74],pic:[330,0,860],
+  {id:'platte',way:'deep',deep:[6,8],land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Trout that have seen every fly in the box. Most feed deep, so hang a nymph.',
+    speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[2,3],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[96,112,74],pic:[330,0,860],
     tone:[[0,[196,142,64],.12],[.30,[156,122,58],.34],[.55,[88,106,62],.56],[.78,[34,78,60],.77],[1,[12,44,42],.90]],first:{lay:'canyon'}},
-  {id:'battenkill',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
+  {id:'battenkill',way:'shy',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. Stand well back and cast long.',
     speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[112,106,50],pic:[560,0,840],
     first:{lay:'bridge'}},
-  {id:'henrysfork',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
-    speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,tame:1,water:[62,104,112],pic:[420,20,900],
+  {id:'henrysfork',way:'glass',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that have to see the exact fly before your leader.',
+    speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-6,tame:1,water:[62,104,112],pic:[420,20,900],
     tone:[[0,[156,150,108],.14],[.30,[102,122,100],.36],[.55,[58,94,98],.58],[.78,[30,66,82],.78],[1,[14,38,56],.92]],first:{lay:'ranch',far:186}},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[150,138,88],pic:[330,0,860],
@@ -52,7 +70,7 @@ var RIVERS=[
   {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold and clear.',
     scene:'littlepiney',speed:46,rocks:[2,4],rockR:[6,10],far:212,near:440,fish:[7,9],mix:{mccloud:1},big:[13,16.5],max:11,min:5,fussy:.05,tol:1,water:[84,110,78],
 first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,108,58],pic:[70,40,800]}},
-  {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
+  {id:'crane',creek:1,way:'shycreek',land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Keep your distance from the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[104,134,96],pic:[340,20,680],
     tone:[[0,[214,186,122],.10],[.30,[172,162,106],.28],[.55,[108,138,102],.48],[.78,[50,98,82],.68],[1,[16,56,56],.88]],first:{lay:'trestle'}},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
@@ -61,10 +79,10 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. These trout live here and nowhere else.',
     speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[104,104,70],pic:[470,60,620],
     tone:[[0,[168,132,78],.12],[.30,[128,108,66],.36],[.55,[84,86,58],.58],[.78,[44,58,48],.78],[1,[18,32,34],.92]],first:{lay:'cienega'}},
-  {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
+  {id:'willow',creek:1,way:'steps',land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[126,108,72],pic:[430,90,640],
     tone:[[0,[204,160,98],.12],[.30,[166,128,76],.34],[.55,[112,98,60],.55],[.78,[58,68,52],.75],[1,[24,42,42],.90]],first:{lay:'burn'}},
-  {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
+  {id:'herman',creek:1,way:'steps',land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
     speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[112,128,104],pic:[400,110,620],
     tone:[[0,[204,172,132],.08],[.30,[164,146,112],.26],[.55,[104,118,96],.48],[.78,[48,80,76],.70],[1,[16,44,52],.90]],first:{lay:'gulch'}},
   /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
@@ -404,7 +422,7 @@ function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.007?'albino':
 function makeFish(R,seed,o,lg){
   o=o||{};
   var r=rng(seed^0x5bd1e995),c=[],u,v,k=(o.speed||48)/48,fl=o.flat||0;
-  for(u=420;u<=980;u+=14)for(v=100;v<=470;v+=10){
+  for(u=waterOf(o).from;u<=980;u+=14)for(v=100;v<=470;v+=10){
     if(!R.wet(u,v,16))continue;
     var s=R.speed(u,v),f=Math.max(R.speed(u,v-28),R.speed(u,v+28));
     if(s<16*Math.min(1,k)||s>62*Math.max(1,k))continue;
@@ -441,7 +459,7 @@ function makeFish(R,seed,o,lg){
 }
 /* Trout that feed near the bottom and won't come up for a dry. They have their own seed, so the risers and the legend are the same with or without them. */
 function makeDeep(R,seed,o,others,lg){
-  o=o||{};var r=rng(hash('deep'+seed)),c=[],out=[],u,v,i,n=3+(r()*3|0),lo=o.min||7.5,hi=o.max||16.5,all=others.concat(others.extra||[]),at=lg?lg.at.map(function(q){return{u:q[0],v:q[1]}}):[];
+  o=o||{};var r=rng(hash('deep'+seed)),c=[],out=[],u,v,i,dp=o.deep||[3,5],n=dp[0]+(r()*(dp[1]-dp[0]+1)|0),lo=o.min||7.5,hi=o.max||16.5,all=others.concat(others.extra||[]),at=lg?lg.at.map(function(q){return{u:q[0],v:q[1]}}):[];
   for(u=440;u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
   c.sort(function(a,b){return a.k-b.k});
   for(i=0;i<c.length&&out.length<n;i++){var p=c[i];
@@ -610,14 +628,14 @@ function seasonOf(d){var m=d.getMonth();return m===11||m<2?'winter':m<5?'spring'
 function judge(fish,bug,fly,drag,bold){bold=bold||0;
   // a mouse is supposed to wake, so drag never hurts it, and any trout out after dark will look at one
   if(fly!=='mouse'&&drag>fish.tol+bold*4)return'drag';
-  if(fish.legend&&fish.burned===fly)return'again';
-  if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1))return'fly';
+  if(fish.burned===fly)return'again';
+  if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1+(fish.burned?.25:0)))return'fly';
   return null}
 
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
-function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=food.m[nymph]||.2;return m<fish.need-.15?'fly':null}
+function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';if(fish.burned===nymph)return'again';var m=food.m[nymph]||.2;return m<fish.need-.15-(fish.burned?.25:0)?'fly':null}
 
-var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,WATERS:WATERS,waterOf:waterOf,leaderFirst:leaderFirst,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
