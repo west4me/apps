@@ -113,7 +113,8 @@ function rock(R,seed,pp,base,o){
     var g1=N(px*2.1+20,py*2.1+20),g2=N(px*5.2+11,py*5.2+31),g3=N(px*13+7,py*13+3);rad*=o.big?.95+(g1-.5)*.05+(g2-.5)*.03+(g3-.5)*.016:.93+(g2-.5)*.1+(g3-.5)*.05;var e=d/rad;if(e>=1)continue;
     var h=hgt*Math.pow(1-Math.pow(e,2.5),.58)*(1+tx*px+ty*py);
     for(i=0;i<np;i++){var pl=P[i],w=(pl[2]-px*pl[0]-py*pl[1])*pl[3]*hgt*1.5+.02,k=.09;if(w<h+k){var mm=Math.max(0,k-Math.abs(h-w))/k;h=Math.min(h,w)-mm*mm*k*.25}} // worn planes, softly joined
-    if(o.big)h+=(g1-.5)*.10+(g2-.5)*.026+(g3-.5)*.012;else h+=(g1-.5)*.13+(g2-.5)*.065+(g3-.5)*.028; // the giants are worn smoothif(layer)h+=Math.sin((px*.4+py)*(form==='slab'?17:11)+g2*3)*.012;
+    if(o.big)h+=(g1-.5)*.10+(g2-.5)*.026+(g3-.5)*.012;else h+=(g1-.5)*.13+(g2-.5)*.065+(g3-.5)*.028; // the giants are worn smooth
+    if(layer&&(!o.big||form==='slab'))h+=Math.sin((px*.4+py)*(form==='slab'?17:11)+g2*3)*.012;
     if(crk){var line=px*cc+py*cs-co+(g1-.5)*(o.big?.16:.5)+(g2-.5)*(o.big?.03:.12),br=Math.abs(line);if(br<(o.big?.011:.022))h-=o.big?.03*(1-br/.011):.07*(1-br/.022);else if(line>0)h-=.022}
     if(h<.004)h=.004;y=y|0;f.H[y*n+x]=h*K;f.M[y*n+x]=1;X[y*n+x]=h/hgt}
   var L0=[];if(o.lichen!==0)for(i=0;i<(big?15:4);i++)L0.push([(r()-.5)*1.5,(r()-.5)*1.5,.03+r()*r()*.13,r()]);

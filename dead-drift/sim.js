@@ -21,7 +21,8 @@ function lerp(a,b,t){return a+(b-a)*t}
    fussy: added to how closely the fly must match, tol: added to how much drag they put up with. */
 var RIVERS=[
   {id:'rapidan',land:'blueridge',name:'Rapidan River',place:'Virginia',level:'Easy',note:'A small mountain stream full of boulders. Eager little brook trout.',
-    speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3,water:[78,110,84]},
+    speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3,water:[92,100,70],pic:[360,0,860],
+    tone:[[0,[150,122,70],.10],[.30,[116,106,62],.32],[.55,[70,82,58],.55],[.78,[32,52,46],.77],[1,[12,28,30],.92]],first:{lay:'hollow'}},
   {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that forgive a bit of drag, and now and then a cutbow.',
     speed:36,rocks:[2,3],rockR:[12,16],far:172,flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[74,118,94]},
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
@@ -40,7 +41,8 @@ var RIVERS=[
   {id:'henrysfork',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
     speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,tame:1,water:[48,106,126]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
-    speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[132,148,106]},
+    speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[150,138,88],pic:[330,0,860],
+    tone:[[0,[240,200,116],.20],[.30,[216,174,96],.34],[.55,[150,136,76],.50],[.78,[76,92,62],.70],[1,[30,54,50],.88]],first:{lay:'meadow'}},
   /* The first run is Lane Spring itself, drawn from aerial photos: it rises on the near side, runs left, hooks around, and comes back to the
      right beside Little Piney Creek (north is to the right). The rest are the creek, below the bluff. */
   {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold and clear.',
@@ -70,7 +72,7 @@ function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o
    about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
    or night. It won't eat a fly it has already refused or broken off on. */
 var LEGENDS={
-  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[700,304],[760,294],[620,314],[680,264],[740,324]]},
+  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[800,294],[760,254],[820,264],[760,324],[720,224]]},
   slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[820,304],[660,294],[760,304],[580,274],[900,314]]},
   northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
@@ -78,7 +80,7 @@ var LEGENDS={
   platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[660,304],[820,224],[760,284],[800,264],[800,304]]},
   battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[800,234],[720,244],[860,234],[880,204],[820,204]]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[760,294],[700,284],[820,284],[640,284],[800,314]]},
-  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[700,324],[760,304],[800,284],[660,304],[740,274]]},
+  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[760,214],[840,204],[900,204],[720,244],[780,184]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[720,324],[660,324],[780,314],[840,314],[600,334]]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[760,314],[700,304],[820,304],[880,304],[540,304]]},
@@ -153,6 +155,28 @@ function makeLoop(seed,o){
    ledge blocks that have fallen out of it. */
 function hump(u,at,w){u=(u-at)/w;return Math.exp(-u*u)}
 var LAYS={
+  // the Rapidan below Rapidan Camp, from photos: mossy bedrock steps with the river pouring over them, a long dark pool between, and slabs of pale rock off the ridge.
+  // falls: [u, from v, to v, how much it slants], where the water goes white
+  hollow:{
+  far:function(u){return 26*hump(u,60,150)-34*hump(u,700,230)+30*hump(u,1110,120)},
+  near:function(u){return -34*hump(u,300,120)+10*hump(u,760,190)-52*hump(u,1160,140)},
+  mid:function(u){return .50-.12*hump(u,760,230)+.10*hump(u,330,130)+.04*hump(u,1100,150)},
+  rocks:[[318,244,38],[344,322,27],[322,430,32],[612,252,46],[574,316,18],[660,302,15],[1072,250,34],[1048,334,22],[1086,414,30],[930,392,17],[958,374,9],[470,404,15]],
+  pool:[800,290,180,82,.60],bars:[[1,800,175,.12]],falls:[[352,236,420,-.10],[1096,250,410,-.06]],
+  giants:[[1,196,30,96,'slab'],[-1,470,54,74,'block'],[-1,905,40,62,'slab'],[-1,1190,60,98,'block'],[1,1230,40,112,'slab'],[-1,36,70,88,'slab'],[1,40,70,58,'block'],[-1,320,66,52,'slab']],
+  jam:[[548,.34,152,9,2],[592,.12,128,7,30],[640,2.72,96,6,12]],
+  big:[[1010,-1,54,1.35,'poplar'],[1012,1,76,1.25,'poplar'],[384,1,86,1.2,'hemlock'],[742,-1,64,1.15,'hemlock']],path:790,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?1:u>540&&u<985?.05:1}},
+  // the South Fork of the Kern crossing its meadow, from photos and a trip report: undercut bends with short riffles between, willows along the edge, sage behind, white granite at the end
+  meadow:{
+  far:function(u){return 96*hump(u,215,170)-62*hump(u,735,215)+104*hump(u,1235,175)},
+  near:function(u){return 30*hump(u,215,170)-92*hump(u,725,215)+28*hump(u,1235,170)},
+  mid:function(u){return .50-.17*hump(u,735,210)+.14*hump(u,215,170)+.14*hump(u,1235,170)},
+  rocks:[[478,300,19],[506,322,10],[452,336,12],[978,286,21],[1004,312,12],[960,330,9]],
+  pool:[752,190,190,58,.62],bars:[[1,725,205,.24],[-1,205,150,.24],[-1,1225,130,.18]],
+  giants:[[-1,1296,196,118],[-1,1158,214,82],[-1,1396,120,96],[-1,1070,150,44],[1,1330,70,66],[-1,1220,130,40]],
+  big:[[372,-1,150,1.35,'ponderosa'],[54,-1,130,1.2,'ponderosa'],[1130,1,92,1.15,'ponderosa']],path:820,grove:0,bluff:[0,0],
+  under:[520,1010],willows:[[-1,300,520],[-1,1000,1130],[1,60,420],[1,985,1300]],woods:function(u,far){return far&&(u<330||u>1100)?.8:0}},
   // the South Platte in Cheesman Canyon, from photos: the river squeezed between granite boulders the size of cars and sheds. giants: [side, u, how far back its middle is, radius]
   canyon:{
   far:function(u){return 34*hump(u,250,95)+58*hump(u,590,92)-22*hump(u,840,130)+52*hump(u,1120,112)},
