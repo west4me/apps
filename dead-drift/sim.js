@@ -74,7 +74,27 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
    
     by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
 // A river as it is on one of its runs: some have a first run unlike the rest
-function stretch(o,run){if(!o||run||!o.first)return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.first)q[k]=o.first[k];return q}
+function stretch(o,run){if(!o)return o;var q={},k,L=LATER[o.id],x=run?L&&L[(run-1)%L.length]:o.first;for(k in o)q[k]=o[k];for(k in x)q[k]=x[k];q.run=run;return q}
+/* The stretches after the first, in order; past the last one they start over with new water. lay: one drawn by hand (LAYS). plan: how compose() should
+   build it. scene.js has a list in the same order (LATER) for what grows and stands there, so one-off things like a cabin turn up once.
+   tame:0 where nothing's built along the far bank, turf: grass on the island, not gravel, cut: the outside of the bend is undercut */
+var LATER={
+  northfork:[{lay:'spring'},{lay:'shelf'},{plan:'isle'},{plan:'bar',form:1}],
+  ausable:[{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0},{plan:'bar',form:0,tame:0}],
+  battenkill:[{plan:'bar',form:1},{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
+  henrysfork:[{plan:'bar',form:0},{plan:'isle',tame:0,turf:1},{plan:'bend',tame:0},{plan:'narrows',tame:0}],
+  timber:[{plan:'bar',form:1},{plan:'bend',tame:0,cut:1},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
+  rapidan:[{plan:'steps'},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
+  slough:[{plan:'isle',turf:1},{plan:'bar',form:1},{plan:'narrows'},{plan:'bend',cut:1}],
+  madison:[{plan:'bend'},{plan:'narrows'},{plan:'bar',form:0},{plan:'isle'}],
+  platte:[{plan:'steps'},{plan:'isle'},{plan:'narrows'},{plan:'bend'}],
+  kern:[{plan:'narrows'},{plan:'isle'},{plan:'bar',form:1},{plan:'bend',cut:1}],
+  lane:[{plan:'bar',form:1},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
+  crane:[{plan:'bar',form:0},{plan:'isle'},{plan:'bend'},{plan:'narrows'}],
+  black:[{plan:'steps'},{plan:'bar',form:1},{plan:'isle',turf:1},{plan:'narrows'}],
+  willow:[{plan:'narrows'},{plan:'bend'},{plan:'steps'},{plan:'isle'}],
+  herman:[{plan:'steps'},{plan:'bend'},{plan:'narrows'},{plan:'isle',turf:1}],
+  eagle:[{plan:'bend'},{plan:'isle'},{plan:'steps'},{plan:'narrows'}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
 /* One old trout per river, on the first run. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
@@ -289,6 +309,25 @@ var LAYS={
     [1,200,66,104],[1,46,58,72],[1,352,58,46],[1,1200,68,112],[1,1352,58,84],[1,1072,62,44]],
   big:[[1010,1,92,1.4,'ponderosa'],[336,-1,112,1.35,'ponderosa'],[1392,-1,120,1.3,'spruce'],[690,-1,128,1.2,'spruce']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?.95:u>560&&u<960?.12:.8},wood:function(u,far,q){return far&&(u<360||u>1180)?(q<.75?'spruce':'ponderosa'):q<.86?'ponderosa':'spruce'}},
+  // the North Fork where a big spring comes in, from photos of Rainbow Spring: milky blue water out from under a ledge, more of it than most creeks carry,
+  // with cress in mats at its mouth and weed combed out below. in: [from u, to u, how hard] where water enters from the top
+  spring:{
+  far:function(u){return -92*smooth(462,556,u)*(1-smooth(690,790,u))+20*hump(u,330,120)+16*hump(u,900,110)-14*hump(u,1180,160)},
+  near:function(u){return -58*hump(u,300,210)+16*hump(u,760,200)-22*hump(u,1240,150)},
+  mid:function(u){return .56-.12*hump(u,300,190)-.12*hump(u,800,200)},
+  rocks:[[392,262,20],[418,284,10],[905,292,24],[938,274,11],[1120,352,16],[206,330,13]],
+  pool:[745,246,165,66,.60],bars:[[1,300,190,.18]],vent:[620,96],in:[570,672,.55],
+  big:[[404,-1,44,1.3,'sycamore'],[842,-1,40,1.25,'oak'],[1180,1,64,1.15,'sycamore']],path:820,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?1:u<190||u>1080?1:.04}},
+  // a few miles down: the river runs thin over a shelf of bare bedrock, then all of it drops off the broken edge at once. shelf: [from u, to u, how much shallower]
+  shelf:{
+  far:function(u){return 34*hump(u,560,150)-26*hump(u,860,190)+30*hump(u,1300,130)},
+  near:function(u){return -30*hump(u,540,130)+16*hump(u,820,170)-70*hump(u,1240,170)},
+  mid:function(u){return .50+.10*hump(u,590,150)-.10*hump(u,840,200)},
+  rocks:[[652,214,24],[688,232,12],[628,404,22],[662,420,11],[1010,302,19],[1034,318,9]],
+  pool:[772,286,150,88,.66],bars:[[1,1240,180,.18]],falls:[[628,150,470,.0]],shelf:[130,622,.42],
+  big:[[1080,-1,30,1.3,'sycamore'],[430,1,64,1.15,'oak']],path:800,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?1:u<470||u>1330?1:.04}},
   pool:{
   far:function(u){return 128*hump(u,150,190)-6*hump(u,740,220)+22*hump(u,1290,130)},
   near:function(u){return 14*hump(u,330,170)-84*hump(u,1240,170)},
@@ -312,22 +351,34 @@ var LAYS={
    (a wall, a fence, a dock), so that bank stays nearly straight. */
 function compose(seed,o){
   var r=rng(seed^0x2c1b3c6d),far0=o.far||118,near0=o.near||512,W=near0-far0,rk=o.rocks||[4,6],rr=o.rockR||[15,37],many=(rk[0]+rk[1])/2,flat=o.flat||0,small=W<260,
-    kind=many>=5.5?'pocket':flat>=.6?'flat':'bend',form=o.form===undefined?r()*3|0:o.form,fk=o.tame?.22:1,pu=o.pu||690+r()*90,am=.85+r()*.25,F=[],B=[],bars=[],hero=Math.min(36,rr[1]*(kind==='flat'?1:1.12)),rocks=[];
+    kind=many>=5.5?'pocket':flat>=.6?'flat':'bend',plan=o.plan,form=o.form===undefined?r()*3|0:o.form,fk=o.tame?.22:1,pu=o.pu||690+r()*90,am=.85+r()*.25,F=[],B=[],bars=[],hero=Math.min(36,rr[1]*(kind==='flat'?1:1.12)),rocks=[];
   if(form===0){F=[[.33*am*fk,pu-585,190],[-.02,pu,220]];B=[[-.23*am,pu+470,175]];bars=[[-1,pu-530,175,.2],[1,pu+430,165,.2]]}
   else if(form===1){B=[[-.22*am,pu-470,175],[.03,pu,240]];F=[[.30*am*fk,pu+545,190]];bars=[[1,pu-430,165,.2],[-1,pu+495,175,.2]]}
   else{B=[[-.15*am,pu+30,270]];F=[[-.07*(o.tame?.3:1),pu,250],[.15*am*fk,pu-560,190],[.14*am*fk,pu+560,190]];bars=[[1,pu+30,235,.13],[-1,pu-560,150,.1]]}
+  // the other plans. isle: split around an island, the pool at one end of it. bend: swung hard against the far bank. narrows: pinched between two points,
+  // then it opens out. steps: down over two ledges with the pool between
+  var isle=null,falls=null,under=null,up0=r()<.5,at;
+  if(plan==='isle'){at=up0?300:1130;pu=up0?735:765;form=2;isle=[at,0,small?128:178,small?19:38];F=[[-.13*am,at,215],[-.03,pu,200]];B=[[.12*am,at,215],[-.08,pu,220]];bars=[[1,pu,190,.12]]}
+  else if(plan==='bend'){pu=770+r()*50;form=2;F=[[-.24*am,pu,225],[.30*am,pu-520,200],[.28*am,pu+500,170]];B=[[-.32*am,pu+10,230],[.09,pu-500,190]];bars=[[1,pu+10,205,.24],[-1,pu-520,170,.2]];if(o.cut)under=[pu-215,pu+235]}
+  else if(plan==='narrows'){var lop=(up0?1:-1)*(25+r()*50),hard=r();at=560+r()*70;pu=at+165+Math.max(0,lop)*.6;form=2;F=[[lerp(.14,.28,hard),at-lop,100+r()*70],[-.09,pu+40,170],[up0?.14:-.06,1290,140],[up0?-.05:.10,130,150]];B=[[-lerp(.28,.14,hard),at+lop,100+r()*70],[.05,pu,170],[-.05,150,160]];bars=[[1,1230,170,.16]]}
+  else if(plan==='steps'){at=560+r()*30;pu=at+190;form=2;F=[[.10*am,at,120],[-.08,pu,190],[.13*am,at+500,120]];B=[[-.10*am,at,120],[.03,pu,190],[-.16*am,at+510,140]];bars=[[1,at+510,150,.13]]}
   if(o.tame)bars=bars.filter(function(b){return b[0]>0});
   function sum(A){return function(u){var s=0;for(var i=0;i<A.length;i++)s+=A[i][0]*W*hump(u,A[i][1],A[i][2]);return s}}
   var far=sum(F),near=sum(B),turn=.05+r()*.03;
   function mid(u){var m=.52;F.forEach(function(q){m+=q[0]>0?.12*hump(u,q[1],q[2]+40)*Math.max(fk,.5):0});B.forEach(function(q){m-=q[0]<0?.10*hump(u,q[1],q[2]+40):0});return m-(form===2?0:turn)*hump(u,pu,260)}
   // t: how far across, 0 at the far bank. n: how many stones in the group, the biggest first
   function group(u,t,q,n){var v=lerp(far0+far(u),near0+near(u),t),a=r()<.5?1:-1;[[0,0,1],[1.62,-.62*a,.5],[-.9,1.36*a,.37],[2.5,.35*a,.3]].slice(0,n).forEach(function(k){rocks.push([u+k[0]*q,v+k[1]*q,Math.max(small?5.5:8,q*k[2])])})}
-  if(kind==='pocket'){var up=form===1?-1:1;group(pu-150,.27,hero,3);group(pu+205,up>0?.60:.52,hero*.86,many>=8?3:2);group(pu-345,.62,hero*.78,many>=8?3:2);if(many>=8.5)group(pu+400,.3,hero*.6,1)}
+  if(isle)isle[1]=lerp(far0+far(isle[0]),near0+near(isle[0]),.5);
+  if(plan==='steps'){group(at-6,.17,hero,3);group(at+20,.84,hero*.9,3);group(at+500,.24,hero*.8,2);group(at+508,.70,hero*.9,2);falls=[at+8,at+504].map(function(u){var s=(r()-.5)*.24,a=far0+far(u)+4,b=near0+near(u)-4;return[u-s*(b-a)/2,a,b,s]})}
+  else if(plan==='narrows'){group(at-lop,.13,hero*1.05,2);group(at+lop+16,.88,hero*.95,2);if(many>=3)group(pu+300,.36,hero*.7,many>=6?3:2);if(many>=6)group(pu-420,.55,hero*.7,2)}
+  else if(plan==='isle'){group(up0?pu-140:pu-250,.32,hero*.9,many>=4?3:2);if(many>=3)group(up0?pu+330:pu-420,.6,hero*.7,many>=6?3:2);if(many>=6)group(pu+175,.66,hero*.7,2)}
+  else if(plan==='bend'){if(kind!=='flat')group(pu-265,.5,hero*.8,2);if(many>=3)group(pu+290,.45,hero*.8,2);if(many>=6)group(pu-90,.72,hero*.6,2)}
+  else if(kind==='pocket'){var up=form===1?-1:1;group(pu-150,.27,hero,3);group(pu+205,up>0?.60:.52,hero*.86,many>=8?3:2);group(pu-345,.62,hero*.78,many>=8?3:2);if(many>=8.5)group(pu+400,.3,hero*.6,1)}
   else if(kind==='flat'){if(rk[1]>=2)group(pu-250,.3,hero,2);else if(rk[1]>=1&&r()<.6)group(pu+290,.24,hero,1)}
   else{group(pu-168,form===2?.25:.3,hero,Math.min(3,Math.max(1,rk[0]>3?3:2)));if(many>=3.5||small)group(pu+262,.62,hero*.55,many>=4?2:1);if(many>=4.5)group(pu-405,.7,hero*.45,2)}
   var len=(kind==='flat'?265:kind==='pocket'?135:185)*(small?.82:1),wide=W*(kind==='flat'?.17:.19),pv=lerp(far0+far(pu),near0+near(pu),kind==='flat'?.4:.35);
-  return{kind:kind,form:form,far:far,near:near,mid:mid,rocks:rocks,pool:[pu,pv,len,wide,kind==='flat'?.42:kind==='pocket'?.5:.6],bars:bars,
-    big:(o.tame?[]:[[form===1?pu-330:pu+330,-1,26,1.2]]).concat([[form===1?1200:240,1,78,1.1]]),path:form===1?pu-60:pu+50,grove:form===1?1:0,bluff:form===1?[-60,pu+300]:[pu-(form===2?330:270),1460]}}
+  return{kind:kind,form:form,plan:plan,isle:isle,turf:o.turf,falls:falls,under:under,far:far,near:near,mid:mid,rocks:rocks,pool:[pu,pv,len,wide,kind==='flat'?.42:kind==='pocket'?.5:.6],bars:bars,
+    big:(o.tame?[]:[[form===1||plan&&plan!=='bar'&&r()<.6?pu-300-r()*90:pu+290+r()*90,-1,26,1.2]]).concat([[form===1?1200:240,1,78,1.1]]),path:form===1?pu-60:pu+50,grove:form===1?1:0,bluff:form===1?[-60,pu+300]:[pu-(form===2?330:270),1460]}}
 function makeRiver(seed,o,shapeOnly){
   o=o||{};if(o.loop)return makeLoop(seed,o);
   var r=rng(seed),p=[],i,lay=o.keep?null:LAYS[o.lay]||compose(seed,o);
@@ -347,7 +398,7 @@ function makeRiver(seed,o,shapeOnly){
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
-  if(shapeOnly)return R;
+  if(shapeOnly)return R;var shelf=lay&&lay.shelf,inn=lay&&lay.in;
   var fl=o.flat||0,tw=.17*(1+fl*.9),base=.36+fl*.34,peak=1.05-fl*.55;
   // Conductance: how easily water moves through each cell. Rocks and banks block it, wakes slow it.
   var K=new Float32Array(NX*NY),D=new Float32Array(NX*NY),x,y,k;
@@ -356,6 +407,7 @@ function makeRiver(seed,o,shapeOnly){
     if(t>0&&t<1){
       var e=Math.min(1,Math.min(t,1-t)/.16),g=(t-R.mid(cu))/tw;
       d=e*(.42+.58*Math.exp(-g*g*.7));
+      if(shelf)d*=1-shelf[2]*smooth(shelf[0],shelf[0]+260,cu)*(1-smooth(shelf[1]-8,shelf[1]+10,cu));
       if(lay&&lay.pool){pq=lay.pool;pu=(cu-pq[0])/pq[2];pv=(cv-pq[1])/pq[3];pu=Math.exp(-pu*pu-pv*pv);d=Math.min(1,d*.80+pq[4]*e*pu)}
       kk=e*(base+peak*Math.exp(-g*g))*(1-.45*(pu||0))+.03; // deep holes run slow, with the fast water going by along the edge
       for(i=0;i<R.rocks.length;i++){
@@ -370,12 +422,14 @@ function makeRiver(seed,o,shapeOnly){
   }
   // Solve for the water surface, then read the current off its slope.
   var h=new Float64Array(NX*NY),E=new Float64Array(NX*NY),S=new Float64Array(NX*NY);
+  // a spring: water welling up in the pool it comes out of
+  var src=null;if(inn){src=new Float64Array(NX*NY);for(x=inn[0]/C|0;x<inn[1]/C;x++){y=Math.ceil(R.far((x+.5)*C)/C)+1;src[y*NX+x]=src[(y+1)*NX+x]=inn[2]/NX}}
   function hm(a,b){return 2*a*b/(a+b)}
   for(y=0;y<NY;y++)for(x=0;x<NX;x++){k=y*NX+x;h[k]=1-(x+.5)/NX;
     E[k]=x<NX-1?hm(K[k],K[k+1]):0;S[k]=y<NY-1?hm(K[k],K[k+NX]):0}
   for(var it=0;it<420;it++)for(y=0;y<NY;y++)for(x=1;x<NX-1;x++){
     k=y*NX+x;var e1=E[k],w1=E[k-1],s1=S[k],n1=y?S[k-NX]:0,sum=e1+w1+s1+n1;
-    var nh=(e1*h[k+1]+w1*h[k-1]+(s1?s1*h[k+NX]:0)+(n1?n1*h[k-NX]:0))/sum;
+    var nh=(e1*h[k+1]+w1*h[k-1]+(s1?s1*h[k+NX]:0)+(n1?n1*h[k-NX]:0)+(src?src[k]:0))/sum;
     h[k]+=1.86*(nh-h[k]);
   }
   var fu=new Float32Array(NX*NY),fv=new Float32Array(NX*NY),tot=0,cnt=0;
