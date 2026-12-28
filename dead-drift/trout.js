@@ -84,9 +84,9 @@ function plate(f,img){
   return{c:c,fin:sum.map(function(q){return q/Math.max(1,n)})}}
 var pad=null;
 // o: as in draw, and deep 0-1 (how far down it is), water its color
-function near(g,u,v,p,o){var L=o.L,q=Math.min(4,o.px),n=Math.ceil(L*1.25*q),m=Math.ceil(L*.62*q),x,i,k=o.night?.5:1,X0=n*.5,Y0=m*.5,sl=48,F=p.fin.map(function(c){return c*.8});
+function near(g,u,v,p,o){var L=o.L,q=Math.min(4,o.px),n=Math.ceil(L*1.25*q),m=Math.ceil(L*.62*q),x,i,k=o.night?.5:1,X0=n*.5,Y0=m*.5,sl=48,F=p.fin.map(function(c){return c*.8}),cu=o.curl||0;
   if(!pad)pad=document.createElement('canvas');if(pad.width<n||pad.height<m){pad.width=Math.max(pad.width,n);pad.height=Math.max(pad.height,m)}x=pad.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,pad.width,pad.height);x.setTransform(q,0,0,q,X0,Y0);
-  function at(t){var a=.0705*t*t+.009;return[L*(-.42+.78*t),L*o.amp*a*Math.sin(o.ph-t*3.3)]}
+  function at(t){var a=.0705*t*t+.009;return[L*(-.03+(-.39+.78*t)*(1-.35*cu*cu)),L*(o.amp*a*Math.sin(o.ph-t*3.3)+cu*(1.35*(t-.46)*(t-.46)-.13))]}
   function dir(t){var a=at(t-.02),b=at(t+.02);return Math.atan2(b[1]-a[1],b[0]-a[0])}
   // fins under the body: the front pair held out like wings when it's slow, folded back at speed
   function pair(t,out,len,w){var c=at(t),a=dir(t),s;for(s=-1;s<2;s+=2){x.save();x.translate(c[0],c[1]);x.rotate(a);x.scale(1,s);x.translate(0,L*out);x.rotate(S.lerp(.95,.28,o.fast)+Math.sin(o.ph*.5+s)*.06);var l=L*len,b=L*w;
@@ -103,10 +103,10 @@ function near(g,u,v,p,o){var L=o.L,q=Math.min(4,o.px),n=Math.ceil(L*1.25*q),m=Ma
   // the deeper it goes the more it takes on the color of the water
   var ha=S.clamp((o.night?.45:.08)+.62*o.deep,0,.85);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=rgba(o.night?[14,24,46]:mix(o.water,[20,34,30],.62),ha);x.fillRect(0,0,n,m);
   // its shadow on the bottom, then the fish
-  bend(L,o.ph,o.amp);g.save();g.translate(u,v);var far=1+1.2*(1-o.deep);g.save();g.translate(L*.085*far,L*.10*far);g.rotate(o.ang);g.fillStyle='rgba(2,14,20,'+(o.a*(o.night?.08:.15)).toFixed(3)+')';for(i=0;i<4;i++){var ad=L*(.030-.017*i);body(g,1.1,ad);g.fill()}g.restore();
-  g.rotate(o.ang);g.globalAlpha=o.a;g.imageSmoothingQuality='high';g.drawImage(pad,0,0,n,m,-X0/q,-Y0/q,n/q,m/q);
+  bend(L,o.ph,o.amp);g.save();g.translate(u,v);var far=1+1.2*(1-o.deep);if(!o.curl){g.save();g.translate(L*.085*far,L*.10*far);g.rotate(o.ang);g.fillStyle='rgba(2,14,20,'+(o.a*(o.night?.08:.15)).toFixed(3)+')';for(i=0;i<4;i++){var ad=L*(.030-.017*i);body(g,1.1,ad);g.fill()}g.restore()}
+  g.rotate(o.ang);g.globalAlpha=o.a;g.imageSmoothingQuality='high';if(o.curl){g.shadowColor='rgba(2,12,14,.85)';g.shadowBlur=1.6*o.px;g.shadowOffsetY=.5*o.px}g.drawImage(pad,0,0,n,m,-X0/q,-Y0/q,n/q,m/q);g.shadowColor='transparent';
   // it rolls as it kicks, and the sun catches a flank
-  if(o.fl>.03&&!o.night){g.globalCompositeOperation='screen';g.strokeStyle='rgba(255,250,225,'+(o.fl*.6*o.a).toFixed(3)+')';g.lineCap='round';g.lineWidth=L*.020;g.beginPath();edge(g,o.side,3,9,.72,0);g.stroke()}
+  if(o.fl>.03&&!o.night&&!o.curl){g.globalCompositeOperation='screen';g.strokeStyle='rgba(255,250,225,'+(o.fl*.6*o.a).toFixed(3)+')';g.lineCap='round';g.lineWidth=L*.020;g.beginPath();edge(g,o.side,3,9,.72,0);g.stroke()}
   g.restore()}
 
 /* ---------- Rises ----------
