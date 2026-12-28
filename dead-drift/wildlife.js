@@ -74,6 +74,8 @@ var REGION={
   whites:{land:['elk','elk','elk','muledeer','turkey','blackbear','coyote','wolf','wolf'],swim:['mallard'],air:['redtail','goldeneagle','raven','vulture','swallow','songbirds']},
   gila:{land:['elk','muledeer','turkey','blackbear','coyote','wolf'],swim:['mallard'],air:['redtail','goldeneagle','raven','vulture','swallow','songbirds']},
   tongass:{land:['blackbear','blackbear','sitkadeer','sitkadeer','islandwolf','heron'],swim:['sockeye','sockeye','coho','coho','merganser','otter'],air:['eagle','eagle','eagle','raven','raven','kingfisher','heronfly','songbirds']},
+  geyser:{land:['bison','bison','bison','elk','elk','coyote','grizzly','crane'],swim:['goose','goose','merganser','swan'],air:['osprey','eagle','raven','cranefly','swallow','geese']},
+  thorofare:{land:['grizzly','grizzly','moose','moose','elk','elk','wolf','muledeer','crane'],swim:['merganser','merganser','goose','otter'],air:['eagle','eagle','osprey','raven','goldeneagle','cranefly','geese']},
   alpine:{land:['muledeer','elk','moose','marmot','bighorn','fox'],swim:['mallard'],air:['goldeneagle','redtail','raven','songbirds']}};
 var EAST={def:1,blueridge:1,ozark:1,northwoods:1,vermont:1,driftless:1};
 

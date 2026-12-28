@@ -47,6 +47,14 @@ var RIVERS=[
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[150,138,88],pic:[330,0,860],
     tone:[[0,[240,200,116],.20],[.30,[216,174,96],.34],[.55,[150,136,76],.50],[.78,[76,92,62],.70],[1,[30,54,50],.88]],first:{lay:'meadow'}},
+  // The Firehole at Midway and Biscuit Basin: warm, weedy, and too hot by midsummer for many trout to be up. Best at both ends of the season
+  {id:'firehole',land:'geyser',name:'Firehole River',place:'Wyoming',level:'Medium',note:'Geysers on the bank and weed beds waving in warm water. Best in spring and fall.',
+    speed:42,rocks:[2,3],rockR:[9,14],far:166,flat:.8,weeds:1,fish:[6,8],mix:{brown:.58,rainbow:.42},big:[14.5,18.5],max:13,fussy:.1,tol:0,water:[96,82,56],pic:[500,0,860],
+    tone:[[0,[182,136,72],.14],[.30,[128,96,50],.36],[.55,[74,72,48],.57],[.78,[36,50,54],.77],[1,[14,28,40],.91]],first:{lay:'geysers'},by:{summer:{fish:[4,5]}}},
+  // Thorofare Creek, thirty miles from a road. The cutthroat run up from Yellowstone Lake to spawn and drop back by late summer, so the big ones thin out in fall
+  {id:'thorofare',land:'thorofare',name:'Thorofare Creek',place:'Wyoming',level:'Medium',note:'Thirty miles from the nearest road. Big cutthroat up from the lake, over bright gravel.',
+    speed:57,rocks:[3,5],rockR:[10,18],far:160,fish:[5,7],mix:{cutthroat:1},big:[19,23.5],max:18,min:10,fussy:-.15,tol:3,water:[70,112,112],pic:[430,0,860],
+    tone:[[0,[186,164,136],.08],[.30,[126,136,116],.27],[.55,[68,114,114],.50],[.78,[28,80,94],.73],[1,[10,44,62],.89]],riffle:1.2,first:{lay:'braid'},by:{fall:{big:[16.5,20.5],max:15},winter:{big:[15,18.5],max:14}}},
   /* The first run is Lane Spring itself, drawn from aerial photos: it rises on the near side, runs left, hooks around, and comes back to the
      right beside Little Piney Creek (north is to the right). The rest are the creek, below the bluff. */
   {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold and clear.',
@@ -90,6 +98,8 @@ var LEGENDS={
   battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[800,234],[720,244],[860,234],[880,204],[820,204]]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[840,254],[900,254],[800,274],[820,224],[860,284]]},
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[760,214],[840,204],[900,204],[720,244],[780,184]]},
+  firehole:{name:'Brimstone',sp:'brown',len:23.75,when:'dawn',at:[[660,244],[620,264],[840,254],[620,224],[560,334]]},
+  thorofare:{name:'The Outfitter',sp:'cutthroat',len:26.25,when:'noon',at:[[760,274],[700,264],[720,294],[640,294],[640,194]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[900,294],[840,314],[840,264],[640,354],[900,334]]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[800,274],[900,274],[740,294],[880,234],[860,294]]},
@@ -182,6 +192,26 @@ var LAYS={
   pool:[748,254,180,64,.56],bars:[[1,800,190,.13],[-1,1235,150,.13]],
   giants:[[-1,118,56,40,'round'],[1,1118,36,46,'round'],[-1,640,62,34,'round'],[-1,1006,40,50,'round'],[1,470,40,32,'round']],
   big:[[452,-1,64,1.25,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[-1,150,560],[-1,680,960],[1,40,430],[1,1010,1390]],woods:function(){return .25}},
+  // the Firehole, from photos: grass right down to dark water, dead lodgepoles standing in the meadow, then a white shelf of sinter with a blue spring on top
+  // and its hot water running orange into the river. spring: [u, v, radius], vent: [u, v] of the geyser beside it
+  geysers:{
+  far:function(u){return 26*hump(u,300,170)-34*hump(u,690,210)+50*hump(u,1070,190)},
+  near:function(u){return 16*hump(u,280,210)-24*hump(u,720,240)+14*hump(u,1190,170)},
+  mid:function(u){return .50-.10*hump(u,710,240)+.10*hump(u,1070,190)},
+  rocks:[[512,338,12],[532,352,7],[1206,372,13],[1228,388,8]],
+  pool:[716,254,215,68,.50],bars:[],under:[430,820],spring:[1086,88,58],vent:[944,74],
+  big:[[404,-1,48,1.3,'lodgepole'],[1330,-1,52,1.25,'lodgepole'],[1150,1,58,1.15,'lodgepole']],path:800,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u<440?.9:u<880?.16:u>1270?.9:0:u<440||u>1080?.6:0},wood:function(u,far,q){return q<.62?'lodgepole':'snag'}},
+  // Thorofare Creek, from photos: clear quick water that can't settle on one channel, acres of red and gray cobble, drift logs left on it by the snowmelt, and dark spruce behind
+  braid:{
+  far:function(u){return 20*hump(u,330,240)-42*hump(u,790,200)+22*hump(u,1240,150)},
+  near:function(u){return 20*hump(u,330,220)-62*hump(u,850,250)+26*hump(u,1290,140)},
+  mid:function(u){return .50+.12*hump(u,340,220)-.15*hump(u,790,220)},
+  isle:[1104,300,168,31],turf:0,
+  rocks:[[566,318,15],[588,338,9],[628,260,11],[352,380,14]],
+  pool:[776,240,180,60,.60],bars:[[-1,330,230,.27],[1,850,230,.20]],under:[610,960],
+  big:[[1010,-1,40,1.3,'spruce'],[616,-1,60,1.2,'spruce'],[1250,1,64,1.1,'spruce']],path:800,grove:0,bluff:[0,0],willows:[[-1,560,1010],[-1,1090,1330],[1,30,330],[1,1180,1400]],
+  woods:function(u,far){return far?u<520?.7:1:u<330||u>1190?.7:0},wood:function(u,far,q){return q<.56?'spruce':q<.76?'lodgepole':'burnt'}},
   // the West Fork of the Black, from photos: a creek you could nearly jump, winding through a wet green meadow with spruce down to the bends, and one deep hole under a wall of basalt
   cienega:{
   far:function(u){return 50*hump(u,330,170)-60*hump(u,826,180)+46*hump(u,1270,150)},
@@ -575,6 +605,8 @@ var HATCH={
   battenkill:{winter:'midge 1 stone .9 bwo .5',spring:'march 1.5 bwo .9 caddis 1 pmd .8 stone .4 rusty .4',summer:'trico 1.1 pmd 1 ant 1 caddis .6 rusty .8 drake .4 bwo .4',fall:'bwo 1.3 ant .7 caddis .6 midge .7 trico .3'},
   henrysfork:{winter:'midge 1.5 bwo .5',spring:'bwo 1.2 caddis 1 midge .7 march .7',summer:'pmd 1.3 drake 1.3 ant .9 trico .8 caddis .7 rusty 1 hopper .5',fall:'bwo 1.4 trico .6 ant .5 hopper .4 midge .6 rusty .4'},
   kern:{winter:'midge 1 stone .6 bwo .5',spring:'bwo 1 caddis 1 midge .6 march .4 stone .3',summer:'caddis 1.1 ant 1 hopper 1 pmd .6 sally .9 rusty .4',fall:'caddis .7 ant .8 bwo 1 hopper .7 midge .6 ocaddis .3'},
+  firehole:{winter:'midge 1.4 bwo 1',spring:'bwo 1.2 pmd 1.3 caddis 1.3 midge .6 stone .3',summer:'caddis 1.6 pmd 1 rusty .8 ant .7 hopper .6 sally .4 bwo .4',fall:'bwo 1.5 caddis 1.2 midge .9 ant .4 hopper .3'},
+  thorofare:{winter:'midge 1 stone .7 bwo .4',spring:'bwo 1 caddis .9 stone .6 march .7 midge .6',summer:'sally 1.1 pmd 1 caddis 1.1 hopper 1.1 drake .8 ant .8',fall:'hopper .7 bwo 1.1 drake .6 ant .7 midge .6 caddis .5'},
   lane:{winter:'midge 1.2 bwo 1 stone .7 caddis .2',spring:'bwo 1.1 caddis 1.2 march .8 pmd .7 midge .5 stone .3',summer:'caddis 1 hopper 1.1 ant 1.1 pmd .6 bwo .4 trico .4 sally .4',fall:'drake .9 bwo 1.2 caddis .8 midge .8 hopper .6 ant .5'},
   crane:{winter:'midge 1.2 bwo 1 stone .7',spring:'bwo 1 caddis 1.2 pmd .7 march .6 midge .5',summer:'hopper 1.3 ant 1.1 caddis .8 trico .6 pmd .4 rusty .3',fall:'bwo 1.1 midge .9 caddis .7 hopper .7 ant .5'},
   timber:{winter:'midge 1.4 bwo .5 stone .6',spring:'bwo 1.3 caddis 1.3 march .9 pmd .6 midge .5',summer:'trico 1.2 pmd .9 hopper 1 ant 1 caddis .6 rusty .5',fall:'bwo 1.3 trico .5 midge .8 ant .6 hopper .5'},

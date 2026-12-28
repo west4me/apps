@@ -36,6 +36,8 @@ var WHITE='#eef3f7',VIEW={
   black:{hills:[['ridge',210,'#4b6248',.35]],wood:.6,stones:4},
   willow:{hills:[['bluffs',370,'#a5684f',.12]],wood:.8,stones:6},
   herman:{hills:[['peaks',400,'#858c96',.22]],wood:.45,small:1,stones:7},
+  firehole:{hills:[['ridge',170,'#55704e',.35]],wood:.7,far:1,fog:.3},
+  thorofare:{hills:[['peaks',390,'#857a6e',.3],['ridge',170,'#46604a',.25]],wood:.9,stones:7},
   eagle:{hills:[['ridge',320,'#39564c',.5]],wood:2,made:['deadfall'],fog:.35}};
 
 /* The sky by time of day: [time, top, bottom] */
