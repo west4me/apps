@@ -254,13 +254,32 @@ function make(o){ // o.calm, o.lite()
     for(i=0;i<=n;i++){var f=i/n,a=f*12.6+Math.sin(t*.9+f*4)*.25,r=ease(f*3)*(6.4-f*2)*k,x=Math.min(1,f*2.4);L.push({u:lerp(h.u,end.u,x)+f*(wet?21:9)*k+Math.cos(a)*r*1.35,v:lerp(h.v,end.v,x)+Math.sin(a)*r*.8+Math.sin(t*1.5+f*7)*1.1})}
     var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
 
-  /* ---- The net, held out low with the hoop just under the surface: bent wood, thin cord, and the trout sliding in ---- */
-  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,x,i,out=calm?1:ease((n.t-.2)/.42)-.16*hump(n.t,0,.16,.34),rise=calm?0:n.lift||0,dim=V.night?function(c){return'rgb('+hex(c).map(function(v){return Math.round(v*.7)})+')'}:function(c){return c};
-    g.save();if(rise){V.tall?g.translate(rise*7,0):g.translate(0,-rise*7)}g.translate(h.u,h.v);g.rotate(a);var d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+4*k,d,out),rx=r,ry=r*.62;
-    g.fillStyle='rgba(4,22,28,.24)';g.beginPath();g.ellipse(cx+3+rise*4,3+rise*7,rx,ry,0,0,7);g.fill();
-    g.save();g.beginPath();g.ellipse(cx,0,rx,ry,0,0,7);g.clip();g.strokeStyle=V.night?'rgba(150,170,190,.4)':'rgba(34,46,36,.42)';g.lineWidth=.45*k;g.beginPath();for(x=-rx*2;x<rx*2;x+=2.7*k){g.moveTo(cx+x-ry,-ry);g.lineTo(cx+x+ry,ry);g.moveTo(cx+x+ry,-ry);g.lineTo(cx+x-ry,ry)}g.stroke();g.restore();
-    [['#4a2811',2.7],['#a5662f',1.9],['#dba664',.6]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.beginPath();g.ellipse(cx,i>1?-.4*k:0,rx,ry,0,0,7);g.stroke()});
-    [['#4a2811',3.6],['#8d5426',2.7],['#d09a58',.7]].forEach(function(c,i){g.strokeStyle=dim(c[0]);g.lineWidth=c[1]*k;g.lineCap='round';g.beginPath();g.moveTo(-3*k,i>1?-.7*k:0);g.lineTo(cx-rx,i>1?-.7*k:0);g.stroke()});g.restore()}
+  /* ---- The net, held out low with the hoop just under the surface: a bent hoop of glued-up wood, a deep soft bag hanging from it, and the trout lying in the bag ----
+     n.t: seconds since he reached for it, n.lift: how far up out of the water, n.load: how much weight is in the bag, n.inside(g): draws the trout, once it's in */
+  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,i,j,t,out=calm?1:ease((n.t-.2)/.42)-.16*hump(n.t,0,.16,.34),rise=calm?0:n.lift||0,load=n.load||0,nt=V.night,d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+7*k,d,out),
+      hi=V.tall?[-.6,-.52]:[-.52,-.6],ca=Math.cos(a),sa=Math.sin(a),M=44,O=[];
+    function wood(c,al){c=nt?c.map(function(v,i){return v*[.42,.5,.68][i]}):c;return'rgba('+c.map(Math.round).join()+','+(al===undefined?1:al)+')'}
+    // the hoop, from the throat out and round: an egg, blunt at the far end
+    for(i=0;i<=M;i++){t=i/M*6.28319;var c=Math.cos(t);O.push([cx-c*r*1.10+r*.04,Math.sin(t)*r*.74*(1-.20*c)])}
+    function ring(q,ox,oy){g.beginPath();O.forEach(function(p,i){var x=cx+(p[0]-cx)*q+ox,y=p[1]*q+oy;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
+    // straight down, in the net's own turned frame
+    var sag=(.10+.16*load+.05*rise)*r,dx=(ca*.6+sa*.8)*sag,dy=(-sa*.6+ca*.8)*sag;
+    g.save();if(rise){V.tall?g.translate(rise*7,0):g.translate(0,-rise*7)}g.translate(h.u,h.v);g.rotate(a);g.lineJoin=g.lineCap='round';
+    var sx=(ca*.6+sa*.8)*(4+rise*10),sy=(-sa*.6+ca*.8)*(4+rise*10);g.fillStyle='rgba(3,20,26,'+(nt?.14:.24)+')';ring(1.04,sx,sy);g.fill();g.lineWidth=3*k;g.strokeStyle='rgba(3,20,26,'+(nt?.10:.18)+')';g.beginPath();g.moveTo(-6*k+sx,sy);g.lineTo(cx-r+sx,sy);g.stroke();
+    // the bag: it's darkest at the bottom, where it's deepest
+    g.fillStyle=nt?'rgba(8,16,30,.55)':'rgba(14,38,38,.50)';ring(1,0,0);g.fill();g.fillStyle=nt?'rgba(4,10,20,.35)':'rgba(6,24,26,.34)';ring(.62,dx,dy);g.fill();
+    // its cord: strands run down from the hoop on the slant, both ways, so they cross in diamonds
+    var L=6;function at(i,l){var q=1-.86*Math.pow(l/L,1.25),s=Math.sin(l/L*1.5708),p=O[((i%M)+M)%M];return[cx+(p[0]-cx)*q+dx*s,p[1]*q+dy*s]}
+    [[.75,nt?'rgba(2,8,16,.7)':'rgba(6,20,20,.62)',.35],[.42,nt?'rgba(120,150,180,.55)':'rgba(150,176,150,.72)',-.1]].forEach(function(s){g.strokeStyle=s[1];g.lineWidth=s[0]*k;g.beginPath();for(i=0;i<M;i+=2)for(j=-1;j<2;j+=2)for(var l=0;l<=L;l++){var p=at(i+j*l,l);l?g.lineTo(p[0]+s[2]*k,p[1]+s[2]*k):g.moveTo(p[0]+s[2]*k,p[1]+s[2]*k)}g.stroke()});
+    // the trout, in there
+    if(n.inside){g.save();g.translate(cx+dx*.9,dy*.9);g.rotate(-a);g.fillStyle='rgba(2,14,16,.30)';g.beginPath();g.ellipse(1.6*k,2*k,r*.8,r*.26,a,0,7);g.fill();n.inside(g);g.restore()}
+    // hoop: dark outside, cherry, a stripe of maple, and the light along the side toward the sun
+    [[3.5,[52,28,14],0],[2.7,[142,78,38],0],[1.5,[186,112,58],0],[.62,[240,206,148],0]].forEach(function(s){g.strokeStyle=wood(s[1]);g.lineWidth=s[0]*k;ring(1,0,0);g.stroke()});
+    g.strokeStyle=nt?'rgba(180,200,240,.35)':'rgba(255,244,218,.85)';g.lineWidth=.6*k;g.beginPath();var lx=ca*hi[0]+sa*hi[1],ly=-sa*hi[0]+ca*hi[1],on=0;O.forEach(function(p,i){var q=O[(i+1)%M],nx=q[1]-p[1],ny=-(q[0]-p[0]),l=Math.hypot(nx,ny)||1,f=Math.abs(nx*lx+ny*ly)/l;if(f>.72){var x=p[0]+lx*.9*k,y=p[1]+ly*.9*k;on?g.lineTo(x,y):g.moveTo(x,y);on=1}else on=0});g.stroke();
+    // handle: the hoop's two ends run together into it, then it narrows to the grip and swells at the butt
+    var x0=cx-r*1.06,x1=-8*k,w=x0-x1;function grip(q){g.beginPath();g.moveTo(x0+r*.24,-r*.34*q);g.quadraticCurveTo(x0+r*.02,-2.3*k*q,x0-w*.16,-1.7*k*q);g.quadraticCurveTo(x0-w*.55,-1.35*k*q,x1+2.6*k,-2.2*k*q);g.quadraticCurveTo(x1-.8*k,0,x1+2.6*k,2.2*k*q);g.quadraticCurveTo(x0-w*.55,1.35*k*q,x0-w*.16,1.7*k*q);g.quadraticCurveTo(x0+r*.02,2.3*k*q,x0+r*.24,r*.34*q);g.quadraticCurveTo(x0+r*.03,0,x0+r*.24,-r*.34*q);g.closePath()}
+    grip(1);g.fillStyle=wood([112,62,30]);g.fill();g.strokeStyle=wood([52,28,14]);g.lineWidth=.8*k;g.stroke();g.strokeStyle=wood([196,128,72]);g.lineWidth=.9*k;g.beginPath();g.moveTo(x1+2.4*k,-.5*k);g.quadraticCurveTo(x0-w*.5,-.2*k,x0-r*.02,-.6*k);g.stroke();g.strokeStyle=wood([240,206,148],.8);g.lineWidth=.4*k;g.beginPath();g.moveTo(x1+2.4*k,.6*k);g.quadraticCurveTo(x0-w*.5,.4*k,x0-r*.02,.7*k);g.stroke();
+    g.restore()}
 
   /* ---- All of it ----
      v: rod (one of rods.js), ang, st, to, line, cast, fight, fish (mouth of a hooked trout), hold, away, eye (0-1, a trout is looking at the fly), lost (how the last one got off: snap, slack or cover), net (once a trout is coming to it: u, v, r, t, lift), reach, river, VS, cam, px (device pixels per unit), tall, wade, night, sun, season, T, dt.

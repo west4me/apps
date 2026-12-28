@@ -308,5 +308,5 @@ function next(){var a=todo.shift();function gone(){return!document.querySelector
   start();if(!painter){here();return}
   waiting=function(b){if(b)show(URL.createObjectURL(b));else here()};painter.postMessage([a[1],src(a[1].id)])}
 
-root.Snap={paint:paint,SHOTS:SHOTS,W:W,H:H,img:img,sighting:sighting,when:when};
+root.Snap={VIEW:VIEW,skyAt:skyAt,paint:paint,SHOTS:SHOTS,W:W,H:H,img:img,sighting:sighting,when:when};
 })(typeof self!=='undefined'?self:this);
