@@ -76,7 +76,8 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;R.flow((x+.5)*5,(y+.5)*5,F);X[k]=F.u;Y[k]=F.v;P[k]=Math.hypot(F.u,F.v)}
   // where foam is made: along the edges between fast and slow water, and at the shoulders of boulders
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;u=(x+.5)*5;v=(y+.5)*5;if(inside(u,v)<4)continue;var s=P[k]||1,nx=-Y[k]/s,ny=X[k]/s,sh=Math.abs(R.speed(u+nx*9,v+ny*9)-R.speed(u-nx*9,v-ny*9))/18,q=S.clamp((sh-1)/4,0,.24)*S.smooth(16,46,s)*S.smooth(8,34,inside(u,v));
-    rocks.forEach(function(o){var a=u-o.u,b=v-o.v,d=Math.hypot(a,b);if(d>o.r+16)return;var al=(a*o.c+b*o.s)/d;q=Math.max(q,o.push*.8*(1-S.smooth(.4,.8,Math.abs(al-.05)))*(1-S.smooth(o.r+2,o.r+9,d)))});Q[k]=q;Z[k]=q}
+    rocks.forEach(function(o){var a=u-o.u,b=v-o.v,d=Math.hypot(a,b);if(d>o.r+16)return;var al=(a*o.c+b*o.s)/d;q=Math.max(q,o.push*.8*(1-S.smooth(.4,.8,Math.abs(al-.05)))*(1-S.smooth(o.r+2,o.r+9,d)))});if(R.lay&&R.lay.falls)R.lay.falls.forEach(function(p){if(v>p[1]&&v<p[2])q=Math.max(q,.95*Math.exp(-Math.pow((u-p[0]-p[3]*(v-p[1])-6*Math.sin(v*.055+p[0])-2*Math.sin(v*.29))/15,2))*S.smooth(4,14,inside(u,v)))}); // where it pours over a ledge
+    Q[k]=q;Z[k]=q}
   // then it drifts away downstream, thinning as it goes
   for(var it=0;it<34;it++){var O=new Float32Array(W*H);for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){k=y*W+x;s=P[k];if(s<2)continue;var gx=S.clamp(x-X[k]/s*1.4,0,W-1.01),gy=S.clamp(y-Y[k]/s*1.4,0,H-1.01),X0=gx|0,Y0=gy|0,p=gx-X0,w=gy-Y0,j=Y0*W+X0;
       O[k]=Math.max(Q[k],.962*((Z[j]*(1-p)+Z[j+1]*p)*(1-w)+(Z[j+W]*(1-p)+Z[j+W+1]*p)*w))}Z=O}
@@ -87,7 +88,8 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
         if(al>0){var wd=r*(.95-.07*al/r);if(wd>0)slick=Math.max(slick,Math.exp(-Math.pow(ac/wd,2)*1.4)*(1-S.smooth(r*2.6,r*6,al))*S.smooth(r*.3,r*.9,al));
           // two slow eddies turning in the pocket
           for(var sd=-1;sd<2;sd+=2){var ea=al-r*1.75,eb=ac-sd*r*.55,ed=Math.hypot(ea,eb),er=r*.62;if(ed<er*2.2){var vt=sd*14*o.push*(ed/er)*Math.exp(1-ed/er),ta=eb/(ed||1)*vt,tb=-ea/(ed||1)*vt; // fast side runs downstream, inside runs back up
-            fu+=ta*o.c-tb*o.s;fv+=ta*o.s+tb*o.c;seam=Math.max(seam,.34*o.push*S.smooth(er*1.9,er*.6,ed)*S.smooth(0,er*.5,ed))}}}}}
+            fu+=ta*o.c-tb*o.s;fv+=ta*o.s+tb*o.c;seam=Math.max(seam,.34*o.push*S.smooth(er*1.9,er*.6,ed)*S.smooth(0,er*.5,ed))}}}}
+      if(R.lay&&R.lay.falls)R.lay.falls.forEach(function(p){if(v>p[1]&&v<p[2])front=Math.max(front,.85*Math.exp(-Math.pow((u-p[0]-p[3]*(v-p[1])-6*Math.sin(v*.055+p[0])-2*Math.sin(v*.29))/(10+4*Math.sin(v*.17+1)),2))*S.smooth(4,14,e)*S.smooth(20,60,P[j]))})}
     A[i]=S.clamp((fu+95)/220*255,0,255);A[i+1]=S.clamp((fv+90)/180*255,0,255);A[i+2]=S.clamp((e+8)/68*255,0,255);A[i+3]=R.depth(u,v)*255;
     B[i]=Math.min(1,front)*255;B[i+1]=Math.min(1,slick)*255;B[i+2]=Math.min(1,seam)*255}
   // logs, boulders and branches stay dry
