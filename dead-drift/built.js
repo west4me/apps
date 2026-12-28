@@ -108,6 +108,38 @@ function sugarhouse(pp,seed,sn){var N=noise(seed+5),W=156,D=60,m=30,cx=78;
     if(x>W+3&&x<W+21&&y>8&&y<54){var fy=(y-8)/3.1,fi=Math.floor(fy),ff=(fy-fi-.5)*2,e0=hash(fi,4,seed)*1.6,half=x<W+12?0:1;z=9+Math.sqrt(Math.max(0,1-ff*ff))*1.5+hash(fi,2+half,seed)*.9;if(x<W+3+e0||x>W+21-e0||Math.abs(x-W-12)<.4)z=1;set(o,136,104,70,z<2?.4:.72+hash(fi,1+half*7,seed)*.42+(N(x*.4,y*2.6)-.5)*.3);if(sn&&z>2)z+=snowOn(o,smooth(.3,.5,patchy(N,x,y,.1)+.1),x,y,N)}
     return z},{top:37})}
 
+/* The covered bridge at West Arlington, built in 1852, from photos: barn-red upright boards, five small square windows with the lattice showing through,
+   more lattice under the eave, a pale green standing-seam roof. It's tall, so from over the pool you see its upstream side as well as its roof.
+   x: 0 to 44 is that side, from the sill up to the eave, then the roof to 172. y runs the length of it, bank to bank. */
+function bridge(pp,seed,len,sn){var N=noise(seed+3),E=44,W=172,mid=108,h2=64;
+  function lattice(a,b,o){var p=(a+b)/6.6,q=(a-b+400)/6.6,f=Math.min(Math.abs(p-Math.round(p)),Math.abs(q-Math.round(q)));if(f<.17){set(o,214,206,190,.86+N(a,b)*.24);return 1}set(o,34,26,24,1);return 0}
+  return relief([-2,-6,W+6,len+12],pp,function(x,y,o){var z,n,g=N(x*.05+3,y*.03+9);if(y<-4||y>len+4)return NONE;
+    if(x>=0&&x<E){if(y<0||y>len)return NONE;z=5+x*.55;
+      if(x<3){set(o,74,58,46,.8+N(x,y*.4)*.4);return 3} // the bottom chord
+      if(x>E-8.5){lattice(x-E+8.5,y,o);return z-2.4}
+      var i=Math.floor(y/4.6),t=hash(i,1,seed),f=y/4.6-i;n=N(y*1.4+i*3,x*.10+i);set(o,176,50,42,.80+t*.20+(n-.5)*.34);blend(o,206,120,104,smooth(.58,.85,g*.6+n*.4)*.34);blend(o,92,40,34,smooth(9,3,x)*.42);if(f<.07)blend(o,70,22,20,.75);
+      for(var k=0;k<5;k++){var wy=len*(k+.5)/5,a=Math.abs(y-wy),b=Math.abs(x-20);if(a<13&&b<9.4){if(a>11.2||b>7.6){set(o,150,40,34,1);return z+.9}lattice(x,y,o);return z-2}}
+      return z+(f<.07?-.3:0)}
+    if(x>W)return NONE;
+    var d=Math.abs(x-mid),wide=9.4,j=Math.floor((y+4)/wide),q=(y+4)/wide-j,r=Math.min(q,1-q)*wide;n=N(x*.03+j*4,y*.4);z=54-d*.42;
+    set(o,132,172,154,.92+hash(j,2,seed)*.10+(g-.5)*.16);blend(o,176,204,188,smooth(.55,.8,n)*.35);blend(o,122,104,74,smooth(.70,.9,N(x*.05+40,y*.09+4)*.7+(d/h2)*.25)*.5); // painted steel, rust starting at the eaves
+    if(r<.62)z+=1.1*(1-r/.62);if(d<2){set(o,112,150,134,1);z+=1.2}
+    if(sn){var s=N(x*.03,y*.018)*.5+N(x*.09+7,y*.03+2)*.12+(N(x*.3,y*.3+5)-.5)*.10+(x<mid?.26:.27)-smooth(h2-22,h2-2,d)*.34;s=smooth(.26,.38,s);z+=.5*s+snowOn(o,s,x*.35,y*.35,N)*.8}
+    return z},{top:56,fine:1.35})}
+/* What it stands on: fieldstone laid in mortar. x across, y toward the water */
+function abutment(pp,seed,w,d,sn){var N=noise(seed+5);return relief([0,0,w,d],pp,function(x,y,o){var e=Math.min(x,w-x,d-y)-N(x*.12,y*.12)*3;if(e<0)return NONE;var row=Math.floor(y/8+N(x*.03,y*.02)*.6),fx=x/13+hash(row,1,seed)*3,c=Math.floor(fx),t=hash(c,row,seed),m=Math.min(Math.abs(fx-c),Math.abs(1-fx+c))*13,m2=Math.min(y/8%1,1-y/8%1)*8,j=Math.min(m,m2);
+    set(o,146+t*22,142+t*16,132+t*8,.70+t*.36+(N(x*.4,y*.4)-.5)*.3);if(j<1)blend(o,186,180,166,.55);var z=9+smooth(0,2,j)*1.4+t*.8;if(sn&&t>.5)z+=snowOn(o,.7,x,y,N);return z},{top:12})}
+/* The white chapel on the green by the bridge: slate roof, clapboard front, pointed windows, a square belfry and a spire. Its front faces the river. x 0 to 66, y 0 to 98 */
+function chapel(pp,seed,sn){var N=noise(seed+7),cx=33;
+  return relief([-2,-2,70,102],pp,function(x,y,o){var z=NONE,d=Math.abs(x-cx),n=N(x*.3+3,y*.3+4);
+    if(x>=0&&x<=66&&y>=0&&y<80){var h=shakes(o,y,d+1,[104,112,122],seed,N);z=38-d*.55+h*.5;if(d<1.2){set(o,150,152,154,1);z+=.8}if(sn){var s=smooth(.32,.46,patchy(N,x,y,.05)+(x<cx?.08:0));z+=snowOn(o,s,x,y,N)*1.4}}
+    else if(x>2&&x<64&&y>=80&&y<98){var gable=y<80+0?0:1,b=y/2.5-Math.floor(y/2.5);set(o,240,240,234,.90+n*.12-(b<.16?.13:0));z=14+gable;
+      if(d<8&&y>82.5){set(o,d<6.8&&d>.5?122:226,d<6.8&&d>.5?38:226,d<6.8&&d>.5?34:220,1);z=13.6}
+      [14,52].forEach(function(w){var a=Math.abs(x-w),top=83+a*a*.22;if(a<4.6&&y>top&&y<95){if(a>3.7||y<top+.9){set(o,250,250,246,1);z=15.4}else{set(o,58,78,92,.8+n*.5);z=13.2}}})}
+    var a=Math.max(d,Math.abs(y-66)*1.0);
+    if(a<11){if(a>7.6){var l=Math.max(d,Math.abs(y-66));set(o,244,244,238,l>9.8?.82:1);z=46}else{z=48+(7.6-a)*4.6;set(o,118,140,130,.86+n*.26);if(sn&&x+y<100&&n>.4)z+=snowOn(o,.7,x,y,N)}if(d<4&&y>74&&y<76.6){set(o,60,70,74,1)}}
+    return z},{top:84})}
+
 /* ---------- Small things ---------- */
 // A round hay bale on its side, a: which way its axis points
 function bale(pp,seed,a,sn,col){var N=noise(seed+3),c=Math.cos(a),s=Math.sin(a),R=12,L=13.5;
@@ -154,5 +186,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,abutment:abutment,chapel:chapel,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);

@@ -67,7 +67,7 @@ var REGION={
   northwoods:{land:['whitetail','whitetail','blackbear','raccoon','fox','heron','turkey'],swim:['merganser','mallard','otter','beaver'],air:['eagle','heronfly','geese','kingfisher','crow','cranefly','swallow']},
   montana:{land:['elk','muledeer','moose','pronghorn','grizzly','coyote','fox'],swim:['merganser','goose','otter','beaver'],air:['osprey','eagle','pelican','magpie','raven','geese','swallow']},
   frontrange:{land:['muledeer','bighorn','bighorn','elk','fox','blackbear','coyote'],swim:['mallard','merganser','beaver'],air:['redtail','goldeneagle','magpie','raven','geese','swallow','songbirds']},
-  vermont:{land:['whitetail','moose','blackbear','fox','turkey','raccoon','heron'],swim:['mallard','merganser','beaver','otter'],air:['redtail','heronfly','geese','crow','kingfisher','songbirds']},
+  vermont:{land:['whitetail','whitetail','turkey','turkey','heron','fox','raccoon','blackbear','moose'],swim:['merganser','merganser','merganser','mallard','otter','beaver'],air:['kingfisher','swallow','swallow','osprey','heronfly','redtail','geese','crow','songbirds']},
   plateau:{land:['moose','moose','elk','muledeer','crane','fox','coyote'],swim:['swan','swan','goose','merganser','otter'],air:['osprey','eagle','swanfly','cranefly','pelican','swallow','geese']},
   sierra:{land:['muledeer','muledeer','blackbear','coyote','marmot'],swim:['mallard'],air:['goldeneagle','redtail','raven','swallow','songbirds']},
   driftless:{land:['cow','cow','whitetail','turkey','fox','raccoon','crane'],swim:['mallard','goose'],air:['redtail','eagle','cranefly','vulture','geese','swallow','songbirds','crow']},
@@ -243,6 +243,7 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
     if(!w){for(i=0;i<(env.season==='fall'?1:3);i++)small.push({k:'butterfly',far:R()<.65,u:rnd(300,1100),off:rnd(16,60),t:R()*50,c:pick([['#f0c13a','#3a2a12'],['#e8782a','#1f1610'],['#f7f5ec','#6a6a60'],['#7aa6e0','#28405f']]),s:rnd(.8,1.15)});}
     if(env.season==='summer')for(i=0;i<2;i++)small.push({k:'dragonfly',u:rnd(300,1100),q:R(),t:R()*20,hu:0,hv:0,c:pick(['#2f8fb5','#3aa06a','#b5452f'])});
     for(i=0;i<3;i++)small.push({k:'swarm',n:i,u:rnd(330,1080),q:rnd(.2,.75),t:R()*30,d:Array.from({length:i?(w?5:8):(w?4:6)},function(){return[R()*TAU,R()*TAU,rnd(6,24),rnd(.7,1.6)]})});
+    if(!w&&e.sunny&&env.t<.9)small.push({k:'turtle',u:e.sunny.u,v:e.sunny.v,h0:e.sunny.h,t:R()*20,x:0,st:'sun',w:rnd(30,60),nk:0});
     if(EAST[env.land]&&env.season==='summer')for(i=0;i<18;i++)small.push({k:'firefly',far:R()<.7,u:rnd(200,1200),off:rnd(6,90),t:R()*20,p:rnd(2.4,5)});
     env.snow=w&&R()<.5;if(env.snow)for(i=0;i<130;i++)small.push({k:'flake',u:R()*S.U,v:R()*S.V,z:rnd(.6,1.9),t:R()*9});
     if(env.season==='fall'&&env.wooded)for(i=0;i<6;i++)small.push({k:'leaf',u:R()*S.U,v:R()*S.V,t:R()*20,wait:R()*20,c:pick(['#c4481f','#dd9a2c','#e8b84a','#a8431c'])})}
@@ -256,7 +257,9 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
     for(var i=0;i<fl;i++){var k=A.vee?Math.ceil(i/2):0,sd=i%2?1:-1,bx=A.vee?-k*A.span*.62:-(i?rnd(8,40)*i*.7:0),by=A.vee?sd*k*A.span*.58:(i?rnd(-1,1)*(A.span+14)*1.1:0),c=Math.cos(h),s=Math.sin(h);
       air.push({A:A,id:id,h:h,h0:h,u:lead.u+bx*c-by*s,v:lead.v+bx*s+by*c,ph:ph-i*.55,t:0,glide:false,gt:rnd(1,3),soar:soar,cu:cu,cv:cv,turn:R()<.5?1:-1,laps:rnd(.9,1.9),done:0,seed:R()*9,lead:i===0})}
     if(A.say&&cb.say)cb.say(A.say);return true}
-  function addSwim(id){var A=SWIM[id];if(!A||(A.not&&A.not.indexOf(env.season)>=0)||(A.late&&env.t<.6))return false;var n=A.n[0]+Math.floor(R()*(A.n[1]-A.n[0]+1)),fishy=A.kind==='salmon',up=fishy||A.kind!=='duck'&&R()<.5,q=fishy?rnd(.35,.6):R()<.7?rnd(.12,.3):rnd(.62,.76),u0=up?env.u1+70:env.u0-80,gap=(A.front+A.back)*K(A);
+  function addSwim(id){var A=SWIM[id];if(!A||(A.not&&A.not.indexOf(env.season)>=0)||(A.late&&env.t<.6))return false;var n=A.n[0]+Math.floor(R()*(A.n[1]-A.n[0]+1)),brood=id==='merganser'&&env.land==='vermont'&&env.season!=='winter'&&env.season!=='fall',fishy=A.kind==='salmon',up=fishy||A.kind!=='duck'&&R()<.5,q=fishy?rnd(.35,.6):R()<.7?rnd(.12,.3):rnd(.62,.76),u0=up?env.u1+70:env.u0-80,gap=(A.front+A.back)*K(A);
+    if(brood){ // a hen with her string of ducklings
+      n=6+Math.floor(R()*3);up=false;u0=env.u0-60;for(var j=0;j<n;j++)swim.push({A:A,id:id,u:u0-(j?gap*.55+j*gap*.40:0),q:.24+(j?rnd(-.012,.012):0),up:false,t:R()*9,look:0,male:false,s:j?.42:1,lead:j?swim[swim.length-1]:null,back:j>1?gap*.40:gap*.72,h:0,v:null});return true}
     for(var i=0;i<n;i++)swim.push({A:A,id:id,u:u0+(up?1:-1)*i*(fishy?gap*.6+rnd(0,9):gap*1.05+rnd(2,12)),q:q+(i?fishy?rnd(-.13,.13):rnd(-.07,.07):0),up:up,t:R()*9,look:0,male:i===0||(i>2&&R()<.4),h:up?Math.PI:0,v:null});return true}
   function choose(list,f){for(var i=0;i<8;i++)if(f(pick(list)))return}
   function see(o,A){if(o.told||!cb.seen||A.quiet)return;o.told=1;cb.seen(A.see||o.id,A.name,o.u,o.v)}
@@ -285,7 +288,7 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
       if(o.phase==='out'&&(o.dir>0?o.u>env.u1+155:o.u<env.u0-155))bank.splice(i,1)}
     for(i=swim.length;i--;){o=swim[i];A=o.A;o.t+=dt;var a=far(o.u),b=near(o.u),v=a+o.q*(b-a);env.river.flow(o.u,v,F);var pv=o.v===null?v:o.v;
       env.river.rocks.forEach(function(r){var du=o.u-r.u,dv=pv-r.v,d=Math.hypot(du,dv),k=r.r+A.front*K(A)*.55;if(d<k*1.6)v+=(dv<0?-1:1)*(k*1.6-d)*.8});
-      v=Math.max(a+A.back*K(A)*.45+4,Math.min(b-100,v));o.v=pv+(v-pv)*Math.min(1,dt*1.6);var su=A.kind==='salmon'?-17-8*Math.sin(o.t*.6):o.up?-30:F.u*.72+9;o.u+=su*dt;var hh=Math.atan2((o.v-pv)/dt,su);o.h=hh;
+      v=Math.max(a+A.back*K(A)*.45+4,Math.min(b-100,v));o.v=pv+(v-pv)*Math.min(1,dt*1.6);var su=A.kind==='salmon'?-17-8*Math.sin(o.t*.6):o.up?-30:F.u*.72+9;if(o.lead)su=Math.max(4,su+(o.lead.u-o.back-o.u)*1.4);o.u+=su*dt;var hh=Math.atan2((o.v-pv)/dt,su);o.h=hh;
       if(R()<dt*.8)o.look=rnd(-.8,.8);if(o.u>env.u0+120&&o.u<env.u1-120)see(o,A);if(o.up?o.u<env.u0-120:o.u>env.u1+120)swim.splice(i,1)}
     for(i=air.length;i--;){o=air[i];A=o.A;o.t+=dt;var sp=A.sp;
       if(o.soar&&!o.done){ // ride a circle for a while, then move on
@@ -297,17 +300,30 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
       if(o.u>env.u0+130&&o.u<env.u1-130&&o.v>env.v0+20&&o.v<env.v1-20)see(o,A);
       if(o.t>4&&(o.u<env.u0-190||o.u>env.u1+190||o.v<-190||o.v>S.V+190))air.splice(i,1)}
     small.forEach(function(s){s.t+=dt;if(s.k==='flake'){s.v+=(14+s.z*13)*dt;s.u+=(8+Math.sin(s.t*1.4)*12)*dt;if(s.v>S.V){s.v=-5;s.u=R()*S.U}if(s.u>S.U)s.u-=S.U}
+      else if(s.k==='turtle'){s.w-=dt;var nk=s.st==='look'?1:s.st==='sun'?.25+.25*Math.sin(s.t*.3):.6;s.nk+=(nk-s.nk)*Math.min(1,dt*5);
+        if(s.st==='sun'&&s.w<0){s.st='look';s.w=.8}else if(s.st==='look'&&s.w<0){s.st='slide'}else if(s.st==='slide'){s.x+=(16+s.x*1.6)*dt;if(s.x>38&&!s.wet){s.wet=1;if(cb.ring)cb.ring(s.u+Math.cos(s.h0)*44,s.v+Math.sin(s.h0)*44)}if(s.x>58){s.st='gone';s.w=rnd(26,44)}}
+        else if(s.st==='gone'&&s.w<0){s.st='climb';if(cb.ring)cb.ring(s.u+Math.cos(s.h0)*46,s.v+Math.sin(s.h0)*46)}else if(s.st==='climb'){s.x-=7*dt;if(s.x<=0){s.x=0;s.wet=0;s.st='sun';s.w=rnd(40,90)}}}
       else if(s.k==='butterfly'){s.u+=(Math.sin(s.t*.5)*10+Math.sin(s.t*2.7)*16)*dt;s.off=Math.max(8,Math.min(76,s.off+Math.cos(s.t*1.1)*11*dt))}
       else if(s.k==='dragonfly'){s.w=(s.w||0)-dt;s.hang=Math.max(0,(s.hang||0)-dt);if(s.w<0){s.w=rnd(.7,2.1);s.hang=.16;s.tu=Math.max(280,Math.min(1120,s.u+rnd(-90,90)));s.tq=Math.max(.04,Math.min(.9,s.q+rnd(-.2,.2)))}var ou=s.u;if(s.hang>0){s.u-=(s.tu-s.u)*dt*.45;s.vu=s.vq=0}else{s.vu=(s.vu||0)+((s.tu-s.u)*90-(s.vu||0)*11)*dt;s.vq=(s.vq||0)+((s.tq-s.q)*90-(s.vq||0)*11)*dt;s.u+=s.vu*dt;s.q+=s.vq*dt}if(Math.abs(s.tu-s.u)>6&&(s.hang>0||Math.abs(s.u-ou)>.2))s.h=Math.atan2((s.tq-s.q)*300,s.tu-s.u)}
       else if(s.k==='leaf'){if(s.wait>0){s.wait-=dt;return}if(!s.fall&&!s.on){s.fall=2.4;s.u=rnd(200,1100);s.v=far(s.u)+rnd(-20,60)}if(s.fall>0){s.fall-=dt;s.u+=(10+Math.sin(s.t*3)*16)*dt;s.v+=13*dt;if(s.fall<=0){if(env.river.wet(s.u,s.v,3))s.on=1;else{s.wait=rnd(5,14);s.fall=0}}}
         else if(s.on){env.river.flow(s.u,s.v,F);s.u+=F.u*dt;s.v+=F.v*dt;if(s.u>env.u1+30||!env.river.wet(s.u,s.v,1)){s.on=0;s.fall=0;s.wait=rnd(2,12)}}}
       else if(s.k==='swarm')s.u+=Math.sin(s.t*.21)*5*dt})}
+  // Off the log and under: it stretches up for a look, slides in, and climbs back out when things are quiet
+  function startle(u,v){small.forEach(function(s){if(s.k==='turtle'&&s.st==='sun'&&Math.hypot(s.u-u,s.v-v)<120)s.w=0})}
+  function turtle(g,s){if(s.st==='gone'||env.t>.93)return;var c=Math.cos(s.h0),q=Math.sin(s.h0),u=s.u+c*s.x,v=s.v+q*s.x,al=s.x>40?Math.max(0,1-(s.x-40)/16):1,i,a,p=s.st==='sun'?0:Math.sin(s.t*13);if(al<=0)return;light(s,s.h0);
+    function legs(col){g.fillStyle=col;[[5,5.4,.7],[5,-5.4,-.7],[-5.6,5,2.4],[-5.6,-5,-2.4]].forEach(function(l,i){ell(g,l[0]+p*(i%2?1:-1)*1.3,l[1],2.9,1.35,l[2])});ell(g,-9,0,2.6,.7);ell(g,9.4+s.nk*2.6,Math.sin(s.t*.4)*s.nk*1.4,2.7,1.9)}
+    g.globalAlpha=.3*al;at(g,u+2.4,v+2.8,s.h0,Z*.86,function(){legs('#04161c');g.fillStyle='#04161c';ell(g,0,0,9,7)});g.globalAlpha=al;
+    at(g,u,v,s.h0,Z*.86,function(){legs('#c4622a');g.fillStyle='#2b211a';ell(g,9.9+s.nk*2.6,Math.sin(s.t*.4)*s.nk*1.4,1.9,1.5);g.fillStyle='#3a2a1a';ell(g,0,0,9,7);
+      // each plate of the shell is ridged, like a stack of little trays
+      [[0,0],[5,0],[-5,0],[2.6,3.7],[-2.6,3.8],[2.6,-3.7],[-2.6,-3.8]].forEach(function(b){for(i=0;i<3;i++){g.fillStyle=['#5e4527','#7d5e34','#9c7a45'][i];ell(g,b[0]+s.lx*i*.25,b[1]+s.ly*i*.25,2.45-i*.72,2.05-i*.6)}});
+      g.fillStyle='rgba(255,240,205,.20)';ell(g,s.lx*3,s.ly*2.6,4.4,2.8)});g.globalAlpha=1}
   function at(g,u,v,h,k,fn){g.save();g.translate(u,v);g.rotate(h);if(k!==1)g.scale(k,k);fn();g.restore()}
   /* Under the birds: things on the bank and on the water */
   function drawLow(g){if(!env)return;
     small.forEach(function(s){if(s.k==='leaf'&&(s.on||s.fall>0)){g.fillStyle=s.c;g.save();g.translate(s.u,s.v);g.rotate(s.t*(s.on?.3:3));g.beginPath();g.ellipse(0,0,3,1.7*(s.on?1:Math.abs(Math.cos(s.t*4))+.2),0,0,TAU);g.fill();g.restore()}});
-    swim.forEach(function(o){var A=o.A;light(o,o.h);g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.2;if(A.kind!=='salmon')at(g,o.u,o.v,o.h,K(A),function(){var L=A.len;g.lineWidth=1.3/K(A);[-1,1].forEach(function(k){g.beginPath();g.moveTo(L*.45,k*2);g.quadraticCurveTo(-L*.3,k*L*.34,-L*1.5,k*L*.72);g.stroke()});g.strokeStyle='rgba(255,255,255,.2)';[-1,1].forEach(function(k){g.beginPath();g.moveTo(L*.1,k*L*.2);g.quadraticCurveTo(-L*.7,k*L*.44,-L*2,k*L*.95);g.stroke()})});
-      var deep=A.kind==='salmon';g.globalAlpha=.25;at(g,o.u+(deep?6:4),o.v+(deep?7:5),o.h,K(A),function(){swimmer(g,A,o,'#04161c')});g.globalAlpha=deep?.74:1;at(g,o.u,o.v,o.h,K(A),function(){swimmer(g,A,o)});g.globalAlpha=1});
+    swim.forEach(function(o){var A=o.A;light(o,o.h);g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=1.2;if(A.kind!=='salmon')at(g,o.u,o.v,o.h,K(A)*(o.s||1),function(){var L=A.len;g.lineWidth=1.3/K(A);[-1,1].forEach(function(k){g.beginPath();g.moveTo(L*.45,k*2);g.quadraticCurveTo(-L*.3,k*L*.34,-L*1.5,k*L*.72);g.stroke()});g.strokeStyle='rgba(255,255,255,.2)';[-1,1].forEach(function(k){g.beginPath();g.moveTo(L*.1,k*L*.2);g.quadraticCurveTo(-L*.7,k*L*.44,-L*2,k*L*.95);g.stroke()})});
+      var deep=A.kind==='salmon';g.globalAlpha=.25;at(g,o.u+(deep?6:4),o.v+(deep?7:5),o.h,K(A)*(o.s||1),function(){swimmer(g,A,o,'#04161c')});g.globalAlpha=deep?.74:1;at(g,o.u,o.v,o.h,K(A)*(o.s||1),function(){swimmer(g,A,o)});g.globalAlpha=1});
+    small.forEach(function(s){if(s.k==='turtle')turtle(g,s)});
     bank.slice().sort(function(a,b){return a.v-b.v}).forEach(function(o){var A=o.A,h=o.h+(o.sl||0),q=K(A),k=(A.len*.17+3)*q*.8,f=A.bird?walker:function(g,A,o,fl){quad(g,A,o,env.season,fl)};light(o,h);
       if(A.wade){g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=1;g.beginPath();g.ellipse(o.u,o.v,(7+Math.sin(o.t*2))*q,4.6*q,0,0,TAU);g.stroke()}
       g.globalAlpha=.32;at(g,o.u+k,o.v+k*.86,h,q*1.02,function(){f(g,A,o,'#0a1a16')});g.globalAlpha=1;at(g,o.u,o.v,h,q,function(){f(g,A,o)})})}
@@ -322,7 +338,7 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
     air.forEach(function(o){light(o,o.h);at(g,o.u,o.v,o.h,1.06*Z,function(){flyer(g,o.A,o)})})}
   /* Fireflies glow, so they go on after the evening light */
   function drawGlow(g){if(!env||env.t<.84)return;var up=Math.min(1,(env.t-.84)/.07);small.forEach(function(s){if(s.k!=='firefly')return;var p=(s.t%s.p)/s.p;if(p>.3)return;var a=Math.sin(p/.3*3.14)*up,u=s.u+Math.sin(s.t*.4)*12,v=(s.far?env.river.far(u)-s.off:env.river.near(u)+s.off)-p*18;g.fillStyle='rgba(216,255,110,'+a*.16+')';ell(g,u,v,8,8);g.fillStyle='rgba(226,255,130,'+a*.34+')';ell(g,u,v,4,4);g.fillStyle='rgba(248,255,205,'+a+')';ell(g,u,v,1.5,1.5)})}
-  return{hatch:function(k){if(env)env.hatch=k},scale:function(z){Z=z},reset:reset,step:step,drawLow:drawLow,drawHigh:drawHigh,drawGlow:drawGlow,addBank:addBank,addAir:addAir,addSwim:addSwim,get s(){return{bank:bank,air:air,swim:swim,env:env}}}}
+  return{startle:startle,hatch:function(k){if(env)env.hatch=k},scale:function(z){Z=z},reset:reset,step:step,drawLow:drawLow,drawHigh:drawHigh,drawGlow:drawGlow,addBank:addBank,addAir:addAir,addSwim:addSwim,get s(){return{bank:bank,air:air,swim:swim,env:env}}}}
 root.Wild={make:make,_draw:{quad:quad,walker:walker,swimmer:swimmer,flyer:flyer},LAND:LAND,SWIM:SWIM,AIR:AIR,REGION:REGION,
   name:function(id){return(LAND[id]||SWIM[id]||AIR[id]||{}).name}};
 })(this);
