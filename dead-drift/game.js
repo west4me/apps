@@ -479,7 +479,7 @@ function nymphAt(){var f=line.p[S.N];return{u:f.u-3-sunk()*3,v:f.v}}
 function dipTo(x,dt){dip+=(x-dip)*Math.min(1,dt*(x>dip?16:6))}
 function stepDeep(q,dt,f){var n=nymphAt();
   if(q.state==='look'){q.lt+=dt;q.maxDrag=Math.max(q.maxDrag,line.drag);q.x+=(n.u+bodyLen(q)*.42-q.x)*Math.min(1,dt*5);q.y+=(n.v-q.y)*Math.min(1,dt*5);
-    if(q.lt<.5)return;var why=S.judgeNymph(q,bugId(),nymph,q.maxDrag,bold);
+    if(q.lt<.5)return;var why=S.judgeNymph(q,S.under(bugId(),place&&place.id),nymph,q.maxDrag,bold);
     if(why){q.state='lie';refuse(q,why==='fly'?'Refused: wrong nymph':WHY[why],why);return}
     q.state='take';q.tt=0;q.hu=f.u;q.hv=f.v;ring(f.u,f.v,15,.9);say('The dry went under! Set the hook');buzz([45,35,70]);jolt=3;if(iph)$('tick').hidden=false;snd.plip(panOf(f.u,f.v));ui();return}
   // it has it: the dry stops, then dives and gets towed off
@@ -832,16 +832,16 @@ offer();
 /* ---------- Panels ---------- */
 var BOX='dry';
 // The nymph side of the box: what's living down there, how long the tippet is, and what to hang on it
-function fillDrop(){var u=S.UNDER[bugId()]||S.UNDER.ant,on=nymph&&fly!=='mouse'?nymph:'';
-  $('boxBody').innerHTML='<div class="now dn"><p class="tag">Near the bottom</p><h3>'+u.name+'</h3><p>'+u.look+'</p><fieldset class="seg len"><legend>Dropper length</legend>'+S.DROPS.map(function(x,i){return'<label><input type="radio" name="drop" value="'+i+'"'+(i===drop?' checked':'')+'><span>'+['1½','2½','3½'][i]+' ft</span></label>'}).join('')+'</fieldset><p class="why">Get it within a foot of the bottom. Too long and it snags.</p></div><div class="flies ny">'+
-    [{id:'',name:'No dropper',note:'Just the dry fly'}].concat(S.NYMPHS).map(function(f){var me=f.id===on;return'<button type="button" data-ny="'+f.id+'" aria-pressed="'+me+'" title="'+f.note+'"><span class="art">'+(f.id?A.fly(f.id):A.fly(fly))+'</span><span class="cap"><b>'+f.name+'</b><small>'+(me&&f.id?ic('check')+'On your line':f.id?'Size '+f.size:'Just the dry')+'</small></span></button>'}).join('')+'</div>'}
+function fillDrop(){var u=S.under(bugId(),place&&place.id),on=nymph&&fly!=='mouse'?nymph:'';
+  $('boxBody').innerHTML='<div class="now dn">'+A.rig(fly,on,'On your line: '+flyBy(fly).name+(on?', with a '+flyBy(on).name+' under it':''))+'<p class="tag">Near the bottom</p><h3>'+u.name+'</h3><p>'+u.look+'</p><fieldset class="seg len"><legend>Dropper length</legend>'+S.DROPS.map(function(x,i){return'<label><input type="radio" name="drop" value="'+i+'"'+(i===drop?' checked':'')+'><span>'+['1½','2½','3½'][i]+' ft</span></label>'}).join('')+'</fieldset><p class="why">Get it within a foot of the bottom. Too long and it snags.</p></div><div class="flies ny">'+
+    S.NYMPHS.map(function(f){var me=f.id===on;return'<button type="button" data-ny="'+f.id+'" aria-pressed="'+me+'" title="'+f.note+'"><span class="art">'+A.fly(f.id)+'</span><span class="cap"><b>'+f.name+'</b><small>'+(me?'Tap to take off':'Size '+f.size)+'</small></span></button>'}).join('')+'</div>'}
 function showBox(){$('boxTabs').hidden=night();if(night())BOX='dry';document.querySelector('#boxTabs input[value='+BOX+']').checked=true;if(BOX==='drop')fillDrop();else fillDry();$('dBox').scrollTop=0}
 $('boxTabs').addEventListener('change',function(e){BOX=e.target.value;showBox()});
 $('boxBody').addEventListener('change',function(e){if(e.target.name==='drop'){drop=+e.target.value;ui()}});
 function openBox(){if(!game)return;openAt=performance.now();showBox();$('dBox').showModal();var c=$('dBox').querySelector('[aria-pressed=true]');if(c)c.focus({preventScroll:true});$('dBox').scrollTop=0}
 function fillDry(){var id=bugId(),bug=S.BUGS[id];
   $('boxBody').innerHTML='<div class="now"><p class="tag">On the water now</p>'+A.fly(id,true)+'<h3>'+bug.name+'</h3><p>'+bug.look+' About a size '+bug.size+'.'+(id==='mouse'?' Let yours swing. Drag is good here.':'')+'</p></div><div class="flies">'+S.FLIES.filter(function(f){return S.SEASONS[season].box.indexOf(f.id)>=0}).map(function(f){var on=f.id===fly;return'<button type="button" data-fly="'+f.id+'" aria-pressed="'+on+'" title="'+f.note+'"><span class="art">'+A.fly(f.id)+'</span><span class="cap"><b>'+f.name+'</b><small>'+(on?ic('check')+'On your line':'Size '+f.size)+'</small></span></button>'}).join('')+'</div>'}
-$('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]');if(!b)return;if(b.dataset.ny!==undefined){nymph=b.dataset.ny;if(nymph&&fly==='mouse')fly='adams'}else fly=b.dataset.fly;ui();showBox();landOn('boxBody');say((b.dataset.ny!==undefined?nymph?'Dropper tied on':'No dropper':'Fly tied on'))});
+$('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]'),off,id;if(!b)return;id=b.dataset.ny;if(b.dataset.ny!==undefined){off=b.dataset.ny===nymph&&fly!=='mouse';nymph=off?'':b.dataset.ny;if(fly==='mouse')fly='adams'}else fly=b.dataset.fly;ui();showBox();if(off)$('boxBody').querySelector('[data-ny='+id+']').focus({preventScroll:true});else{landOn('boxBody');if(id){var h=$('boxBody').querySelector('.hang');if(h)h.classList.add('new')}}say(id?off?'Dropper taken off':'Dropper tied on':'Fly tied on')});
 // Picking something leaves the window open. The new pick dips, pops and settles, and keeps the keyboard's place
 function landOn(id){var c=$(id).querySelector('[aria-pressed=true]');if(c){c.classList.add('pick');c.focus({preventScroll:true})}}
 /* ---------- Pages ----------

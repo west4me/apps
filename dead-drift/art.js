@@ -24,10 +24,12 @@ var B={
   ptail:{b:'#8a4f2c',rib:'#c98048',bead:'#d9a441',th:8},
   hare:{b:'#a88a5e',rib:'#d9b24a',bead:'#d9a441',th:11},
   pupa:{b:'#7f9a48',rib:'#5c7432',bead:'#4a3a2c',th:9},
-  stonen:{b:'#3a3029',rib:'#6b5644',bead:'#2a221c',th:13}};
+  stonen:{b:'#3a3029',rib:'#6b5644',bead:'#2a221c',th:13},
+  scud:{b:'#8f9384',rib:'#c9cfc4',bead:'#6d7264',th:8}};
 function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 function css(c,a){return'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(a===undefined?1:a)+')'}
+var bend=0,MARK={}; // where each hook's eye and bend end up in the picture, so a tippet can be tied to them
 var WHITE=[255,255,255],BLACK=[14,16,18],Y=98; // Y: the hook shank
 
 /* The flies you tie on: few, solid shapes, so each one still reads at thumb size */
@@ -36,7 +38,7 @@ function tie(g,id,r,alive){
   function P(d){return new Path2D(d)}
   function shade(p,col,y0,y1){var G=g.createLinearGradient(0,y0,0,y1);G.addColorStop(0,css(mix(col,WHITE,.3)));G.addColorStop(.45,css(col));G.addColorStop(1,css(mix(col,BLACK,.3)));g.fillStyle=G;g.fill(p)}
   function line(p,w,col,a){g.lineWidth=w;g.strokeStyle=css(col,a);g.stroke(p)}
-  function hook(e){var p=P('M54 '+Y+'H'+e+'c24 0 27 38 2 38c-11 0 -17 -6 -19 -15');line(p,5.4,[62,72,79]);g.save();g.translate(-.4,-1);line(p,1.8,[176,188,194]);g.restore();p=new Path2D();p.ellipse(48,Y+1,6.5,5.2,.2,0,7);line(p,4,[62,72,79])}
+  function hook(e){bend=e;var p=P('M54 '+Y+'H'+e+'c24 0 27 38 2 38c-11 0 -17 -6 -19 -15');line(p,5.4,[62,72,79]);g.save();g.translate(-.4,-1);line(p,1.8,[176,188,194]);g.restore();p=new Path2D();p.ellipse(48,Y+1,6.5,5.2,.2,0,7);line(p,4,[62,72,79])}
   // tapered body, fat at the front, with clear bands
   function body(x0,x1,h0,h1,col,rib,n){var p=P('M'+x0+' '+Y+'C'+x0+' '+(Y-h0*1.35)+' '+(x0+(x1-x0)*.35)+' '+(Y-h0*1.1)+' '+x1+' '+(Y-h1)+'Q'+(x1+5)+' '+Y+' '+x1+' '+(Y+h1)+'C'+(x0+(x1-x0)*.35)+' '+(Y+h0*1.1)+' '+x0+' '+(Y+h0*1.35)+' '+x0+' '+Y+'Z');
     shade(p,col,Y-h0,Y+h0);g.save();g.clip(p);for(i=1;i<n;i++){var x=x0+(x1-x0)*(i+.3)/n;line(P('M'+(x-3)+' '+(Y-h0-3)+'q7 '+(h0+3)+' 1 '+(h0*2+6)),3.2,rib,.9)}g.restore()}
@@ -71,6 +73,12 @@ function tie(g,id,r,alive){
     pupa:function(){hook(166);body(82,176,18,8,[142,172,76],[94,120,48],7);for(i=0;i<13;i++){var y=-1+i/6;line(P('M92 '+(Y+y*8)+'Q112 '+(Y+y*30)+' '+(140+r()*22)+' '+(Y+y*32)),2.6,i%2?[104,80,56]:[150,122,88])}lump(92,17,17,[92,68,48]);head(70,[62,46,34])},
     stonen:function(){hook(190);[-12,14].forEach(function(y){line(P('M196 '+Y+'L246 '+(Y+y)),4,[74,58,46])});[-1,1].forEach(function(q){line(P('M70 '+Y+'Q46 '+(Y+q*14)+' 26 '+(Y+q*22)),3.2,[74,58,46])});
       [[96,-6],[120,2],[146,10]].forEach(function(q){line(P('M'+q[0]+' '+(Y+8)+'q'+q[1]+' 26 '+(q[1]*2-8)+' 44'),4,[196,140,78])});body(82,200,17,8,[74,60,50],[128,102,78],9);lump(98,22,20,[58,46,38]);lump(124,18,18,[66,52,42]);bead([52,44,38])},
+    scud:function(){hook(172);var i,x,c=[146,151,134],p=P('M62 '+(Y+5)+'C64 '+(Y-20)+' 98 '+(Y-35)+' 130 '+(Y-33)+'C170 '+(Y-31)+' 200 '+(Y-8)+' 205 '+(Y+27)+'Q198 '+(Y+33)+' 190 '+(Y+27)+'C180 '+(Y+9)+' 160 '+(Y+7)+' 138 '+(Y+8)+'C108 '+(Y+12)+' 76 '+(Y+15)+' 62 '+(Y+5)+'Z');
+      line(P('M66 '+(Y-2)+'Q48 '+(Y-20)+' 28 '+(Y-20)+'M67 '+(Y+4)+'Q46 '+(Y+22)+' 30 '+(Y+27)+'M198 '+(Y+27)+'L212 '+(Y+45)+'M192 '+(Y+27)+'L199 '+(Y+47)),3,[118,122,106]);
+      for(i=0;i<15;i++){x=80+i*7;line(P('M'+x+' '+(Y+5)+'l'+(-7+i*.9+r()*3)+' '+(19+r()*9-Math.abs(i-6)*.7)),2.8,i%3?[118,122,104]:[196,200,184])}
+      shade(p,c,Y-34,Y+30);g.save();g.clip(p);line(P('M66 '+(Y-10)+'C80 '+(Y-26)+' 104 '+(Y-30)+' 130 '+(Y-29)+'C164 '+(Y-27)+' 192 '+(Y-8)+' 199 '+(Y+22)),7,[226,232,226],.62);
+      [[84,-2],[100,-1],[117,0],[134,1],[151,4],[167,8],[181,15]].forEach(function(q){line(P('M'+(q[0]+q[1]*.6)+' '+(Y-44)+'Q'+(q[0]+5+q[1]*.2)+' '+(Y-14)+' '+(q[0]-q[1]*1.1)+' '+(Y+34)),2.6,[92,97,84],.85)});g.restore();line(p,2,mix(c,INK,.6));
+      g.fillStyle='#14171a';g.beginPath();g.arc(75,Y-5,4.2,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(73.800,Y-6.500,1.400,0,7);g.fill()},
     adams:function(){hook(172);tail(176,56,[122,82,50],5,.34);body(66,178,13,5,[146,154,161],[96,104,111],8);var p=P('M91 '+(Y-8)+'L86 '+(Y-62)+'Q100 '+(Y-72)+' 114 '+(Y-62)+'L107 '+(Y-8)+'Z');shade(p,[250,252,252],Y-90,Y+30);line(P('M96 '+(Y-30)+'L94 '+(Y-60)+'M102 '+(Y-30)+'L105 '+(Y-60)),2,[170,182,190],.8);burst(99,Y-19,54,15,[150,98,56],[84,66,54],13);p=P('M93 '+(Y-20)+'L90 '+(Y-40)+'H110L106 '+(Y-20)+'Z');shade(p,[250,252,252],Y-60,Y-10);head(68,[60,66,71])},
     gnat:function(){hook(166);var top='',bot='',n=15,x;for(i=0;i<n;i++){x=68+i*7.2;var q=31-Math.abs(i-6)*.9+r()*4;top+='L'+(x+5)+' '+(Y-q)+'L'+(x+6.5)+' '+(Y-15);bot='L'+(x+6.5)+' '+(Y+15)+'L'+(x+5)+' '+(Y+q)+bot}
       var p=P('M68 '+(Y-10)+top+'L178 '+Y+bot+'L68 '+(Y+10)+'Z');g.fillStyle=css([150,160,166]);g.fill(p);for(i=0;i<n;i++){x=68+i*7.2;line(P('M'+x+' '+(Y-8)+'l4.5 -15M'+x+' '+(Y+8)+'l4.5 15'),2.2,[74,84,91])}
@@ -158,6 +166,7 @@ function framed(id,natural,w,h){var K=3,c=paint(id,natural,K),W=c.width,H=c.heig
   for(y=0;y<H;y+=2)for(x=0;x<W;x+=2)if(d[(y*W+x)*4+3]>40){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
   a-=3;b-=3;e+=5;f+=5;var k=Math.min((w-w*.05)/(e-a),(h-w*.05)/(f-b)),o=document.createElement('canvas'),g=o.getContext('2d'),X=(w-(e-a)*k)/2,Z=(h-(f-b)*k)/2,L=w*(natural?.004:.0085);o.width=w;o.height=h;g.imageSmoothingQuality='high';
   function put(dx,dy){g.drawImage(c,a,b,e-a,f-b,X+dx,Z+dy,(e-a)*k,(f-b)*k)}
+  if(!natural)MARK[id]={eye:[(X+(42*K-a)*k)/w,(Z+(Y*K-b)*k)/h],bend:[(X+((bend+5)*K-a)*k)/w,(Z+((Y+38)*K-b)*k)/h]};
   var m=document.createElement('canvas'),mg=m.getContext('2d');m.width=w;m.height=h;mg.imageSmoothingQuality='high';mg.drawImage(c,a,b,e-a,f-b,X,Z,(e-a)*k,(f-b)*k);mg.globalCompositeOperation='source-in';mg.fillStyle='#eef3f4';mg.fillRect(0,0,w,h);
   for(q=0;q<16;q++)put(Math.cos(q*.3927)*L,Math.sin(q*.3927)*L);g.globalCompositeOperation='source-in';g.fillStyle='#1d282e';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';g.drawImage(m,0,0);g.drawImage(m,0,0);put(0,0);c.width=c.height=0;return o}
 
@@ -165,5 +174,10 @@ function framed(id,natural,w,h){var K=3,c=paint(id,natural,K),W=c.width,H=c.heig
 var cache={};
 function url(id,natural){var k=id+(natural?'n':'');if(!cache[k]){var c=framed(id,natural,natural?640:400,natural?384:300);cache[k]=c.toDataURL();c.width=c.height=0}return cache[k]}
 function fly(id,natural){return'<img class="fly" src="'+url(id,natural)+'" width="160" height="'+(natural?96:120)+'" alt="" draggable="false">'}
-root.Art={fly:fly,B:B,paint:paint,framed:framed};
+// What's on your line: the dry, and the nymph hanging off its hook bend
+function rig(dry,nymph,label){var o='<svg class="rig" viewBox="0 0 200 134" role="img" aria-label="'+label+'">',a=url(dry),d=MARK[dry],b,n;
+  if(!nymph)return o+'<image href="'+a+'" x="16" y="4" width="168" height="126"/></svg>';
+  b=url(nymph);n=MARK[nymph];var x0=2+d.bend[0]*116,y0=d.bend[1]*87,x1=98+n.eye[0]*100,y1=58+n.eye[1]*75;
+  return o+'<image href="'+a+'" x="2" y="0" width="116" height="87"/><g class="hang"><path d="M'+x0+' '+y0+'C'+(x0-5)+' '+(y0+24)+' '+(x1-26)+' '+(y1+10)+' '+x1+' '+y1+'" fill="none" stroke="#52666d" stroke-width="1.600" stroke-linecap="round"/><image href="'+b+'" x="98" y="58" width="100" height="75"/></g></svg>'}
+root.Art={fly:fly,rig:rig,B:B,paint:paint,framed:framed};
 })(this);
