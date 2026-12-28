@@ -152,5 +152,5 @@ function log(len,w,an,seed,pp,o){
     var under=o.dry?0:smooth(.52,.9,s); // the far end lies in the water, unless it's dry: it darkens, then goes under
     if(under&&o.water)b=mix(b,[o.water[0]*.7,o.water[1]*.7,o.water[2]*.7],under*.62);return[b[0],b[1],b[2],1-under*.45]},{bump:1,slope:.8,aok:1.8,ao:Math.max(2,W*.9|0)})}
 
-root.Nature={crown:crown,conifer:conifer,rosette:rosette,pine:pine,bare:bare,rock:rock,log:log};
+root.Nature={field:field,ball:ball,limb:limb,render:render,own:own,tone:tone,speck:speck,crown:crown,conifer:conifer,rosette:rosette,pine:pine,bare:bare,rock:rock,log:log};
 })(this);

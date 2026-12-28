@@ -5,6 +5,7 @@
 var S=root.Sim;
 function hex(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)]}
 function clamp(x,a,b){return x<a?a:x>b?b:x}
+var PI=Math.PI;function lerp1(a,b,t){return a+(b-a)*t}
 function smooth(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x)}
 
 /* Value noise, 0 to 1 */
@@ -14,8 +15,9 @@ function noiseMaker(seed){var r=S.rng(seed),T=new Float32Array(4096),i;for(i=0;i
 
 /* Body outline, as half-depths above and below the midline. Lengths here are shares of the whole fish, snout to tail tip; the body ends at BE */
 var BE=.875,KX=[0,.006,.018,.042,.078,.120,.165,.215,.285,.360,.425,.500,.580,.660,.740,.800,.850,.900],
-    KT=[.004,.0185,.0282,.0400,.0532,.0642,.0733,.0840,.0965,.1040,.1050,.0985,.0860,.0705,.0545,.0460,.0450,.0480],
-    KB=[.004,.0165,.0275,.0415,.0542,.0632,.0700,.0800,.0945,.1035,.1055,.1025,.0920,.0705,.0500,.0425,.0420,.0450];
+    KT=[.005,.0210,.0315,.0440,.0575,.0690,.0790,.0895,.1005,.1065,.1070,.1005,.0880,.0715,.0550,.0462,.0450,.0480],
+    KB=[.005,.0200,.0330,.0480,.0610,.0705,.0780,.0870,.0990,.1070,.1090,.1050,.0935,.0715,.0505,.0425,.0420,.0450],
+    KW=[.004,.0185,.0282,.0400,.0532,.0642,.0733,.0840,.0965,.1040,.1050,.0985,.0860,.0705,.0545,.0460,.0450,.0480]; // how wide it is from above, in the water (trout.js)
 // a smooth curve through the table, with slopes that allow for its uneven steps; the snout rounds off like the end of an egg
 function prof(K,t){var n=KX.length,i=0;while(i<n-2&&KX[i+1]<t)i++;var h=KX[i+1]-KX[i],a=clamp((t-KX[i])/h,0,1);
   function sl(j){if(j>=n-1)return(K[n-1]-K[n-2])/(KX[n-1]-KX[n-2]);if(j<=NOSE)return K[NOSE]*.5/KX[NOSE];var u=KX[j]-KX[j-1],v=KX[j+1]-KX[j];return((K[j]-K[j-1])/u*v+(K[j+1]-K[j])/v*u)/(u+v)}
@@ -88,12 +90,12 @@ function draw(w,sp,seed,morph,len,flat){
       // rays split in two, then in four, toward the edge
       var sp1=smooth(.34+rid*.08,.50+rid*.08,y),sp2=smooth(.66,.80,y),l1=Math.abs(fr-Math.floor(fr)-.5)*2,f2=fr*2,l2=Math.abs(f2-Math.floor(f2)-.5)*2,f4=fr*4,l4=Math.abs(f4-Math.floor(f4)-.5)*2,
         ray=1-smooth(.30,.86,l1),ray2=1-smooth(.28,.86,l2),ray4=1-smooth(.3,.9,l4),fine=clamp(wd/n/9,0,1);ray=ray*(1-sp1)+sp1*(ray2*(1-sp2)+ray4*sp2*fine+.4*sp2*(1-fine));
-      var side=fr*(1+sp1)-Math.floor(fr*(1+sp1))-.5,tone=1+(ray-.45)*(.24-.10*smooth(.5,.9,y))-side*.14*ray*(1-.5*y)+Math.cos(x*7.5+sd)*.07*y+(N(fr*2.3+sd%50,y*5)-.5)*.20;
+      var side=fr*(1+sp1)-Math.floor(fr*(1+sp1))-.5,tone=1+(ray-.45)*(.26-.10*smooth(.5,.9,y))-side*.10*ray*(1-.5*y)+(N(fr*.8+sd%50,y*3)-.5)*.10;
       if(f.fleshy){ray=1;tone=1+(N(x*3,y*3+sd%40)-.5)*.2-(y-.5)*.16}
       // little joints along each ray
       else if(TL*.0021>1.3)tone+=Math.sin(y*Lr/(TL*.0021)*1.1)*.045*ray*smooth(.2,.5,y);
-      var edgeY=1-.030*N(fr*.9+sd%30,2)-(1-ray)*.010-.045*smooth(.70,.86,N(x*9+sd%70,8));
-      al=smooth(0,1.2,ed)*(1-smooth(edgeY-1.5/Lr,edgeY,y))*(f.fleshy?1:(.97-(1-ray)*(.08+.30*smooth(.15,.95,y)*(1-.35*smooth(.7,1,y)))))*fa;if(al<=0)return;
+      var edgeY=.985-.018*N(fr*.5+sd%30,2)-(1-ray)*.004;
+      al=smooth(0,1.8,ed)*(1-smooth(edgeY-2.2/Lr,edgeY,y))*(f.fleshy?1:(.96-(1-ray)*(.06+.26*smooth(.15,.95,y))-.10*smooth(.3,.9,y)))*fa;if(al<=0)return;
       var cy=clamp(y*1.05+(N(x*4+sd%30,y*3)-.5)*.35,0,1),c=mixc(c0,c1,cy),t=(ix-X0)/TL,yy=(iy-CY)/TL,b0=bare(t,yy);
       if(b0)c=mixc(c,[244,236,226],b0);
       if(f.dark&&!albino)c=mixc(c,f.dark,f.darkA*smooth(.45,1,y)*(.7+.6*N(x*5,y*4+7)));
@@ -101,7 +103,7 @@ function draw(w,sp,seed,morph,len,flat){
       for(k=0;k<sp0.length;k++){var S0=sp0[k],du=(x-S0[0])*wd,dv=(y-S0[1])*Lr,rr=S0[2]*TL;if(Math.abs(du)<rr*2&&Math.abs(dv)<rr*2){var m=1-smooth(.62,1.2,Math.hypot(du,dv*.8)/rr+(ray-.5)*.18);if(m>0&&!b0)c=mixc(c,[22,19,13],m*.86)}}
       if(f.edge&&!albino){var e1=lead/TL,ew=(f.ew||1)*(.6+.5*Math.sin(clamp(y,0,1)*2.6));if(e1<.0135*ew)c=mixc(c,[24,18,12],(1-smooth(.0105*ew,.0135*ew,e1))*.85);if(e1<.0078*ew){c=mixc(c,f.edge,1-smooth(.0060*ew,.0078*ew,e1));al=Math.max(al,.97*smooth(0,1.2,ed)*(1-smooth(.985,1,y)))}}
       if(f.tip&&!albino){var tp=smooth(.86,.93,y)*(1-smooth(f.tipTo||.45,(f.tipTo||.45)+.15,x));c=mixc(c,f.tip,tp*.9)}
-      tone*=1.04-.22*(1-smooth(0,.16,y))+(f.lift||0);var gl=Math.pow(clamp(ray*.6+.5-Math.abs(y-.42)*1.1-Math.abs(Math.cos(x*7.5+sd))*.45,0,1),4)*34;
+      tone*=1.05-.26*(1-smooth(0,.20,y))+(f.lift||0);if(!f.fleshy)tone*=1-.30*Math.exp(-lead/TL/.0028)-.16*smooth(edgeY-.09,edgeY,y);var gl=Math.pow(clamp(ray*.6+.5-Math.abs(y-.42)*1.1-Math.abs(Math.cos(x*7.5+sd))*.45,0,1),4)*34;
       over((iy*w+ix)*4,clamp(c[0]*tone+gl,0,255),clamp(c[1]*tone+gl,0,255),clamp(c[2]*tone+gl,0,255),al)}
     // each little cell of the sheet as two triangles
     function tri(p,q,s){var x0=V[p*2],y0=V[p*2+1],x1=V[q*2],y1=V[q*2+1],x2=V[s*2],y2=V[s*2+1],D=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);if(Math.abs(D)<1e-6)return;
@@ -128,7 +130,7 @@ function draw(w,sp,seed,morph,len,flat){
      runs back under the eye, and the flat upper jaw bone (up) lies over its corner ----- */
   function bend(P){var q=[],i,n=P.length*4;for(i=0;i<=n;i++)q.push(curve(P,i/n));return q}
   var jw=.0905+.020*old+(sp==='cutthroat'?.007:0),jy=.0385+.0045*old,mo=bend([[.0010,.0070],[.014,.0100],[.032,.0162],[.056,.0252],[jw,jy]]),up=bend([[.020,.0050],[.040,.0098],[.064,.0190],[jw-.004,jy-.0102],[jw+.0035,jy-.0045],[jw+.0030,jy+.0018],[jw-.004,jy+.0022]]),
-    pre=bend([[.143,-.026],[.1535,-.008],[.1585,.014],[.1545,.034],[.139,.0475],[.114,.0545]]),sub=bend([[.160,.036],[.178,.0405],[.200,.0425]]),jawline=bend([[.020,.0245],[.055,.0425],[.100,.0555],[.150,.0610]]),
+    pre=bend([[.143,-.026],[.1535,-.008],[.1585,.014],[.1545,.034],[.139,.0475],[.114,.0545]]),sub=bend([[.160,.036],[.178,.0405],[.200,.0425]]),jawline=bend([[.020,.0245],[.055,.0425],[.100,.0555],[.150,.0610]]),cutline=bend([[.036,.0390],[.064,.0500],[.098,.0585],[.140,.0635]]),
     rays=[0,1,2].map(function(q){return[[.108+q*.018,.0585+q*.0028],[.134+q*.018,.0620+q*.0032],[.166+q*.013,.0625+q*.0050]]});
   /* ----- Skin, first pass: color ----- */
   var x,y,t,s,c=[0,0,0],W=w*h,al=new Float32Array(W*3),sh=new Float32Array(W),mark=new Float32Array(W),TT=new Float32Array(w),BB=new Float32Array(w),MM=new Float32Array(w),x0=Math.floor(X0),x1=Math.min(w-1,Math.ceil(px(BE+.03))),
@@ -192,7 +194,7 @@ function draw(w,sp,seed,morph,len,flat){
   function dl(L,t,y){var b=1e9,sg=0,i,f,at=0;for(i=0;i<L.length-1;i++){var ax=L[i][0],ay=L[i][1],bx=L[i+1][0]-ax,by=L[i+1][1]-ay,q=clamp(((t-ax)*bx+(y-ay)*by)/(bx*bx+by*by),0,1),dx=t-ax-bx*q,dy=y-ay-by*q,e=dx*dx+dy*dy;if(e<b){b=e;sg=bx*dy-by*dx;at=(i+q)/(L.length-1)}}DL.d=Math.sqrt(b);DL.s=sg;DL.at=at;return DL}
   var DL={d:0,s:0,at:0},lw=Math.max(.0011,.55/TL);
   // eye
-  var ex=.0735+.004*old,ey=mid(.074)-.0098-.002*old,er=.0112*(1.34-.34*smooth(6,20,len));
+  var ex=.0770+.004*old,ey=mid(.074)-.0118-.002*old,er=.0138*(1.30-.30*smooth(6,20,len));
 
   /* ----- Second and third pass: shape, then light ----- */
   var specC=albino?[255,246,236]:sil>.5?[240,248,255]:[255,248,230],slash=o.slash?o.slash.match(/[\d.]+/g).map(Number):sp==='cutthroat'?[206,48,28,.92]:0;
@@ -212,13 +214,14 @@ function draw(w,sp,seed,morph,len,flat){
         // the socket: a soft dip in front of and above the eye, a low ridge of bone behind and under it
         var od=Math.hypot(t-ex,yy-ey)/er;if(od<2.6){var oa=Math.atan2(yy-ey,t-ex),oz=smooth(.95,1.15,od);occ*=1-.20*Math.exp(-Math.pow((od-1.12)/.22,2))*(yy<ey?1:.55);nx+=Math.cos(oa)*.20*oz*Math.exp(-Math.pow((od-1.55)/.35,2));ny+=Math.sin(oa)*.26*oz*Math.exp(-Math.pow((od-1.55)/.35,2))}
         if(s>.45)for(k=0;k<3;k++){dl(rays[k],t,yy);if(DL.d<.005){occ*=1-.24*Math.exp(-DL.d/.0010);ny+=.12*Math.exp(-DL.d/.0018)*(DL.s>0?-1:1)}}
-        dl(jawline,t,yy);if(DL.d<.009){occ*=1-.26*Math.exp(-DL.d/.0018);
-          if(slash&&!albino&&DL.at>.18&&DL.at<.92){var sl=slash[3]*Math.exp(-Math.pow((DL.d+(DL.s>0?-.0010:.0010))/.0036,2))*smooth(.18,.36,DL.at)*(1-smooth(.74,.92,DL.at))*(.72+.5*N(t*180,yy*200));a0+=(slash[0]-a0)*sl;a1+=(slash[1]-a1)*sl;a2+=(slash[2]-a2)*sl}}
+        dl(jawline,t,yy);if(DL.d<.009)occ*=1-.26*Math.exp(-DL.d/.0018);
+          // the cut that names a cutthroat: a bright stroke in the fold under the jaw, thickest in the middle
+          if(slash&&!albino){dl(cutline,t,yy);var sw0=.0078*Math.pow(Math.sin(clamp(DL.at,0,1)*PI),.6)*(.88+.24*N(t*90,yy*60)),sl=1-smooth(sw0*.45,sw0*1.12,DL.d);if(DL.at>0&&DL.at<1&&sl>0){sl*=Math.min(1,slash[3]*1.06);a0+=(slash[0]-a0)*sl;a1+=(slash[1]-a1)*sl;a2+=(slash[2]-a2)*sl;occ=lerp1(occ,1.06,sl*.8)}}
         if(t<jw+.02){dl(up,t,yy);var inP=DL.s>0,ud=DL.d,ut=DL.at;dl(mo,t,yy);var md=DL.d,ms=DL.s,ma=DL.at;
           // the jaw bone: a thin flat plate, lit along its top edge, its own shade falling just behind it
           if(ud<.012){ez=smooth(0,lw*1.5,ud)*smooth(0,.30,ut)*(1-smooth(.80,.92,ut));if(inP){var pl=Math.exp(-ud/.0045)*ez;ny-=.16*pl;nx-=.05*pl;var li=.13*pl;a0+=(228-a0)*li;a1+=(222-a1)*li;a2+=(204-a2)*li}else occ*=1-.30*ez*Math.exp(-ud/.0022)}
           // the mouth itself is a shadow, hairline at the snout and deeper toward the corner, not a drawn line
-          if(md<.012){var mg=lw*.45+.0010*smooth(.25,.85,ma)*(1-smooth(.95,1,ma)*.6),gap=(1-smooth(mg*.45,mg*1.5,md))*(.50+.18*smooth(.1,.7,ma))*(1-.75*smooth(.90,1,ma));a0+=(34-a0)*gap;a1+=(24-a1)*gap;a2+=(19-a2)*gap;if(gap>.4)gloss=.15;
+          if(md<.012){var mg=lw*.55+.0014*smooth(.25,.85,ma)*(1-smooth(.95,1,ma)*.6),gap=(1-smooth(mg*.45,mg*1.5,md))*(.72+.18*smooth(.1,.7,ma))*(1-.75*smooth(.90,1,ma));a0+=(34-a0)*gap;a1+=(24-a1)*gap;a2+=(19-a2)*gap;if(gap>.4)gloss=.15;
             if(ms>0){occ*=1-.26*Math.exp(-md/.0035)*(1-smooth(.96,1,ma)*.6);ny-=.30*Math.exp(-Math.pow((md-.0050)/.0028,2))}else occ*=1-.10*Math.exp(-md/.0016)}}
         // nostril: one small dark slot with a pale flap of skin across it
         var nt=(t-.0400)/.0040,nn=(yy+.0165+.0010*old)/.0027,nd=Math.hypot(nt,nn);if(nd<2.4){occ*=1-.62*(1-smooth(.45,1.15,nd))*(1-.35*smooth(.1,.6,nt));add+=9*Math.exp(-Math.pow((nd-1.45)/.32,2))*(nn<0?1:.4)}
@@ -230,16 +233,16 @@ function draw(w,sp,seed,morph,len,flat){
       var nz=1-nx*nx*.6-ny*ny;nz=Math.sqrt(Math.max(.02,nz));var nl=1/Math.hypot(nx,ny,nz);nx*=nl;ny*=nl;nz*=nl;
       var dif=nx*KEY[0]+ny*KEY[1]+nz*KEY[2],wrap=Math.max(0,(dif+.32)/1.32),sky=.5-.5*ny,bounce=Math.max(0,ny)*.50,lit=(.34+.30*sky+.62*wrap+bounce)*occ;
       lit*=1-.26*smooth(.86,1,Math.abs(s))*(s>0?.9:.8);
-      var hv=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),wet=.55+.9*N(t*17+30,yy*26+60),spc=(Math.pow(hv,70)*.50*wet+Math.pow(hv,16)*.13)*(gloss*(.75+.55*sil))*occ,
+      var hv=Math.max(0,nx*HALF[0]+ny*HALF[1]+nz*HALF[2]),wet=.80+.4*N(t*9+30,yy*14+60),spc=(Math.pow(hv,70)*.50*wet+Math.pow(hv,16)*.13)*(gloss*(.75+.55*sil))*occ,
         // the sky, mirrored along the shoulder
         sk=Math.exp(-Math.pow((ny+.80)/.10,2))*.13*(.4+sil)*(.5+wet*.5)*smooth(.10,.24,t)*occ,flash=body*grain*sil*(Q.q>.86?(Q.q-.86)*2.6:0)*wrap*(1-Math.pow(Math.abs(s),3));
-      spc=Math.min(.9,spc+sk+flash*.5);var lum=(a0+a1+a2)/3,sat=1.05;a0=Math.max(0,lum+(a0-lum)*sat);a1=Math.max(0,lum+(a1-lum)*sat);a2=Math.max(0,lum+(a2-lum)*sat);lit=lit<.9?lit*(.80+.222*lit):lit;
+      spc=Math.min(.9,(spc+sk+flash*.5)*(1-.6*mark[i]));var lum=(a0+a1+a2)/3,sat=1.05;a0=Math.max(0,lum+(a0-lum)*sat);a1=Math.max(0,lum+(a1-lum)*sat);a2=Math.max(0,lum+(a2-lum)*sat);lit=lit<.9?lit*(.80+.222*lit):lit;
       // laid on in planes with a loaded brush, like the boulders, then drawn round with a dark line that's heaviest underneath
-      var pq=lit*6+(N(t*16+9,yy*44+3)-.5)*1.5,pf=Math.floor(pq);lit+=((pf+smooth(.3,.7,pq-pf))/6-lit)*.55;lit=.78+(lit-.78)*1.16;
-      var ink0=1-smooth(.0008,.0050+.0022*Math.max(0,s),(dy<0?tp+dy:bt-dy)/TL);lit*=1-ink0*(albino?.34:.66)*(1-smooth(.84,.87,t));spc*=1-ink0;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
+      var pq=lit*6+(N(t*16+9,yy*44+3)-.5)*1.5,pf=Math.floor(pq);lit+=((pf+smooth(.3,.7,pq-pf))/6-lit)*.22;lit=.80+(lit-.80)*1.14;
+      var ink0=1-smooth(.0008,.0050+.0022*Math.max(0,s),(dy<0?tp+dy:bt-dy)/TL);lit*=1-ink0*(albino?.28:.52)*(1-smooth(.84,.87,t));spc*=1-ink0;if(sil>.5&&!albino){var ir=(N(t*11+80,yy*24+9)-.5)*body*(sil-.3)*.16;a0*=1+ir;a2*=1-ir*.9}
       j=i*4;over(j,clamp(a0*lit*(1-spc)+specC[0]*spc+add,0,255),clamp(a1*lit*(1-spc)+specC[1]*spc+add,0,255),clamp(a2*lit*(1-spc)+specC[2]*spc+add*.8,0,255),sh[i])}}
 
-  if(!flat)brush(d,w,h,Math.max(1,Math.round(w/330)),sh,mark); // up close it's skin, not paint
+  if(!flat)brush(d,w,h,Math.max(1,Math.round(w/520)),sh,mark); // up close it's skin, not paint
 
   /* ----- Eye: flat, set flush in the skull. A dull, smoky iris, a thin bright ring round a pupil that comes to a slight point in front ----- */
   var ir0=albino?hex('#eaa49b'):mixc(hex(o.iris),[128,124,98],.42),R1=er*1.3*TL,cx=px(ex),cy=py(ey);
@@ -279,22 +282,33 @@ function brush(d,w,h,R,body,mark){ // body: where to paint, mark: spots and squi
 var cache={},order=[];
 function skin(sp,seed,morph,len){var w=400,p=draw(w,sp,seed,morph,len),c=document.createElement('canvas'),g,i,TL=w*.955;c.width=160;c.height=64;g=c.getContext('2d');
   for(i=0;i<160;i++){var t=(.012+i/160*.965)*BE,x=w*.022+t*TL,a=prof(KT,t)*TL*.93,b=prof(KB,t)*TL*.91,y=w*.4*.505-Math.sin(t*3.3)*TL*.0075+TL*.004;g.drawImage(p,x,y-a,1.5,a+b,i,32,1.2,32);g.save();g.translate(0,32);g.scale(1,-1);g.drawImage(p,x,y-a,1.5,a+b,i,0,1.2,32);g.restore()}p.width=p.height=0;return c}
-function girth(t){return prof(KT,clamp(t,0,1)*BE)/BE}
-// at: the id of a river to show it in (landing.js paints the water); a ! in front means it's still only a shape down there
+function girth(t){return prof(KW,clamp(t,0,1)*BE)/BE}
+/* Bend a painted trout along its spine, so it curls like something alive. The picture is cut into thin upright slices, laid along a curve and drawn into g around
+   the middle of the fish. L: its length, bend: how far head and tail curl the same way, ph and amp: the wave of a tail beat. The landing and the logbook both use this. */
+function bent(g,img,L,bend,ph,amp){var w=img.width,h=img.height,TL=w*.955,X0=w*.022,CY=h*.505,N=72,i,t,a,x=0,y=0,X=[],Y=[],A=[],t0=-.023,t1=1.024,d=(t1-t0)/N,k=L/TL,ci=Math.round((.42-t0)/d),sw=d*TL;
+  for(i=0;i<=N;i++){t=t0+i*d;a=bend*(t-.42)*1.9+amp*Math.pow(Math.max(0,t),1.6)*Math.sin(ph-t*4.6);A.push(a);X.push(x);Y.push(y);x+=Math.cos(a)*d;y+=Math.sin(a)*d}
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  for(i=0;i<N;i++){a=(A[i]+A[i+1])/2;var sx=X0+(t0+i*d)*TL,o=Math.min(1.2/k,sw*.3),l=Math.max(0,sx-o*.5),r=Math.min(w,sx+sw+o);if(r<=l)continue;
+    g.save();g.translate((X[i]-X[ci])*L,(Y[i]-Y[ci])*L);g.rotate(a);g.drawImage(img,l,0,r-l,h,(l-sx)*k,-CY*k,(r-l)*k,h*k);g.restore()}}
+var CURL=.13,TIP=-.045; // how it hangs, on the landing screen and in the logbook
+/* For the logbook. at: the id of a river to show it on (views/, set behind the picture by trout()); a ! in front means it's not caught yet, so only its shape shows */
 var TALL=.56;
-function plated(w,sp,seed,morph,len,at){var c=paint(at?Math.round(w*.88):w,sp,seed,morph,len);return at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!'):c}
+function plated(w,sp,seed,morph,len,at){if(!at)return paint(w,sp,seed,morph,len);
+  var p=paint(Math.max(620,w),sp,seed,morph,len),c=document.createElement('canvas'),g,h=Math.round(w*TALL);c.width=w;c.height=h;g=c.getContext('2d');g.translate(w*.445,h*.50);g.rotate(TIP);bent(g,p,w*.86,CURL,1,.05);
+  if(at.charAt(0)==='!'){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='rgba(8,24,30,.88)';g.fillRect(0,0,w,h)}p.width=p.height=0;return c}
 function keep(k,u){if(!cache[k]){cache[k]=u;order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
-function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();return cache[k]||keep(k,at?plated(w,sp,seed,morph,len,at).toDataURL('image/jpeg',.9):plated(w,sp,seed,morph,len,at).toDataURL())}
+function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();return cache[k]||keep(k,plated(w,sp,seed,morph,len,at).toDataURL())}
 var BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',todo=[],busy=0;
 function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300,a=[w,sp,seed,opts.morph||'',opts.len,opts.at||''],wait=opts.lazy&&!cache[a.join()];if(wait){todo.push(a);if(!busy){busy=1;setTimeout(paintNext,30)}}
-  return'<img class="tr"'+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
+  var id=(opts.at||'').replace('!',''),dim=id&&opts.at!==id?'linear-gradient(rgba(18,52,62,.62),rgba(18,52,62,.62)),':'';
+  return'<img class="tr"'+(id?' style="background-image:'+dim+'url(views/'+id+'.webp?v=1)"':'')+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
 /* The logbook's pictures are painted one at a time in a worker, so the tabs answer right away while they fill in. If a phone can't do that, or the
    worker trips on something, they're painted here instead. */
 var painter=null,onDone=null;
 function startPainter(){if(painter!==null)return;painter=false;
   try{if(!root.OffscreenCanvas||!root.Worker||!OffscreenCanvas.prototype.convertToBlob||!new OffscreenCanvas(1,1).getContext('2d'))return;
-    var files=['sim','fishart','nature','scene','landing'].map(function(n){return document.querySelector('script[src^="'+n+'.js"]').src});
-    var code='self.window=self;self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts.apply(self,'+JSON.stringify(files)+');onmessage=function(e){var a=e.data;new Promise(function(ok){ok(Fish.plated.apply(null,a).convertToBlob(a[5]?{type:"image/jpeg",quality:.9}:{type:"image/png"}))}).then(function(b){postMessage(b)},function(){postMessage(null)})}';
+    var files=['sim','fishart'].map(function(n){return document.querySelector('script[src^="'+n+'.js"]').src});
+    var code='self.window=self;self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts.apply(self,'+JSON.stringify(files)+');onmessage=function(e){var a=e.data;new Promise(function(ok){ok(Fish.plated.apply(null,a).convertToBlob({type:"image/png"}))}).then(function(b){postMessage(b)},function(){postMessage(null)})}';
     painter=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
     painter.onmessage=function(e){var f=onDone;onDone=null;if(f)f(e.data)};
     painter.onerror=function(){painter=false;var f=onDone;onDone=null;if(f)f(null)}}catch(e){painter=false}}
@@ -303,5 +317,5 @@ function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-
   startPainter();if(cache[k]||!painter){show(url.apply(0,a));return}
   onDone=function(b){show(b?keep(k,URL.createObjectURL(b)):url.apply(0,a))};painter.postMessage(a)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={shape:shape,shine:function(sp){var o=SP[sp];return o.sil!==undefined?o.sil:SIL[o.like||sp]},skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,SP:SP,noise:noiseMaker};
+root.Fish={shape:shape,shine:function(sp){var o=SP[sp];return o.sil!==undefined?o.sil:SIL[o.like||sp]},skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,bent:bent,CURL:CURL,TIP:TIP,SP:SP,noise:noiseMaker};
 })(this);

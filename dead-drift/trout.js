@@ -66,18 +66,15 @@ function side(g,sd,k0,k1){g.beginPath();g.moveTo(X[1]+NX[1]*sd*HW[1]*k0,Y[1]+NY[
 
 /* ---------- Close enough to see its spots ----------
    When you let one go you're right over it, so it wears the skin from its own portrait, seen from above: the picture is wrapped over the
-   back and looked down on. img is that picture, photo says it's one of the real ones (they're laid out a little differently). */
+   back and looked down on. img is that picture. */
 function wide(t){return t<.2?S.lerp(.80,.64,S.smooth(0,.2,t)):t<.6?.64-.05*S.smooth(.3,.6,t):S.lerp(.59,.22,S.smooth(.6,.89,t))}
-// the real photos, each fetched the first time one of that kind is hooked
-var photos={};
-function photo(sp){var c=photos[sp];if(c)return c.ok?c:null;c=photos[sp]=new Image();c.onload=function(){c.ok=true};c.onerror=function(){delete photos[sp]};c.src='models/trout/'+sp+'.webp?v=1';return null}
 var PW=720,PH=200,HALF=.10;
-function plate(f,img,photo){
-  var c=document.createElement('canvas'),w=1024,h=photo?819:Math.round(1024*img.height/img.width),x=c.getContext('2d',{willReadFrequently:true}),A,D,im,sp=P.shape(f.seed,f.len),pl=photo?P.shape(0,0,1):sp,i,j,k,al=f.morph==='albino',sum=[0,0,0],n=0;
+function plate(f,img){
+  var c=document.createElement('canvas'),w=1024,h=Math.round(1024*img.height/img.width),x=c.getContext('2d',{willReadFrequently:true}),A,D,im,sp=P.shape(f.seed,f.len),i,j,k,al=f.morph==='albino',sum=[0,0,0],n=0;
   c.width=w;c.height=h;x.drawImage(img,0,0,w,h);A=x.getImageData(0,0,w,h).data;c.width=PW;c.height=PH;im=x.createImageData(PW,PH);D=im.data;
-  for(i=0;i<PW;i++){var t=.002+.884*(i+.5)/PW,H=(sp.top(t)-sp.bot(t))/2,W=H*wide(t),m=(pl.top(t)+pl.bot(t))/2,d=(pl.top(t)-pl.bot(t))/2;
+  for(i=0;i<PW;i++){var t=.002+.884*(i+.5)/PW,H=(sp.top(t)-sp.bot(t))/2,W=H*wide(t),m=(sp.top(t)+sp.bot(t))/2,d=H;
     for(j=0;j<PH;j++){var q=((j+.5)/PH*2-1)*HALF/W,a=Math.abs(q),o=(j*PW+i)*4;if(a>1.02)continue;
-      var ph=Math.asin(Math.min(1,a)),r=ph<.55?.55+(.55-ph)*.8:ph,y=m+d*Math.cos(r),u=(.022+t*.955)*w,v=(photo?.2525-y*1.19375:(.202-y*.955)/.8)*h,x0=S.clamp(u|0,0,w-2),y0=S.clamp(v|0,0,h-2),fx=u-x0,fy=v-y0,C=[0,0,0],z=0;
+      var ph=Math.asin(Math.min(1,a)),r=ph<.55?.55+(.55-ph)*.8:ph,y=m+d*Math.cos(r),u=(.022+t*.955)*w,v=(.202-y*.955)/.8*h,x0=S.clamp(u|0,0,w-2),y0=S.clamp(v|0,0,h-2),fx=u-x0,fy=v-y0,C=[0,0,0],z=0;
       for(k=0;k<4;k++){var e=((y0+(k>>1))*w+x0+(k&1))*4,b=(k&1?fx:1-fx)*(k>>1?fy:1-fy)*A[e+3];z+=b;C[0]+=A[e]*b;C[1]+=A[e+1]*b;C[2]+=A[e+2]*b}
       if(!z)continue;var up=Math.sqrt(Math.max(0,1-a*a)),li=(.60+.86*Math.pow(up,.7))*(1-(al?.2:.24)*S.smooth(.55,.05,a))*(1+.16*Math.exp(-Math.pow((q+.34)/.16,2)));
       var g0=(C[0]+C[1]+C[2])/3;for(k=0;k<3;k++){D[o+k]=(al?C[k]:g0+(C[k]-g0)*1.18)/z*li;if(i>PW*.5&&a>.5&&a<.8)sum[k]+=C[k]/z}if(i>PW*.5&&a>.5&&a<.8)n++;D[o+3]=255*S.clamp((1-a)*W/HALF*PH*.5+.5,0,1)}}
@@ -159,5 +156,5 @@ function nose(g,r,t,o){var L=r.L,c=coat(r.f),dim=o.night,H=L*.38,w=L*.145,e=hump
     g.strokeStyle='rgba(255,255,255,'+(.8*d).toFixed(3)+')';g.lineWidth=Math.max(.8,L*.02);g.beginPath();g.moveTo(x+L*.19,-L*.075);g.quadraticCurveTo(x-L*.12,-L*.085,x-L*.17,0);g.quadraticCurveTo(x-L*.12,L*.085,x+L*.19,L*.075);g.stroke()}
   if(q>0){x=L*.86;var lean=o.calm?0:Math.sin(t*26)*L*.02;g.fillStyle=col(mix(c.top,c.lip,.15),q*.92);g.beginPath();g.moveTo(x-L*.07,0);g.quadraticCurveTo(x+L*.02,-L*.04,x+L*.08,-L*.1*q+lean);g.quadraticCurveTo(x+L*.045,lean*.5,x+L*.08,L*.1*q+lean);g.quadraticCurveTo(x+L*.02,L*.04,x-L*.07,0);g.fill()}
   g.restore()}
-root.Trout={photo:photo,plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
+root.Trout={plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
 })(this);

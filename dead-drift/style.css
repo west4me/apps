@@ -136,7 +136,7 @@ kbd{font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--pale);bord
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
 
 /* A caught fish, and the end of the day */
-.tr[data-tr]{background:var(--midh)}
+.tr{background-size:cover;background-position:center}.tr[data-tr]{background-color:var(--midh)}
 /* Up close with a trout in the net: what you caught, along the bottom, and how to let it go */
 #catch{pointer-events:none;color:var(--pale);animation:settle .4s .25s backwards}
 /* thumbs rest at the sides, so what to do goes along the top and what you caught in the bottom middle */
