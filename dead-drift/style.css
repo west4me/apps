@@ -248,11 +248,13 @@ body.turn dialog:not(#dInstall),body.turn dialog:not(#dInstall)::backdrop{visibi
 
 /* The dropper: its side of the fly box, and the tag on the fly button */
 #hud #bFly{position:relative}#bFly .dp{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:2px;padding:1px 4px;font-size:12px;font-weight:600;line-height:1.2;background:var(--ink);color:#fff;border-radius:3px}#hud #bFly .dp .fly{width:20px;height:14px;background:var(--paper);border-radius:2px}
+.now.dn .rig{flex:0 1 auto;width:100%;min-height:0;margin-bottom:12px}.hang{transform-box:view-box;transform-origin:40% 60%}.hang.new{animation:hang .5s}
+@keyframes hang{0%{opacity:0;rotate:-9deg;animation-timing-function:ease-out}18%{opacity:1;rotate:-12deg;animation-timing-function:cubic-bezier(.4,0,.3,1)}62%{rotate:4deg;animation-timing-function:ease-in-out}100%{rotate:0deg}}
 .now.dn h3{margin-top:6px}.now.dn p{font-size:16px;line-height:1.35;color:#24343a}.now .len{margin:12px 0 8px;padding:0;background:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.now .len legend{font-size:15px;font-weight:600;margin-bottom:4px;padding:0}
 .now .len span{justify-content:center;min-height:44px;padding:0 2px!important;font-size:15px;white-space:nowrap;color:var(--ink);background:#dfe7ea}.now .len label:hover span{color:var(--ink);background:#cfdade}.now .len input:checked+span{background:var(--ink);color:#fff}.now .len input:focus-visible+span{outline-color:var(--set)}
 .flies.ny{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media (max-width:960px){body:not(.short) .now.dn{display:block}}
-.short .now.dn h3{margin-top:2px}.short .now.dn p{font-size:14px;line-height:1.25}.short .now .len{margin:7px 0 6px}.short .now .len legend{font-size:14px;margin-bottom:2px}.short .now .len span{min-height:40px;font-size:14px}
+@media (max-width:960px){body:not(.short) .now.dn>*{grid-column:2}body:not(.short) .now.dn .rig{grid-column:1;grid-row:1/6;margin:0;align-self:center}}
+.short .now.dn .rig{flex:1 1 0;max-height:112px;margin-bottom:4px}.short .now.dn>:not(.rig){flex:none}.short .now.dn h3{margin-top:0}.short .now.dn p{font-size:14px;line-height:1.25}.short .now .len{margin:7px 0 6px}.short .now .len legend{font-size:14px;margin-bottom:2px}.short .now .len span{min-height:40px;font-size:14px}
 .short.slim .now.dn p{font-size:13px;line-height:1.2}.short.slim .now .len{gap:3px;margin:5px 0}.short.slim .now .len span{font-size:12px;letter-spacing:-.03em}
 
 /* Season goals: the patch you're working toward, then the list */

@@ -524,10 +524,11 @@ var NYMPHS=[
   {id:'ptail',name:'Pheasant Tail',size:16,note:'Slim, reddish brown and copper. Any small mayfly nymph.'},
   {id:'hare',name:'Hare’s Ear',size:12,note:'Shaggy tan fur with a gold rib. Big mayflies, or a bit of anything.'},
   {id:'pupa',name:'Caddis Pupa',size:14,note:'Plump green body with a dark, soft collar.'},
-  {id:'stonen',name:'Stonefly Nymph',size:8,note:'Heavy and dark, with rubber legs and two tails.'}];
+  {id:'stonen',name:'Stonefly Nymph',size:8,note:'Heavy and dark, with rubber legs and two tails.'},
+  {id:'scud',name:'Gray Scud',size:16,note:'A curled little shrimp with a shiny back. Best on spring creeks.'}];
 var DROPS=[1.5,2.5,3.5];
 var UNDER={
-  midge:{name:'Midge larvae',look:'Thin, dark and tiny.',m:{zebra:1,ptail:.55,hare:.35}},
+  midge:{name:'Midge larvae',look:'Thin, dark and tiny.',m:{zebra:1,ptail:.55,scud:.5,hare:.35}},
   bwo:{name:'Small mayfly nymphs',look:'Slim, brown swimmers.',m:{ptail:1,zebra:.6,hare:.55}},
   march:{name:'Big mayfly nymphs',look:'Wide, tan and shaggy.',m:{hare:1,ptail:.65,stonen:.45}},
   pmd:{name:'Mayfly nymphs',look:'Slim and reddish brown.',m:{ptail:1,hare:.7,zebra:.35}},
@@ -538,8 +539,12 @@ var UNDER={
   drake:{name:'Drake nymphs',look:'Large, tan and shaggy.',m:{hare:1,stonen:.65,ptail:.55}},
   stone:{name:'Stonefly nymphs',look:'Dark crawlers, two tails.',m:{stonen:1,hare:.65,ptail:.55}},
   sally:{name:'Stonefly nymphs',look:'Crawlers with two tails.',m:{stonen:1,hare:.7,ptail:.5}},
-  ant:{name:'A bit of everything',look:'Mostly tan, shaggy bugs.',m:{hare:1,ptail:.8,pupa:.6,stonen:.5}},
-  hopper:{name:'Stonefly nymphs',look:'Big, dark crawlers.',m:{stonen:1,hare:.75,ptail:.65}}};
+  ant:{name:'A bit of everything',look:'Mostly tan, shaggy bugs.',m:{hare:1,ptail:.8,scud:.65,pupa:.6,stonen:.5}},
+  hopper:{name:'Stonefly nymphs',look:'Big, dark crawlers.',m:{stonen:1,hare:.75,ptail:.65}},
+  scud:{name:'Scuds',look:'Small, gray and curled.',m:{scud:1,hare:.7,zebra:.5,ptail:.45}}};
+/* Cold, weedy, spring-fed waters are full of scuds. When nothing is hatching from the bottom, that's what trout there eat. */
+var SCUDS={lane:1,crane:1,northfork:1,timber:1,henrysfork:1,platte:1};
+function under(bug,id){return SCUDS[id]&&(bug==='midge'||bug==='ant'||bug==='hopper')?UNDER.scud:UNDER[bug]||UNDER.ant}
 /* box: the ten patterns packed for the season. fit: how likely each bug is early, late morning, afternoon and evening. */
 var SEASONS={
   winter:{from:9,to:16.5,box:['adams','gnat','bwo','stone','pmd','march','caddis','rusty','trico','ocaddis'],
@@ -610,9 +615,9 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
   return null}
 
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
-function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
+function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=food.m[nymph]||.2;return m<fish.need-.15?'fly':null}
 
-var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
