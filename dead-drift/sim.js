@@ -101,6 +101,12 @@ var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds o
   gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
 function legendUp(L,season,t,sky,level){var w=L.when;if(season==='night')return w==='night'||w==='dusk'&&t<.2;
   return w==='dawn'?t<.27:w==='noon'?t>.34&&t<.62:w==='dusk'?t>.74:w==='gray'?sky.cloud>.6:w==='peak'?level>.62:false}
+/* Which river is today's water. The days go by in rounds of one visit to every river, each round in its own order, and a round never opens
+   on the river that closed the last one. day is written 2026-12-28, so everyone who fishes that date gets the same river. */
+function roundOf(n){var r=rng(hash('round'+n)),L=RIVERS.map(function(o){return o.id}),i,j,x;for(i=L.length-1;i>0;i--){j=r()*(i+1)|0;x=L[i];L[i]=L[j];L[j]=x}return L}
+function riverOn(day){var p=day.split('-'),d=Math.round(Date.UTC(+p[0],p[1]-1,+p[2])/864e5),c=RIVERS.length,n=Math.floor(d/c),L=roundOf(n),was=roundOf(n-1);
+  // swapping the first two leaves the end of a round as it was dealt, which the next round looks at
+  if(L[0]===was[c-1]){L[0]=L[1];L[1]=was[c-1]}return L[d-n*c]}
 function riverById(id){for(var i=0;i<RIVERS.length;i++)if(RIVERS[i].id===id)return RIVERS[i];return null}
 
 /* ---------- A channel that doubles back ----------
@@ -617,7 +623,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
 function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=food.m[nymph]||.2;return m<fish.need-.15?'fly':null}
 
-var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,riverOn:riverOn,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);

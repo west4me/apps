@@ -25,7 +25,7 @@ var GOALS={
     {id:'small',t:'Five trout on a size 18 or smaller',h:'Midge season. The Griffith’s Gnat is a 20.',n:5,ok:function(e){return size(e)>=18}},
     {id:'brownnymph',t:'A brown trout on a nymph',h:'Hang a dropper under your dry.',ok:function(e){return e.sp==='brown'&&e.deep}},
     WILD,
-    {id:'rivers',t:'Trout from four different rivers',h:'Today’s water has no name, so it doesn’t count.',n:4,by:function(e){return e.at}},
+    {id:'rivers',t:'Trout from four different rivers',h:'Today’s water is a different one each day.',n:4,by:function(e){return e.at}},
     {id:'snow',t:'A trout while it’s snowing',h:'Pick winter and wait for a flurry.',ok:function(e){return e.snow}},
     {id:'trip',t:'Four trout in one day',h:'Small ones in slow water add up.',n:4,trip:function(L){return L.length}},
     TODAY,WEEK,
@@ -74,12 +74,13 @@ function ago(a,b){return Math.round((date(b)-date(a))/864e5)}
 /* ---------- Keeping count ---------- */
 function plain(o){return!!o&&typeof o==='object'&&!Array.isArray(o)}
 function finished(b){return GOALS[seasonIn(b.k)].filter(function(q){return b.d[q.id]}).length}
+// Trout from today's water are marked daily; before they were, that water had no name (at).
 // The book for today. A new one, or a new season, starts with whatever the logbook already shows was caught since the season began
 function open(b,day,log){var k=keyOf(day),ok=plain(b)&&typeof b.k==='string'&&GOALS[seasonIn(b.k)]&&plain(b.n)&&plain(b.d)&&Array.isArray(b.past);
   if(ok&&b.k===k)return b;
   var n={k:k,n:{},d:{},past:ok?b.past.slice():[]};if(ok){var c=finished(b);if(c)n.past.push([b.k,c])}
   (log||[]).slice().reverse().forEach(function(c){if(!c||typeof c.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(c.day)||keyOf(c.day)!==k)return;var o=S.RIVERS.filter(function(r){return r.name===c.at})[0];
-    land(n,{sp:c.sp,len:c.len,fly:c.fly,lg:c.lg,at:c.at||'',day:c.day,creek:!!(o&&o.creek),daily:!c.at,deep:S.NYMPHS.some(function(f){return f.id===c.fly}),night:c.fly==='mouse'})});
+    land(n,{sp:c.sp,len:c.len,fly:c.fly,lg:c.lg,at:c.at||'',day:c.day,creek:!!(o&&o.creek),daily:!!c.daily||!c.at,deep:S.NYMPHS.some(function(f){return f.id===c.fly}),night:c.fly==='mouse'})});
   return n}
 function count(b,q,day){var v=b.n[q.id];if(b.d[q.id])return q.n||1;if(!v)return 0;if(typeof v==='number')return v;return Object.keys(v).filter(function(x){return!q.week||!day||ago(v[x],day)<7}).length}
 function mark(b,q,what,day){if(b.d[q.id])return false;
