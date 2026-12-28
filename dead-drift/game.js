@@ -1,7 +1,7 @@
 /* Dead Drift: drawing, input, sound and the day on the water. Physics lives in sim.js. */
 (function(){
 'use strict';
-var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,Q=window.Goals,Rk=window.Rods,$=function(i){return document.getElementById(i)};
+var S=window.Sim,B=window.Fight,A=window.Art,P=window.Fish,Tr=window.Trout,Q=window.Goals,Rk=window.Rods,Bk=window.Book,$=function(i){return document.getElementById(i)};
 var cv=$('cv'),g=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 var DAY=330,RANGE=480,NET=80;            // seconds in a fishing day, longest cast, distance to net a fish
 var KEY='deaddrift.v1';
@@ -11,9 +11,12 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
   g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 
 /* ---------- Saved data ---------- */
-var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0,goals:null,rod:'',rods:{},left:false};
+var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0,goals:null,rod:'',rods:{},left:false,backup:''};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+var LOGMAX=3000; // catches kept, about half a megabyte
+// Marks one catch for good, so two logbooks can be put together without counting it twice (logbook.js)
+function newId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
 /* ---------- State ---------- */
 var W=0,H=0,DPR=1,tall=false,short=false,side90=false,turn=false,VS=1,sc=1,ox=0,oy=0;
@@ -607,11 +610,11 @@ function lose(a,b){var z=fight,f=z.f,k=weight(f);if(way.once&&!f.legend)f.burned
    First he reaches out and the trout slides into the net (here, on the river), then it comes up out of the water in front of you (poster.js). Press, and you're back over the river to let it go. */
 var shore=window.Poster.make({calm:calm}),landing=null,leaving=null,quiet=0,SLIDE=1.4,SCOOP=.98;
 function land(){
-  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id},pb=save.best[f.sp]||0,lg=f.legend,first=false;
+  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id,id:newId()},pb=save.best[f.sp]||0,lg=f.legend,first=false;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
   f.state='caught';st='land';letGo();floats=[];
   goalCatch(c,f);
-  game.caught.push({sp:c.sp,len:c.len,fly:c.fly,seed:c.seed,at:c.at,m:c.m,lg:c.lg});save.log.unshift(c);if(save.log.length>200)save.log.length=200;if(c.len>pb)save.best[f.sp]=c.len;var rs=save.rods[rod.id]||(save.rods[rod.id]={n:0,best:0});rs.n++;rs.best=Math.max(rs.best,c.len);store();
+  game.caught.push({sp:c.sp,len:c.len,fly:c.fly,seed:c.seed,at:c.at,m:c.m,lg:c.lg});save.log.unshift(c);if(save.log.length>LOGMAX)save.log.length=LOGMAX;if(c.len>pb)save.best[f.sp]=c.len;var rs=save.rods[rod.id]||(save.rods[rod.id]={n:0,best:0});rs.n++;rs.best=Math.max(rs.best,c.len);store();
   var title=inch(f.len)+' inch '+(f.morph?f.morph+' ':'')+nm,about=P.SP[f.sp].about,rare=!f.morph?(about&&(!pb||f.sp==='tiger')?about:''):f.morph==='albino'?'Albino. A true rarity: no dark pigment at all.':'Piebald. Rare: born missing color in patches.';
   if(lg){title=lg.name+', '+inch(f.len)+' inches';rare=first?'You landed the legend of '+place.name+'.':'The legend of '+place.name+', again.'}
   $('fTitle').textContent=title;$('fRare').textContent=rare;$('fRare').hidden=!rare;
@@ -841,9 +844,9 @@ function stepTip(){if(added||ask||inApp)return'';
   if(iosV>=26)return'Already see a Share button instead? Tap it, then go to step 3.';
   return''}
 function fillInstall(){
-  var go=$('iGo'),list=$('iSteps'),st0=added||ask?[]:steps();
+  var go=$('iGo'),list=$('iSteps'),st0=added||ask?[]:steps(),first=ios&&!inApp&&!added&&save.log.length>0;
   $('iTitle').textContent=added?'It’s on your Home Screen':'Put Dead Drift on your Home Screen';
-  $('iSub').textContent=added?'Close the browser and open it from the new icon.':'It opens full screen, with no address bar in the way.'+(ios&&!inApp&&save.log.length?' The icon starts its own logbook, so fish you’ve caught here stay here.':'');
+  $('iSub').textContent=added?'Close the browser and open it from the new icon.':'It opens full screen, with no address bar in the way.'+(first?' The icon starts an empty logbook. Back this one up first, then load it there.':'');$('iBack').hidden=!first;
   list.innerHTML=st0.map(function(s,i){return'<li><svg viewBox="0 0 148 60" aria-hidden="true">'+PIC[s[0]]+'</svg><span>'+(i+1)+'. '+s[1]+(s[2]?'<small>'+s[2]+'</small>':'')+'</span></li>'}).join('');$('iTip').textContent=stepTip();list.hidden=!st0.length;
   $('dInstall').classList.toggle('plain',!st0.length);go.hidden=added||!(ask||inApp);go.textContent=ask?'Add to Home Screen':'Copy link'}
 function openInstall(){fillInstall();if(!$('dInstall').open){$('dInstall').showModal();$('iTitle').focus()}}
@@ -924,7 +927,7 @@ function fillLog(){var tab=LOGTAB,L=[],none='',note='';document.querySelector('#
       return tile(best?'got':'todo',P.trout(s,c.seed,{at:!best?'!'+o.id:c.at?homeOf(c):o.id,lazy:1,w:TW,morph:c.m,len:best||11}),P.SP[s].name,[best?'<small class="wh">Best '+inch(best)+' inches</small>':'Not caught yet',best?'':'Try '+o.name])});
     note=K.filter(function(s){return save.best[s]}).length+' of '+K.length+' kinds caught'}
   if(tab==='recent'){L=save.log.map(function(c){return tile('got',P.trout(c.sp,c.seed,{at:homeOf(c),lazy:1,w:TW,morph:c.m,len:c.len}),c.lg||kind(c),[c.lg?'<small class="wh">'+kind(c)+'</small>':flyBy(c.fly).name+' #'+flyBy(c.fly).size,[c.day?shortDay(c.day):'',c.at].filter(Boolean).join(', ')])});
-    none='<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>';note=L.length?'Newest first':''}
+    none='<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p><p class="none"><button type="button" data-back>Load a backup</button></p>';note=L.length?'Newest first':''}
   if(tab==='legends'){L=S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
       return tile(got?'got':'todo',P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:TW,len:L.len}),L.name,[o.name,got?'<small class="wh">'+inch(m.len)+' inches, '+shortDay(m.day)+'</small>':short||H<600?WHENS[L.when]+(m.burn?'. Not '+flyBy(m.burn).name:''):S.WHEN[L.when]+(L.not?'. Away in summer':''),m.burn&&!got&&!short&&H>=600?'Won’t touch: '+flyBy(m.burn).name:''])});
     note='One old trout per river, on the first run. It won’t eat a fly that’s fooled it before.'}
@@ -956,6 +959,36 @@ document.querySelectorAll('.snd').forEach(function(b){b.onclick=toggleSound});sh
 $('mHow').onclick=$('hHow').onclick=function(){$('dMenu').close();$('dHow').showModal()};
 $('mLog').onclick=$('hLog').onclick=function(){$('dMenu').close();openLog()};
 $('hGoals').onclick=function(){openLog('goals')};
+/* ---------- Backing up the logbook ----------
+   The file and the merging are in logbook.js. On a phone the share sheet saves the file, because an iPhone's Home Screen app can't download one. A computer just downloads it. */
+var KNOW={kind:function(k){return Object.prototype.hasOwnProperty.call(P.SP,k)},rod:function(k){return Rk.list.some(function(r){return r.id===k})},animal:function(k){return!!window.Wild.name(k)}},before=null;
+function backSay(t,bad){$('kSay').textContent=t;$('kSay').classList.toggle('bad',!!bad);$('kUndo').hidden=!before}
+function backLabel(){var n=save.log.length;$('kLast').textContent=!n?'There are no trout in this logbook yet.':save.backup?'Last backup: '+shortDay(save.backup)+', '+save.backup.slice(0,4)+'.':'You haven’t made a backup yet.';
+  $('kHow').textContent=ios?'Makes one small file. Tap Save to Files when the menu opens.':'Makes one small file with your whole logbook. Keep it safe.';$('kWarn').hidden=!ios||standalone}
+function openBack(){before=null;backSay('');backLabel();$('dBack').showModal();$('dBack').scrollTop=0}
+$('bBack').onclick=$('iBack').onclick=openBack;$('logBody').addEventListener('click',function(e){if(e.target.closest('[data-back]'))openBack()});
+$('kSave').onclick=function(){var b=this,name='dead-drift-logbook-'+today()+'.json',text=Bk.pack(save,today()),f=null;before=null;backSay('');
+  function kept(t){save.backup=today();store();backLabel();backSay(t)}
+  function download(){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);kept('Look for '+name+' in your downloads.')}
+  try{f=new File([text],name,{type:'application/json'});if(!touchy||!navigator.canShare||!navigator.canShare({files:[f]}))f=null}catch(e){f=null}
+  if(!f){download();return}
+  b.disabled=true;navigator.share({files:[f]}).then(function(){kept('Backup made.')},function(e){if(e&&e.name==='AbortError')backSay('No backup made.');else download()}).then(function(){b.disabled=false})};
+$('kLoad').onclick=function(){$('kFile').value='';$('kFile').click()};
+$('kFile').onchange=function(){var f=this.files[0];if(!f)return;before=null;if(f.size>2e7){backSay('That isn’t a Dead Drift backup. Nothing changed.',true);return}
+  var rd=new FileReader();rd.onerror=function(){backSay('Couldn’t open that file. Nothing changed.',true)};rd.onload=function(){addBook(rd.result)};rd.readAsText(f)};
+function trouts(n){return n===1?'1 trout':n+' trout'}
+function addBook(text){var got=Bk.read(text,KNOW),was=JSON.stringify(save),m;if(!got){backSay('That isn’t a Dead Drift backup. Nothing changed.',true);return}
+  m=Bk.merge(save,got.save,today());var lost=got.lost?' '+trouts(got.lost)+' in the file couldn’t be read.':'';
+  if(m.same){backSay('Everything in that backup is already here.'+lost);return}
+  if(!keep(m.save)){backSay('This browser is out of room or won’t save. Nothing changed.',true);return}
+  before=was;shown();backSay((m.add?'Added '+trouts(m.add)+'.':'Added the rest of that logbook.')+' Everything already here is still here.'+lost)}
+$('kUndo').onclick=function(){if(!before||!keep(JSON.parse(before)))return;before=null;shown();backSay('Undone. Your logbook is back to how it was.');$('kLoad').focus()};
+// Only use a logbook once it's safely stored
+function keep(o){var t=JSON.stringify(o);try{localStorage.setItem(KEY,t);if(localStorage.getItem(KEY)!==t)return false}catch(e){return false}for(var k in save)if(o[k]!==undefined)save[k]=o[k];return true}
+function shown(){setHand(save.left);handLabel();showSound();snd.changed();if(!game){takeRod(save.rod);homeNote()}backLabel();fitAll();if($('dInstall').open)fillInstall()}
+// Dead Drift open in a second tab: take in what the other one saved, or this one would write over it with its older copy
+addEventListener('storage',function(e){if(e.key!==KEY||!e.newValue)return;var got;try{got=Bk.read(Bk.pack(JSON.parse(e.newValue),''),KNOW)}catch(x){}if(!got)return;
+  var m=Bk.merge(save,got.save,today()).save;for(var k in save)if(m[k]!==undefined)save[k]=m[k];if(!game)homeNote();fitAll()});
 // One stray tap shouldn't end the day
 function endSure(on){$('mEnd').classList.toggle('sure',on);$('mEnd').textContent=on?'Tap again to end the day':'Call it a day'}
 $('mEnd').onclick=function(){if(!this.classList.contains('sure')){endSure(true);return}$('dMenu').close();endDay()};
