@@ -31,7 +31,8 @@ var RIVERS=[
   {id:'ausable',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
     speed:44,rocks:[1,2],rockR:[10,15],far:156,flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,tame:1,water:[122,84,36]},
   {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
-    speed:63,rocks:[8,10],rockR:[15,30],far:140,fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4,water:[48,104,142]},
+    speed:63,rocks:[8,10],rockR:[15,30],far:140,fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4,water:[62,104,128],pic:[330,0,860],
+    tone:[[0,[168,158,126],.12],[.30,[108,126,118],.34],[.55,[62,98,116],.56],[.78,[28,66,96],.75],[1,[10,32,58],.90]],riffle:1.5,first:{lay:'riffle'}},
   {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
     speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[96,112,74],pic:[330,0,860],
     tone:[[0,[196,142,64],.12],[.30,[156,122,58],.34],[.55,[88,106,62],.56],[.78,[34,78,60],.77],[1,[12,44,42],.90]],first:{lay:'canyon'}},
@@ -53,7 +54,8 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
     speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[90,128,102]},
   {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. These trout live here and nowhere else.',
-    speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[112,118,80]},
+    speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[104,104,70],pic:[470,60,620],
+    tone:[[0,[168,132,78],.12],[.30,[128,108,66],.36],[.55,[84,86,58],.58],[.78,[44,58,48],.78],[1,[18,32,34],.92]],first:{lay:'cienega'}},
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
@@ -76,7 +78,7 @@ var LEGENDS={
   slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[820,304],[660,294],[760,304],[580,274],[900,314]]},
   northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
-  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[760,254],[700,244],[660,274],[740,224],[720,274]]},
+  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[640,254],[720,294],[680,204],[620,284],[740,204]]},
   platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[660,304],[820,224],[760,284],[800,264],[800,304]]},
   battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[800,234],[720,244],[860,234],[880,204],[820,204]]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[760,294],[700,284],[820,284],[640,284],[800,314]]},
@@ -84,7 +86,7 @@ var LEGENDS={
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[720,324],[660,324],[780,314],[840,314],[600,334]]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[760,314],[700,304],[820,304],[880,304],[540,304]]},
-  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[800,284],[640,294],[720,274],[860,284],[680,324]]},
+  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[880,254],[820,274],[740,274],[780,254],[680,294]]},
   willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[700,334],[700,294],[760,294],[640,304],[620,334]]},
   herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[760,334],[800,314],[720,314],[880,314],[580,324]]},
   eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
@@ -154,7 +156,29 @@ function makeLoop(seed,o){
    pool: gravel pushes the river across, it speeds up over a riffle, then swings under a bluff and drops into one deep hole behind the
    ledge blocks that have fallen out of it. */
 function hump(u,at,w){u=(u-at)/w;return Math.exp(-u*u)}
+function isleBend(t){return 15*Math.sin(t*2.3+.5)-6} // islands aren't straight
 var LAYS={
+  // the Madison below Raynolds Pass, from photos: the "fifty-mile riffle", wide and quick, dark boulders from bank to bank, and a willow island that splits it.
+  // isle: [u, v, half length, half width]. The two currents come back together at its tail and dig out the pool
+  riffle:{
+  far:function(u){return -22*hump(u,300,210)+20*hump(u,1240,150)},
+  near:function(u){return 24*hump(u,280,230)-20*hump(u,800,210)+10*hump(u,1240,160)},
+  mid:function(u){return .50-.12*hump(u,800,230)+.17*hump(u,300,230)},
+  isle:[286,262,196,42],
+  rocks:[[556,366,31],[606,184,21],[646,322,15],[742,352,24],[886,206,29],[934,338,37],[978,404,15],[1012,258,18],[1078,186,27],[1112,336,29],[1182,254,22],[1246,392,33],[1304,214,25],[1346,316,16],[62,392,27],[426,428,22],[232,426,29],[560,232,10],[838,416,10]],
+  pool:[748,254,180,64,.56],bars:[[1,800,190,.13],[-1,1235,150,.13]],
+  giants:[[-1,118,56,40,'round'],[1,1118,36,46,'round'],[-1,640,62,34,'round'],[-1,1006,40,50,'round'],[1,470,40,32,'round']],
+  big:[[452,-1,64,1.25,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[-1,150,560],[-1,680,960],[1,40,430],[1,1010,1390]],woods:function(){return .25}},
+  // the West Fork of the Black, from photos: a creek you could nearly jump, winding through a wet green meadow with spruce down to the bends, and one deep hole under a wall of basalt
+  cienega:{
+  far:function(u){return 50*hump(u,330,170)-60*hump(u,826,180)+46*hump(u,1270,150)},
+  near:function(u){return 46*hump(u,330,170)-64*hump(u,826,185)+44*hump(u,1270,150)},
+  mid:function(u){return .50-.14*hump(u,826,190)+.14*hump(u,330,170)+.12*hump(u,1270,150)},
+  rocks:[[548,296,15],[566,350,11],[544,402,16],[474,372,9],[1084,292,16],[1096,366,13],[1040,328,8],[960,330,10]],
+  pool:[822,240,150,46,.62],bars:[[1,826,150,.16],[-1,320,120,.14]],falls:[[572,262,440,.02],[1106,262,440,0]],
+  giants:[[-1,744,26,54,'block'],[-1,836,40,74,'block'],[-1,932,26,50,'block'],[-1,790,112,48,'block'],[-1,892,122,56,'block'],[1,1330,36,40,'block'],[-1,120,60,36,'block']],
+  big:[[1010,-1,40,1.25,'spruce'],[640,-1,58,1.2,'ponderosa'],[1130,1,58,1.05,'spruce']],path:800,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u<430||u>990?1:.45:u<250||u>1190?.9:0},wood:function(u,far,q){return q<.66?'spruce':q<.88?'ponderosa':'aspen'}},
   // the Rapidan below Rapidan Camp, from photos: mossy bedrock steps with the river pouring over them, a long dark pool between, and slabs of pale rock off the ridge.
   // falls: [u, from v, to v, how much it slants], where the water goes white
   hollow:{
@@ -230,6 +254,7 @@ function compose(seed,o){
 function makeRiver(seed,o,shapeOnly){
   o=o||{};if(o.loop)return makeLoop(seed,o);
   var r=rng(seed),p=[],i,lay=o.keep?null:LAYS[o.lay]||compose(seed,o);
+  if(lay)lay.riffle=o.riffle||0; // how broken the shallows are
   for(i=0;i<8;i++)p.push(r()*6.283);
   var R={seed:seed,rocks:[],lay:lay};
   R.far=function(u){return (o.far||118)+16*Math.sin(u/190+p[0])+8*Math.sin(u/71+p[1])};
@@ -237,7 +262,8 @@ function makeRiver(seed,o,shapeOnly){
   if(lay){var far0=R.far,near0=R.near;R.far=function(u){return far0(u)+lay.far(u)};R.near=function(u){return near0(u)+lay.near(u)}}
   var c0=.3+r()*.26,cw=.08+r()*.08;
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
-  if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0})})}
+  if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0})});
+    if(lay.isle){var is=lay.isle;for(i=-7;i<8;i++){var it0=i/7.6;R.rocks.push({u:is[0]+it0*is[2],v:is[1]+isleBend(it0),r:is[3]*Math.pow(1-it0*it0,.42)*(1-.22*it0),s:i+20,isle:1})}}}
   var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=o.creek?92:rk[1]>7?112:150,span=o.creek?96:o.far>150?115:190;
   while(!lay&&R.rocks.length<n&&tries++<200){
     var u=230+r()*820,rad=rr0[0]+r()*(rr0[1]-rr0[0]),v=R.far(u)+45+r()*(R.near(u)-R.far(u)-span),ok=true;
@@ -257,6 +283,7 @@ function makeRiver(seed,o,shapeOnly){
       kk=e*(base+peak*Math.exp(-g*g))*(1-.45*(pu||0))+.03; // deep holes run slow, with the fast water going by along the edge
       for(i=0;i<R.rocks.length;i++){
         var b0=R.rocks[i],du=cu-b0.u,dv=cv-b0.v,dd=Math.hypot(du,dv);
+        if(b0.isle&&dd<b0.r+26)d*=.45+.55*Math.max(0,dd-b0.r)/26;
         if(dd<b0.r)kk=1e-4;
         else if(du>0){var L=b0.r*6.5,w=b0.r*(.85+du/L*.4),s=Math.exp(-(dv*dv)/(w*w))*Math.max(0,1-du/L);
           kk*=1-.8*s;d=Math.min(1,d+.35*s)}
@@ -508,7 +535,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
 function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
 
-var api={hump:hump,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
