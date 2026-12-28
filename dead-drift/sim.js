@@ -24,7 +24,8 @@ var RIVERS=[
     speed:44,rocks:[8,10],rockR:[12,18],far:215,fish:[7,9],mix:{brook:1},big:[10,13],max:10,fussy:-.2,tol:3,water:[92,100,70],pic:[360,0,860],
     tone:[[0,[150,122,70],.10],[.30,[116,106,62],.32],[.55,[70,82,58],.55],[.78,[32,52,46],.77],[1,[12,28,30],.92]],first:{lay:'hollow'}},
   {id:'slough',land:'meadow',name:'Slough Creek',place:'Wyoming',level:'Easy',note:'Slow meadow water. Cutthroat that forgive a bit of drag, and now and then a cutbow.',
-    speed:36,rocks:[2,3],rockR:[12,16],far:172,flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[74,118,94]},
+    speed:36,rocks:[2,3],rockR:[12,16],far:172,flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[88,106,88],pic:[300,0,860],
+    tone:[[0,[158,140,102],.12],[.30,[112,116,86],.34],[.55,[68,92,80],.56],[.78,[36,64,66],.76],[1,[16,38,48],.92]],first:{lay:'lamar'}},
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
     speed:52,rocks:[4,6],rockR:[14,26],far:158,fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[26,138,150],clean:1,pic:[345,0,860],
     first:{lay:'pool'}},
@@ -58,7 +59,8 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
     speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[104,104,70],pic:[470,60,620],
     tone:[[0,[168,132,78],.12],[.30,[128,108,66],.36],[.55,[84,86,58],.58],[.78,[44,58,48],.78],[1,[18,32,34],.92]],first:{lay:'cienega'}},
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
-    speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
+    speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[126,108,72],pic:[430,90,640],
+    tone:[[0,[204,160,98],.12],[.30,[166,128,76],.34],[.55,[112,98,60],.55],[.78,[58,68,52],.75],[1,[24,42,42],.90]],first:{lay:'burn'}},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
     speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[112,128,104],pic:[400,110,620],
     tone:[[0,[204,172,132],.08],[.30,[164,146,112],.26],[.55,[104,118,96],.48],[.78,[48,80,76],.70],[1,[16,44,52],.90]],first:{lay:'gulch'}},
@@ -77,7 +79,7 @@ function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o
    or night. It won't eat a fly it has already refused or broken off on. */
 var LEGENDS={
   rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[800,294],[760,254],[820,264],[760,324],[720,224]]},
-  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[820,304],[660,294],[760,304],[580,274],[900,314]]},
+  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[620,254],[580,274],[700,224],[760,204],[660,304]]},
   northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
   madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[640,254],[720,294],[680,204],[620,284],[740,204]]},
@@ -89,7 +91,7 @@ var LEGENDS={
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[720,324],[660,324],[780,314],[840,314],[600,334]]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[800,274],[900,274],[740,294],[880,234],[860,294]]},
   black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[880,254],[820,274],[740,274],[780,254],[680,294]]},
-  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[700,334],[700,294],[760,294],[640,304],[620,334]]},
+  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[720,314],[660,344],[820,284],[780,314],[600,334]]},
   herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[740,294],[640,304],[720,324],[780,314],[840,284]]},
   eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
@@ -181,6 +183,28 @@ var LAYS={
   giants:[[-1,744,26,54,'block'],[-1,836,40,74,'block'],[-1,932,26,50,'block'],[-1,790,112,48,'block'],[-1,892,122,56,'block'],[1,1330,36,40,'block'],[-1,120,60,36,'block']],
   big:[[1010,-1,40,1.25,'spruce'],[640,-1,58,1.2,'ponderosa'],[1130,1,58,1.05,'spruce']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?u<430||u>990?1:.45:u<250||u>1190?.9:0},wood:function(u,far,q){return q<.66?'spruce':q<.88?'ponderosa':'aspen'}},
+  // Slough Creek, from photos: one long lazy bend across a wide-open meadow, gravel built up on the inside, and on the outside a cut bank that's coming down in chunks.
+  // old: [u, which way it curves, half length] of the bends it has left behind
+  lamar:{
+  far:function(u){return 150*hump(u,330,205)-46*hump(u,900,250)+40*hump(u,1370,120)},
+  near:function(u){return 34*hump(u,300,220)-104*hump(u,930,235)+16*hump(u,1370,130)},
+  mid:function(u){return .50+.17*hump(u,330,210)-.16*hump(u,900,250)},
+  rocks:[[566,322,17],[590,344,9],[1168,262,19],[1192,284,10]],
+  pool:[850,214,250,66,.52],bars:[[-1,335,180,.30],[1,930,190,.15]],under:[660,1230],old:[[300,1,132]],
+  big:[[1352,-1,84,1.5,'spruce'],[52,-1,120,1.35,'spruce']],path:800,grove:0,bluff:[0,0],
+  woods:function(u,far){return far&&u>1240?1:0},wood:function(u,far,q){return q<.8?'spruce':'lodgepole'}},
+  // Willow Creek after the 2012 fire, from photos of the creeks around it and what was done to mend it. weirs: [u where it points, v of the point, half width, how far it sweeps back],
+  // logs pinned across the creek so the water digs a hole for the trout
+  burn:{
+  far:function(u){return -26*hump(u,250,150)+30*hump(u,520,130)-30*hump(u,800,190)+34*hump(u,1220,150)},
+  near:function(u){return -24*hump(u,250,150)+26*hump(u,520,140)-26*hump(u,800,190)+30*hump(u,1220,150)},
+  mid:function(u){return .50-.08*hump(u,250,160)+.08*hump(u,520,140)-.10*hump(u,800,200)+.10*hump(u,1220,150)},
+  rocks:[[430,352,13],[404,402,16],[446,420,8],[930,300,14],[956,322,9],[1000,392,12],[1282,384,14],[200,300,12],[176,372,15]],
+  pool:[716,312,140,50,.62],bars:[[1,790,140,.12],[-1,520,110,.14]],weirs:[[588,384,84,46],[1092,366,86,44]],
+  falls:[[634,290,384,-.52],[590,384,478,.52],[1136,276,366,-.50],[1094,366,456,.50]],scree:[860,1070],
+  big:[[1190,-1,64,1.3,'spruce'],[330,-1,70,1.25,'ponderosa'],[1300,1,56,1.15,'ponderosa']],path:800,grove:0,bluff:[0,0],
+  willows:[[-1,60,300],[-1,640,850],[1,60,460],[1,1000,1330],[-1,1230,1390]],
+  woods:function(u,far){return far?u>840&&u<1090?.15:.9:u<420||u>1080?.85:0}},
   // Timber Coulee, from photos of it and of Rullands Coulee next door: a clear creek looping through tall grass until it runs up against the hill,
   // where it has cut a wall of limestone and a deep hole under it. plank: [u, half width], an old farm footbridge
   coulee:{
