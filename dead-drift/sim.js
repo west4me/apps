@@ -34,7 +34,8 @@ var RIVERS=[
   {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
     speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[84,116,108]},
   {id:'battenkill',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
-    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[82,122,94]},
+    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[112,106,50],pic:[560,0,840],
+    first:{lay:'bridge'}},
   {id:'henrysfork',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
     speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,tame:1,water:[48,106,126]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
@@ -74,7 +75,7 @@ var LEGENDS={
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
   madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[760,254],[700,244],[660,274],[740,224],[720,274]]},
   platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[720,274],[820,244],[660,294],[740,224],[820,284]]},
-  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[720,274],[760,254],[640,304],[800,274],[680,244]]},
+  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[800,234],[720,244],[860,234],[880,204],[820,204]]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[760,294],[700,284],[820,284],[640,284],[800,314]]},
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[700,324],[760,304],[800,284],[660,304],[740,274]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
@@ -157,7 +158,16 @@ var LAYS={pool:{
   rocks:[[596,236,34],[650,214,17],[566,282,13],[1010,366,17],[1040,342,10],[330,420,12],[368,398,9]],
   pool:[765,262,185,72,.62],
   // for scene.js. bars: [side, where, half width, how far back]. big: single large trees [u, side, distance from the water, size]. path: where the angler came down
-  bars:[[-1,215,175,.21],[1,1190,165,.2]],big:[[1092,-1,26,1.28],[250,1,80,1.16]],path:800,grove:0,bluff:[430,1460]}};
+  bars:[[-1,215,175,.21],[1,1190,165,.2]],big:[[1092,-1,26,1.28],[250,1,80,1.16]],path:800,grove:0,bluff:[430,1460]},
+  // the Batten Kill at West Arlington, from photos: a slow bronze pool above the red covered bridge, hemlocks over a ledge upstream, shrubs down to the water
+  bridge:{
+  far:function(u){return 24*hump(u,60,170)-10*hump(u,620,260)+20*hump(u,1200,110)},
+  near:function(u){return -46*hump(u,130,190)+8*hump(u,760,260)-26*hump(u,1200,110)},
+  mid:function(u){return .56-.13*hump(u,800,330)-.06*hump(u,150,200)},
+  rocks:[[548,212,24],[590,196,12],[1072,212,22],[1046,238,12],[1090,440,17],[1066,456,9],[300,396,13],[336,410,8]],
+  pool:[830,262,235,76,.6],
+  bars:[[1,130,165,.2]],big:[[655,-1,2,1.34,'oak'],[1352,1,52,1.2,'maple'],[205,1,78,1.1,'maple'],[318,-1,34,1.15,'hemlock'],[436,-1,30,1.25,'hemlock']],path:800,grove:0,bluff:[0,0],
+  bridge:[1112,1284],woods:function(u,far){return far?(u<850?1:u>1300?1:.04):u<300||u>1310?1:.03},wood:function(u,far,q){return far&&u<440?(q<.72?'hemlock':q<.86?'birch':'maple'):null}}};
 /* Lay out a run from its river's own numbers. Gravel builds up on one side and pushes the current across, it digs out the other side, and that's the
    pool. form 0: the bar upstream on the far side and downstream on yours. 1: the other way around. 2: one bend, with the pool on the outside.
    Boulder water gets stair-stepped groups with a pocket behind each. Flat water gets one long trough. tame: something is built along the far bank

@@ -339,7 +339,7 @@ function showSound(){document.querySelectorAll('.snd').forEach(function(b){b.set
 function toggleSound(){save.sound=!save.sound;store();snd.changed();showSound();say(save.sound?'Sound on':'Sound off')}
 /* ---------- The day ---------- */
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-var wild=window.Wild.make({say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]&&typeof save.seen[id]!=='string'){store();return}
+var wild=window.Wild.make({ring:function(u,v){ring(u,v,7,.6);fx.drop(u,v,3)},say:function(c){snd.call(c)},seen:function(id,name,u,v){if(!game)return;won(Q.see(goalBook(),id,today()));if(save.seen[id]&&typeof save.seen[id]!=='string'){store();return}
   // the first good look gets a photograph (snap.js), so keep what the river was like just then. A sighting from before the camera is only a name: it gets one now.
   var q=wild.s,many=q.bank.concat(q.swim,q.air).filter(function(o){return(o.A.see||o.id)===id}).length,two=function(x){return Math.round((x||0)*100)/100};
   save.seen[id]={at:place?place.name:'today’s water',p:place?place.id:'',s:season,t:two(hour()),c:two(air.cloud),r:two(air.rain),n:two(air.snow),k:many,v:Math.random()*99991|0,day:today()};store();float(u,Math.max(v,view.v0+70),name)}});
@@ -364,7 +364,7 @@ function openRun(seed,sea,fishSeed){stWas='ready';readyAt=-9;season=sea;look=tin
   if(sea!=='night')S.makeDeep(river,fishSeed===undefined?seed:fishSeed,o,fish,place&&!(game&&game.run)?S.LEGENDS[place.id]:null).forEach(function(f){fish.push(f)});
   fish.forEach(function(f){if(f.legend){var m=save.legends[place.id]||{};f.burned=m.burn;if(game.done[place.id])f.state='gone'}});
   sky=S.makeSky(game?game.seed:seed,sea,place&&place.rainy);if(game)plan=S.makePlan(game.seed,sea,place&&place.id,sky.kind);air=sky.now(hour());level=0;wasPeak=false;wasRain=air.rain>.3;lastBug='';bugs=[];rings=[];floats=[];passed={};layout(true);
-  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,sunny:scenery.sunny,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 // Named rivers keep the same water every visit; the fish in it come from the day's seed, so a challenge finds the same ones
 function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(S.hash(place.id+':'+game.run),sea,S.hash(game.seed+':'+place.id+':'+game.run))}
 // A new day at random, but never one that opens on the same bug or with the same fly as the last one
@@ -410,7 +410,7 @@ function row(c){return'<div class="cat">'+P.trout(c.sp,c.seed,{at:homeOf(c),lazy
 function goHome(){snd.pause(true);st='home';game=null;takeRod(save.rod);$('hud').hidden=$('tension').hidden=true;$('home').hidden=false;document.body.classList.add('home');coach('');homeWater();homeNote()}
 // The start screen looks out over the first pool on the North Fork, in whatever season it is
 function homeWater(){place=S.stretch(S.riverById('northfork'),0);openRun(S.hash('northfork:0'),S.seasonOf(new Date()),S.hash('drift'+today()))}
-function homeNote(){var gb=goalBook(),gs=Q.seasonIn(gb.k);$('hGoalsT').textContent=gs.charAt(0).toUpperCase()+gs.slice(1)+' goals: '+Q.finished(gb)+' of '+Q.GOALS[gs].length;var b=save.daily[today()],s=S.seasonOf(new Date());$('todayNote').textContent=b?'Your best on today’s water: '+inch(b)+' inches.':'New '+s+' water every day. A day takes about six minutes.'}
+function homeNote(){var gb=goalBook(),gs=Q.seasonIn(gb.k);$('hGoalsT').textContent=gs.charAt(0).toUpperCase()+gs.slice(1)+' goals: '+Q.finished(gb)+' of '+Q.GOALS[gs].length}
 function flyBy(id){return S.FLIES.concat(S.NYMPHS).filter(function(f){return f.id===id})[0]}
 
 /* ---------- Casting and drifting ---------- */
@@ -427,7 +427,7 @@ function doCast(p){
   cast={to:p,from:{u:tip.u,v:tip.v},t:calm?0:-S.WIND,d:1.15};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');ui()}
 function upWord(){return tall?'up':save.left?'right':'left'}
 function touchDown(){
-  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*rod.mend,Math.random);line.rod=rod.mend;cast=null;reach=0;st='drift';driftT=0;passed={};dip=0;tickAt=-9;snag=null;
+  tip=S.rodTip(ang,cast.to);line=S.makeLine(tip,cast.to,reach*rod.mend,Math.random);line.rod=rod.mend;cast=null;reach=0;st='drift';driftT=0;wild.startle(line.p[S.N].u,line.p[S.N].v);passed={};dip=0;tickAt=-9;snag=null;
   var f=line.p[S.N];ring(f.u,f.v,9*Math.sqrt(rod.hush),.7);snd.plip(panOf(f.u,f.v));if(!calm)for(var j=5;j<S.N;j+=6)ring(line.p[j].u,line.p[j].v,3.5,.4);  // the line settling behind it
   fish.forEach(function(q){if(q.deep&&q.state==='lie'&&Math.hypot(q.u-f.u,q.v-f.v)<13*rod.hush)spook(q,'Landed on its head');if(q.state!=='feed')return;
     if(Math.hypot(q.u-f.u,q.v-f.v)<(20-6*bold)*rod.hush)spook(q,'Landed on its head');
@@ -862,7 +862,7 @@ Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
 function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=9"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=10"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!game&&!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
@@ -965,7 +965,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=9';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=10';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
@@ -1028,9 +1028,15 @@ function draw(dt){
     var fr=landing&&landing.go||leaving;if(fr)drawFree(fr);if(!home){drawAngler(dt*slow);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}
   // After dark the angler's lamp, his line and the rings are drawn on top of the dark, so they're what you see
-  if(ink){world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();drawRings();people()}
-  else{people();world();sk.snow(g);wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g)}
+  if(ink){drawOver(dt);world();wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g);if(!home)drawLamp();if(scenery.lamps)scenery.lamps.forEach(lamplight);drawRings();people()}
+  else{people();drawOver(dt);world();sk.snow(g);wild.drawHigh(g,VS,cam.z);dark();world();wild.drawGlow(g)}
   drawCrowns(false);drawJump();drawCrowns(true);drawSpray();world();fx.over(g,VS);if(turn)return;drawShot();drawFloats(dt);drawCue();drawHint(dt)}
+// The covered bridge goes on last, so fish, line and fly pass under it. It thins out when there's something under there to watch.
+var overA=1;
+function drawOver(dt){var o=scenery.over;if(!o)return;function under(u){return u>o.u0-24&&u<o.u1+24}var f=line&&st==='drift'&&line.p[S.N];
+  overA+=((fight&&under(fight.u)?.34:f&&under(f.u)?.6:1)-overA)*Math.min(1,dt*5);world();g.globalAlpha=overA;g.drawImage(o.c,o.u,o.v,o.w,o.h);g.globalAlpha=1}
+// Somebody's left a light on in the chapel
+function lamplight(p){var q=g.createRadialGradient(p[0],p[1],1,p[0],p[1],46);q.addColorStop(0,'rgba(255,206,120,.62)');q.addColorStop(.22,'rgba(255,190,96,.26)');q.addColorStop(1,'rgba(255,176,80,0)');g.fillStyle=q;g.beginPath();g.arc(p[0],p[1],46,0,7);g.fill();g.fillStyle='rgba(255,226,150,.92)';g.beginPath();g.moveTo(p[0]-5,p[1]+10);g.lineTo(p[0]-5,p[1]-6);g.quadraticCurveTo(p[0],p[1]-13,p[0]+5,p[1]-6);g.lineTo(p[0]+5,p[1]+10);g.fill()}
 function drawLamp(){var q=g.createRadialGradient(ang.u,ang.v,4,ang.u,ang.v,74);q.addColorStop(0,'rgba(255,226,160,.34)');q.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=q;g.beginPath();g.arc(ang.u,ang.v,74,0,7);g.fill()}
 // Where it's headed, circled, with the line it's taking
 function drawCover(o){var k=calm?.8:.65+.35*Math.sin(T*9);g.strokeStyle='rgba(255,210,63,'+k.toFixed(2)+')';g.lineWidth=3;g.setLineDash([9,7]);g.lineDashOffset=calm?0:-T*30;g.beginPath();g.arc(o.u,o.v,o.r+13,0,7);g.stroke();g.setLineDash([])}
@@ -1108,5 +1114,5 @@ layout();homeWater();homeNote();draw(0);if(duel)$('dDuel').showModal();else if(p
 if(document.fonts)document.fonts.load('700 16px "Hanken Grotesk"');
 if(/[?&]debug\b/.test(location.search))window.__dd={get film(){return film},get scenery(){return scenery},get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing&&landing.up){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
   // for make-thumbs.py: the scenery alone, cropped the way the game frames it
-  thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};
+  thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Scene.paint(x,{all:1,river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k});return c.toDataURL('image/png')}};
 })();
