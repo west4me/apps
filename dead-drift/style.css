@@ -294,18 +294,15 @@ body #dRack,body #dRiver,body #dLog{width:min(1040px,calc(var(--w) - 24px));heig
 #dRack .db,#dRiver .db,#dLog .db{flex:1;min-height:0;padding-bottom:0;display:flex;flex-direction:column}
 #logBody{overflow:hidden auto}
 .tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-template-rows:repeat(var(--r,2),minmax(0,1fr));gap:12px;--tx:92px}
-.tiles.rivers{--tx:140px}.tiles.rack{--tx:158px}.tiles.lg{--tx:112px}
+.tiles.rivers{--tx:140px}.tiles.lg{--tx:112px}
 .tile{min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) var(--tx);text-align:left;background:var(--mid);color:var(--pale);line-height:1.3;font-weight:450}
 .tile .pic{position:relative;display:block;min-height:0;overflow:hidden;background:var(--midh)}.tile .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .tile .tx{display:block;min-height:0;overflow:hidden;padding:9px 13px 0}.tile b,.tile small{display:block}.tile b{font-size:17px;font-weight:650;letter-spacing:-.005em;line-height:1.25;margin-bottom:2px}.tile small{font-size:14.5px;color:var(--mu)}
-.tile .had{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:3px;background:var(--set);color:var(--ink);font:600 13.5px/1.3 "Hanken Grotesk",system-ui,sans-serif}.tile .had .ic{width:14px;height:14px;stroke-width:3.4}
 #home button.tile:hover,dialog:not(#dInstall) button.tile:hover{background:var(--midh)}
 dialog button.tile[aria-pressed=true],dialog button.tile[aria-current=true]{box-shadow:0 0 0 3px var(--set)}
 .tile .lv{font-weight:600;color:var(--pale);margin-left:4px}.tile .sp{color:#8fdcc6}.sp::first-letter{text-transform:uppercase}.tile .nt{margin-top:5px;line-height:1.35}
 .todo b{color:#d5e4e8}.tile .wh{color:var(--set);font-weight:600}
 .rivers .pic img{object-position:50% 38%}
-.bars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.tile .bars small{font-size:12.5px}.bars i{display:flex;gap:2px;margin-top:2px}.bars s{flex:1;height:5px;border-radius:1px;background:rgba(255,255,255,.18)}.bars .on{background:var(--pale)}
-.tile .rec{position:absolute;right:8px;top:8px;padding:3px 8px;border-radius:3px;background:rgba(11,37,47,.82);color:var(--pale);font-size:13px}.rack .tile{position:relative}
 .snap{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#c3cfd2}.blank{background:none;box-shadow:inset 0 0 0 1px var(--ln)}.blank .pic{background:none}.blank .tx{padding-top:0;align-self:center;text-align:center;grid-row:1/3}
 #logBody>.none,.tiles>.none{grid-column:1/-1}
 .df{display:flex;align-items:center;gap:16px;min-height:60px;padding:0 20px}.df p{flex:1;min-width:0;margin:0;font-size:15px;line-height:1.35;color:var(--mu)}.df a{color:var(--pale)}
@@ -318,23 +315,37 @@ dialog:not(#dInstall) .pg button:disabled{background:none;opacity:.45}
 @keyframes pick{0%{scale:1;animation-timing-function:ease-out}30%{scale:.965;animation-timing-function:cubic-bezier(.2,.7,.3,1)}70%{scale:1.012;animation-timing-function:ease-in-out}100%{scale:1}}
 .tiles.turn{animation:turn .3s}
 @keyframes turn{0%{opacity:.2;translate:calc(var(--d)*22px) 0;animation-timing-function:ease-out}20%{opacity:.4;translate:calc(var(--d)*26px) 0;animation-timing-function:cubic-bezier(.2,.7,.3,1)}72%{opacity:1;translate:calc(var(--d)*-3px) 0;animation-timing-function:ease-in-out}100%{translate:0 0}}
-#home #hRod .rod{height:50px;object-fit:cover;object-position:50% 60%}
 @media (max-width:899px){body:not(.short) #dRack,body:not(.short) #dRiver,body:not(.short) #dLog{height:min(860px,calc(var(--h) - 24px))}body:not(.short) .df{padding:0 14px;gap:10px}}
-@media (max-height:600px){body:not(.short) .tiles.rivers .nt,body:not(.short) .rack .nt{display:none}body:not(.short) .tiles.rivers{--tx:86px}body:not(.short) .tiles.rack{--tx:112px}body:not(.short) .tile b,body:not(.short) .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.short) .tiles.lg{--tx:92px}body:not(.short) .gtop .patch{width:72px}body:not(.short) .goals li{padding:5px 0}}
+@media (max-height:600px){body:not(.short) .tiles.rivers .nt{display:none}body:not(.short) .tiles.rivers{--tx:86px}body:not(.short) .tile b,body:not(.short) .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.short) .tiles.lg{--tx:92px}body:not(.short) .gtop .patch{width:72px}body:not(.short) .goals li{padding:5px 0}}
 /* on a phone the pager moves up beside the X, and the tiles get the whole window */
 body.short #dRack,body.short #dRiver,body.short #dLog{width:min(900px,calc(var(--w) - 12px - var(--l) - var(--rr)));height:calc(var(--h) - 12px);max-height:none}
 .short #dRack .db,.short #dRiver .db,.short #dLog .db{padding:0 10px 10px}
-.short .tiles{gap:7px;--tx:58px}.short .tiles.lg{--tx:58px}.short .tiles.rivers{--tx:60px}.short .tiles.rack{--tx:86px}
+.short .tiles{gap:7px;--tx:58px}.short .tiles.lg{--tx:58px}.short .tiles.rivers{--tx:60px}
 .short .df{position:absolute;top:0;right:58px;min-height:48px;padding:0;gap:6px;z-index:3}.short .df p{display:none}
 .short #dRack .df{left:118px}.short #dRiver.go .df{left:216px}.short #dRack .df p,.short #dRiver.go .df p{display:block;font-size:14px;line-height:1.2}.short .df a{display:none}
 .short #rAny{padding:0;min-width:44px}.short #rAny span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .short .pg span{min-width:46px;font-size:14px}.short .pg{gap:0}.short .pg button{padding:0}
 .short .tile .tx{padding:5px 9px 0}.short .tile{line-height:1.2}.short .tile b{font-size:15px;line-height:1.2;margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.short .tile small{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.short .tile .nt{display:none}.short .bars{margin-top:3px;gap:9px}.short .tile .bars small{font-size:12px}.short .bars s{height:4px}.short .tile .had,.short .tile .rec{left:5px;top:5px;padding:2px 6px;font-size:12px}.short .tile .rec{left:auto;right:5px}
-.tight #dRiver:not(.go) h2,.tight #dLog h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.short.slim .tiles,.short.slim .tiles.rivers,.short.slim .tiles.lg{--tx:56px}.short.slim .tiles.rack{--tx:66px}.short.slim .rack .tx>small:nth-of-type(2){display:none}
+.short .tile .nt{display:none}
+.tight #dRiver:not(.go) h2,.tight #dLog h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.short.slim .tiles,.short.slim .tiles.rivers,.short.slim .tiles.lg{--tx:56px}
 .short.slim #dRiver .dh,.short.slim #dLog .dh{padding-left:10px}.short.slim #dRiver .seg span,.short.slim #dLog .seg span{padding:0 7px}.short.slim .df{right:48px;gap:2px}.short.slim .pg span{min-width:38px;font-size:13px}.short.slim .pg button,.short.slim #rAny{min-width:36px}
 .short .goals li{padding:4px 0}.short .gtop{margin-bottom:5px}
 body:not(.short) .flies .art .fly{max-height:max(56px,calc((var(--h) - 310px)/2))}
 .short.slim #dBox #boxBody{overflow:hidden}
-.tight .rack [aria-pressed=true] .rec{display:none}.tight #dRiver.go .df p,.tight #dRack .df p{font-size:12.5px;line-height:1.15}.tight .tile .tx{padding:5px 7px 0}.tight .tile b{font-size:14px}.tight .tile small{font-size:12.5px;letter-spacing:-.01em}
+.tight #dRiver.go .df p,.tight #dRack .df p{font-size:12.5px;line-height:1.15}.tight .tile .tx{padding:5px 7px 0}.tight .tile b{font-size:14px}.tight .tile small{font-size:12.5px;letter-spacing:-.01em}
 @media (max-height:375px){.short .gtop{margin-bottom:2px}.short .gtop .patch{width:42px}.short .gtop>div{display:flex;gap:14px;align-items:center}.short .gtop h3{font-size:16px;line-height:1.2;flex:none}.short .gtop p{font-size:12.5px;line-height:1.25;margin:0}.short .goals li{padding:2px 0;grid-template-columns:30px 1fr;font-size:14px;line-height:1.2}.short .goals small{font-size:12.5px;letter-spacing:-.01em;margin-top:0}}
+/* the rack: each rod lying across its own light tile */
+@media (min-height:744px) and (min-width:900px){body:not(.short) #dRack{height:720px}}
+.rack{gap:8px}#home .rack .tile,dialog#dRack .rack .tile{display:grid;grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:auto minmax(0,1fr);gap:4px 14px;padding:0 14px 8px 0;background:var(--paper);color:var(--ink)}
+dialog#dRack .rack .tile:hover{background:#fff}dialog#dRack .rack .tile[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 4px var(--set)}
+.rack .rod{grid-column:1/-1;width:calc(100% + 14px);height:auto;aspect-ratio:320/60;display:block}
+.rack .tx{padding:0 0 0 14px}.rack .tile small{color:#33454c;font-size:14.5px;line-height:1.28}.rack .tile .nt{margin-top:3px}
+.rack .tile .hd{margin-top:3px;color:#0a5243;font-weight:650;white-space:nowrap}.rack .hd .ic{width:15px;height:15px;stroke-width:3.4;vertical-align:-2px;margin-right:4px}
+.bars{display:grid;gap:6px;align-content:start}.bars small{display:block}.bars i{display:flex;gap:3px;margin-top:2px}.bars s{flex:1;height:7px;border-radius:2px;background:#bccacd}.bars .on{background:#1c4957}
+body:not(.short) .rack .tile .nt{white-space:normal}body:not(.short) .rack .tile{position:relative}body:not(.short) .rack .tile .hd{position:absolute;top:4px;right:12px;margin:0;font-size:13px;line-height:1.2}
+.short #dRack .rack .tile{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0 0 7px}.short .rack .rod{width:100%;aspect-ratio:320/54}.short .rack .tx{padding:0 9px}
+.short .rack .tile small{font-size:13px;line-height:1.2}.short .rack .hd{margin-top:0}.short .rack .tx:has(.hd) small:first-of-type{display:none}
+.short .bars{grid-template-columns:1fr 1.3fr 1fr;gap:9px;padding:0 9px}.short .rack .bars small{font-size:12px;letter-spacing:-.02em}.short .bars i{gap:2px;margin-top:1px}.short .bars s{height:4px}
+.tight .rack .rod{aspect-ratio:320/44}.tight .rack .tile small{font-size:12.5px;line-height:1.15}
+@media (max-height:600px){body:not(.short) .rack .tile small{font-size:13.5px;line-height:1.22}}
+@media (max-height:350px){.short #todayNote,.short #hFly{display:none}.short .lede{font-size:15px;line-height:1.3;margin-bottom:8px}}
