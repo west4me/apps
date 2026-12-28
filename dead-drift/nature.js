@@ -110,14 +110,14 @@ function rock(R,seed,pp,base,o){
   var tx=(r()-.5)*.3,ty=(r()-.5)*.3,crk=r()<.6||R>20,ca=r()*TAU,cc=Math.cos(ca),cs=Math.sin(ca),co=(r()-.5)*.6,layer=form==='slab'||r()<.25,big=R>16;
   var X=new Float32Array(n*n);
   for(y=0;y<n;y++)for(x=0;x<n;x++){var u=(x+.5)/K-1.24,v=(y+.5)/K-1.24,px=u*ct+v*sn,py=(-u*sn+v*ct)/asp,d=Math.hypot(px,py);if(d>1.35)continue;var an=Math.atan2(py,px),rad=1;for(i=0;i<5;i++)rad+=W[i][1]*Math.cos(W[i][0]*an+W[i][2]);
-    var g1=N(px*2.1+20,py*2.1+20),g2=N(px*5.2+11,py*5.2+31),g3=N(px*13+7,py*13+3);rad*=.93+(g2-.5)*.1+(g3-.5)*.05;var e=d/rad;if(e>=1)continue;
+    var g1=N(px*2.1+20,py*2.1+20),g2=N(px*5.2+11,py*5.2+31),g3=N(px*13+7,py*13+3);rad*=o.big?.95+(g1-.5)*.05+(g2-.5)*.03+(g3-.5)*.016:.93+(g2-.5)*.1+(g3-.5)*.05;var e=d/rad;if(e>=1)continue;
     var h=hgt*Math.pow(1-Math.pow(e,2.5),.58)*(1+tx*px+ty*py);
     for(i=0;i<np;i++){var pl=P[i],w=(pl[2]-px*pl[0]-py*pl[1])*pl[3]*hgt*1.5+.02,k=.09;if(w<h+k){var mm=Math.max(0,k-Math.abs(h-w))/k;h=Math.min(h,w)-mm*mm*k*.25}} // worn planes, softly joined
-    h+=(g1-.5)*.13+(g2-.5)*.065+(g3-.5)*.028;if(layer)h+=Math.sin((px*.4+py)*(form==='slab'?17:11)+g2*3)*.012;
-    if(crk){var line=px*cc+py*cs-co+(g1-.5)*.5+(g2-.5)*.12,br=Math.abs(line);if(br<.022)h-=.07*(1-br/.022);else if(line>0)h-=.022}
+    if(o.big)h+=(g1-.5)*.10+(g2-.5)*.026+(g3-.5)*.012;else h+=(g1-.5)*.13+(g2-.5)*.065+(g3-.5)*.028; // the giants are worn smoothif(layer)h+=Math.sin((px*.4+py)*(form==='slab'?17:11)+g2*3)*.012;
+    if(crk){var line=px*cc+py*cs-co+(g1-.5)*(o.big?.16:.5)+(g2-.5)*(o.big?.03:.12),br=Math.abs(line);if(br<(o.big?.011:.022))h-=o.big?.03*(1-br/.011):.07*(1-br/.022);else if(line>0)h-=.022}
     if(h<.004)h=.004;y=y|0;f.H[y*n+x]=h*K;f.M[y*n+x]=1;X[y*n+x]=h/hgt}
   var L0=[];if(o.lichen!==0)for(i=0;i<(big?15:4);i++)L0.push([(r()-.5)*1.5,(r()-.5)*1.5,.03+r()*r()*.13,r()]);
-  var cool=mix(base,[70,86,104],.35),warm=mix(base,[232,220,196],.3);
+  var cool=o.big?mix(base,[104,84,78],.26):mix(base,[70,86,104],.35),warm=mix(base,[232,220,196],.3);
   return render(f,function(k,L,x,y){var u=(x+.5)/K-1.24,v=(y+.5)/K-1.24,g1=N(u*2.6+40,v*2.6+20),g3=N(u*15+7,v*15+33),e=speck(x,y,seed),z=X[k];
     var b=mix(cool,warm,smooth(.2,.75,g1*.6+z*.45)),l=.40+L*1.14+(g3-.5)*.12;b=[b[0]*l,b[1]*l,b[2]*l];
     if(e>.93)b=mix(b,[245,240,228],.24);else if(e<.09)b=mix(b,[18,20,24],.24); // mineral flecks

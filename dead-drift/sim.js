@@ -32,7 +32,8 @@ var RIVERS=[
   {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
     speed:63,rocks:[8,10],rockR:[15,30],far:140,fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4,water:[48,104,142]},
   {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
-    speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[84,116,108]},
+    speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[96,112,74],pic:[330,0,860],
+    tone:[[0,[196,142,64],.12],[.30,[156,122,58],.34],[.55,[88,106,62],.56],[.78,[34,78,60],.77],[1,[12,44,42],.90]],first:{lay:'canyon'}},
   {id:'battenkill',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
     speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[112,106,50],pic:[560,0,840],
     first:{lay:'bridge'}},
@@ -74,7 +75,7 @@ var LEGENDS={
   northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
   ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
   madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[760,254],[700,244],[660,274],[740,224],[720,274]]},
-  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[720,274],[820,244],[660,294],[740,224],[820,284]]},
+  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[660,304],[820,224],[760,284],[800,264],[800,304]]},
   battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[800,234],[720,244],[860,234],[880,204],[820,204]]},
   henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[760,294],[700,284],[820,284],[640,284],[800,314]]},
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[700,324],[760,304],[800,284],[660,304],[740,274]]},
@@ -151,7 +152,19 @@ function makeLoop(seed,o){
    pool: gravel pushes the river across, it speeds up over a riffle, then swings under a bluff and drops into one deep hole behind the
    ledge blocks that have fallen out of it. */
 function hump(u,at,w){u=(u-at)/w;return Math.exp(-u*u)}
-var LAYS={pool:{
+var LAYS={
+  // the South Platte in Cheesman Canyon, from photos: the river squeezed between granite boulders the size of cars and sheds. giants: [side, u, how far back its middle is, radius]
+  canyon:{
+  far:function(u){return 34*hump(u,250,95)+58*hump(u,590,92)-22*hump(u,840,130)+52*hump(u,1120,112)},
+  near:function(u){return -66*hump(u,205,125)+10*hump(u,740,210)-46*hump(u,1195,112)},
+  mid:function(u){return .50+.10*hump(u,590,150)-.10*hump(u,840,200)+.06*hump(u,1120,150)-.05*hump(u,200,150)},
+  rocks:[[462,318,42],[524,368,20],[418,272,14],[968,356,44],[1034,308,21],[1006,420,15],[288,406,25],[716,196,17],[1232,344,22]],
+  pool:[770,284,175,80,.62],bars:[[1,560,170,.10]],
+  giants:[[-1,-10,48,84],[-1,250,62,96],[-1,398,54,64],[-1,590,70,112],[-1,716,62,56],[-1,908,66,84],[-1,1120,78,122],[-1,1290,58,88],[-1,150,150,60],[-1,480,150,74],[-1,1010,158,78],[-1,800,146,58],
+    [1,200,66,104],[1,46,58,72],[1,352,58,46],[1,1200,68,112],[1,1352,58,84],[1,1072,62,44]],
+  big:[[1010,1,92,1.4,'ponderosa'],[336,-1,112,1.35,'ponderosa'],[1392,-1,120,1.3,'spruce'],[690,-1,128,1.2,'spruce']],path:800,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?.95:u>560&&u<960?.12:.8},wood:function(u,far,q){return far&&(u<360||u>1180)?(q<.75?'spruce':'ponderosa'):q<.86?'ponderosa':'spruce'}},
+  pool:{
   far:function(u){return 128*hump(u,150,190)-6*hump(u,740,220)+22*hump(u,1290,130)},
   near:function(u){return 14*hump(u,330,170)-84*hump(u,1240,170)},
   mid:function(u){return lerp(.60,.44,hump(u,790,330))-.06*hump(u,1240,160)},
