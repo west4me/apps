@@ -25,10 +25,10 @@ function bake(wear,bare){ // bare: with the net off his back, because it's in hi
   for(j=0;j<MS;j++)for(i=0;i<MS;i++){x=(i+.5)/M-R;y=(j+.5)/M-R;h0=a0=0;c0=[0,0,0];
     var fine=N(x*2.1+40,y*2.1+40),soft=N(x*.33+9,y*.33+9),d,q,r,k;
     // landing net hanging off his back: bent wood hoop, thin mesh, handle
-    if(!bare){var nx=(x+20)*.97+(y-3)*.24,ny=(y-3)*.97-(x+20)*.24;r=Math.hypot(nx/9.2,ny/(6.6+nx*.13));d=(r-1)*7;
+    if(!bare){var nx=(x+20)*.97+(y-3)*.24,ny=(y-3)*.97-(x+20)*.24;r=Math.hypot(nx/10.8,ny/(7.4+nx*.13));d=(r-1)*7;
     if(d<0){var mx=(nx+ny)*.72,my=(nx-ny)*.72,ms=Math.min(Math.abs(mx-Math.round(mx)),Math.abs(my-Math.round(my)));put(9+r*r*4,ms<.17?.8:.2,[46,52,44],1)}
     d=Math.abs(d)-.85;if(d<.4)put(15+Math.sqrt(Math.max(0,1-d*d*.3)),edge(d),[158,98,48],.85+fine*.3);
-    if(nx>8&&nx<15){d=Math.abs(ny)-1.15;put(16.5-ny*ny*.5,edge(d),[126,74,36],.85+fine*.3)}}
+    if(nx>9.6&&nx<16){d=Math.abs(ny)-1.15;put(16.5-ny*ny*.5,edge(d),[126,74,36],.85+fine*.3)}}
     // shoulders in a shirt, vest over the top
     r=Math.pow(Math.pow(Math.abs(x+1.5+y*y*.006)/9.4,2.5)+Math.pow(Math.abs(y)/18.4,2.5),1/2.5);d=(r-1)*9;
     if(d<.5){var dome=22+8.5*Math.sqrt(Math.max(0,1-r*r)),fold=Math.sin(x*.8+soft*7)*.35;
@@ -152,7 +152,7 @@ function make(o){ // o.calm, o.lite()
     spring('tw',c&&!calm?back*.34-thru*.24:f?set*.3:0,13,.5,dt);spring('sway',calm?0:-pace*.035,11,.38,dt);
     P.a=P.f+P.tw;P.ou=(Math.cos(P.a)*P.lean+P.sway)*v.ms;P.ov=Math.sin(P.a)*P.lean*v.ms;
     if(!hl){var w=calm?0:P.crank;hl=[hr[0]-2.6+Math.cos(w)*1.6,hr[1]-5.6+Math.sin(w)*1.8]}
-    if(v.net)hl=[21,-4];
+    if(v.net){hl=[21,-4];var nl=calm?0:(v.net.lift||0)*5/v.ms,nx=v.tall?-nl:0,ny=v.tall?0:-nl;hl[0]+=Math.cos(P.a)*nx+Math.sin(P.a)*ny;hl[1]+=Math.cos(P.a)*ny-Math.sin(P.a)*nx} // his hand comes up with it
     if(fr&&!P.fr){P.f=P.a=face;P.lean=5;P.leanv=0;P.hr=hr.slice();P.hl=hl.slice();P.rs=1}P.fr=!!fr;P.rs+=((fr&&!(fr.kick>.76||calm&&fr.kick)?1:0)-P.rs)*(c||f?1:k(26)); // rs: which hand has the rod, 1 for the off hand
     for(i=0;i<2;i++){P.hr[i]+=(hr[i]-P.hr[i])*k(c||P.set<.5||up||fr?30:12);P.hl[i]+=(hl[i]-P.hl[i])*k(fr?30:v.hold?26:12)}
     if(c&&dt===0||v.dt===0&&!P.rod){P.hr=hr.slice();P.hl=hl.slice();P.f=P.a=face}
@@ -255,30 +255,34 @@ function make(o){ // o.calm, o.lite()
     var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
 
   /* ---- The net, held out low with the hoop just under the surface: a bent hoop of glued-up wood, a deep soft bag hanging from it, and the trout lying in the bag ----
+     It's a real net's size against him, about 15 by 10 inches, so a good trout has to bend to fit and its tail hangs out over the end.
      n.t: seconds since he reached for it, n.lift: how far up out of the water, n.load: how much weight is in the bag, n.inside(g): draws the trout, once it's in */
-  function drawNet(g,n){var h=local(P.hl),a=Math.atan2(n.v-h.v,n.u-h.u),k=V.ms,r=n.r,i,j,t,out=calm?1:ease((n.t-.2)/.42)-.16*hump(n.t,0,.16,.34),rise=calm?0:n.lift||0,load=n.load||0,nt=V.night,d=Math.hypot(n.u-h.u,n.v-h.v),cx=lerp(r+7*k,d,out),
-      hi=V.tall?[-.6,-.52]:[-.52,-.6],ca=Math.cos(a),sa=Math.sin(a),M=44,O=[];
+  var NET=12;
+  function drawNet(g,n){var h=local(P.hl),up5=calm?0:(n.lift||0)*5,a=Math.atan2(n.v-(V.tall?0:up5)-h.v,n.u-(V.tall?up5:0)-h.u),k=V.ms,r=NET*k,i,j,t,out=calm?1:ease((n.t-.2)/.42)-.16*hump(n.t,0,.16,.34),rise=calm?0:n.lift||0,load=n.load||0,nt=V.night,d=Math.hypot(n.u-(V.tall?up5:0)-h.u,n.v-(V.tall?0:up5)-h.v),cx=lerp(r+3*k,d,out),
+      hi=V.tall?[-.6,-.52]:[-.52,-.6],ca=Math.cos(a),sa=Math.sin(a),M=36,O=[];
     function wood(c,al){c=nt?c.map(function(v,i){return v*[.42,.5,.68][i]}):c;return'rgba('+c.map(Math.round).join()+','+(al===undefined?1:al)+')'}
     // the hoop, from the throat out and round: an egg, blunt at the far end
     for(i=0;i<=M;i++){t=i/M*6.28319;var c=Math.cos(t);O.push([cx-c*r*1.10+r*.04,Math.sin(t)*r*.74*(1-.20*c)])}
     function ring(q,ox,oy){g.beginPath();O.forEach(function(p,i){var x=cx+(p[0]-cx)*q+ox,y=p[1]*q+oy;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
     // straight down, in the net's own turned frame
     var sag=(.10+.16*load+.05*rise)*r,dx=(ca*.6+sa*.8)*sag,dy=(-sa*.6+ca*.8)*sag;
-    g.save();if(rise){V.tall?g.translate(rise*7,0):g.translate(0,-rise*7)}g.translate(h.u,h.v);g.rotate(a);g.lineJoin=g.lineCap='round';
-    var sx=(ca*.6+sa*.8)*(4+rise*10),sy=(-sa*.6+ca*.8)*(4+rise*10);g.fillStyle='rgba(3,20,26,'+(nt?.14:.24)+')';ring(1.04,sx,sy);g.fill();g.lineWidth=3*k;g.strokeStyle='rgba(3,20,26,'+(nt?.10:.18)+')';g.beginPath();g.moveTo(-6*k+sx,sy);g.lineTo(cx-r+sx,sy);g.stroke();
+    g.save();g.translate(h.u,h.v);g.rotate(a);g.lineJoin=g.lineCap='round';
+    var sx=(ca*.6+sa*.8)*(3+rise*8),sy=(-sa*.6+ca*.8)*(3+rise*8);g.fillStyle='rgba(3,20,26,'+(nt?.14:.24)+')';ring(1.04,sx,sy);g.fill();g.lineWidth=2*k;g.strokeStyle='rgba(3,20,26,'+(nt?.10:.18)+')';g.beginPath();g.moveTo(-4*k+sx,sy);g.lineTo(cx-r+sx,sy);g.stroke();
     // the bag: it's darkest at the bottom, where it's deepest
     g.fillStyle=nt?'rgba(8,16,30,.55)':'rgba(14,38,38,.50)';ring(1,0,0);g.fill();g.fillStyle=nt?'rgba(4,10,20,.35)':'rgba(6,24,26,.34)';ring(.62,dx,dy);g.fill();
     // its cord: strands run down from the hoop on the slant, both ways, so they cross in diamonds
     var L=6;function at(i,l){var q=1-.86*Math.pow(l/L,1.25),s=Math.sin(l/L*1.5708),p=O[((i%M)+M)%M];return[cx+(p[0]-cx)*q+dx*s,p[1]*q+dy*s]}
-    [[.75,nt?'rgba(2,8,16,.7)':'rgba(6,20,20,.62)',.35],[.42,nt?'rgba(120,150,180,.55)':'rgba(150,176,150,.72)',-.1]].forEach(function(s){g.strokeStyle=s[1];g.lineWidth=s[0]*k;g.beginPath();for(i=0;i<M;i+=2)for(j=-1;j<2;j+=2)for(var l=0;l<=L;l++){var p=at(i+j*l,l);l?g.lineTo(p[0]+s[2]*k,p[1]+s[2]*k):g.moveTo(p[0]+s[2]*k,p[1]+s[2]*k)}g.stroke()});
+    [[.50,nt?'rgba(2,8,16,.7)':'rgba(6,20,20,.62)',.22],[.26,nt?'rgba(120,150,180,.55)':'rgba(158,182,156,.75)',-.06]].forEach(function(s){g.strokeStyle=s[1];g.lineWidth=s[0]*k;g.beginPath();for(i=0;i<M;i+=2)for(j=-1;j<2;j+=2)for(var l=0;l<=L;l++){var p=at(i+j*l,l);l?g.lineTo(p[0]+s[2]*k,p[1]+s[2]*k):g.moveTo(p[0]+s[2]*k,p[1]+s[2]*k)}g.stroke()});
     // the trout, in there
-    if(n.inside){g.save();g.translate(cx+dx*.9,dy*.9);g.rotate(-a);g.fillStyle='rgba(2,14,16,.30)';g.beginPath();g.ellipse(1.6*k,2*k,r*.8,r*.26,a,0,7);g.fill();n.inside(g);g.restore()}
+    if(n.inside){g.save();g.translate(cx+dx*.45,dy*.45);g.rotate(-a);g.fillStyle='rgba(2,14,16,.30)';g.beginPath();g.ellipse(1.2*k,1.5*k,r*.78,r*.30,a,0,7);g.fill();n.inside(g,a);g.restore()}
     // hoop: dark outside, cherry, a stripe of maple, and the light along the side toward the sun
-    [[3.5,[52,28,14],0],[2.7,[142,78,38],0],[1.5,[186,112,58],0],[.62,[240,206,148],0]].forEach(function(s){g.strokeStyle=wood(s[1]);g.lineWidth=s[0]*k;ring(1,0,0);g.stroke()});
-    g.strokeStyle=nt?'rgba(180,200,240,.35)':'rgba(255,244,218,.85)';g.lineWidth=.6*k;g.beginPath();var lx=ca*hi[0]+sa*hi[1],ly=-sa*hi[0]+ca*hi[1],on=0;O.forEach(function(p,i){var q=O[(i+1)%M],nx=q[1]-p[1],ny=-(q[0]-p[0]),l=Math.hypot(nx,ny)||1,f=Math.abs(nx*lx+ny*ly)/l;if(f>.72){var x=p[0]+lx*.9*k,y=p[1]+ly*.9*k;on?g.lineTo(x,y):g.moveTo(x,y);on=1}else on=0});g.stroke();
+    [[2.2,[52,28,14]],[1.65,[142,78,38]],[.95,[186,112,58]],[.36,[240,206,148]]].forEach(function(s){g.strokeStyle=wood(s[1]);g.lineWidth=s[0]*k;ring(1,0,0);g.stroke()});
+    g.strokeStyle=nt?'rgba(180,200,240,.35)':'rgba(255,244,218,.85)';g.lineWidth=.4*k;g.beginPath();var lx=ca*hi[0]+sa*hi[1],ly=-sa*hi[0]+ca*hi[1],on=0;O.forEach(function(p,i){var q=O[(i+1)%M],nx=q[1]-p[1],ny=-(q[0]-p[0]),l=Math.hypot(nx,ny)||1,f=Math.abs(nx*lx+ny*ly)/l;if(f>.72){var x=p[0]+lx*.55*k,y=p[1]+ly*.55*k;on?g.lineTo(x,y):g.moveTo(x,y);on=1}else on=0});g.stroke();
+    // its tail lies out over the far end
+    if(n.inside){g.save();g.beginPath();g.rect(cx+r*.86,-r*2,r*3,r*4);g.clip();g.translate(cx+dx*.45,dy*.45);g.rotate(-a);n.inside(g,a);g.restore()}
     // handle: the hoop's two ends run together into it, then it narrows to the grip and swells at the butt
-    var x0=cx-r*1.06,x1=-8*k,w=x0-x1;function grip(q){g.beginPath();g.moveTo(x0+r*.24,-r*.34*q);g.quadraticCurveTo(x0+r*.02,-2.3*k*q,x0-w*.16,-1.7*k*q);g.quadraticCurveTo(x0-w*.55,-1.35*k*q,x1+2.6*k,-2.2*k*q);g.quadraticCurveTo(x1-.8*k,0,x1+2.6*k,2.2*k*q);g.quadraticCurveTo(x0-w*.55,1.35*k*q,x0-w*.16,1.7*k*q);g.quadraticCurveTo(x0+r*.02,2.3*k*q,x0+r*.24,r*.34*q);g.quadraticCurveTo(x0+r*.03,0,x0+r*.24,-r*.34*q);g.closePath()}
-    grip(1);g.fillStyle=wood([112,62,30]);g.fill();g.strokeStyle=wood([52,28,14]);g.lineWidth=.8*k;g.stroke();g.strokeStyle=wood([196,128,72]);g.lineWidth=.9*k;g.beginPath();g.moveTo(x1+2.4*k,-.5*k);g.quadraticCurveTo(x0-w*.5,-.2*k,x0-r*.02,-.6*k);g.stroke();g.strokeStyle=wood([240,206,148],.8);g.lineWidth=.4*k;g.beginPath();g.moveTo(x1+2.4*k,.6*k);g.quadraticCurveTo(x0-w*.5,.4*k,x0-r*.02,.7*k);g.stroke();
+    var x0=cx-r*1.06,x1=-5*k,w=x0-x1;function grip(q){g.beginPath();g.moveTo(x0+r*.24,-r*.34*q);g.quadraticCurveTo(x0+r*.02,-1.7*k*q,x0-w*.16,-1.2*k*q);g.quadraticCurveTo(x0-w*.55,-1*k*q,x1+1.8*k,-1.55*k*q);g.quadraticCurveTo(x1-.8*k,0,x1+1.8*k,1.55*k*q);g.quadraticCurveTo(x0-w*.55,1*k*q,x0-w*.16,1.2*k*q);g.quadraticCurveTo(x0+r*.02,1.7*k*q,x0+r*.24,r*.34*q);g.quadraticCurveTo(x0+r*.03,0,x0+r*.24,-r*.34*q);g.closePath()}
+    grip(1);g.fillStyle=wood([112,62,30]);g.fill();g.strokeStyle=wood([52,28,14]);g.lineWidth=.5*k;g.stroke();g.strokeStyle=wood([196,128,72]);g.lineWidth=.6*k;g.beginPath();g.moveTo(x1+2.4*k,-.35*k);g.quadraticCurveTo(x0-w*.5,-.2*k,x0-r*.02,-.4*k);g.stroke();g.strokeStyle=wood([240,206,148],.8);g.lineWidth=.28*k;g.beginPath();g.moveTo(x1+2.4*k,.6*k);g.quadraticCurveTo(x0-w*.5,.4*k,x0-r*.02,.7*k);g.stroke();
     g.restore()}
 
   /* ---- All of it ----

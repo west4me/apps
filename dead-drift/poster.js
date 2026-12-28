@@ -14,7 +14,7 @@ var LOOK=1.35,INK='#14242a',PAPER='#f4ecd6',SKIM=.70; // SKIM: from here down th
 function make(o){ // o.calm
   var L=null,calm=o.calm;
   function start(e){ // f, art: the trout's portrait, view: the job from Landing.view (both may still be on their way), water, night, seed
-    L={e:e,f:e.f,t:0,held:false,armed:false,press:0,drops:[],drip:[],nd:.9,hit:0,img:null,soft:null,seen:0};var r=S.rng(e.f.seed||3);
+    L={e:e,f:e.f,t:e.from?-.16:0,held:false,armed:false,press:0,drops:[],drip:[],nd:.9,hit:0,img:null,soft:null,seen:0};var r=S.rng(e.f.seed||3);
     for(var i=0;i<46;i++)L.drops.push({a:-2.75+r()*2.3,v:.30+r()*.85,r:.0022+r()*r()*.0085,t:.15+r()*.22,x:(r()-.5)*.24});return L}
 
   /* down is whether a thumb or key is on the glass at all. The one that was pulling the fish in is usually still there, so nothing counts until you've
@@ -29,7 +29,7 @@ function make(o){ // o.calm
 
   // The view, once it's painted; if the worker couldn't, it's painted here. soft: the same out of focus, for a moment behind the fish
   function scene(){var v=L.e.view;if(L.img||!v)return;if(!v.img&&v.lost&&v.p){try{var c=root.View.paint(v.p);v.img=c}catch(x){}v.p=null}
-    if(v.img){L.img=v.img;var s=canvas(v.img.width/7,v.img.height/7),g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(v.img,0,0,s.width,s.height);L.soft=s}}
+    if(v.img){L.img=v.img;var s=canvas(v.img.width/7,v.img.height/7),g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(v.img,0,0,s.width,s.height);L.soft=s;if(L.t<.06)L.seen=1}}
   function cover(g,im,W,H,z,dy){var k=Math.max(W/im.width,H/im.height)*z,w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2+dy,w,h)}
 
   function draw(g,W,H,dpr){var e=L.e,t=L.t,tall=H>W,i,n=L.f.len,nt=e.night,cx=W*.5,x,y,wt=nt?mix(e.water,[12,28,64],.72):mix(e.water,[24,72,84],.45),hi=nt?[150,180,226]:[238,248,244],idle=calm?0:t;scene();if(!L.trout)L.trout=e.art&&e.art.img||null;if(!L.trout&&(!e.art||e.art.lost||t>.05))L.trout=P.paint(1000,L.f.sp,L.f.seed,L.f.morph||'',n);
@@ -38,7 +38,7 @@ function make(o){ // o.calm
     // you straighten up with it: the river drops away a little and settles
     var up=calm?1:back((t+.05)/.5),z=1.02+(1-up)*.05,dy=(1-up)*-H*.03,q=g.createLinearGradient(0,0,0,H);
     if(!L.img||L.seen<.3){q.addColorStop(0,ink(nt?[30,46,86]:[176,204,212]));q.addColorStop(.6,ink(nt?[18,34,60]:mix(wt,[120,150,130],.5)));q.addColorStop(.68,ink(wt));q.addColorStop(1,ink(mix(wt,[6,24,30],.5)));g.fillStyle=q;g.fillRect(0,0,W,H)}
-    if(L.img){g.globalAlpha=calm?1:clamp(L.seen/.25+(L.seen<.05&&t<.1?1:0),0,1);cover(g,L.img,W,H,z,dy);
+    if(L.img){g.globalAlpha=calm?1:clamp(L.seen/.25,0,1);cover(g,L.img,W,H,z,dy);
       if(!calm){ // the river keeps moving: strips of it slide, more the nearer they are
         var k=Math.max(W/L.img.width,H/L.img.height)*z,iw=L.img.width*k,ih=L.img.height*k,x0=(W-iw)/2,y0=(H-ih)/2+dy,m=34,sh=(H-H*SKIM)/m;
         for(i=0;i<m;i++){y=H*SKIM+i*sh;var a=smooth(0,9,i),s=(Math.sin(i*.9-idle*2.1)*1.2+Math.sin(i*2.3+idle*1.5)*.8)*a*W/860*(.6+i/m);g.drawImage(L.img,0,(y-y0)/k,L.img.width,sh/k+1/k,x0+s,y,iw,sh+1)}}
@@ -73,7 +73,9 @@ function make(o){ // o.calm
       // the end mark drops from the tail to the ruler
       g.fillStyle='#d8482f';g.fillRect(x9-1.5,ry0-rh*.55*smooth(.1,1,u0),3,rh*1.55)}
     // darker at the foot, where the words are
-    q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(5,22,28,0)');q.addColorStop(1,'rgba(5,22,28,.55)');g.fillStyle=q;g.fillRect(0,H*.72,W,H*.28)}
+    q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(5,22,28,0)');q.addColorStop(1,'rgba(5,22,28,.55)');g.fillStyle=q;g.fillRect(0,H*.72,W,H*.28);
+    // you lean in over the net, and that melts into this
+    if(e.from){var fa9=1-smooth(-.12,.20,t);if(fa9<=0)e.from=null;else{var fz9=1+.55*Math.pow(clamp((t+.16)/.36,0,1),1.6),ax=e.from.at.x,ay=e.from.at.y;g.globalAlpha=fa9;g.drawImage(e.from,ax-ax*fz9,ay-ay*fz9,W*fz9,H*fz9);g.globalAlpha=1}}}
   return{start:start,step:step,draw:draw,end:function(){L=null},get on(){return L}}}
 root.Poster={make:make};
 })(this);
