@@ -834,7 +834,7 @@ function landOn(id){var c=$(id).querySelector('[aria-pressed=true]');if(c){c.cla
 /* ---------- Pages ----------
    Rods, rivers and the logbook show one page of tiles at a time, so nothing scrolls and the window stays one comfortable size.
    PG remembers the page of each list. pages() fills the grid and the pager in the same window's bottom bar (top bar on a phone). */
-var PG={},PER={rackBody:function(){return short?[3,2]:W<900?[2,3]:[3,2]}};
+var PG={},PER={rackBody:function(){return short?[3,2]:W<900?[2,3]:H<744?[3,2]:[3,3]}};
 function pages(id,key,items,none){var el=$(id),pg=el.closest('dialog').querySelector('.pg'),per=(PER[id]||function(){return W<900&&!short?[2,3]:[4,2]})(),n=per[0]*per[1],N=Math.max(1,Math.ceil(items.length/n)),p=PG[key]=S.clamp(PG[key]||0,0,N-1);
   el.style.setProperty('--c',per[0]);el.style.setProperty('--r',per[1]);el.innerHTML=items.length?items.slice(p*n,p*n+n).join(''):none||'';pg.hidden=N<2;pg.dataset.key=key;
   pg.querySelector('span').innerHTML='<b>'+(p+1)+'</b> of '+N;pg.querySelectorAll('button').forEach(function(b){b.disabled=+b.dataset.pg<0?!p:p===N-1});return n}
@@ -937,11 +937,11 @@ $('eHome').onclick=function(){$('dEnd').close()};
 /* ---------- The rod rack ----------
    You pick a rod for the day (rods.js) and can swap it until your first cast. A challenge always uses the rod your friend fished. */
 function rodName(r){return r.name+' '+(/bamboo/.test(r.kind)?'bamboo':/glass/.test(r.kind)?'glass':'graphite')}
-function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.photo(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
+function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.art(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
 function openRack(){PG.rods=pageWith('rackBody',Rk.list.indexOf(rod));$('dRack').showModal();fillRack();landOn('rackBody')}
 function fillRack(){pages('rackBody','rods',Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
-    return'<button type="button" class="tile" data-rod="'+r.id+'" aria-pressed="'+on+'"><span class="pic">'+Rk.photo(r)+(on?'<i class="had">'+ic('check')+'In your hand</i>':'')+'</span><span class="tx"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><small class="nt">'+r.note+'</small><span class="bars">'+
-      Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span>'+(c?'<small class="rec">'+c.n+' landed, best '+inch(c.best)+' in</small>':'')+'</span></button>'}))}
+    return'<button type="button" class="tile" data-rod="'+r.id+'" aria-pressed="'+on+'">'+Rk.art(r)+'<span class="tx"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><small class="nt">'+r.note+'</small>'+(on||c?'<small class="hd">'+(on?ic('check')+(c?'In hand, ':'In your hand'):'')+(c?c.n+' landed, best '+inch(c.best)+' in':'')+'</small>':'')+'</span><span class="bars">'+
+      Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span></button>'}))}
 $('rackBody').addEventListener('click',function(e){var b=e.target.closest('[data-rod]');if(!b)return;save.rod=b.dataset.rod;store();takeRod(save.rod);tip=S.rodTip(ang,{u:ang.u-60,v:200});fillRack();landOn('rackBody');say(rodName(rod)+' in hand')});
 $('hRod').onclick=openRack;$('mRod').onclick=function(){$('dMenu').close();openRack()};takeRod(save.rod);
 function rodLabel(){var b=$('mRod'),set=game.duel?'Your friend’s rod: ':game.casts?'Today’s rod: ':'';b.disabled=!!set;b.innerHTML=ic('rod')+'<span>'+(set?set+rod.name:'Change rods')+'</span>'}
