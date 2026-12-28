@@ -148,8 +148,8 @@ function log(len,w,an,seed,pp,o){
   var wood=o.wood||[158,144,126],bark=o.bark||[88,68,50];
   return render(f,function(k,L,x,y){var dx=(x+.5-c0)/pp,dy=(y+.5-c0)/pp,s=(dx*ca+dy*sa)/len+.5,e=speck(x,y,seed),G=grain[k],b=mix(mix([92,78,62],wood,smooth(.25,.7,G)),bark,bk[k]*.9),l=.24+L*1.16+(e-.5)*.08;if(G<.27&&!bk[k])l*=.68;b=[b[0]*l,b[1]*l,b[2]*l];
     if(o.moss){var ms=smooth(.55,.7,N(dx*.12+70,dy*.12+3)+(speck(x>>1,y>>1,7)-.5)*.12)*o.moss;b=mix(b,mix([36,54,22],[124,146,62],clamp(L*1.15,0,1)),ms*.8)}
-    if(o.snow&&L>.36)b=mix(b,mix([190,208,226],[251,253,255],clamp(L*1.4,0,1)),smooth(.36,.52,L)*.95*(1-smooth(.62,.8,s)));
-    var under=smooth(.52,.9,s); // the far end lies in the water: it darkens, then goes under
+    if(o.snow&&L>.36)b=mix(b,mix([190,208,226],[251,253,255],clamp(L*1.4,0,1)),smooth(.36,.52,L)*.95*(o.dry?1:1-smooth(.62,.8,s)));
+    var under=o.dry?0:smooth(.52,.9,s); // the far end lies in the water, unless it's dry: it darkens, then goes under
     if(under&&o.water)b=mix(b,[o.water[0]*.7,o.water[1]*.7,o.water[2]*.7],under*.62);return[b[0],b[1],b[2],1-under*.45]},{bump:1,slope:.8,aok:1.8,ao:Math.max(2,W*.9|0)})}
 
 root.Nature={crown:crown,conifer:conifer,rosette:rosette,pine:pine,bare:bare,rock:rock,log:log};
