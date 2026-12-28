@@ -122,6 +122,19 @@ function bridge(pp,seed,len,sn){var N=noise(seed+3),E=13,W=262,mid=138,h2=124;
     if(r<1)z+=1.8*(1-r);if(d<4){set(o,112,150,134,1);z+=1.6}else if(d<5)o[0]*=.8,o[1]*=.8,o[2]*=.8;
     if(sn){var s=N(x*.03,y*.018)*.5+N(x*.09+7,y*.03+2)*.12+(N(x*.3,y*.3+5)-.5)*.10+(x<mid?.26:.27)-smooth(h2-26,h2-2,d)*.34;s=smooth(.26,.38,s);z+=.5*s+snowOn(o,s,x*.35,y*.35,N)*.8}
     return z},{top:66,fine:1.2})}
+/* A railroad crossing a creek on timbers. x 0 is the middle of the track, y runs along it from 0 to len; the creek is between y0 and y1.
+   Ties on ballast on the land, then ties with daylight between them, a guard timber down each side, and the bents underneath sticking out */
+function trestle(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),G=45,E=half+26;
+  return relief([-E,0,E*2,len],pp,function(x,y,o){var z=NONE,a=Math.abs(x),wet=y>y0&&y<y1,P=25,i=Math.floor(y/P),f=(y/P-i)*P,j=(hash(i,2,seed)-.5)*6,e=half+j*.7,n=N(x*.06+4,y*.5+i*3),b,k;
+    if(!wet){ // ballast, spilling off the shoulders
+      b=half+10+(N(y*.05,3)-.5)*18-a;if(b>0){n=N(x*.5,y*.5);k=hash(x/3.2|0,y/3.2|0,seed);z=6*smooth(0,20,b)+n*1.6+k*1.3;set(o,140+k*34,134+k*28,126+k*22,.62+n*.5);blend(o,120,86,60,smooth(26,8,Math.abs(a-G))*.3);o[3]=smooth(0,7,b+(n-.5)*8);if(sn)z+=snowOn(o,smooth(.36,.55,patchy(N,x,y,.04)+.12),x,y,N)*1.4}}
+    else{ // the caps of the bents, wider than the deck, and the braces
+      k=(y-y0-14)/((y1-y0-28)/3);b=Math.abs(k-Math.round(k))*((y1-y0-28)/3);if(b<8.5&&a<half+20&&Math.round(k)>=0&&Math.round(k)<=3){z=5+Math.sqrt(72-b*b)*.3;set(o,92,78,64,.66+N(x*.05,b*.8+k)*.5);if(a>half+17.5)blend(o,60,50,42,.6)}
+      if(Math.abs(a-G)<9){z=Math.max(z,8);if(z===8)set(o,78,66,54,.7+N(x*.8,y*.04)*.4)}}
+    if(f<14.5&&a<e){var t=hash(i,1,seed);z=(wet?14:8)+t*.8+n*.5;set(o,124+t*26,110+t*20,94+t*14,.62+n*.5+(N(x*.03+i,y*1.3)-.5)*.3);if(f<1||f>13.5)z-=.8;blend(o,64,54,46,smooth(.6,.8,N(x*.09+i*5,y*.3))*.5);blend(o,110,70,44,smooth(14,4,Math.abs(a-G))*.4);if(sn)z+=snowOn(o,smooth(.34,.52,patchy(N,x,y,.05)+.06),x,y,N)*1.3}
+    if(wet&&Math.abs(a-(half-9))<4.6){z=19;set(o,134,118,100,.72+N(x*.8,y*.05)*.45);if(Math.abs((y+30)%118-59)<.7)blend(o,46,38,32,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.04,5)+.14),x,y,N)}
+    b=Math.abs(a-G);if(b<5.2){if(b<2.3){z=(wet?14:8)+9;set(o,196,190,184,.86+N(y*.02,x)*.2);if(b>1.6)blend(o,120,84,62,.7)}else if(f<14.5||!wet){z=Math.max(z,(wet?14:8)+2.4);set(o,112,70,48,.8+N(y*.3,x)*.3)}else{z=(wet?14:8)+2;set(o,96,60,42,.8)}} // rust, and a bright line where the wheels run
+    return z},{top:24,fine:1.2})}
 /* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
 function plank(pp,seed,len,half,sn){var N=noise(seed+3);
   return relief([-half-5,-2,half*2+10,len+4],pp,function(x,y,o){var z=NONE,i=Math.floor(y/9.4),f=y/9.4-i,e=half+(hash(i,7,seed)-.5)*4,a=Math.abs(x);if(y<0||y>len)return NONE;
@@ -182,5 +195,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
