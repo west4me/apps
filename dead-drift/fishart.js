@@ -281,8 +281,8 @@ function skin(sp,seed,morph,len){var w=400,p=draw(w,sp,seed,morph,len),c=documen
   for(i=0;i<160;i++){var t=(.012+i/160*.965)*BE,x=w*.022+t*TL,a=prof(KT,t)*TL*.93,b=prof(KB,t)*TL*.91,y=w*.4*.505-Math.sin(t*3.3)*TL*.0075+TL*.004;g.drawImage(p,x,y-a,1.5,a+b,i,32,1.2,32);g.save();g.translate(0,32);g.scale(1,-1);g.drawImage(p,x,y-a,1.5,a+b,i,0,1.2,32);g.restore()}p.width=p.height=0;return c}
 function girth(t){return prof(KT,clamp(t,0,1)*BE)/BE}
 // at: the id of a river to show it in (landing.js paints the water); a ! in front means it's still only a shape down there
-var TALL=.47;
-function plated(w,sp,seed,morph,len,at){var c=paint(at?Math.round(w*.92):w,sp,seed,morph,len);return at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!'):c}
+var TALL=.56;
+function plated(w,sp,seed,morph,len,at){var c=paint(at?Math.round(w*.88):w,sp,seed,morph,len);return at?root.Landing.plate(c,w,Math.round(w*TALL),at.replace('!',''),at.charAt(0)==='!'):c}
 function keep(k,u){if(!cache[k]){cache[k]=u;order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
 function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();return cache[k]||keep(k,at?plated(w,sp,seed,morph,len,at).toDataURL('image/jpeg',.9):plated(w,sp,seed,morph,len,at).toDataURL())}
 var BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',todo=[],busy=0;

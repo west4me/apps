@@ -40,22 +40,22 @@ var RIVERS=[
     speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[146,138,86]},
   /* The first run is Lane Spring itself, drawn from aerial photos: it rises on the near side, runs left, hooks around, and comes back to the
      right beside Little Piney Creek (north is to the right). The rest are the creek, below the bluff. */
-  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold, clear and full of wild McCloud rainbows.',
+  {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold and clear.',
     scene:'littlepiney',speed:46,rocks:[2,4],rockR:[6,10],far:212,near:440,fish:[7,9],mix:{mccloud:1},big:[13,16.5],max:11,min:5,fussy:.05,tol:1,water:[84,110,78],
 first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,108,58],pic:[70,40,800]}},
   {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[80,134,104]},
-  {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Browns, a few brook trout and, rarely, a wild tiger trout.',
+  {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
     speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,water:[104,120,76]},
-  {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. Apache trout, native to this corner of Arizona and nowhere else.',
+  {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. These trout live here and nowhere else.',
     speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[112,104,66]},
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
-  {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. Greenback cutthroat, the state fish, brought back from the brink.',
+  {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
     speed:46,rocks:[6,8],rockR:[7,12],far:276,near:442,fish:[6,7],mix:{greenback:1},big:[10,12.5],max:9.5,min:5.5,fussy:-.15,tol:2,water:[84,152,156]},
   /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
      Fishery Data Series 09-14), arriving mid-March to late May with a few in winter; sockeye come in July. */
-  {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water from Luck Lake to the sea, on Prince of Wales Island. Cutthroat, Dolly Varden and, in spring, steelhead.',
+  {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water on Prince of Wales Island.',
     speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],
     by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
 // A river as it is on one of its runs: some have a first run unlike the rest
