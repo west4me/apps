@@ -119,8 +119,8 @@ var F={u:0,v:0};
 function seedFoam(){foam=[];for(var i=0;i<420;i++)foam.push(newFoam({},true))}
 function newFoam(p,any){
   // some foam starts at a boulder's shoulders and peels off downstream, which is what marks the seams behind it
-  if(river.rocks.length&&fxr()<.045*river.rocks.length){var o=river.rocks[fxr()*river.rocks.length|0],k=fxr()<.5?-1:1,a=k*(1.3+fxr()*.9),d=o.r*1.12+4+fxr()*fxr()*16;p.u=o.u+Math.cos(a)*d;p.v=o.v+Math.sin(a)*d;
-    if(river.wet(p.u,p.v,2)){p.life=1.2+fxr()*2.4;p.age=any?fxr()*p.life:0;p.w=1;p.rock=1;return p}}
+  if(river.rocks.length&&fxr()<.045*river.rocks.length){var o=river.rocks[fxr()*river.rocks.length|0];var k=fxr()<.5?-1:1,a=k*(1.3+fxr()*.9),d=o.r*1.12+4+fxr()*fxr()*16;p.u=o.u+Math.cos(a)*d;p.v=o.v+Math.sin(a)*d;
+    if(!o.isle&&river.wet(p.u,p.v,2)){p.life=1.2+fxr()*2.4;p.age=any?fxr()*p.life:0;p.w=1;p.rock=1;return p}}
   p.rock=0;for(var i=0;i<20;i++){p.u=any?fxr()*S.U:fxr()*S.U*.9;p.v=50+fxr()*490;if(river.wet(p.u,p.v,4))break}
   p.life=2+fxr()*5;p.age=any?fxr()*p.life:0;p.w=.8+fxr()*1.3;return p}
 function stepFoam(dt){for(var i=0;i<foam.length;i++){var p=foam[i];river.flow(p.u,p.v,F);p.u+=F.u*dt;p.v+=F.v*dt;p.age+=dt;p.fu=F.u;p.fv=F.v;
@@ -151,7 +151,7 @@ function drawFoam(){g.lineCap=g.lineJoin='round';var i,p,b;
       g.stroke()}}
   drawRockWater()}
 // Water piles up in a soft crescent on the front of each boulder
-function drawRockWater(){var t=calm?0:T;river.rocks.forEach(function(o){river.flow(o.u-o.r-16,o.v,F);var push=S.clamp(F.u/60,.2,1.1),R=o.r*1.1+1,i,n=14,w=1.15,th=(2.2+o.r*.1)*(.7+.4*push);
+function drawRockWater(){var t=calm?0:T;river.rocks.forEach(function(o){if(o.isle)return;river.flow(o.u-o.r-16,o.v,F);var push=S.clamp(F.u/60,.2,1.1),R=o.r*1.1+1,i,n=14,w=1.15,th=(2.2+o.r*.1)*(.7+.4*push);
   g.fillStyle='rgba(255,255,255,'+(.34*push).toFixed(3)+')';g.beginPath();
   for(i=0;i<=n;i++){var x=i/n*2-1,a=Math.PI+x*w,r=R+Math.pow(1-x*x,.8)*(th+Math.sin(t*2.2+i*1.3+o.s)*.9);i?g.lineTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97):g.moveTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97)}
   for(i=n;i>=0;i--){a=Math.PI+(i/n*2-1)*w;g.lineTo(o.u+Math.cos(a)*(R-.5)*1.04,o.v+Math.sin(a)*(R-.5)*.97)}g.fill()})}
@@ -368,7 +368,7 @@ function openRun(seed,sea,fishSeed){stWas='ready';readyAt=-9;season=sea;look=tin
   if(sea!=='night')S.makeDeep(river,fishSeed===undefined?seed:fishSeed,o,fish,place&&!(game&&game.run)?S.LEGENDS[place.id]:null).forEach(function(f){fish.push(f)});
   fish.forEach(function(f){if(f.legend){var m=save.legends[place.id]||{};f.burned=m.burn;if(game.done[place.id])f.state='gone'}});
   sky=S.makeSky(game?game.seed:seed,sea,place&&place.rainy);if(game)plan=S.makePlan(game.seed,sea,place&&place.id,sky.kind);air=sky.now(hour());level=0;wasPeak=false;wasRain=air.rain>.3;lastBug='';bugs=[];rings=[];floats=[];passed={};layout(true);
-  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,sunny:scenery.sunny,dipper:scenery.dipper,trees:scenery.trees,bushes:scenery.bushes,blocks:scenery.blocks,shut:!!river.loop||scenery.noSwim,ang:ang,grab:grab,put:ungrab,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
+  ang.u=startSpot();ang.v=wadeAt(ang.u);line=null;cast=null;fight=null;leaving=null;bolts=[];bedCol=null;fx.clear();aim=null;keyAim=null;seedFoam();paintStill();paintFilm();sk.reset({river:river,clean:place&&place.clean,trees:scenery.trees,night:sea==='night'});sk.step(0,hour(),air);wild.scale(grow());wild.reset({noSwim:scenery.noSwim,wall:scenery.wall,wallR:scenery.wallR,logs:scenery.logs,sunny:scenery.sunny,dipper:scenery.dipper,frogs:scenery.frogs,trees:scenery.trees,bushes:scenery.bushes,blocks:scenery.blocks,shut:!!river.loop||scenery.noSwim,ang:ang,grab:grab,put:ungrab,fence:scenery.fence,river:river,season:scn(season),land:place&&place.land||'def',u0:view.u0,u1:view.u1,v0:view.v0,v1:view.v1,t:sea==='night'?.97:hour(),hatch:.3,width:river.near(700)-river.far(700),wooded:!place||window.Scene.land(place).dens>.5});snd.scene(sea,hour(),place?place.speed||48:48,place&&place.land);for(var i=0;i<6;i++)spawnBug(true);tip=S.rodTip(ang,{u:ang.u-60,v:200})}
 // Named rivers keep the same water every visit; the fish in it come from the day's seed, so a challenge finds the same ones
 function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(S.hash(place.id+':'+game.run),sea,S.hash(game.seed+':'+place.id+':'+game.run))}
 // A new day at random, but never one that opens on the same bug or with the same fly as the last one
@@ -866,7 +866,7 @@ Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
 function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=13"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=14"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!game&&!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
@@ -969,7 +969,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=13';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=14';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
