@@ -136,7 +136,8 @@ function strata(pp,seed,len,deep,n,stone,o1){var N=noise(seed+3),line=o1.line||f
   var J=[],T=[0];for(q=0;q<n;q++)T.push(T[q]+(o1.big?[1.5,.55,1.05,.8][q%4]:.55+hash(q,9,seed)*.95));T=T.map(function(t){return t/T[n]}); // beds are thick and thin
   for(q=0;q<n;q++){var a=[],x=-20;while(x<len+30){a.push(x);x+=18+Math.pow(hash(a.length,q,seed),2)*110}a.push(x);J.push(a)}
   return relief([0,lo-4,len,deep+hi-lo+12],pp,function(x,y,o){y-=line(x);var z=0,k,near=9,front=9,wob=(N(x*.05+3,seed%9)-.5)*9,big=N(x*.03+9,y*.05+3),fine=N(x*.42+5,y*.62+5),top=0,tone=0;
-    for(k=0;k<n;k++){var s0=hash(k,5,seed)*Math.min(80,len*.2),s1=hash(k,6,seed)*Math.min(80,len*.2),tap=smooth(0,26,Math.min(x-s0,len-s1-x)-N(y*.1+k,x*.03+7)*12);if(tap<=0)continue; // every bed runs out in its own place
+    for(k=0;k<n;k++){var run=o1.runs||0,s0=run<0?-60:hash(k,5,seed)*Math.min(80,len*.2)+(run?k*34:0),s1=run>0?-60:hash(k,6,seed)*Math.min(80,len*.2)+(run?k*34:0), // runs: which end goes on out of the picture
+        tap=smooth(0,run?110:26,Math.min(x-s0,len-s1-x)-N(y*.1+k,x*.03+7)*12);if(tap<=0)continue; // every bed runs out in its own place
       var a=J[k],i=0;while(i<a.length-2&&a[i+1]<x)i++;var c=Math.min(x-a[i],a[i+1]-x),edge=deep*(T[k]+(T[k+1]-T[k])*tap)+wob*(.7+k*.12)+(N(x*(o1.big?.008:.017)+k*3,k*7+2)-.5)*deep/n*(o1.big?.8:1.1)+(hash(i,k,seed+4)-.5)*Math.min(5,deep/n*.45)+(N(x*.13+k*9,k*5)-.5)*5+(N(x*.45+k*9,k*5)-.5)*1.6-smooth(1.3,0,c)*.8,t=edge-y;
       if(t>0){z+=drop*tap*smooth(0,1.3,t)*(.8+hash(k,2,seed)*.4);if(t<front){front=t;near=c;top=k;tone=hash(i,k,seed+8)}}}
     if(z<=.3)return NONE;
