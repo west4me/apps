@@ -49,6 +49,7 @@ function layout(later){
   var u0=clampView(turn&&game?ang.u-along/sc*.34:715-along/sc/2,along),v0=small?S.clamp((place.far+place.near)/2-(short?20:6)-across/sc/2,0,S.V-across/sc):short&&game?S.clamp(280-across/sc/2,0,S.V-across/sc):(S.V-across/sc)*.8;
   if(tall){ox=-v0*sc;oy=-u0*sc}else{ox=-u0*sc;oy=-v0*sc}
   view={u0:u0,u1:u0+along/sc,v0:v0,v1:v0+across/sc};if(river&&later!==true)paintStill();
+  fitAll();
 }
 var view={u0:0,u1:1400,v0:0,v1:600};
 function setTurn(on){
@@ -601,12 +602,12 @@ function stepLanding(dt){var down=touching()||mainDown,ev=shore.step(dt,mainDown
   else if(ev==='ready'){h.textContent=HOLD();say(h.textContent)}else if(ev==='held')lower()}
 
 /* ---------- Letting it go ----------
-   Your press takes you back up over the river. He has the trout by the tail at arm's length; it wakes up as you hold, kicks harder and harder,
+   Your press takes you back up over the river. He passes the rod across and takes the trout's tail in his casting hand (angler.js); it wakes up as you hold, kicks harder and harder,
    and then it's off up the river. a is how the trout lies (0: head upstream), hu and hv where his hand is. */
-function lower(){var L=landing,f=L.z.f,n=bodyLen(f),k=.88+(VS-1)*.5,c=document.createElement('canvas'),want=[-1.9,-1.6,-2.2,-1.3,-2.5,-1,-2.8],i,q;
+function lower(){var L=landing,f=L.z.f,n=bodyLen(f),k=.88+(VS-1)*.5,c=document.createElement('canvas'),want=[-1.55,-1.8,-1.3,-2.1,-1,-2.4,-2.8],i,q;
   c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);var wear=!f.morph&&Tr.photo(f.sp),art=L.z.art,top=null;try{top=wear?Tr.plate(f,wear,1):art&&art.img?Tr.plate(f,art.img,0):null}catch(e){}shore.end();
   for(i=0;i<want.length;i++){q={u:ang.u+Math.cos(want[i])*28*k,v:ang.v+Math.sin(want[i])*28*k};if(river.wet(q.u-n*.6,q.v-n*.15,4)&&river.wet(q.u-n*.2,q.v,4))break}
-  if(i===want.length)q={u:ang.u+Math.cos(-1.9)*28*k,v:ang.v+Math.sin(-1.9)*28*k};
+  if(i===want.length)q={u:ang.u+Math.cos(-1.55)*28*k,v:ang.v+Math.sin(-1.55)*28*k};
   if(!f.m)f.m={x:q.u,y:q.v,a:0,ph:0,fl:0,side:1,ox:0,next:5,hold:0,h:null};
   L.up=0;L.go={f:f,n:n,t:0,life:.12,need:calm?1.2:S.clamp(.95+L.z.t*.015,1.05,1.4),was:1,kick:0,a:.2,a0:.2,amp:.5,hu:q.u,hv:q.v,u:q.u-n*.27,v:q.v,low:0,sp:0,shot:c,next:0,top:top};pin(L.go);
   document.body.classList.add('letgo');rings.length=0;q=focus(L.go);cam.fx=q.x*1;cam.z=1;stepCam(0);cam.z=reachIn(L.go)*(calm?1:1.45);aimCam();snd.swish();snd.splash(panOf(L.go.u,L.go.v),f.len*.4);buzz(25);ring(L.go.hu,L.go.hv,16)}
@@ -827,34 +828,50 @@ $('boxBody').addEventListener('change',function(e){if(e.target.name==='drop'){dr
 function openBox(){if(!game)return;openAt=performance.now();showBox();$('dBox').showModal();var c=$('dBox').querySelector('[aria-pressed=true]');if(c)c.focus({preventScroll:true});$('dBox').scrollTop=0}
 function fillDry(){var id=bugId(),bug=S.BUGS[id];
   $('boxBody').innerHTML='<div class="now"><p class="tag">On the water now</p>'+A.fly(id,true)+'<h3>'+bug.name+'</h3><p>'+bug.look+' About a size '+bug.size+'.'+(id==='mouse'?' Let yours swing. Drag is good here.':'')+'</p></div><div class="flies">'+S.FLIES.filter(function(f){return S.SEASONS[season].box.indexOf(f.id)>=0}).map(function(f){var on=f.id===fly;return'<button type="button" data-fly="'+f.id+'" aria-pressed="'+on+'" title="'+f.note+'"><span class="art">'+A.fly(f.id)+'</span><span class="cap"><b>'+f.name+'</b><small>'+(on?ic('check')+'On your line':'Size '+f.size)+'</small></span></button>'}).join('')+'</div>'}
-$('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]');if(!b)return;if(b.dataset.ny!==undefined){nymph=b.dataset.ny;if(nymph&&fly==='mouse')fly='adams'}else fly=b.dataset.fly;$('dBox').close();ui()});
+$('boxBody').addEventListener('click',function(e){var b=e.target.closest('[data-fly],[data-ny]');if(!b)return;if(b.dataset.ny!==undefined){nymph=b.dataset.ny;if(nymph&&fly==='mouse')fly='adams'}else fly=b.dataset.fly;ui();showBox();landOn('boxBody');say((b.dataset.ny!==undefined?nymph?'Dropper tied on':'No dropper':'Fly tied on'))});
+// Picking something leaves the window open. The new pick dips, pops and settles, and keeps the keyboard's place
+function landOn(id){var c=$(id).querySelector('[aria-pressed=true]');if(c){c.classList.add('pick');c.focus({preventScroll:true})}}
+/* Every rod, river, trout and legend fits its window, with nothing to scroll. Tries the fullest tile first (lv 0), in the
+   column counts that suit the space best, and drops detail until nothing is cut off. Style for each lv is in style.css. */
+var FIT={rackBody:{ideal:1.25,lv:4},rList:{ideal:1.05,lv:4},logBook:{ideal:1.75,lv:4}};
+function fits(id){var el=$(id),o=FIT[id],n,W,H,L=[],c,r,tw,th,lv,i;if(!el||!(n=el.children.length)||!(W=el.clientWidth)||!(H=el.clientHeight))return;
+  function clear(){return[].every.call(el.children,function(k){return k.scrollHeight<=k.clientHeight+1&&k.scrollWidth<=k.clientWidth+1})}
+  // pictures in one height, so the names line up across a row
+  function even(el){var m=1e9;[].forEach.call(el.children,function(k){var h=k.firstElementChild.clientHeight;if(h<m)m=h});el.style.setProperty('--ih',m+'px')}
+  el.style.removeProperty('--ih');
+  for(c=1;c<=n;c++){r=Math.ceil(n/c);tw=W/c;th=H/r;L.push({c:c,r:r,s:Math.abs(Math.log(tw/th/o.ideal))+(c*r-n)/n*1.6})}
+  L.sort(function(a,b){return a.s-b.s});
+  for(lv=0;lv<o.lv;lv++){el.dataset.lv=lv;for(i=0;i<L.length&&L[i].s<L[0].s+.45;i++){el.style.setProperty('--c',L[i].c);el.style.setProperty('--r',L[i].r);el.style.setProperty('--x',L[i].c*L[i].r-n+1);if(clear())return even(el)}}
+  el.style.setProperty('--c',L[0].c);el.style.setProperty('--r',L[0].r)}
+function fitAll(){for(var k in FIT)fits(k)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitAll);
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
 function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=7"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
-  function card(o){var here=!!place&&o.id===place.id;return'<button type="button" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'>'+thumb(o,sea)+'<b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+(here?'You’re here':o.level)+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></button>'}
+  function card(o){var here=!!place&&o.id===place.id;return'<button type="button" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'>'+thumb(o,sea)+'<b>'+o.name+'</b><small><span class="pl">'+o.place+(o.creek?' creek':'')+' </span><span class="lv">'+(here?'You’re here':o.level)+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></button>'}
   $('rList').innerHTML=S.RIVERS.filter(function(o){return!o.creek}).concat(S.RIVERS.filter(function(o){return o.creek})).map(card).join('')+
-    '<button type="button" data-r="any" class="any"><svg class="art" viewBox="0 0 104 72" aria-hidden="true"><rect width="104" height="72" fill="#eef2f4"/><path d="M18 26h14c14 0 22 22 36 22h12M18 48h14c5 0 9-3 13-7M57 32c4-4 8-6 12-6h11M74 18l8 8-8 8M74 40l8 8-8 8" fill="none" stroke="#14242a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Surprise me</b><small>Any river on the list</small></button>'}
+    '<button type="button" data-r="any" class="any"><svg class="art" viewBox="0 0 104 72" aria-hidden="true"><rect width="104" height="72" fill="#eef2f4"/><path d="M18 26h14c14 0 22 22 36 22h12M18 48h14c5 0 9-3 13-7M57 32c4-4 8-6 12-6h11M74 18l8 8-8 8M74 40l8 8-8 8" fill="none" stroke="#14242a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Surprise me</b><small>Any river on the list</small></button>';fits('rList')}
 function openRivers(){$('seas').hidden=!!game;$('tRiver').textContent=game?'Go to another river':'Choose a river';
   $('rNote').textContent=game?'The drive costs you some daylight. You keep the fish you’ve caught.':'';
   if(!document.querySelector('#seas input:checked'))document.querySelector('#seas input[value='+S.seasonOf(new Date())+']').checked=true;
-  fillRivers();$('dRiver').showModal();$('dRiver').scrollTop=0}
-function openLog(tab){if(tab)LOGTAB=tab;fillLog();$('dLog').showModal();$('dLog').scrollTop=0}
-var LOGTAB='trout';
+  $('dRiver').showModal();fillRivers();$('dRiver').scrollTop=0}
+function openLog(tab){if(tab)LOGTAB=tab;$('dLog').showModal();fillLog();$('dLog').scrollTop=0}
+var LOGTAB='trout',WHENS={dawn:'Early morning',noon:'Midday',dusk:'Last light',gray:'Clouds or rain',peak:'Thick hatch',night:'Summer nights'}; // when a legend feeds, for small tiles
 function goalPage(){var b=goalBook(),s=Q.seasonIn(b.k),L=Q.list(b,today()),n=Q.finished(b),left=Q.PATCH-n;
   return'<div class="gtop">'+Q.patch(b.k,n>=L.length?'gold':left<=0?'got':'')+'<div><h3>'+Q.name(b.k)+': '+n+' of '+L.length+'</h3><p>'+(n>=L.length?'Every one of them. The patch and its gold edge are yours.':left>0?'Finish '+(n?left+' more':left)+' to earn the '+s+' patch, or all '+L.length+' for a gold edge.':'The patch is yours. Finish the last '+(L.length-n===1?'one':L.length-n)+' for a gold edge.')+' They run through '+Q.last(b.k)+'. Any river counts, in any season you fish it.</p></div></div><ul class="goals">'+
     L.map(function(q){return'<li'+(q.day?' class="did"':'')+'><span class="gn">'+(q.day?ic('check')+'<span class="sr">Done</span>':q.n+'<i>/'+q.of+'</i>')+'</span><div><b>'+q.t+'</b><small>'+(q.day?'Done '+shortDay(q.day):q.h)+'</small></div></li>'}).join('')+'</ul>'+
     (b.past.length?'<h3 class="sec">Past seasons</h3><ul class="pasts">'+b.past.slice().reverse().map(function(p){var of=Q.GOALS[Q.seasonIn(p[0])].length;return'<li>'+Q.patch(p[0],p[1]>=of?'gold':p[1]>=Q.PATCH?'got':'')+'<b>'+Q.name(p[0])+'</b><small>'+p[1]+' of '+of+'</small></li>'}).join('')+'</ul>':'')}
 function fillLog(){var h='',tab=LOGTAB;document.querySelector('#tabs input[value='+tab+']').checked=true;
-  if(tab==='trout')h='<div class="book">'+Object.keys(P.SP).map(function(s){var best=save.best[s],c=save.log.filter(function(c){return c.sp===s&&c.len===best})[0]||{seed:7,m:''},o=S.RIVERS.filter(function(o){return o.mix[s]||o.also===s})[0];
+  if(tab==='trout')h='<div class="book" id="logBook">'+Object.keys(P.SP).map(function(s){var best=save.best[s],c=save.log.filter(function(c){return c.sp===s&&c.len===best})[0]||{seed:7,m:''},o=S.RIVERS.filter(function(o){return o.mix[s]||o.also===s})[0];
     return'<div class="'+(best?'got':'todo')+'">'+P.trout(s,c.seed,{at:!best?'!'+o.id:c.at?homeOf(c):o.id,lazy:1,w:300,morph:c.m,len:best||11})+'<b>'+P.SP[s].name+'</b><small>'+(best?'Best '+inch(best)+' inches':o.name)+'</small></div>'}).join('')+'</div>';
   if(tab==='goals')h=goalPage();
   if(tab==='recent'){var odd=save.log.filter(function(c){return c.m||c.sp==='tiger'});h=save.log.length?(odd.length?'<h3 class="sec">Rare ones</h3><div class="cats">'+odd.map(row).join('')+'</div>':'')+'<h3 class="sec">Latest</h3><div class="cats">'+save.log.slice(0,24).map(row).join('')+'</div>':'<p class="none">Nothing yet. Every trout you land gets written down here, on this device.</p>'}
-  if(tab==='legends')h='<p class="lgn">Every named river holds one old trout with a name. It’s always somewhere on the first run you come to, but it moves around, and it won’t eat a fly it’s already been fooled by.</p><div class="book">'+S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
-    return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):S.WHEN[L.when]+(L.not?'. Away in summer.':'.'))+'</small>'+(m.burn&&!got?'<small>Won’t touch: '+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
+  if(tab==='legends')h='<p class="lgn">Every river holds one old trout with a name, always on the first run you come to. It won’t eat a fly that’s fooled it before.</p><div class="book" id="logBook">'+S.RIVERS.map(function(o){var L=S.LEGENDS[o.id],m=save.legends[o.id]||{},got=!!m.day;
+    return'<div class="'+(got?'got':'todo')+'">'+P.trout(L.sp,S.hash(L.name)%1e6,{at:(got?'':'!')+o.id,lazy:1,w:300,len:L.len})+'<b>'+L.name+'</b><small>'+o.name+'</small><small class="wh">'+(got?inch(m.len)+' inches, '+shortDay(m.day):'<span class="lw">'+S.WHEN[L.when]+(L.not?'. Away in summer.':'.')+'</span><span class="sw">'+WHENS[L.when]+'</span>')+'</small>'+(m.burn&&!got?'<small><span class="lw">Won’t touch: </span><span class="sw">Not </span>'+flyBy(m.burn).name+'</small>':'')+'</div>'}).join('')+'</div>';
   if(tab==='wild'){var Sn=window.Snap,seen=Object.keys(save.seen).filter(window.Wild.name).sort(function(a,b){return window.Wild.name(a)<window.Wild.name(b)?-1:1});h=seen.length?'<ul class="snaps">'+seen.map(function(k){var o=Sn.sighting(k,save.seen[k]);return'<li><button type="button" data-id="'+k+'">'+Sn.img(k,save.seen[k])+'<b>'+window.Wild.name(k)+'</b><small>'+snapAt(o)+'</small><small>'+(o.old?'':Sn.when(o))+'</small></button></li>'}).join('')+'</ul>':'<p class="none">Nothing yet. Keep an eye on the far bank and the sky while you fish. You’ll get a photo of everything you see.</p>'}
-  $('logBody').innerHTML=h}
+  $('logBody').innerHTML=h;fits('logBook')}
 function snapAt(o){return o.at.charAt(0).toUpperCase()+o.at.slice(1)}
 // One snapshot, as big as the screen allows
 $('logBody').addEventListener('click',function(e){var b=e.target.closest('.snaps button');if(!b)return;var id=b.dataset.id,o=window.Snap.sighting(id,save.seen[id]),r=S.riverById(o.p);
@@ -895,18 +912,19 @@ document.querySelectorAll('dialog').forEach(function(d){
   d.addEventListener('close',function(){last=0;touches={};ptr=aim=null;mainDown=false;if(st==='ready')readyAt=T; // and the tap that closed it isn't a cast
     if(d.id==='dEnd'){var nn=nightNext;nightNext=null;goHome();if(nn)startDay(false,nn.id,'night');else freshen();return}
     freshen();
-    if(game)cv.focus({preventScroll:true})});
-  if(d.id!=='dEnd'&&d.id!=='dInstall')d.addEventListener('click',function(e){if(e.target===d)d.close()})});
+    if(game)cv.focus({preventScroll:true})})});
+// Only the X, a Done or Not now button, or Esc closes a window. A click beside it does nothing, because a tab can resize the window under the mouse
 $('eHome').onclick=function(){$('dEnd').close()};
 /* ---------- The rod rack ----------
    You pick a rod for the day (rods.js) and can swap it until your first cast. A challenge always uses the rod your friend fished. */
 function rodName(r){return r.name+' '+(/bamboo/.test(r.kind)?'bamboo':/glass/.test(r.kind)?'glass':'graphite')}
 function takeRod(id){rod=Rk.get(id);ang.tip=rod.tip;$('hRod').innerHTML=Rk.art(rod)+'<span><small>Your rod</small><b>'+rod.name+'</b></span>'}
-function openRack(){$('rackBody').innerHTML=Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
+function openRack(){$('dRack').showModal();fillRack();landOn('rackBody')}
+function fillRack(){$('kSay').textContent=rod.note;$('rackBody').innerHTML=Rk.list.map(function(r){var on=r===rod,c=save.rods[r.id];
     return'<button type="button" data-rod="'+r.id+'" aria-pressed="'+on+'">'+Rk.art(r)+'<span class="rt"><b>'+r.name+'</b><small>'+r.kind+'</small><small>'+r.tag+'</small><span class="nt">'+r.note+'</span>'+(on||c?'<small class="had">'+(on?ic('check')+'In your hand':'')+(on&&c?'. ':'')+(c?c.n+' landed, best '+inch(c.best)+' in':'')+'</small>':'')+'</span><span class="bars">'+
       Rk.BARS.map(function(n,i){return'<span><small>'+n+'</small><i role="img" aria-label="'+r.bars[i]+' of 5">'+[1,2,3,4,5].map(function(k){return'<s'+(k<=r.bars[i]?' class="on"':'')+'></s>'}).join('')+'</i></span>'}).join('')+'</span></button>'}).join('');
-  $('dRack').showModal();var c=$('rackBody').querySelector('[aria-pressed=true]');c.focus({preventScroll:true});$('dRack').scrollTop=0}
-$('rackBody').addEventListener('click',function(e){var b=e.target.closest('[data-rod]');if(!b)return;save.rod=b.dataset.rod;store();takeRod(save.rod);tip=S.rodTip(ang,{u:ang.u-60,v:200});$('dRack').close();say(rodName(rod)+' in hand')});
+  fits('rackBody')}
+$('rackBody').addEventListener('click',function(e){var b=e.target.closest('[data-rod]');if(!b)return;save.rod=b.dataset.rod;store();takeRod(save.rod);tip=S.rodTip(ang,{u:ang.u-60,v:200});fillRack();landOn('rackBody');say(rodName(rod)+' in hand')});
 $('hRod').onclick=openRack;$('mRod').onclick=function(){$('dMenu').close();openRack()};takeRod(save.rod);
 function rodLabel(){var b=$('mRod'),set=game.duel?'Your friend’s rod: ':game.casts?'Today’s rod: ':'';b.disabled=!!set;b.innerHTML=ic('rod')+'<span>'+(set?set+rod.name:'Change rods')+'</span>'}
 /* ---------- Challenge a friend ----------
