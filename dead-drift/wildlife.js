@@ -75,6 +75,8 @@ var REGION={
   gila:{land:['elk','muledeer','turkey','blackbear','coyote','wolf'],swim:['mallard'],air:['redtail','goldeneagle','raven','vulture','swallow','songbirds']},
   tongass:{land:['blackbear','blackbear','sitkadeer','sitkadeer','islandwolf','heron'],swim:['sockeye','sockeye','coho','coho','merganser','otter'],air:['eagle','eagle','eagle','raven','raven','kingfisher','heronfly','songbirds']},
   geyser:{land:['bison','bison','bison','elk','elk','coyote','grizzly','crane'],swim:['goose','goose','merganser','swan'],air:['osprey','eagle','raven','cranefly','swallow','geese']},
+  taylor:{land:['muledeer','muledeer','bighorn','bighorn','elk','blackbear','fox','marmot'],swim:['mallard','merganser','merganser','beaver'],air:['eagle','osprey','kingfisher','raven','magpie','goldeneagle','swallow','songbirds']},
+  springcreek:{land:['muledeer','muledeer','elk','elk','moose','moose','coyote','fox','marmot'],swim:['beaver','beaver','beaver','mallard'],air:['redtail','goldeneagle','raven','magpie','swallow','swallow','songbirds']},
   thorofare:{land:['grizzly','grizzly','moose','moose','elk','elk','wolf','muledeer','crane'],swim:['merganser','merganser','goose','otter'],air:['eagle','eagle','osprey','raven','goldeneagle','cranefly','geese']},
   alpine:{land:['muledeer','elk','moose','marmot','bighorn','fox'],swim:['mallard'],air:['goldeneagle','redtail','raven','songbirds']}};
 var EAST={def:1,blueridge:1,ozark:1,northwoods:1,vermont:1,driftless:1};
@@ -314,11 +316,11 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
   function nextTree(o){var L=perches().filter(function(t){var d=Math.hypot(t.u-o.u,t.v-o.v);return t!==o.tree&&d>70});if(o.lead&&o.lead.tree&&R()<.7)L=L.filter(function(t){return Math.hypot(t.u-o.lead.tree.u,t.v-o.lead.tree.v)<150});if(!L.length)L=perches();o.tree=pick(L);o.tu=o.tree.u+rnd(-.4,.4)*o.tree.r;o.tv=o.tree.v+rnd(-.4,.4)*o.tree.r;o.alt=o.alt||8}
 
   function addSwim(id){var A=SWIM[id];if(!A||(A.not&&A.not.indexOf(env.season)>=0)||(A.late&&env.t<.6))return false;
-    var fishy=A.kind==='salmon',duck=A.kind==='duck',brood=id==='merganser'&&env.land==='vermont'&&env.season!=='winter'&&env.season!=='fall',n=brood?6+Math.floor(R()*3):A.n[0]+Math.floor(R()*(A.n[1]-A.n[0]+1)),up=fishy||(brood?false:R()<(duck?.35:.5)),gap=(A.front+A.back)*K(A),boss=null,i,
+    var fishy=A.kind==='salmon',duck=A.kind==='duck',brood=id==='merganser'&&env.land==='vermont'&&env.season!=='winter'&&env.season!=='fall',n=brood?6+Math.floor(R()*3):A.n[0]+Math.floor(R()*(A.n[1]-A.n[0]+1)),up=fishy||!!env.river.dam||(brood?false:R()<(duck?.35:.5)),gap=(A.front+A.back)*K(A),boss=null,i,
       q=brood?rnd(.18,.36):fishy?rnd(.35,.6):R()<.7?rnd(.12,.34):rnd(.6,.76);
     for(i=0;i<n;i++){var o={A:A,id:id,up:up,t:R()*30,look:0,lookTo:0,male:!brood&&(i===0||i>2&&R()<.4),s:brood&&i?.42:1,seed:R()*90,mood:'go',mt:rnd(1,5),pace:1,pad:0,dip:0,sunk:0,h:up?Math.PI:0,vu:0,vv:0,acts:fishy?0:3+Math.floor(R()*7),
         lead:brood?swim[swim.length-1]&&i?swim[swim.length-1]:null:boss,back:brood?(i>1?gap*.42:gap*.74):gap*rnd(.7,1.5),side:brood?0:(i%2?1:-1)*rnd(16,40),chick:brood&&i>0};
-      o.u=(up?env.u1+70:env.u0-80)+(up?1:-1)*i*(brood?gap*.42:fishy?gap*.6+rnd(0,9):gap*1.05+rnd(2,16));o.q=q+(i&&!brood?rnd(-.08,.08):0);o.v=S.lerp(env.river.far(o.u),env.river.near(o.u),o.q);o.gu=o.u;o.gq=o.q;if(!boss)boss=o;swim.push(o)}
+      o.u=(up?env.u1+70:env.u0-80)+(up?1:-1)*i*(brood?gap*.42:fishy?gap*.6+rnd(0,9):gap*1.05+rnd(2,16));o.q=q+(i&&!brood?rnd(-.08,.08):0);o.v=S.lerp(env.river.far(o.u),env.river.near(o.u),o.q);o.gu=o.u;o.gq=o.q;if(env.river.dam){o.gu=env.u1-rnd(220,480);o.mt=rnd(9,14)}if(!boss)boss=o;swim.push(o)}
     return true}
   function choose(list,f){for(var i=0;i<8;i++)if(f(pick(list)))return}
   function see(o,A){if(o.told||!cb.seen||A.quiet)return;o.told=1;cb.seen(A.see||o.id,A.name,o.u,o.v)}
@@ -434,7 +436,9 @@ function make(cb){ // cb.seen(id,name,u,v), cb.say(call)
     if(px||py){wantH=Math.atan2(Math.sin(wantH)+py,Math.cos(wantH)+px);sp=Math.max(sp,16)}
     var dh=turnBy(o.h,wantH);o.vh=near0(o.vh||0,Math.max(-2.2,Math.min(2.2,dh*1.8))*(o.chick?1.7:1),dt*4);o.h+=o.vh*dt;
     // each stroke of the feet gives a small push
-    o.pad+=dt*(1.2+sp*.05);var push=1+.22*Math.sin(o.pad*TAU);o.vu=near0(o.vu,Math.cos(o.h)*sp*push+F.u*.62,dt*2.4);o.vv=near0(o.vv,Math.sin(o.h)*sp*push+F.v*.5,dt*2.4);o.u+=o.vu*dt;o.v+=o.vv*dt;o.v=Math.max(lo1-4,Math.min(hi1+4,o.v));o.sp=Math.hypot(o.vu-F.u*.62,o.vv-F.v*.5);
+    o.pad+=dt*(1.2+sp*.05);var push=1+.22*Math.sin(o.pad*TAU);o.vu=near0(o.vu,Math.cos(o.h)*sp*push+F.u*.62,dt*2.4);o.vv=near0(o.vv,Math.sin(o.h)*sp*push+F.v*.5,dt*2.4);o.u+=o.vu*dt;o.v+=o.vv*dt;o.v=Math.max(lo1-4,Math.min(hi1+4,o.v));
+    if(env.river.dam){var dl=env.river.dam(o.v)+54+L*.5;if(o.u<dl){o.u=dl;o.up=false;o.gu=Math.max(o.gu,dl+80)}} // up to the beaver dam, then back down
+    o.sp=Math.hypot(o.vu-F.u*.62,o.vv-F.v*.5);
     if(R()<dt*(m==='rest'?.9:.5))o.lookTo=rnd(-.9,.9);if(m==='preen')o.lookTo=2.2*Math.sin(o.t*.7+o.seed)+.3*Math.sin(o.t*10);o.look=near0(o.look,o.lookTo,dt*(duck?8:4));
     if(o.u>env.u0+120&&o.u<env.u1-120&&o.sunk<.5)see(o,A);return o.u<env.u0-140||o.u>env.u1+140}
 
