@@ -166,8 +166,8 @@ var LAYS={pool:{
   mid:function(u){return .56-.13*hump(u,800,330)-.06*hump(u,150,200)},
   rocks:[[548,212,24],[590,196,12],[1072,212,22],[1046,238,12],[1090,440,17],[1066,456,9],[300,396,13],[336,410,8]],
   pool:[830,262,235,76,.6],
-  bars:[[1,130,165,.2]],big:[[655,-1,2,1.34,'oak'],[1352,1,52,1.2,'maple'],[205,1,78,1.1,'maple'],[318,-1,34,1.15,'hemlock'],[436,-1,30,1.25,'hemlock']],path:800,grove:0,bluff:[0,0],
-  bridge:[1112,1284],woods:function(u,far){return far?(u<850?1:u>1300?1:.04):u<300||u>1310?1:.03},wood:function(u,far,q){return far&&u<440?(q<.72?'hemlock':q<.86?'birch':'maple'):null}}};
+  bars:[[1,130,165,.2]],big:[[655,-1,2,1.34,'oak'],[1010,1,74,1.1,'maple'],[205,1,78,1.1,'maple'],[318,-1,34,1.15,'hemlock'],[436,-1,30,1.25,'hemlock']],path:800,grove:0,bluff:[0,0],
+  bridge:[1112,1374],woods:function(u,far){return far?(u<850?1:u>1396?1:.55):u<300||u>1396?1:.2},wood:function(u,far,q){return far&&u<440?(q<.72?'hemlock':q<.86?'birch':'maple'):null}}};
 /* Lay out a run from its river's own numbers. Gravel builds up on one side and pushes the current across, it digs out the other side, and that's the
    pool. form 0: the bar upstream on the far side and downstream on yours. 1: the other way around. 2: one bend, with the pool on the outside.
    Boulder water gets stair-stepped groups with a pocket behind each. Flat water gets one long trough. tame: something is built along the far bank
