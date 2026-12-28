@@ -36,8 +36,9 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
   function low(){return night?0:Math.max(1-S.smooth(.04,.26,t),S.smooth(.7,.93,t))}                // 1 when the sun's on the horizon
 
   /* On the water, under the fish: the sky's color */
-  function reflect(g){if(night){g.globalAlpha=.9;g.drawImage(moon,0,0,S.U,S.V);g.globalAlpha=1;return}
-    var k=at(SKY,t),c=k.slice(0,3),a=k[3]*(1-now.cloud*.8),gr=S.smooth(.4,.8,now.cloud)*.2;if(gr>a*.6){c=mix(c,[186,200,208],gr/(gr+a+.001));a=Math.max(a,gr)}if(clean)a*=.35;if(a<.02)return;
+  function reflect(g,glare){if(night){g.globalAlpha=.9;g.drawImage(moon,0,0,S.U,S.V);g.globalAlpha=1;return}
+    var k=at(SKY,t),c=k.slice(0,3),a=k[3]*(1-now.cloud*.8),gr=S.smooth(.4,.8,now.cloud)*.2;if(gr>a*.6){c=mix(c,[186,200,208],gr/(gr+a+.001));a=Math.max(a,gr)}a*=.12+.95*glare; // polarized glasses cut it
+    if(a<.02)return;
     var key=c.map(function(x){return x>>2}).join();if(key!==tintKey){tintKey=key;var x=tint.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';var am=t<.5,L=x.createLinearGradient(am?0:MW,0,am?MW:0,0);L.addColorStop(0,rgb(c));L.addColorStop(1,rgb(c,.4));x.fillStyle=L;x.fillRect(0,0,MW,MH)}
     g.globalAlpha=Math.min(1,a*1.35);g.drawImage(tint,0,0,S.U,S.V);g.globalAlpha=1}
 
@@ -72,7 +73,7 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out on a sl
     g.globalCompositeOperation='source-over';
     if(f>.05&&!o.calm){g.strokeStyle='rgba(225,238,246,.34)';g.lineWidth=1.1*px;g.beginPath();for(var i=0,n=Math.round(34*f);i<n;i++){var x=R()*w,y=R()*h,l=rnd(10,24)*px;g.moveTo(x,y);g.lineTo(x-l*.22,y+l)}g.stroke()}}
   /* The parts that change slowly, painted into the river picture itself (riverView in game.js) instead of every frame */
-  function bake(g,vw){reflect(g);if(!night)shadows(g);var k=low()*sun();if(k<.05)return;var am=t<.5,hot=am?[255,190,110]:[255,150,96],x=am?vw.u0:vw.u1,q=g.createRadialGradient(x,vw.v0,0,x,vw.v0,(vw.u1-vw.u0)*.85);q.addColorStop(0,rgb(hot,(clean?.12:.3)*k));q.addColorStop(1,rgb(hot,0));g.fillStyle=q;g.fillRect(vw.u0,vw.v0,vw.u1-vw.u0,vw.v1-vw.v0)}
+  function bake(g,vw,glare){reflect(g,glare);if(!night)shadows(g);var k=low()*sun();if(k<.05)return;var am=t<.5,hot=am?[255,190,110]:[255,150,96],x=am?vw.u0:vw.u1,q=g.createRadialGradient(x,vw.v0,0,x,vw.v0,(vw.u1-vw.u0)*.85);q.addColorStop(0,rgb(hot,(clean?.12:.2)*k));q.addColorStop(1,rgb(hot,0));g.fillStyle=q;g.fillRect(vw.u0,vw.v0,vw.u1-vw.u0,vw.v1-vw.v0)}
   function bakeKey(){return night?'n':[Math.round(t*90),Math.round(now.cloud*16)].join()}
   function look(){return{sun:sun(),low:low(),am:t<.5?1:0,night:night?1:0,mist:mist}} // the light, for water.js
   function snow(g){if(!flakes.length)return;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();flakes.forEach(function(q){g.moveTo(q.u+q.z,q.v);g.arc(q.u,q.v,q.z,0,6.29)});g.fill()}

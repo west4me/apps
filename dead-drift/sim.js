@@ -26,19 +26,19 @@ var RIVERS=[
     speed:36,rocks:[2,3],rockR:[12,16],far:172,flat:1,fish:[5,7],mix:{cutthroat:.93,cutbow:.07},big:[16,20],max:16,fussy:-.1,tol:3,water:[74,118,94]},
   {id:'northfork',land:'ozark',name:'North Fork of the White',place:'Missouri',level:'Medium',note:'Clear, spring-fed riffles and ledges. Wild rainbows, plus a few browns.',
     speed:52,rocks:[4,6],rockR:[14,26],far:158,fish:[6,7],mix:{rainbow:.75,brown:.25},big:[16,21],max:15,water:[26,138,150],clean:1,pic:[345,0,860],
-    first:{lay:'pool'}}, // the first run is laid out by hand: see LAYS
+    first:{lay:'pool'}},
   {id:'ausable',land:'northwoods',name:'Au Sable River',place:'Michigan',level:'Medium',note:'Smooth, steady and tea-colored. Browns and brook trout.',
-    speed:44,rocks:[1,2],rockR:[10,15],far:156,flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,water:[122,84,36]},
+    speed:44,rocks:[1,2],rockR:[10,15],far:156,flat:.6,fish:[6,8],mix:{brown:.59,brook:.39,tiger:.02},big:[16,21],max:14,tame:1,water:[122,84,36]},
   {id:'madison',land:'montana',name:'Madison River',place:'Montana',level:'Medium',note:'Fast and bouldery from bank to bank. Mend early and often.',
     speed:63,rocks:[8,10],rockR:[15,30],far:140,fish:[7,8],mix:{brown:.5,rainbow:.5},big:[17,22],max:17,fussy:-.1,tol:4,water:[48,104,142]},
   {id:'platte',land:'frontrange',name:'South Platte River',place:'Colorado',level:'Hard',note:'Browns, rainbows and cutbows that have seen every fly in the box.',
     speed:48,rocks:[5,7],rockR:[13,24],far:164,fish:[7,9],mix:{rainbow:.38,brown:.47,cutbow:.15},big:[17,22],max:16,fussy:.2,tol:-1,water:[84,116,108]},
   {id:'battenkill',land:'vermont',name:'Batten Kill',place:'Vermont',level:'Hard',note:'Few fish and wary ones. A good brown here is earned.',
-    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,water:[88,112,66]},
+    speed:46,rocks:[2,4],rockR:[12,20],far:150,fish:[4,5],mix:{brown:.69,brook:.29,tiger:.02},big:[18,23],max:15,fussy:.15,tol:-2,tame:1,water:[82,122,94]},
   {id:'henrysfork',land:'plateau',name:'Henrys Fork',place:'Idaho',level:'Expert',note:'Wide, flat and glassy. Big rainbows that want the exact fly and no drag at all.',
-    speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,water:[48,106,126]},
+    speed:38,rocks:[0,1],rockR:[12,16],far:146,flat:1,weeds:1,fish:[4,5],mix:{rainbow:.96,cutbow:.04},big:[20,25],max:18,min:12,fussy:.25,tol:-3,tame:1,water:[48,106,126]},
   {id:'kern',land:'sierra',name:'South Fork Kern River',place:'California',level:'Medium',note:'High Sierra meadow water, and home to wild golden trout. Small fish, unreal colors.',
-    speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[146,138,86]},
+    speed:42,rocks:[5,7],rockR:[10,17],far:205,fish:[7,9],mix:{golden:1},big:[10,12.5],max:10,min:6,fussy:.1,tol:1,water:[132,148,106]},
   /* The first run is Lane Spring itself, drawn from aerial photos: it rises on the near side, runs left, hooks around, and comes back to the
      right beside Little Piney Creek (north is to the right). The rest are the creek, below the bluff. */
   {id:'lane',creek:1,land:'ozark',name:'Lane Spring',place:'Missouri',level:'Medium',note:'The spring first, hooking around on itself, then Little Piney Creek under the bluff. Cold and clear.',
@@ -47,9 +47,9 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'crane',creek:1,land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Home of the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[80,134,104]},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
-    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,water:[104,120,76]},
+    speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[90,128,102]},
   {id:'black',creek:1,land:'whites',name:'West Fork Black River',place:'Arizona',level:'Medium',note:'Bends through high meadow and pines. These trout live here and nowhere else.',
-    speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[112,104,66]},
+    speed:38,rocks:[3,5],rockR:[7,11],far:254,near:454,flat:.3,fish:[6,8],mix:{apache:1},big:[11.5,14.5],max:11,min:6,fussy:.08,tol:1,water:[112,118,80]},
   {id:'willow',creek:1,land:'gila',name:'Willow Creek',place:'New Mexico',level:'Easy',note:'A little stream high in the Gila. Copper-gold Gila trout that can’t afford to pass up a meal.',
     speed:43,rocks:[6,8],rockR:[7,12],far:266,near:448,fish:[6,8],mix:{gila:1},big:[11,14],max:10.5,min:6,fussy:-.1,tol:2,water:[116,124,98]},
   {id:'herman',creek:1,land:'alpine',name:'Herman Gulch',place:'Colorado',level:'Easy',note:'A tiny, steep creek near timberline. The state fish, back from the brink.',
@@ -57,7 +57,8 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
      Fishery Data Series 09-14), arriving mid-March to late May with a few in winter; sockeye come in July. */
   {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water on Prince of Wales Island.',
-    speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],
+    speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],first:{keep:1}, // the lake's outlet, painted from photos
+   
     by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
 // A river as it is on one of its runs: some have a first run unlike the rest
 function stretch(o,run){if(!o||run||!o.first)return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.first)q[k]=o.first[k];return q}
@@ -67,21 +68,21 @@ function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o
    about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
    or night. It won't eat a fly it has already refused or broken off on. */
 var LEGENDS={
-  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[660,244],[760,234],[560,310],[860,234],[740,276]]},
-  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[660,262],[800,200],[660,304]]},
+  rapidan:{name:'The Deacon',sp:'brook',len:15.25,when:'dawn',at:[[700,304],[760,294],[620,314],[680,264],[740,324]]},
+  slough:{name:'Old Marmalade',sp:'cutthroat',len:24.5,when:'noon',at:[[820,304],[660,294],[760,304],[580,274],[900,314]]},
   northfork:{name:'The Landlord',sp:'brown',len:27,when:'dusk',at:[[780,242],[760,254],[740,266],[820,230],[860,254]]},
-  ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[500,170],[820,160],[900,314]]},
-  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[540,188],[860,194],[660,180],[760,190],[500,150]]},
-  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[560,316],[900,194],[700,296],[840,170],[640,306]]},
-  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[580,234],[880,334],[500,174],[660,164],[780,184]]},
-  henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[700,150],[560,314],[800,272],[680,258],[520,258]]},
-  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[680,286],[800,328],[540,258],[800,230],[900,234]]},
+  ausable:{name:'The Night Clerk',sp:'brown',len:26.5,when:'night',at:[[560,324],[520,344],[640,234],[560,364],[580,264]]},
+  madison:{name:'Freight Train',sp:'rainbow',len:26,when:'peak',at:[[760,254],[700,244],[660,274],[740,224],[720,274]]},
+  platte:{name:'The Professor',sp:'rainbow',len:25.25,when:'gray',at:[[720,274],[820,244],[660,294],[740,224],[820,284]]},
+  battenkill:{name:'The Widow',sp:'brown',len:27.5,when:'dusk',at:[[720,274],[760,254],[640,304],[800,274],[680,244]]},
+  henrysfork:{name:'The Duchess',sp:'rainbow',len:28.25,when:'peak',at:[[760,294],[700,284],[820,284],[640,284],[800,314]]},
+  kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[700,324],[760,304],[800,284],[660,304],[740,274]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
-  crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[860,384],[560,290],[900,318],[720,324],[520,378]]},
-  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[640,374],[880,336],[500,260],[800,388],[880,280]]},
-  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[540,372],[520,302],[840,290],[680,280],[900,290]]},
-  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[520,350],[880,378],[860,294],[780,368],[720,284]]},
-  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[640,338],[780,314],[880,310],[520,346],[720,356]]},
+  crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[720,324],[660,324],[780,314],[840,314],[600,334]]},
+  timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[760,314],[700,304],[820,304],[880,304],[540,304]]},
+  black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[800,284],[640,294],[720,274],[860,284],[680,324]]},
+  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[700,334],[700,294],[760,294],[640,304],[620,334]]},
+  herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[760,334],[800,314],[720,314],[880,314],[580,324]]},
   eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
   gray:'Feeds only under clouds or rain',peak:'Feeds only in the thick of a hatch',night:'Feeds only after dark, in summer'};
@@ -143,7 +144,8 @@ function makeLoop(seed,o){
   R.depth=function(u,v){return samp(D,u,v)};
   R.wet=function(u,v,pad){pad=pad||0;if(sd(u,v)<=pad&&R.creek(u)-v<=pad)return false;for(var i=0;i<R.rocks.length;i++)if(Math.hypot(u-R.rocks[i].u,v-R.rocks[i].v)<R.rocks[i].r+pad)return false;return true};
   return R}
-/* Runs composed by hand. far and near are added to the banks, mid is where the fast water runs, rocks are [u, v, radius], and pool is
+/* Every run is laid out on purpose, with one obvious place for the big fish. LAYS holds the ones done by hand; compose() works the rest out.
+   Runs composed by hand. far and near are added to the banks, mid is where the fast water runs, rocks are [u, v, radius], and pool is
    [u, v, half length, half width, how much deeper]. scene.js sets the bluff, the gravel bars and the trees to match.
    pool: gravel pushes the river across, it speeds up over a riffle, then swings under a bluff and drops into one deep hole behind the
    ledge blocks that have fallen out of it. */
@@ -153,12 +155,36 @@ var LAYS={pool:{
   near:function(u){return 14*hump(u,330,170)-84*hump(u,1240,170)},
   mid:function(u){return lerp(.60,.44,hump(u,790,330))-.06*hump(u,1240,160)},
   rocks:[[596,236,34],[650,214,17],[566,282,13],[1010,366,17],[1040,342,10],[330,420,12],[368,398,9]],
-  pool:[765,262,185,72,.62]}};
+  pool:[765,262,185,72,.62],
+  // for scene.js. bars: [side, where, half width, how far back]. big: single large trees [u, side, distance from the water, size]. path: where the angler came down
+  bars:[[-1,215,175,.21],[1,1190,165,.2]],big:[[1092,-1,26,1.28],[250,1,80,1.16]],path:800,grove:0,bluff:[430,1460]}};
+/* Lay out a run from its river's own numbers. Gravel builds up on one side and pushes the current across, it digs out the other side, and that's the
+   pool. form 0: the bar upstream on the far side and downstream on yours. 1: the other way around. 2: one bend, with the pool on the outside.
+   Boulder water gets stair-stepped groups with a pocket behind each. Flat water gets one long trough. tame: something is built along the far bank
+   (a wall, a fence, a dock), so that bank stays nearly straight. */
+function compose(seed,o){
+  var r=rng(seed^0x2c1b3c6d),far0=o.far||118,near0=o.near||512,W=near0-far0,rk=o.rocks||[4,6],rr=o.rockR||[15,37],many=(rk[0]+rk[1])/2,flat=o.flat||0,small=W<260,
+    kind=many>=5.5?'pocket':flat>=.6?'flat':'bend',form=o.form===undefined?r()*3|0:o.form,fk=o.tame?.22:1,pu=o.pu||690+r()*90,am=.85+r()*.25,F=[],B=[],bars=[],hero=Math.min(36,rr[1]*(kind==='flat'?1:1.12)),rocks=[];
+  if(form===0){F=[[.33*am*fk,pu-585,190],[-.02,pu,220]];B=[[-.23*am,pu+470,175]];bars=[[-1,pu-530,175,.2],[1,pu+430,165,.2]]}
+  else if(form===1){B=[[-.22*am,pu-470,175],[.03,pu,240]];F=[[.30*am*fk,pu+545,190]];bars=[[1,pu-430,165,.2],[-1,pu+495,175,.2]]}
+  else{B=[[-.15*am,pu+30,270]];F=[[-.07*(o.tame?.3:1),pu,250],[.15*am*fk,pu-560,190],[.14*am*fk,pu+560,190]];bars=[[1,pu+30,235,.13],[-1,pu-560,150,.1]]}
+  if(o.tame)bars=bars.filter(function(b){return b[0]>0});
+  function sum(A){return function(u){var s=0;for(var i=0;i<A.length;i++)s+=A[i][0]*W*hump(u,A[i][1],A[i][2]);return s}}
+  var far=sum(F),near=sum(B),turn=.05+r()*.03;
+  function mid(u){var m=.52;F.forEach(function(q){m+=q[0]>0?.12*hump(u,q[1],q[2]+40)*Math.max(fk,.5):0});B.forEach(function(q){m-=q[0]<0?.10*hump(u,q[1],q[2]+40):0});return m-(form===2?0:turn)*hump(u,pu,260)}
+  // t: how far across, 0 at the far bank. n: how many stones in the group, the biggest first
+  function group(u,t,q,n){var v=lerp(far0+far(u),near0+near(u),t),a=r()<.5?1:-1;[[0,0,1],[1.62,-.62*a,.5],[-.9,1.36*a,.37],[2.5,.35*a,.3]].slice(0,n).forEach(function(k){rocks.push([u+k[0]*q,v+k[1]*q,Math.max(small?5.5:8,q*k[2])])})}
+  if(kind==='pocket'){var up=form===1?-1:1;group(pu-150,.27,hero,3);group(pu+205,up>0?.60:.52,hero*.86,many>=8?3:2);group(pu-345,.62,hero*.78,many>=8?3:2);if(many>=8.5)group(pu+400,.3,hero*.6,1)}
+  else if(kind==='flat'){if(rk[1]>=2)group(pu-250,.3,hero,2);else if(rk[1]>=1&&r()<.6)group(pu+290,.24,hero,1)}
+  else{group(pu-168,form===2?.25:.3,hero,Math.min(3,Math.max(1,rk[0]>3?3:2)));if(many>=3.5||small)group(pu+262,.62,hero*.55,many>=4?2:1);if(many>=4.5)group(pu-405,.7,hero*.45,2)}
+  var len=(kind==='flat'?265:kind==='pocket'?135:185)*(small?.82:1),wide=W*(kind==='flat'?.17:.19),pv=lerp(far0+far(pu),near0+near(pu),kind==='flat'?.4:.35);
+  return{kind:kind,form:form,far:far,near:near,mid:mid,rocks:rocks,pool:[pu,pv,len,wide,kind==='flat'?.42:kind==='pocket'?.5:.6],bars:bars,
+    big:(o.tame?[]:[[form===1?pu-330:pu+330,-1,26,1.2]]).concat([[form===1?1200:240,1,78,1.1]]),path:form===1?pu-60:pu+50,grove:form===1?1:0,bluff:form===1?[-60,pu+300]:[pu-(form===2?330:270),1460]}}
 function makeRiver(seed,o,shapeOnly){
   o=o||{};if(o.loop)return makeLoop(seed,o);
-  var r=rng(seed),p=[],i,lay=LAYS[o.lay];
+  var r=rng(seed),p=[],i,lay=o.keep?null:LAYS[o.lay]||compose(seed,o);
   for(i=0;i<8;i++)p.push(r()*6.283);
-  var R={seed:seed,rocks:[]};
+  var R={seed:seed,rocks:[],lay:lay};
   R.far=function(u){return (o.far||118)+16*Math.sin(u/190+p[0])+8*Math.sin(u/71+p[1])};
   R.near=function(u){return (o.near||512)+12*Math.sin(u/230+p[2])+6*Math.sin(u/83+p[3])};
   if(lay){var far0=R.far,near0=R.near;R.far=function(u){return far0(u)+lay.far(u)};R.near=function(u){return near0(u)+lay.near(u)}}
@@ -435,7 +461,7 @@ function judge(fish,bug,fly,drag,bold){bold=bold||0;
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
 function judgeNymph(fish,bug,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';var m=((UNDER[bug]||UNDER.ant).m[nymph])||.2;return m<fish.need-.15?'fly':null}
 
-var api={hump:hump,LAYS:LAYS,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,judgeNymph:judgeNymph,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);

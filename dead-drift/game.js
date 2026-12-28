@@ -130,7 +130,7 @@ function curve(q,k){g.moveTo(q[0],q[1]);if(k===2){g.lineTo(q[2],q[3]);return}
   for(var i=1;i<k-1;i++){var x=(q[i*2]+q[i*2+2])/2,y=(q[i*2+1]+q[i*2+3])/2;if(i===k-2){x=q[i*2+2];y=q[i*2+3]}g.quadraticCurveTo(q[i*2],q[i*2+1],x,y)}}
 // The moving surface (water.js), over whatever part of the river the camera sees. False if this device can't, or is struggling.
 function drawWater(){if(lite>1||!wat.ok())return false;var a=toW(0,0),b=toW(W,H),L=sk.look(),k=Math.min(lite?.8:1.5,DPR,Math.sqrt(1.2e6/(W*H))),along=tall?H:W,across=tall?W:H;
-  var c=wat.paint({t:T,box:[a.u,a.v,b.u,b.v],w:along*k,h:across*k,sun:L.sun,low:L.low,am:L.am,night:L.night,mist:L.mist*(place&&place.clean?.22:1),glare:S.clamp((1-clear)/.8,0,1),tip:tiltOn?pitch:0,still:calm?0:1});
+  var c=wat.paint({t:T,box:[a.u,a.v,b.u,b.v],w:along*k,h:across*k,sun:L.sun,low:L.low,am:L.am,night:L.night,mist:L.mist*(place&&place.clean?.22:.5),glare:S.clamp((1-clear)/.8,0,1),tip:tiltOn?pitch:0,still:calm?0:1});
   g.drawImage(c,a.u,a.v,b.u-a.u,b.v-a.v);drawFlecks();
   // a rise smooths the surface under it, which keeps its rings easy to see over foam
   rings.forEach(function(r){if(r.r<9||r.t>r.l)return;var q=4+r.r*Math.min(1,.35+r.t/r.l),y=g.createRadialGradient(r.u,r.v,q*.55,r.u,r.v,q*1.25),e=.5*Math.min(1,r.t*8)*(1-r.t/r.l)*(r.s||1);y.addColorStop(0,'rgba(8,38,48,'+e.toFixed(3)+')');y.addColorStop(1,'rgba(8,38,48,0)');g.fillStyle=y;g.beginPath();g.arc(r.u,r.v,q*1.25,0,7);g.fill()});return true}
@@ -227,14 +227,13 @@ function stepFish(dt){
    Tilting the phone works like tipping your head in polarized sunglasses: the glare drops away, the bottom comes up and the
    trout stand out. clear runs 0 (full glare) to 1. Computers have no tilt, so they get a fixed, fairly clear view. */
 var TILT=window.DeviceOrientationEvent&&matchMedia('(pointer:coarse)').matches,ASK=TILT&&typeof DeviceOrientationEvent.requestPermission==='function';
-var clear=.55,tiltOn=false,pitch=0,rest=null,film=null,listening=false;
+var clear=.72,tiltOn=false,pitch=0,rest=null,film=null,listening=false;
 // Angle of the screen from lying flat (0) to upright (90), whichever way the phone is turned. Worked out from gravity so it never jumps.
 function onTilt(e){if(e.beta===null||e.gamma===null)return;var b=e.beta*Math.PI/180,c=e.gamma*Math.PI/180,ux=-Math.cos(b)*Math.sin(c),uy=Math.sin(b),uz=Math.cos(b)*Math.cos(c),
   a=side90?90:(screen.orientation&&screen.orientation.angle!==undefined?screen.orientation.angle:window.orientation||0);a=(a%360+360)%360;
   tilted(Math.atan2(a===90?ux:a===270?-ux:a===180?-uy:uy,uz)*180/Math.PI)}
 function tilted(p){pitch=p;if(rest===null)rest=p;tiltOn=true}
-function stepClear(dt){var low=place&&place.clean?.45:.2,want=place&&place.clean?.82:.55; // clean water starts out clearer
-
+function stepClear(dt){var low=.1,want=.72; // every river starts under full glare on a tilting phone, clear water included, so the tilt always has something to do
   if(tiltOn){var d=pitch-rest;if(Math.abs(d)>180)d-=Math.sign(d)*360;var k=Math.abs(d);
     // how you usually hold it is the starting point; it follows you when you shift around, slowly enough to leave time for a good look
     rest+=d*Math.min(1,dt/(k<5?2.5:22));want=S.clamp((k-4)/11,0,1);want=low+(1-low)*want*want*(3-2*want);if(want>.8&&!save.tips.tilt){save.tips.tilt=1;store()}}
@@ -261,9 +260,10 @@ function paintBed(N){stones=stones||window.Water.cobble();var c=film.bed||(film.
   tile(place&&place.clean?.86:1.15,.5);mask(function(u,v){return (N(u*.011+5,v*.02+5)-.44)*7});b.globalCompositeOperation='destination-over';tile(.72,0);
   mask(function(u,v){var d=river.depth(u,v);return river.wet(u,v,1)?Math.min(1,d*9)*(1-.45*S.smooth(.35,.95,d)):0});
   if(scenery.solid){b.globalCompositeOperation='destination-out';b.drawImage(scenery.solid,0,0,S.U,S.V);b.globalCompositeOperation='source-over'}m.width=0;paintTone(N)}
-// Spring water: the bed shows through it, pale and warm where it's thin, going blue-green and then dark as it drops away
-function paintTone(N){if(!place||!place.clean){film.tone=null;return}var W0=350,H0=150,k=document.createElement('canvas'),q=k.getContext('2d'),D=q.createImageData(W0,H0),c=film.tone=document.createElement('canvas'),b=c.getContext('2d'),x,y,i,j,
-    stops=[[0,[96,176,156],.10],[.30,[58,168,158],.34],[.55,[20,134,140],.56],[.78,[6,88,104],.76],[1,[4,50,68],.90]];
+// The bed shows through the water, pale and warm where it's thin, taking on the river's own color and then going dark as it drops away
+function paintTone(N){var wc=place&&place.water||[44,116,122],lum=(wc[0]+wc[1]*2+wc[2])/4,flat=river.lay&&river.lay.kind==='flat',W0=350,H0=150,k=document.createElement('canvas'),q=k.getContext('2d'),D=q.createImageData(W0,H0),c=film.tone=document.createElement('canvas'),b=c.getContext('2d'),x,y,i,j,
+    stops=place&&place.clean?[[0,[96,176,156],.10],[.30,[58,168,158],.34],[.55,[20,134,140],.56],[.78,[6,88,104],.76],[1,[4,50,68],.90]]:
+      [[0,1.75,.14],[.30,1.42,.36],[.55,1.08,.56],[.78,.74,.72],[1,flat?.56:.44,flat?.78:.86]].map(function(q){return[q[0],wc.map(function(x,i){return S.lerp(S.clamp((lum+(x-lum)*1.4)*q[1],0,255),[8,52,62][i],wc[0]>wc[2]*1.8?0:S.smooth(.4,1,q[0])*.5)}),q[2]]}); // a little richer than the river's own swatch
   for(y=0;y<H0;y++)for(x=0;x<W0;x++){var u=(x+.5)*S.U/W0,v=(y+.5)*S.V/H0,dp=(river.depth(u,v)*2+river.depth(u-26,v)+river.depth(u+26,v)+river.depth(u,v-22)+river.depth(u,v+22))/6,d=S.clamp(dp+(N(u*.012+30,v*.02+30)-.5)*.16,0,1);for(j=1;j<stops.length-1&&d>stops[j][0];j++);var A=stops[j-1],B=stops[j],f=S.smooth(A[0],B[0],d);i=(y*W0+x)*4;
     for(var z=0;z<3;z++)D.data[i+z]=S.lerp(A[1][z],B[1][z],f);D.data[i+3]=255*S.lerp(A[2],B[2],f)*S.clamp(Math.min(v-river.far(u),river.near(u)-v)/7,0,1)}
   q.putImageData(D,0,0);c.width=S.U;c.height=S.V;b.drawImage(k,0,0,S.U,S.V);if(scenery.solid){b.globalCompositeOperation='destination-out';b.drawImage(scenery.solid,0,0,S.U,S.V)}}
@@ -273,7 +273,7 @@ function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElem
   if(!fresh&&Math.abs(clear-seen.at)<.015&&(wg||clear>.95||Math.abs(pitch-seen.p)<1.2)&&seen.gl===gl)return c;
   if(c.width!==still.width||c.height!==still.height){c.width=still.width;c.height=still.height}
   var main=g,k=(1-clear)*.5,w=.5+.5*Math.sin(pitch*.16);g=c.getContext('2d');g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);world(true);
-  function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,film.tone?.12:.10+.54*clear);g.globalCompositeOperation='overlay';g.globalAlpha=.30+.60*clear;g.drawImage(film.bed,0,0,S.U,S.V);g.globalCompositeOperation='source-over';g.globalAlpha=.26*clear*(night()?.3:1);g.drawImage(film.bed,0,0,S.U,S.V);if(film.tone){g.globalAlpha=night()?.35:.92;g.drawImage(film.tone,0,0)}if(gl===true){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
+  function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,.02+.16*clear);g.globalCompositeOperation='overlay';g.globalAlpha=.10+.80*clear;g.drawImage(film.bed,0,0,S.U,S.V);g.globalCompositeOperation='source-over';g.globalAlpha=.26*clear*(night()?.3:1);g.drawImage(film.bed,0,0,S.U,S.V);if(film.tone){g.globalAlpha=night()?.35:1-.14*clear;g.drawImage(film.tone,0,0)}if(gl===true){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view,1-clear);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
 function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha*(1-.6*quiet),ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:Math.max(f.up||0,(f.brew||0)*.6),clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
 // A trout turning on a nymph flashes its side. That's how you find the ones that never come up.
 function drawWink(f){if(!f.deep||f.state!=='lie'||f.wink>0||!f.m)return;var k=Math.sin(Math.min(1,-f.wink/.55)*3.1416),L=bodyLen(f);g.save();g.translate(f.m.x,f.m.y);g.rotate(f.m.a);g.globalAlpha=k*(sk.night?.3:.62);g.fillStyle='#f4ecd0';g.beginPath();g.ellipse(0,0,L*.3,L*.055+k*L*.03,0,0,7);g.fill();g.restore()}
@@ -862,7 +862,7 @@ Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
 function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=8"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=9"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!game&&!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
@@ -965,7 +965,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=8';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=9';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
