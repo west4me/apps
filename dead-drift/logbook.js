@@ -18,7 +18,7 @@ function isGoalKey(k){return typeof k==='string'&&/^[a-z]+-\d{4}$/.test(k)&&has(
 function clean(raw,know){var o={log:[],best:{},daily:{},tips:{},seen:{},legends:{},rods:{},goals:null,days:0,fights:0,rod:'',left:raw.left===true,sound:raw.sound!==false,buzz:raw.buzz!==false},lost=0;
   raw.log.forEach(function(c){if(!plain(c)||!know.kind(c.sp)||!num(c.len,1,80)||!isFly(c.fly)){lost++;return}
     var q={sp:c.sp,len:c.len,fly:c.fly,seed:num(c.seed,-1e15,1e15)?c.seed:7,day:isDay(c.day)?c.day:'',at:words(c.at),m:c.m==='albino'||c.m==='piebald'?c.m:'',rod:words(c.rod)};
-    if(c.lg)q.lg=words(c.lg);if(typeof c.id==='string'&&/^\w{4,20}$/.test(c.id))q.id=c.id;o.log.push(q)});
+    if(c.lg)q.lg=words(c.lg);if(c.daily)q.daily=1;if(typeof c.id==='string'&&/^\w{4,20}$/.test(c.id))q.id=c.id;o.log.push(q)});
   each(raw.best,function(k,v){if(know.kind(k)&&num(v,1,80))o.best[k]=v});
   each(raw.daily,function(k,v){if(isDay(k)&&num(v,0,1e5))o.daily[k]=v});
   each(raw.tips,function(k,v){if(num(v,0,1e6))o.tips[k]=v});

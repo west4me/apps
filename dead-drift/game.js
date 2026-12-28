@@ -381,15 +381,15 @@ function startDay(daily,id,sea0,o){
   o=o||{};
   snd.init();snd.pause(false);news=[];
   var key=today(),sea=daily?S.seasonOf(new Date()):sea0;
-  place=daily||!id?null:S.riverById(id);
+  if(daily)id=S.riverOn(key);place=id?S.riverById(id):null; // no river: a challenge from when today's water was a made-up one
   var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],trip:[],goals:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};takeRod(o.duel?o.duel.rod:save.rod);
   goFull();if(place)openPlace(sea);else openRun(game.seed,sea);fly=plan.fly;nymph='';save.last=[plan.list[0][0],fly];reach=0;st='ready';$('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');
-  save.days++;store();if(!save.tips.drag)hint=5.5;ui();cv.focus({preventScroll:true});
+  save.days++;store();if(!save.tips.drag)hint=5.5;ui();cv.focus({preventScroll:true});var on=place?(daily?'Today’s water: ':'')+place.name+'. ':'';
   if(!save.tips.cast)coach(touchy?'Press the water just upstream of some rings. Slide the target into place, then let go to cast.':'Press the water just upstream of some rings. Let go to cast.',30);
   else if(night())coach('It’s dark. Listen for them, and watch for rings.',6);
-  else if(wayTip());
-  else if(!save.tips.dropper)tipOnce('dropper','See a flash down deep? Tap your fly, then Dropper, and hang a nymph under it.',10);
-  else coach((place?place.name+'. ':'')+S.BUGS[bugId()].name+' on the water.'+(sky.kind==='gray'?' Gray skies today, so they’re feeling bold.':''),5);
+  else if(wayTip(daily?on:''));
+  else if(!save.tips.dropper)tipOnce('dropper',(daily?on:'')+'See a flash down deep? Tap your fly, then Dropper, and hang a nymph under it.',10);
+  else coach(on+S.BUGS[bugId()].name+' on the water.'+(sky.kind==='gray'?' Gray skies today, so they’re feeling bold.':''),5);
   glasses();
 }
 function nextRun(){if(!game||st==='fight'||st==='land')return;game.run++;game.t=Math.min(DAY-20,game.t+14);if(place)openPlace(season);else openRun(S.hash(game.seed+':'+game.run),season);st='ready';reach=0;ui();coach('New run. Give it a minute and see who’s rising.',5)}
@@ -397,7 +397,7 @@ function nextRun(){if(!game||st==='fight'||st==='land')return;game.run++;game.t=
 function travel(id){if(!game||st==='fight'||st==='land')return;if(game.daily){keepDaily();game.daily=false}
   place=S.riverById(id);game.run=0;game.t=Math.min(DAY-20,game.t+28);openPlace(season);st='ready';reach=0;ui();if(!wayTip())coach(place.name+', '+clock()+'. '+S.BUGS[bugId()].name+' on the water.',5)}
 // How this kind of water has to be fished, said the first time you fish it
-function wayTip(){return!!way.tip&&tipOnce('way-'+place.way,way.tip,10)}
+function wayTip(on){return!!way.tip&&tipOnce('way-'+place.way,(on||'')+way.tip,10)}
 function keepDaily(){var tot=total(),old=save.daily[game.key]||0;if(!game.daily||tot<=old)return false;save.daily[game.key]=tot;var ks=Object.keys(save.daily).sort();while(ks.length>60)delete save.daily[ks.shift()];store();return old>0}
 function clock(){var s=S.SEASONS[season],h=S.lerp(s.from,s.to,Math.min(1,game.t/DAY)),hh=Math.floor(h),m=Math.floor((h-hh)*60);hh%=24;return((hh+11)%12+1)+':'+String(m).padStart(2,'0')+(hh<12?' am':' pm')}
 function total(){return game.caught.reduce(function(a,c){return a+c.len},0)}
@@ -610,7 +610,7 @@ function lose(a,b){var z=fight,f=z.f,k=weight(f);if(way.once&&!f.legend)f.burned
    First he reaches out and the trout slides into the net (here, on the river), then it comes up out of the water in front of you (poster.js). Press, and you're back over the river to let it go. */
 var shore=window.Poster.make({calm:calm}),landing=null,leaving=null,quiet=0,SLIDE=1.4,SCOOP=.98;
 function land(){
-  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id,id:newId()},pb=save.best[f.sp]||0,lg=f.legend,first=false;
+  var z=fight,f=z.f,used=z.fly||fly,tie=flyBy(used),nm=P.SP[f.sp].low||f.sp,c={sp:f.sp,len:f.len,fly:used,seed:f.seed,day:today(),at:place?place.name:'',m:f.morph||'',rod:rod.id,id:newId()},pb=save.best[f.sp]||0,lg=f.legend,first=false;if(game.daily)c.daily=1;
   if(lg){c.lg=lg.name;var my=myth();first=!my.day;my.seen=my.seen||today();if(!my.len||f.len>=my.len)my.len=f.len;my.day=my.day||today();my.fly=used;my.burn=used;game.done[place.id]=1;store()}
   f.state='caught';st='land';letGo();floats=[];
   goalCatch(c,f);
@@ -1035,7 +1035,7 @@ var duel=readDuel();
 if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=17';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
-$('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&!duel.id,duel.id,duel.sea,{seed:duel.seed,duel:duel})};
+$('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&duel.id===S.riverOn(today())&&duel.sea===S.seasonOf(new Date()),duel.id,duel.sea,{seed:duel.seed,duel:duel})};
 var nightNext=null;
 $('eNight').onclick=function(){nightNext={id:place&&place.id};$('dEnd').close()};
 
