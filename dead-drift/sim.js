@@ -85,10 +85,12 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   {id:'crane',creek:1,way:'shycreek',land:'ozark',name:'Crane Creek',place:'Missouri',level:'Medium',note:'Skinny, clear and spooky. Keep your distance from the famous wild McCloud rainbows.',
     speed:40,rocks:[5,7],rockR:[7,12],far:262,near:452,fish:[6,8],mix:{mccloud:1},big:[12,15.5],max:11,min:6,fussy:.1,tol:1,water:[104,134,96],pic:[340,20,680],
     tone:[[0,[214,186,122],.10],[.30,[172,162,106],.28],[.55,[108,138,102],.48],[.78,[50,98,82],.68],[1,[16,56,56],.88]],first:{lay:'trestle'}},
-  // Spring Creek, which runs into the Taylor above Almont. In spite of its name it's a freestone creek: a sage meadow and beaver ponds below the reservoir, then a canyon
-  {id:'springcreek',creek:1,way:'shycreek',land:'springcreek',name:'Spring Creek',place:'Colorado',level:'Easy',note:'It joins the Taylor near Almont. Lots of small browns in the willows, below a beaver dam.',
+  // Spring Creek, which runs into the Taylor above Almont. In spite of its name it's a freestone creek. Its river note, and the order of its first
+  // three stretches, follow how it's best known: steep small water in the canyon, then open country with willows and deep slow pools. Then the beaver meadow.
+  // dawn: mornings start clear, so the sun can come over the canyon walls (morning.js)
+  {id:'springcreek',creek:1,way:'shycreek',land:'springcreek',name:'Spring Creek',place:'Colorado',level:'Easy',dawn:1,note:'Steep small water in the canyon, then willows, slow water and deep pools. It’s beautiful and peaceful there.',
     speed:41,rocks:[4,6],rockR:[7,12],far:256,near:452,fish:[8,10],mix:{brown:.94,cutthroat:.06},big:[13,16],max:12,min:6.5,fussy:-.12,tol:2,water:[112,106,70],pic:[160,60,640],
-    tone:[[0,[206,172,116],.10],[.30,[156,138,88],.30],[.55,[98,108,74],.52],[.78,[46,76,62],.72],[1,[16,40,44],.90]],first:{lay:'beaver',from:575}},
+    tone:[[0,[206,172,116],.10],[.30,[156,138,88],.30],[.55,[98,108,74],.52],[.78,[46,76,62],.72],[1,[16,40,44],.90]],first:{lay:'box',way:'steps',speed:47,far:270,near:446,rocks:[7,9],fish:[7,9],max:10.5,pic:[430,70,640]}},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
     speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[96,108,80],pic:[330,60,640],
     tone:[[0,[158,136,92],.12],[.30,[118,112,76],.34],[.55,[78,88,66],.56],[.78,[40,60,50],.76],[1,[16,34,34],.92]],first:{lay:'coulee'}},
@@ -111,6 +113,7 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
 function stretch(o,run){if(!o)return o;var q={},k,L=LATER[o.id],x=run?L&&L[(run-1)%L.length]:o.first;for(k in o)q[k]=o[k];for(k in x)q[k]=x[k];q.run=run;return q}
 /* The stretches after the first, in order; past the last one they start over with new water. lay: one drawn by hand (LAYS). plan: how compose() should
    build it. scene.js has a list in the same order (LATER) for what grows and stands there, so one-off things like a cabin turn up once.
+   as: the number its shape is drawn from, when that isn't its place in the list (the beaver meadow used to come first).
    tame:0 where nothing's built along the far bank, turf: grass on the island, not gravel, cut: the outside of the bend is undercut */
 var LATER={
   northfork:[{lay:'spring'},{lay:'shelf'},{plan:'isle'},{plan:'bar',form:1}],
@@ -132,10 +135,10 @@ var LATER={
   firehole:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'narrows'},{plan:'bar',form:0}],
   thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}],
   taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{plan:'steps'},{plan:'isle'}],
-  springcreek:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'steps'},{plan:'narrows'}]};
+  springcreek:[{lay:'willows',speed:30,flat:.5,rocks:[2,3]},{lay:'beaver',from:575,as:0},{plan:'steps'},{plan:'narrows'}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
-/* One old trout per river, on the first run. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
+/* One old trout per river, on the first run unless run says another. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
    about half of good casts get a clean drift. If a river's shape ever changes, pick again. when: dawn, noon, dusk, gray (clouds or rain), peak (thick of a hatch)
    or night. It won't eat a fly it has already refused or broken off on. */
 var LEGENDS={
@@ -150,7 +153,7 @@ var LEGENDS={
   kern:{name:'Nugget',sp:'golden',len:15.5,when:'noon',at:[[760,214],[840,204],[900,204],[720,244],[780,184]]},
   firehole:{name:'Brimstone',sp:'brown',len:23.75,when:'dawn',at:[[660,244],[620,264],[840,254],[620,224],[560,334]]},
   taylor:{name:'Avalanche',sp:'rainbow',len:27.5,when:'peak',at:[[720,244],[780,334],[760,364],[820,314],[660,224]]},
-  springcreek:{name:'The Engineer',sp:'brown',len:20.5,when:'night',at:[[720,304],[700,264],[800,264],[760,244],[840,284]]},
+  springcreek:{run:2,name:'The Engineer',sp:'brown',len:20.5,when:'night',at:[[720,304],[700,264],[800,264],[760,244],[840,284]]},
   thorofare:{name:'The Outfitter',sp:'cutthroat',len:26.25,when:'noon',at:[[760,274],[700,264],[720,294],[640,294],[640,194]]},
   lane:{name:'Old Piney',sp:'mccloud',len:21,when:'dawn',at:[[600,276],[760,234],[880,276],[500,248],[600,220]]},
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[900,294],[840,314],[840,264],[640,354],[900,334]]},
@@ -277,6 +280,27 @@ var LAYS={
   giants:[[-1,60,64,92,'block'],[-1,236,44,54,'block'],[-1,420,70,72,'block'],[1,392,46,58,'block'],[1,250,72,74,'block'],[1,1130,50,66,'block'],[1,1320,60,84,'block']],
   big:[[508,-1,70,1.3,'spruce'],[150,-1,70,1.2,'spruce'],[330,1,92,1.35,'spruce'],[1225,1,72,1.3,'spruce'],[60,1,64,1.2,'lodgepole']],path:830,grove:0,bluff:[0,0],willows:[[-1,90,520],[1,60,600],[1,1030,1290]],
   woods:function(u,far){return far?1:u<560||u>1090?.8:.03},wood:function(u,far,q){return q<.66?'spruce':q<.84?'lodgepole':'aspen'}},
+  // Spring Creek's canyon: a creek you could step across in places, coming down over one little ledge after another at the foot of a tall wall
+  box:{
+  far:function(u){return 24*hump(u,150,110)-20*hump(u,330,100)+30*hump(u,545,85)-32*hump(u,760,150)+34*hump(u,1010,95)-16*hump(u,1190,110)+22*hump(u,1370,90)},
+  near:function(u){return 18*hump(u,140,110)-24*hump(u,352,95)+14*hump(u,545,100)-26*hump(u,770,150)+20*hump(u,1010,110)-28*hump(u,1210,110)},
+  mid:function(u){return .50+.10*hump(u,340,110)-.10*hump(u,760,170)+.12*hump(u,1010,110)-.08*hump(u,1200,110)},
+  rocks:[[206,318,19],[190,398,15],[226,432,8],[396,296,15],[380,392,20],[410,418,10],[566,324,21],[584,352,10],[548,428,17],[610,410,9],[930,306,12],[966,404,20],[990,428,9],[984,330,13],[1140,290,17],[1126,376,14],[1310,322,18],[1296,412,15]],
+  pool:[748,308,128,46,.66],bars:[[1,772,120,.09]],
+  falls:[[212,286,452,-.10],[396,268,424,-.14],[574,306,456,-.12],[978,308,460,.10],[1134,264,420,-.12],[1306,290,440,-.10]],
+  giants:[[1,452,34,52,'block'],[1,330,64,66,'block'],[1,1082,40,58,'block'],[1,1226,66,72,'slab'],[1,170,54,60,'block'],[1,40,46,54,'block'],[1,1352,48,56,'block']],
+  big:[[560,1,70,1.15,'spruce'],[1010,1,62,1.1,'spruce'],[1150,1,96,1.2,'spruce'],[246,1,88,1.2,'spruce']],path:800,grove:0,bluff:[-420,1900],
+  willows:[[1,480,600],[1,930,1050],[1,1110,1200]],woods:function(u,far){return far?0:u<600||u>950?.8:0},wood:function(u,far,q){return q<.72?'spruce':q<.9?'lodgepole':'aspen'}},
+  // where the canyon lets go of it: open ground, willows on both sides, water that hardly seems to move, and two holes you can't see the bottom of
+  willows:{
+  far:function(u){return 34*hump(u,190,130)-58*hump(u,430,150)+44*hump(u,640,90)-64*hump(u,880,165)+42*hump(u,1150,120)-40*hump(u,1370,110)},
+  near:function(u){return 30*hump(u,170,130)-18*hump(u,430,150)+30*hump(u,640,95)-34*hump(u,880,170)+34*hump(u,1150,120)-20*hump(u,1370,110)},
+  mid:function(u){return .50-.11*hump(u,430,150)+.09*hump(u,640,90)-.13*hump(u,880,175)+.11*hump(u,1150,120)},
+  rocks:[[640,372,11],[656,392,7],[1090,386,10]],
+  pool:[880,282,165,60,.80],pool2:[430,290,130,54,.72],bars:[[1,880,140,.10],[-1,640,70,.10],[-1,1150,90,.10]],under:[740,1030],
+  big:[[1060,-1,120,1.15,'spruce'],[560,-1,150,1.1,'lodgepole'],[1230,1,62,1.1,'spruce']],path:800,grove:0,bluff:[0,0],
+  willows:[[-1,20,560],[-1,690,1090],[-1,1210,1390],[1,20,590],[1,1010,1390]],
+  woods:function(u,far){return far?u<200||u>1240?.8:.12:u<110||u>1290?.6:0},wood:function(u,far,q){return q<.5?'spruce':q<.76?'lodgepole':'aspen'}},
   // Spring Creek below its reservoir, from photos: a beaver pond full of drowned willow, the dam, and the creek slipping out below it through brush and sage.
   // dam: [u at the banks, how far its middle bows downstream], and nothing gets through it but water. A fourth number on a rock marks the lodge
   beaver:{
@@ -521,7 +545,8 @@ function makeRiver(seed,o,shapeOnly){
       var e=Math.min(1,Math.min(t,1-t)/.16),g=(t-R.mid(cu))/tw;
       d=e*(.42+.58*Math.exp(-g*g*.7));
       if(shelf)d*=1-shelf[2]*smooth(shelf[0],shelf[0]+260,cu)*(1-smooth(shelf[1]-8,shelf[1]+10,cu));
-      if(lay&&lay.pool){pq=lay.pool;pu=(cu-pq[0])/pq[2];pv=(cv-pq[1])/pq[3];pu=Math.exp(-pu*pu-pv*pv);d=Math.min(1,d*.80+pq[4]*e*pu)}
+      if(lay&&lay.pool){pq=lay.pool;pu=(cu-pq[0])/pq[2];pv=(cv-pq[1])/pq[3];pu=Math.exp(-pu*pu-pv*pv);d=Math.min(1,d*.80+pq[4]*e*pu);
+        if(lay.pool2){pq=lay.pool2;var p2=Math.pow((cu-pq[0])/pq[2],2)+Math.pow((cv-pq[1])/pq[3],2);p2=Math.exp(-p2);d=Math.min(1,d+pq[4]*e*p2);pu=Math.max(pu,p2)}} // a second hole
       kk=e*(base+peak*Math.exp(-g*g))*(1-.45*(pu||0))+.03; // deep holes run slow, with the fast water going by along the edge
       for(i=0;i<R.rocks.length;i++){
         var b0=R.rocks[i],du=cu-b0.u,dv=cv-b0.v,dd=Math.hypot(du,dv);
@@ -768,7 +793,8 @@ function hatchLevel(plan,t){var p=plan.list,a=0,i=0;while(i<p.length-1&&t>=p[i][
   if(p[i][0]==='mouse')return .2;var k=(t-a)/(p[i][1]-a);return .16+.84*smooth(.34,.6,k)*(1-smooth(.84,.97,k))}
 /* The day's weather, from its seed, so today's water and a challenge look the same to everyone.
    Clear about half the time; otherwise gray all day, or a shower that moves in and out. */
-function makeSky(seed,season,rainy){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()*.42,len=.2+r()*.14,wet=season==='winter'&&!rainy?0:1,kind=season==='night'||x<(rainy?.16:.46)?'clear':x<(rainy?.5:.68)?'gray':'shower',base=.12+r()*.25;
+// dawn: a river whose mornings start clear, and whose clouds build later
+function makeSky(seed,season,rainy,dawn){var r=rng(hash('sky'+seed)),x=r(),at=.16+r()*.42,len=.2+r()*.14,wet=season==='winter'&&!rainy?0:1,kind=season==='night'||x<(rainy?.16:.46)?'clear':x<(rainy?.5:.68)?'gray':'shower',base=.12+r()*.25;if(dawn){if(kind==='gray')kind='shower';at=Math.max(at,.32)}
   return{kind:kind,at:at,now:function(t){if(kind==='clear')return{cloud:base,rain:0};if(kind==='gray')return{cloud:.72+.16*Math.sin(t*9+at*20),rain:0};
     var c=smooth(at-.09,at,t)*(1-smooth(at+len,at+len+.09,t)),q=smooth(at,at+.05,t)*(1-smooth(at+len-.05,at+len,t));return{cloud:base+(1-base)*c,rain:q*wet,snow:q*(1-wet)}}}}
 /* Clouds, rain and low light make trout bolder; so does a blizzard hatch. */
