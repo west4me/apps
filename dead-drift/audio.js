@@ -108,6 +108,8 @@ function make(Ctx,isOn){
     land:function(){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(0,0);hiss(t,.4,.2,[1500,420],.7,o);drops(t+.05,26,1.1,500,2800,.07,o);hiss(t+.35,.3,.08,[1900,600],.8,o)},
     reel:function(dt,rate){if(!ac||!isOn())return;reelT-=dt;if(reelT>0)return;reelT=1/rate*rnd(.93,1.07);var t=ac.currentTime,o=clicks,fast=rate>20; // a click-pawl: a dry tick with a little metal in it
       hiss(t,.012,fast?.2:.13,[fast?3600:2500,1700],1.6,o,'bandpass',.0008);sine(t,[fast?2350:1750,fast?2200:1650],.02,.035,o,'triangle',.0008)},
+    // the thin metal trill a male broad-tailed hummingbird's wings make, swelling and gone
+    hummer:function(pan){if(!ac||!isOn()||ac.state!=='running')return;var t=ac.currentTime+.02,o=fx(pan,.2),i,n=34;for(i=0;i<n;i++){var k=Math.sin((i+.5)/n*3.1416);sine(t+i*.031,[4700+rnd(-90,90),5150+rnd(-90,90)],.022,.012*k,o,'sine',.004)}},
     geyser:function(k,pan){if(!ac||!isOn()||ac.state!=='running')return;var t=ac.currentTime+.02,i,o=fx(pan,.35); // it gurgles, then roars and patters back down
       if(k==='warn'){for(i=0;i<9;i++)sine(t+i*.27+rnd(0,.12),[rnd(120,170),rnd(230,330)],.1,.03+i*.004,o,'sine',.01);return}
       hiss(t,6.4,.10,[900,2600,700],.6,o,'bandpass',.5);hiss(t,5.6,.10,[170,120],.8,o,'lowpass',.4);drops(t+.5,46,6.4,700,2800,.03,o)},
