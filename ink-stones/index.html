@@ -29,7 +29,7 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
 <main class="workspace">
 <section class="sheet" aria-label="Drawing reference">
   <div class="sheet-head"><span id="study-type" class="studytop">Pen &amp; ink study</span><div class="view-toggle" role="group" aria-label="Drawing view"><button id="ink" aria-pressed="true">Ink study</button><button id="outline" aria-pressed="false">Outline</button></div><button class="plain" id="focus" aria-pressed="false" title="Focus on the drawing"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg> <span id="focus-label">Focus</span></button></div>
-  <div class="drawing"><canvas id="art" width="1200" height="900" role="img" aria-label="An original black ink drawing of a stone with crosshatching">Your browser needs canvas support for the drawing.</canvas></div>
+  <div class="drawing"><canvas id="art" width="2400" height="1800" role="img" aria-label="An original black ink drawing of a stone with crosshatching">Your browser needs canvas support for the drawing.</canvas></div>
   <div class="sheet-foot"><strong id="study-title">Stone study</strong><small id="lighting">Light: upper left</small></div>
 </section>
 <aside class="panel" aria-label="Study controls">
@@ -58,10 +58,10 @@ button,select{font:inherit;color:inherit}button{cursor:pointer;touch-action:mani
   <a href="#" id="about-back">← Back to drawing</a>
 </article>
 </div>
-<script src="stones.js?v=9"></script>
-<script src="trees.js?v=9"></script>
-<script src="cat.js?v=9"></script>
-<script src="scene.js?v=9"></script>
+<script src="stones.js?v=10"></script>
+<script src="trees.js?v=10"></script>
+<script src="cat.js?v=10"></script>
+<script src="scene.js?v=10"></script>
 <script>
 (function(){
 'use strict';
@@ -77,7 +77,7 @@ function updateUrl(){const url=new URL(location.href);url.searchParams.delete('s
 function draw(){
  if(!ctx||!globalThis.InkScene){$('status').textContent='Unable to draw. Please reload.';return;}
  $('subject').value=current.subject;$('detail').value=current.detail;$('color').value=current.color;$('tree').value=current.tree;$('cat').value=current.cat;$('tree-field').hidden=!hasTrees();$('ink').setAttribute('aria-pressed',String(!isOutline));$('outline').setAttribute('aria-pressed',String(isOutline));
- const data=InkScene.render(ctx,current.seed,{subject:current.subject,detail:current.detail,color:current.color,tree:current.tree,cat:current.cat,outline:isOutline}),title=data.title+(data.cat?' with '+data.cat.label:'');
+ const data=InkScene.render(ctx,current.seed,{subject:current.subject,detail:current.detail,color:current.color,tree:current.tree,cat:current.cat,outline:isOutline,scale:canvas.width/1200}),title=data.title+(data.cat?' with '+data.cat.label:'');
  $('study-title').textContent=title;$('note').textContent=data.isTree?TREE_NOTE:STONE_NOTE;$('study-type').textContent=isOutline?'Outline study':'Pen & ink study';$('lighting').textContent='Light: '+data.light.toLowerCase();
  canvas.setAttribute('aria-label',title+', '+(isOutline?'outline without shading':(current.color==='black'?'black':current.color==='blue'?'blue':'burgundy')+' ink drawing with hatching and crosshatching')+', illuminated from the '+data.light.toLowerCase()+'.');
  $('prev').disabled=index===0;updateUrl();
