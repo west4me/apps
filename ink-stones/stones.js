@@ -409,7 +409,7 @@ function render(c,seed,options={}){
  const s=scene(seed,options.subject),detail=options.detail==='detailed',outline=!!options.outline,ink=INK[options.color]||INK.black,r=rng((seed^0x8ab3f1)>>>0);
  const pathStudy=s.subject==='path',cy=pathStudy?.82:s.subject==='cluster'?.55:CY,cz=Math.sqrt(1-cy*cy),projectHere=p=>[p[0],-cy*p[1]-cz*p[2],-cz*p[1]+cy*p[2]];
  const shadowWorld=p=>[p[0]-s.light[0]*p[2]/s.light[2],p[1]-s.light[1]*p[2]/s.light[2],0];
- const all=s.rocks.flatMap(o=>o.verts.map(projectHere).concat(o.verts.map(p=>projectHere(shadowWorld(p))))),b=bounds(all),sc=pathStudy?237:Math.min(986/(b[2]-b[0]),675/(b[3]-b[1])),ox=pathStudy?W/2:W/2-sc*(b[0]+b[2])/2,oy=pathStudy?H*.52:H*.52-sc*(b[1]+b[3])/2;
+ const all=s.rocks.flatMap(o=>o.verts.map(projectHere).concat(o.verts.map(p=>projectHere(shadowWorld(p))))),b=bounds(all),frame=!pathStudy&&options.frame||{zoom:1,x:0,y:0},sc=pathStudy?237:Math.min(986/(b[2]-b[0]),675/(b[3]-b[1]))*frame.zoom,ox=pathStudy?W/2:W/2+frame.x-sc*(b[0]+b[2])/2,oy=pathStudy?H*.52:H*.52+frame.y-sc*(b[1]+b[3])/2;
  const project=p=>{const q=projectHere(p);return [ox+q[0]*sc,oy+q[1]*sc,q[2]];};
  const faces=[],groups=[],groupMap=new Map(),ids=new Int32Array(W*H),zbuf=new Float32Array(W*H);zbuf.fill(-Infinity);
  // A dominant diagonal describes the stone rather than treating every
@@ -795,8 +795,39 @@ function render(c,seed,options={}){
   }
  }
  c.restore();if(pathStudy){c.save();c.strokeStyle=ink;c.lineCap='round';const pr=rng(seed^0xf33a);const p=[[134,78],[1066,78],[1066,822],[134,822]];for(let i=0;i<4;i++)wire(c,p[i],p[(i+1)%4],pr,2.3,.9);c.restore();}
- return {title:s.subject==='single'?s.rocks[0].name:s.subject==='pair'?'Two stones':s.subject==='cluster'?'Boulder group':s.subject==='pile'?'Boulder pile':s.subject==='path'?'Rocky path':'Rock formation',light:s.flip?'Upper right':'Upper left',count:s.rocks.length};
+ return {title:s.subject==='single'?s.rocks[0].name:s.subject==='pair'?'Two stones':s.subject==='cluster'?'Boulder group':s.subject==='pile'?'Boulder pile':s.subject==='path'?'Rocky path':'Rock formation',light:s.flip?'Upper right':'Upper left',count:s.rocks.length,flip:s.flip,pitch:Math.asin(cy),
+  // Which stone is at a pixel, and how level it is there. The cat uses this to find a perch.
+  surface:(x,y)=>{const id=lookup(x,y);return id?{stone:faces[id-1].rock.seed,up:faces[id-1].normal[2]}:null;}};
 }
-const api={render,scene,rng,W,H};
+// Trace the edges of any raster mask as pen lines. The trees and the cat use this.
+function contours(c,inside,cols,rows,cell,r,width,eps=2,holes=false){
+ const next=new Map(),stride=cols+1,put=(a,b)=>{if(!next.has(a))next.set(a,[]);next.get(a).push(b);};
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(inside(x,y)){
+  const a=y*stride+x,b=a+1,d=a+stride,e=d+1;
+  if(!inside(x,y-1))put(a,b);if(!inside(x+1,y))put(b,e);if(!inside(x,y+1))put(e,d);if(!inside(x-1,y))put(d,a);
+ }
+ const simplify=pts=>{
+  if(pts.length<3)return pts;
+  const a=pts[0],b=pts[pts.length-1],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1;let far=eps*eps,k=0;
+  for(let i=1;i<pts.length-1;i++){const p=pts[i],t=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l),d=(p[0]-a[0]-t*dx)**2+(p[1]-a[1]-t*dy)**2;if(d>far){far=d;k=i;}}
+  return k?simplify(pts.slice(0,k+1)).slice(0,-1).concat(simplify(pts.slice(k))):[a,b];
+ };
+ while(next.size){
+  const start=next.keys().next().value,seq=[start];let k=start;
+  while(next.has(k)){const q=next.get(k),n=q.pop();if(!q.length)next.delete(k);seq.push(n);k=n;if(k===start)break;}
+  if(seq.length<14)continue;
+  const pts=seq.map(k=>[(k%stride)*cell,Math.floor(k/stride)*cell]);
+  if(!holes){let area=0;for(let i=1;i<pts.length;i++)area+=pts[i-1][0]*pts[i][1]-pts[i][0]*pts[i-1][1];if(area<0)continue;}
+  const mid=pts.length>>1,line=simplify(pts.slice(0,mid+1)).slice(0,-1).concat(simplify(pts.slice(mid)));
+  // Round the corners so the line reads as a drawn curve.
+  const loop=line.slice(0,-1),n=loop.length,m=loop.map((p,i)=>{const q=loop[(i+1)%n];return [(p[0]+q[0])/2,(p[1]+q[1])/2];});
+  for(let i=0;i<n;i++){
+   const a=m[(i+n-1)%n],b=loop[i],d=m[i];c.lineWidth=(typeof width==='function'?width(b[0],b[1]):width)*rnd(r,.85,1.15);
+   c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(b[0],b[1],d[0],d[1]);c.stroke();
+  }
+ }
+}
+const ink={pen,wire,hatch,contours,noise,rng,rnd,clamp,mix,unit,dot,inPoly,PAPER,INK};
+const api={render,scene,rng,W,H,ink};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.InkStones=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

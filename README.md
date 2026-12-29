@@ -115,6 +115,16 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 
 </details>
 
+## Ink & Stone
+
+`ink-stones/` draws random pen-and-ink studies on a canvas (no server code, no dependencies). The same address always gives the same drawing.
+
+- `stones.js`: the stones, plus the shared pen, hatching and contour tools (`InkStones.ink`).
+- `trees.js`: `SPECIES` lists each tree and whether it's deciduous or evergreen, and `FORMS` holds its proportions. `scene()` arranges one tree or a group of four to six.
+- `cat.js`: poses are built from rounded solids in `pose()`; `COATS` sets the markings.
+- `scene.js`: picks stones or trees and finds the cat a spot: a level ledge on the stones, or the ground.
+- After a change, bump the `?v=` number on the four script tags and in `regression.cjs`, then run `node ink-stones/regression.cjs` (needs `@napi-rs/canvas`).
+
 ## Old Growth
 
 `old-growth/` is a 3D adventure about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the Spectral font are in the folder). The salmon haven't come and the river has vanished; a dipper leads the squirrel through five places to find it: forest, dry river, marble mountain, cave, beach. Play it with a phone held sideways, or with a keyboard and mouse.
