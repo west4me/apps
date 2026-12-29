@@ -2,7 +2,7 @@
 // node regression.cjs [old stones.js to compare, or -] [stones|trees|cats] [subjects for cats, comma separated]
 // With no section it runs everything, which takes a few minutes; the sections can run side by side.
 const assert=require('node:assert/strict');
-const {createCanvas}=require('@napi-rs/canvas');
+const {createCanvas,Path2D}=require('@napi-rs/canvas');globalThis.Path2D=Path2D;
 const {render,scene,W,H}=require('./stones.js');
 const fs=require('node:fs');
 const cv=createCanvas(W,H),ctx=cv.getContext('2d');
@@ -59,7 +59,7 @@ if(part('cats'))for(const subject of process.argv[4]?process.argv[4].split(','):
 }
 const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8');
 new Function(html.split('<script>')[1].split('</script>')[0]);
-for(const f of ['stones','trees','cat','scene'])assert(html.includes(f+'.js?v=9'));
+for(const f of ['stones','trees','cat','scene'])assert(html.includes(f+'.js?v=10'));
 assert.match(html,/id="about-link" href="#about"/);
 assert.match(html,/id="about" hidden/);
 for(const credit of ['Relevantcreature','r/penandink','r/drawing','r/Illustration','r/Inktober','aphantasia'])assert(html.includes(credit));

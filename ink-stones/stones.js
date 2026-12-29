@@ -539,7 +539,7 @@ function render(c,seed,options={}){
   }
   return irradiance(Math.floor(x),Math.floor(y),id);
  }
- c.save();c.setTransform(1,0,0,1,0,0);c.fillStyle=PAPER;c.fillRect(0,0,W,H);c.strokeStyle=ink;c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';
+ const px=options.scale||1;c.save();c.setTransform(px,0,0,px,0,0);c.fillStyle=PAPER;c.fillRect(0,0,W,H);c.strokeStyle=ink;c.fillStyle=ink;c.lineCap='round';c.lineJoin='round';
  if(pathStudy){c.beginPath();c.rect(134,78,932,744);c.clip();}
  if(!outline){
   // Actual light projection gives the shadow's outer shape. A separate
@@ -794,7 +794,7 @@ function render(c,seed,options={}){
    wire(c,[a[0]+dx*start,a[1]+dy*start],[a[0]+dx*end,a[1]+dy*end],ar,Math.min(thick,1.8),.8);
   }
  }
- c.restore();if(pathStudy){c.save();c.strokeStyle=ink;c.lineCap='round';const pr=rng(seed^0xf33a);const p=[[134,78],[1066,78],[1066,822],[134,822]];for(let i=0;i<4;i++)wire(c,p[i],p[(i+1)%4],pr,2.3,.9);c.restore();}
+ c.restore();if(pathStudy){c.save();c.setTransform(px,0,0,px,0,0);c.strokeStyle=ink;c.lineCap='round';const pr=rng(seed^0xf33a);const p=[[134,78],[1066,78],[1066,822],[134,822]];for(let i=0;i<4;i++)wire(c,p[i],p[(i+1)%4],pr,2.3,.9);c.restore();}
  return {title:s.subject==='single'?s.rocks[0].name:s.subject==='pair'?'Two stones':s.subject==='cluster'?'Boulder group':s.subject==='pile'?'Boulder pile':s.subject==='path'?'Rocky path':'Rock formation',light:s.flip?'Upper right':'Upper left',count:s.rocks.length,flip:s.flip,pitch:Math.asin(cy),
   // Which stone is at a pixel, and how level it is there. The cat uses this to find a perch.
   surface:(x,y)=>{const id=lookup(x,y);return id?{stone:faces[id-1].rock.seed,up:faces[id-1].normal[2]}:null;}};

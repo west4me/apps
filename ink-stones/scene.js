@@ -18,17 +18,17 @@ function render(c,seed,options={}){
  const opts={...options,subject,frame:pose!=='none'?{zoom:.80,x:0,y:42}:undefined},data=(isTree?Trees:Stones).render(c,seed,opts);
  const result={...data,subject,isTree,cat:null};
  if(pose==='none')return result;
- const common={color:options.color,detail:options.detail,outline:options.outline,flip:data.flip},shadowSide=data.flip?-1:1;
+ const common={scale:options.scale,color:options.color,detail:options.detail,outline:options.outline,flip:data.flip},shadowSide=data.flip?-1:1;
  let spot;
  if(isTree){
   // In front of the nearest trunk, off to the sunny side, big enough to draw.
-  const main=data.trees.reduce((a,b)=>a.y>b.y?a:b),size=(subject==='grove'?142:165)*(pose==='walk'?.94:1),side=main.x>W*.62?-1:main.x<W*.38?1:-shadowSide
+  const main=data.trees.reduce((a,b)=>a.y>b.y?a:b),size=(subject==='grove'?205:235)*(pose==='walk'?.94:1),side=main.x>W*.62?-1:main.x<W*.38?1:-shadowSide
   // Try a few places and keep the one clearest of every trunk, so the cat never lines up with one.
-  let x=0,gap=-1;for(let i=0;i<9;i++){const at=clamp(main.x+side*(main.limbs[0].pts[0].r*1.4+rnd(r,105,215)),190,W-190),d=Math.min(...data.trees.map(t=>Math.abs(t.x-at)-t.limbs[0].pts[0].r));if(d>gap){gap=d;x=at;}}
+  let x=0,gap=-1;for(let i=0;i<9;i++){const at=clamp(main.x+side*(main.limbs[0].pts[0].r*1.4+rnd(r,125,250)),190,W-190),d=Math.min(...data.trees.map(t=>Math.abs(t.x-at)-t.limbs[0].pts[0].r));if(d>gap){gap=d;x=at;}}
   spot={x,y:rnd(r,838,852),size,pitch:.20,face:r()<.65?-side:side};
  }else{
-  const cv={sit:[.26,1.02],loaf:[.36,.66],sleep:[.40,.55],walk:[.36,1.08]}[pose],steep=data.title==='Rocky path';
-  const sizes=steep?[215]:[205,180,155,132],pad=6;
+  const cv={sit:[.26,1.16],loaf:[.36,.84],sleep:[.40,.62],walk:[.36,1.16]}[pose],steep=data.title==='Rocky path';
+  const sizes=steep?[245]:[235,205,175,150],pad=6;
   // Look for the highest level ledge that carries the cat's whole footprint.
   if(pose!=='walk'||steep)for(const size of sizes){
    let best=null;for(let y=Math.ceil(size*cv[1])+14;y<820;y+=pad)for(let x=150;x<=W-150;x+=pad*2){
@@ -39,7 +39,7 @@ function render(c,seed,options={}){
    if(best){spot={x:best.x,y:best.y+size*.03,size,pitch:steep?.82:Math.min(.50,data.pitch*.85),face:best.x>W/2?-1:1,perched:true,on:(x,y)=>!!data.surface(x,y)};break;}
   }
   if(!spot){ // on the ground, in front of the stones on the lit side
-   const size=190;spot={x:W/2-shadowSide*rnd(r,250,330),y:812,size,pitch:.42,face:shadowSide};
+   const size=225;spot={x:W/2-shadowSide*rnd(r,250,330),y:812,size,pitch:.42,face:shadowSide};
   }
  }
  result.cat={...Cat.render(c,seed,{...common,...spot,pose}),perched:!!spot.perched};
