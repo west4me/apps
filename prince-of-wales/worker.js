@@ -1,5 +1,5 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=2';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=3';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -113,6 +113,7 @@ async function trees({ x, z, size, gap, far }) {
     if (g.rd < 9 && !far && e < p * .5 && g.h < 400) { k = v === E.DC ? 5 : 9; h = Math.min(Math.max(h, 2.5), 4 + 6 * c); }     // alder lines the roads
     if (g.sd < 22 && g.h < 12 && g.lvl < 1 && k !== 9 && d > .35) k = 1;                 // salt spray favours spruce along the beach
     if (h < 14 && k < 3) k = k === 0 ? 6 : k === 1 ? 7 : 8; if (k === 11 && h < 7) k = 6; if (k === 5) h = Math.min(h, 11); if (k === 10) h = Math.min(h, 5); if (k === 9) h = Math.min(h, 24);
+    { const [u, w] = cabinAt(px, pz), d = Math.hypot(u, w); if (d < 9 || Math.abs(u) < 7 && w > 0 && w < 30) continue; }          // the cabin's clearing and its view of the lake
     let bad = false; const t = W.tile(px, pz); if (t && t.houses.length) for (const q of t.houses) if (Math.hypot(q.x - px, q.z - pz) < q.l * .5 + 4) { bad = true; break; } if (bad) continue;
     if (far && h < 6) continue; out.push(px - x, g.h - .15, pz - z, h, k, c * 6.28, .82 + e * .36 / p * .55);
   }
@@ -133,7 +134,7 @@ const BEACH = [[10, 60, .5, .5], [11, 7, .8, .6], [12, 4, .6, .5], [3, 6, .7, .6
 async function plants({ x, z, size, dens }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, 3), n = size * size * dens * 1.7;
   for (let q = 0; q < n; q++) {
-    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; let k = -1, s;
+    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; { const [u, w] = cabinAt(px, pz); if (Math.abs(u) < 5.6 && w > -3.6 && w < 7.6 || Math.abs(u) < 1.1 && w > 0 && w < 22) continue; } let k = -1, s;
     const bank = Math.min(g.sd, g.wd), sea = g.lvl < 1;
     if (g.sd < -1 && !sea && g.sd > -34) {                                      // lilies in still, shallow bays of lakes
       const dep = g.lvl - g.h; if (dep > .25 && dep < 2.4 && noise(px * .025, pz * .025 + 9) > (v === E.AHB ? .25 : .7) && a < .16) out.push(px - x, g.lvl, pz - z, .55 + b * .75, 14, c * 6.28, .85 + b * .25); continue; }

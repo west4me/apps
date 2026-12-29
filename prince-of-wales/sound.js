@@ -35,6 +35,7 @@ export function call(k, g, late = 0, pan = 0) {
     case 'plip': n(1000, 0, .3, .8, 'bandpass', .7, 'pink'); break;
   } out = keep;
 }
+export function chime() { if (!A || !on) return; [392, 523, 659].forEach((f, i) => { tone(f, i * .13, .9, .05); tone(f * 2, i * .13, .5, .012); }); }
 export function tick(s, dt) {
   if (!A || !on) return; set(N.wind.g.gain, .10 + s.high * .16 + s.gray * .06); set(N.wind.l.frequency, 280 + s.high * 300); set(N.brook.g.gain, s.brook * .5); set(N.lap.g.gain, s.lap * (.09 + .05 * Math.sin(s.t * .8))); set(N.rain.g.gain, s.rain * (s.cab ? .05 : .10)); set(N.rush.g.gain, Math.min(.22, s.hull * .07)); set(N.tire.g.gain, s.drive ? Math.min(.5, s.speed * (s.road === 0 ? .011 : .024)) : 0, .06); set(N.tire.l.frequency, s.road === 0 ? 900 : 420);
   set(N.eng.g.gain, s.drive ? (s.cab ? .10 : .13) * (.6 + s.gas * .6) : 0, .08); if (s.drive) { const f = 26 + s.rpm * 92; for (const [o, m] of N.eng.o) set(o.frequency, f * m, .05); set(N.eng.l.frequency, 160 + s.rpm * 620 + s.gas * 350, .06); }

@@ -1,6 +1,6 @@
 // The pickup, the canoe and the person paddling it: shapes, handling and motion.
 import * as THREE from './three.module.min.js';
-import { patch } from './gfx.js?v=2';
+import { patch } from './gfx.js?v=3';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), S = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const std = (color, roughness, metalness = 0, { key, ...o } = {}) => patch(new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .75, ...o }), null, 'std' + (key || '')); 
 const add = (g, geo, m, x = 0, y = 0, z = 0, cast = true) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = cast; q.receiveShadow = true; g.add(q); return q; };
@@ -96,7 +96,7 @@ export class Canoe {
   step(dt, W, go, turn, hard) {
     const rate = hard ? 1 / 1.05 : 1 / 1.55, want = go || turn; let pull = 0; const was = this.ph;
     if (want || this.ph > .02) { this.ph += dt * rate * (want ? 1 : 1.2); if (this.ph >= 1) { this.ph = want ? this.ph - 1 : 0; if (turn > .2) this.side = -1; else if (turn < -.2) this.side = 1; else if (++this.count % 4 === 0) this.side *= -1; this.count ||= 0; } } const p = this.ph; if (p > .3 && p < .66 && want) pull = Math.sin((p - .3) / .36 * Math.PI); this.catch = was < .3 && p >= .3; this.exit = was < .66 && p >= .66;
-    const dir = go < -.1 ? -1 : 1, F = pull * (go ? hard ? 3.6 : 2.5 : .5) * dir; this.v += F * dt; this.v -= (this.v * .16 + this.v * Math.abs(this.v) * .17) * dt; this.yr += (pull * (turn * 1.05 * (go < 0 ? -1 : 1) + this.side * -.05)) * dt; this.yr += turn * .12 * Math.min(1, Math.abs(this.v)) * dt; this.yr *= Math.exp(-1.05 * dt); this.yaw += this.yr * dt; this.back = dir < 0;
+    const dir = go < -.1 ? -1 : 1, F = pull * (go ? hard ? 3.6 : 2.5 : .5) * dir; this.v += F * (this.push || 1) * dt; this.v -= (this.v * .16 + this.v * Math.abs(this.v) * .17) * dt; this.yr += (pull * (turn * 1.05 * (go < 0 ? -1 : 1) + this.side * -.05)) * dt; this.yr += turn * .12 * Math.min(1, Math.abs(this.v)) * dt; this.yr *= Math.exp(-1.05 * dt); this.yaw += this.yr * dt; this.back = dir < 0;
     let nx = this.x + Math.sin(this.yaw) * this.v * dt, nz = this.z + Math.cos(this.yaw) * this.v * dt; const g = W.stand(this.x, this.z); if (g.wd < 0 && g.sr.hw > 2) { const l = Math.hypot(g.sx, g.sz) || 1, k = .55 * dt; nx += g.sx / l * k; nz += g.sz / l * k; }
     this.aground = false; const s = Math.sin(this.yaw), c = Math.cos(this.yaw); let blocked = false; for (const o of [2.1, 0, -2.1]) { const q = W.stand(nx + s * o, nz + c * o); if (q.water < -1e8 || q.depth < .1) blocked = true; }
     if (blocked) { let worse = 0; for (const o of [2.1, 0, -2.1]) { const a = W.stand(this.x + s * o, this.z + c * o).depth, b = W.stand(nx + s * o, nz + c * o).depth; worse += Math.min(a, .3) - Math.min(b, .3); } if (worse > 1e-4) { this.bumped = Math.abs(this.v); this.v *= -.15; this.yr *= .5; this.aground = true; nx = this.x; nz = this.z; } } this.x = nx; this.z = nz;

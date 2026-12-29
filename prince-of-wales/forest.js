@@ -1,7 +1,7 @@
 // Trees and undergrowth. Near trees are full models; past that, each tree is a card
 // photographed from the same model at load time, so the forest keeps its shape into the distance.
 import * as THREE from './three.module.min.js';
-import { U, patch, FOG } from './gfx.js?v=2';
+import { U, patch, FOG } from './gfx.js?v=3';
 const rngOf = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const CELLUV = k => [(k % 4) / 4, k < 4 ? .5 : 0];     // cell of trees.webp: 0 hemlock 1 spruce 2 redcedar 3 yellow-cedar 4 pine 5 mountain hemlock 6 alder 7 lichen
 const PLANTUV = k => [(k % 4) / 4, .75 - (k >> 2) * .25];
