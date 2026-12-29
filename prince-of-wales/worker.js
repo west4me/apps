@@ -1,5 +1,5 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { World, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=1';
+import { World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=2';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -88,37 +88,69 @@ async function strips({ x, z, size }) {
   const f = o => ({ p: new Float32Array(o.p), a: o.a && new Float32Array(o.a), i: new Uint32Array(o.i) }); return { R: f(R), S: f(S), B: f(B) };
 }
 
-// kinds: 0 old hemlock, 1 old spruce, 2 cedar, 3 snag, 4 young hemlock, 5 young spruce, 6 shore pine, 7 alder
+// Tree kinds are listed in forest.js. Each stand type has its own mix:
+//            hemlock spruce redcedar yellow mtn.h pine r.alder s.alder snag
+const MIX = {
+  [E.WH]: [80, 9, 4, 1, 2, 0, 0, 0, 4], [E.SS]: [25, 64, 2, 0, 1, 0, 5, 0, 3], [E.SH]: [45, 45, 4, 1, 1, 0, 1, 0, 3], [E.CE]: [26, 4, 58, 0, 3, 3, 0, 0, 6], [E.MC]: [33, 4, 37, 0, 8, 14, 0, 0, 4], [E.MH]: [8, 5, 0, 14, 70, 0, 0, 0, 3], [E.DC]: [4, 1, 16, 0, 9, 67, 0, 0, 3],
+  [E.MS]: [50, 33, 14, 0, 1, 0, 2, 0, 0], [E.RA]: [6, 12, 0, 0, 0, 0, 80, 2, 0], [E.SR]: [12, 45, 2, 0, 0, 0, 40, 0, 1], [E.AS]: [0, 2, 0, 0, 4, 0, 0, 94, 0], [E.TS]: [8, 12, 4, 2, 6, 0, 8, 60, 0], [E.LS]: [0, 0, 0, 10, 35, 55, 0, 0, 0], [E.WHB]: [5, 45, 0, 0, 5, 40, 5, 0, 0]
+};
+const OLD = [0, 1, 2, 3, 4, 5, 9, 10, 11];
 async function trees({ x, z, size, gap, far }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], n = Math.round(size / gap), g = {}, r = rng(x, z, far ? 7 : 1);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const a = r(), b = r(), c = r(), d = r(), e = r(), px = x + (i + a) * gap, pz = z + (j + b) * gap, can = W.canopy(px, pz), cv = W.cover(px, pz); let k, h, p;
-    if (can > 8) { p = far ? .95 : .55 + Math.min(.35, can * .012); h = can * (.62 + .66 * c * c + .1 * d); k = d < .46 ? 0 : d < .72 ? 1 : d < .95 ? 2 : 3; if (h < 14 && k < 3) k = d < .6 ? 4 : 5; }
-    else if (can > 2) { p = .75; h = can * (.7 + .7 * c); k = d < .4 ? 4 : d < .8 ? 5 : d < .88 ? 2 : 7; }
-    else if (cv === 33) { p = .5; h = 1 + 2.5 * c; k = d < .75 ? 5 : 7; }
-    else if (cv === 34) { p = .13; h = 1.5 + 5 * c * c; k = d < .7 ? 6 : 2; }
-    else if (cv === 36) { p = .05; h = 1 + 2 * c; k = 4; } else continue;
-    if (e > p) continue;
-    W.ground(px, pz, !far, g); if (g.sd < 1.5 || g.wd < .8 || g.rd < (far ? 0 : 2 + h * .03) || g.td < 1) continue;
-    if (g.rd < 9 && d > .55 && !far) { k = 7; h = Math.min(h, 5 + 6 * c); }
+    const a = r(), b = r(), c = r(), d = r(), e = r(), px = x + (i + a) * gap, pz = z + (j + b) * gap, can = W.canopy(px, pz), v = W.veg(px, pz); let h, p;
+    if (can > 8) { p = far ? .96 : .62 + Math.min(.33, can * .012); h = can * (.62 + .66 * c * c + .1 * d); }
+    else if (can > 2) { p = v === E.DC ? .55 : .8; h = can * (.7 + .7 * c); }
+    else if (v === E.DC) { p = .4; h = 1.1 + 4.2 * c * c; }                    // stunted pines scattered over muskeg
+    else if (v === E.AS || v === E.TS) { p = v === E.AS ? .75 : .28; h = 1.6 + 2.6 * c; }
+    else if (v === E.MS || v === E.RA) { p = .55; h = 1 + 3 * c; }
+    else if (v === E.LS || v === E.WHB) { p = .05; h = .9 + 2.4 * c * c; }
+    else if (v === E.MC || v === E.CE) { p = .5; h = 1.2 + 4 * c * c; }
+    else if (v && v < 11) { p = .5; h = 1.2 + 4 * c; } else continue;
+    if (e > p) continue; W.ground(px, pz, !far, g); if (g.sd < 1.5 || g.wd < .8 || g.rd < (far ? 0 : 2 + h * .03) || g.td < 1) continue;
+    let q = d * 100, k = 0; const M = MIX[v] || MIX[E.SH]; for (; k < 8 && (q -= M[k]) >= 0; k++); k = OLD[k];
+    if (k === 2 && c * .999 < ss(60, 520, g.h + 90 * noise(px * .01, pz * .01))) k = 3;    // redcedar gives way to yellow-cedar uphill
+    if (g.rd < 9 && !far && e < p * .5 && g.h < 400) { k = v === E.DC ? 5 : 9; h = Math.min(Math.max(h, 2.5), 4 + 6 * c); }     // alder lines the roads
+    if (g.sd < 22 && g.h < 12 && g.lvl < 1 && k !== 9 && d > .35) k = 1;                 // salt spray favours spruce along the beach
+    if (h < 14 && k < 3) k = k === 0 ? 6 : k === 1 ? 7 : 8; if (k === 11 && h < 7) k = 6; if (k === 5) h = Math.min(h, 11); if (k === 10) h = Math.min(h, 5); if (k === 9) h = Math.min(h, 24);
     let bad = false; const t = W.tile(px, pz); if (t && t.houses.length) for (const q of t.houses) if (Math.hypot(q.x - px, q.z - pz) < q.l * .5 + 4) { bad = true; break; } if (bad) continue;
-    if (far && h < 7) continue; out.push(px - x, g.h - .15, pz - z, h, k, c * 6.28, .78 + e * .4 / p * .55);
+    if (far && h < 6) continue; out.push(px - x, g.h - .15, pz - z, h, k, c * 6.28, .82 + e * .36 / p * .55);
   }
   return { t: new Float32Array(out) };
 }
-// kinds: 0 fern, 3 devil's club, 4 huckleberry, 6 sedge, 7 dead twig, 8 rock, 9 log, 10 stump
+// What grows underneath. Kinds: 0 wood and lady fern, 1 deer and sword fern, 2 blueberry, 3 salmonberry, 4 devil's club, 5 skunk cabbage,
+// 6 bunchberry mat, 7 bog sedge, 8 cottongrass, 9 Labrador tea and heath, 10 beach ryegrass, 11 cow parsnip, 12 fireweed, 13 red huckleberry and salal,
+// 14 pond lily, 15 elderberry, 16 rock, 17 log, 18 stump. Lists are [kind, share, smallest, extra height].
+const OLDF = [[2, 26, .55, .7], [6, 26, .3, .28], [1, 12, .32, .3], [0, 10, .4, .4], [13, 8, .6, .7], [5, 5, .4, .5], [4, 4, .9, .8]], FEW = [[6, 12, .3, .2], [0, 4, .3, .3], [2, 4, .4, .4]];
+const UNDER = {
+  [E.WH]: OLDF, [E.SH]: OLDF, [E.SS]: [[4, 20, 1, 1], [3, 16, .9, .8], [0, 16, .5, .5], [6, 16, .3, .28], [2, 12, .6, .7], [5, 5, .5, .5], [15, 3, 1.2, .8]], [E.CE]: [[2, 22, .5, .7], [13, 20, .45, .6], [6, 20, .3, .28], [1, 14, .32, .3], [5, 12, .5, .6], [9, 3, .35, .3]],
+  [E.MC]: [[2, 20, .45, .6], [6, 18, .3, .25], [5, 14, .45, .6], [9, 14, .35, .3], [13, 10, .4, .5], [1, 9, .3, .25], [7, 9, .22, .25]], [E.MH]: [[2, 26, .4, .5], [9, 20, .22, .2], [6, 12, .28, .2], [1, 8, .3, .2]], [E.DC]: [[7, 62, .24, .26], [9, 17, .25, .28], [8, 9, .28, .25], [6, 5, .25, .1], [5, 2, .3, .3]],
+  [E.MS]: [[3, 24, .8, .8], [2, 24, .6, .7], [15, 4, 1, 1], [0, 10, .4, .5], [12, 4, .6, .6], [13, 6, .5, .6], [6, 8, .3, .2]], [E.RA]: [[3, 34, .9, .9], [0, 24, .5, .5], [15, 6, 1.1, 1], [4, 8, 1, .8], [11, 4, .8, .5], [5, 6, .5, .5]], [E.AS]: [[0, 34, .5, .5], [3, 22, .7, .7], [11, 10, .7, .5], [4, 6, .8, .6]],
+  [E.TS]: [[3, 28, .8, .8], [2, 24, .5, .7], [0, 12, .4, .5], [15, 3, 1, .9], [12, 8, .6, .5], [11, 5, .7, .5]], [E.LS]: [[9, 40, .16, .22], [7, 34, .14, .2], [8, 5, .2, .2]], [E.WHB]: [[7, 56, .3, .4], [8, 14, .3, .3], [12, 3, .5, .4]]
+};
+UNDER[E.SR] = UNDER[E.RA];
+const BEACH = [[10, 60, .5, .5], [11, 7, .8, .6], [12, 4, .6, .5], [3, 6, .7, .6]], ROADSIDE = [[3, 20, .6, .7], [12, 6, .6, .6], [11, 9, .7, .6], [10, 12, .25, .25], [15, 6, 1, .8], [0, 8, .4, .3], [2, 8, .5, .5]], ALPINE = [[9, 34, .1, .12], [7, 26, .1, .14], [12, 2, .3, .2]];
 async function plants({ x, z, size, dens }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, 3), n = size * size * dens * 1.7;
   for (let q = 0; q < n; q++) {
-    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), cv = W.cover(px, pz), patch = noise(px * .11, pz * .11); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; let k, s;
-    const bank = Math.min(g.sd, g.wd);
-    if (bank < 1.5) { if (bank < -1.6 || a > .1) continue; k = 8; s = .15 + b * b * .9; }
-    else if (g.rd < 4) { if (a > .7) continue; k = a < .5 ? 6 : 4; s = k === 6 ? .2 + b * .3 : .35 + b * .5; }
-    else if (can > 4) { if (a < .004) { k = 9; s = .3 + b * .5; } else if (a < .008) { k = 8; s = .3 + b * .8; } else if (patch < .35) { if (a > .3) continue; k = 0; s = .32 + b * .4; } else { if (a > .85) continue; k = c < .5 ? 0 : c < .66 ? 3 : c < .95 ? 4 : 7; s = k === 3 ? .5 + b * .7 : k === 4 ? .6 + b * .8 : .35 + b * .45; } }
-    else if (cv === 34 || cv === 35) { k = a < .93 ? 6 : 4; s = (cv === 35 ? .5 : .16) + b * .24; }
-    else if (cv === 33 || can > 0) { k = a < .008 ? 10 : a < .012 ? 9 : a < .35 ? 4 : a < .55 ? 0 : a < .95 ? 6 : 7; s = k > 8 ? .22 + b * .2 : k === 6 ? .22 + b * .3 : k === 0 ? .3 + b * .35 : .5 + b * .7; }
-    else if (cv === 36) { k = a < .02 ? 8 : 6; s = .15 + b * .2; } else continue;
-    out.push(px - x, g.h - .04, pz - z, s, k, c * 6.28, .75 + a * .4);
+    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; let k = -1, s;
+    const bank = Math.min(g.sd, g.wd), sea = g.lvl < 1;
+    if (g.sd < -1 && !sea && g.sd > -34) {                                      // lilies in still, shallow bays of lakes
+      const dep = g.lvl - g.h; if (dep > .25 && dep < 2.4 && noise(px * .025, pz * .025 + 9) > (v === E.AHB ? .25 : .7) && a < .16) out.push(px - x, g.lvl, pz - z, .55 + b * .75, 14, c * 6.28, .85 + b * .25); continue; }
+    if (bank < 1.5) { if (bank > .2 && !sea && g.sd < 1.5 && a < .5) { k = 7; s = .35 + b * .4; } else { if (bank < -1.6 || a > .1) continue; k = 16; s = .15 + b * b * .9; } }
+    else {
+      let L = UNDER[v] || OLDF, cut = 1;
+      if (g.rd < 4.5) { L = v === E.DC ? UNDER[E.DC] : ROADSIDE; cut = .85; }
+      else if (sea && g.h < 6 && g.sd < 26 && can < 5) { L = BEACH; cut = .9; }
+      else if (g.h > 560 && can < 2) L = ALPINE;
+      else if (v === E.MS && can > 6 || can > 9 && patch < .3 && v !== E.CE) L = FEW;      // deep shade, little but moss
+      else if (v === E.BR) { if (a > .15) continue; L = ROADSIDE; }
+      if (can > 5) { if (a < .0035) { k = 17; s = .28 + b * .45; } else if (a < .007) { k = 16; s = .3 + b * .8; } } else if (v === E.MS && a < .012) { k = a < .008 ? 18 : 17; s = .3 + b * .25; }
+      if (k < 0) { let t = ((a * 7919) % 1) * 100 / cut; for (const [i, w, lo, ex] of L) { let u = w; if (i === 5) u *= damp > .55 ? 2.4 : .3; else if (i === 2 || i === 3 || i === 4) u *= .45 + patch * 1.2; else if (i === 9) u *= 1.5 - damp; if ((t -= u) < 0) { k = i; s = lo + b * b * ex; break; } } if (k < 0) continue; }
+    }
+    out.push(px - x, g.h - .04, pz - z, s, k, c * 6.28, .78 + a * .36);
+    if (k > 6 && k < 11) for (let i = 0; i < (v === E.DC && dens > .5 ? 4 : 2); i++) {                            // sedge, heath and grass grow in drifts, not single tufts
+      const u = px + (r() - .5) * 2.6, w = pz + (r() - .5) * 2.6; W.ground(u, w, true, g); if (g.rd > .5 && g.td > .3 && g.sd > .3 && g.wd > .3) out.push(u - x, g.h - .04, w - z, s * (.6 + .5 * r()), k, r() * 6.28, .75 + r() * .4); }
   }
   return { t: new Float32Array(out) };
 }
