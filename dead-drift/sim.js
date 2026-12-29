@@ -131,7 +131,7 @@ var LATER={
   eagle:[{plan:'bend'},{plan:'isle'},{plan:'steps'},{plan:'narrows'}],
   firehole:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'narrows'},{plan:'bar',form:0}],
   thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}],
-  taylor:[{plan:'narrows'},{plan:'bend'},{plan:'steps'},{plan:'isle'}],
+  taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{plan:'steps'},{plan:'isle'}],
   springcreek:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'steps'},{plan:'narrows'}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
@@ -255,6 +255,28 @@ var LAYS={
   giants:[[-1,10,70,118,'block'],[-1,176,104,96,'block'],[-1,330,62,88,'block'],[-1,470,120,80,'block'],[-1,548,34,42,'block'],[-1,1290,84,116,'block'],[-1,1400,40,80,'block'],[1,60,54,92,'block'],[1,372,60,50,'block'],[1,1216,64,98,'block'],[1,1092,46,36,'block']],
   big:[[700,-1,66,1.35,'spruce'],[1160,-1,70,1.3,'spruce'],[250,1,74,1.3,'spruce'],[800,-1,92,1.15,'lodgepole']],path:800,grove:0,bluff:[0,0],willows:[[-1,560,900],[-1,1130,1230],[1,130,560],[1,1000,1180],[1,1290,1400]],
   woods:function(u,far){return far?1:u<520||u>1050?.85:.04},wood:function(u,far,q){return q<.62?'spruce':q<.84?'lodgepole':'aspen'}},
+  // the Taylor where the road crosses it below the dam, from photos: one long slow pool, amber along the edges and black down the middle, broken granite
+  // dumped along your side to hold the road up, red willows and dark spruce across from it. road: [u of its center line, half its width]
+  hole:{
+  far:function(u){return 34*hump(u,110,190)-34*hump(u,710,270)+30*hump(u,1290,150)},
+  near:function(u){return -44*hump(u,110,180)+20*hump(u,660,240)-52*hump(u,1290,150)},
+  mid:function(u){return .50-.13*hump(u,720,330)+.05*hump(u,1290,140)},
+  rocks:[[964,440,35],[1002,462,13],[930,470,9],[462,192,19],[492,206,9],[1176,276,25],[1204,300,12],[1240,372,19],[1318,300,15],[352,356,16]],
+  pool:[730,254,250,84,.60],bars:[[1,850,170,.11]],road:[104,150],
+  giants:[[-1,1180,58,62,'block'],[-1,1262,110,54,'block'],[1,1170,50,48,'block']],riprap:[266,650],
+  big:[[1090,-1,62,1.35,'spruce'],[378,-1,84,1.3,'spruce'],[640,-1,96,1.25,'spruce'],[1290,1,64,1.25,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[-1,290,560],[-1,560,1080],[1,1060,1390]],
+  woods:function(u,far){return far?1:u>1080?.7:0},wood:function(u,far,q){return q<.8?'spruce':q<.92?'lodgepole':'aspen'}},
+  // farther down the canyon, from photos: a white rapid squeezed between brush and boulders, then it runs into the foot of a gold granite wall and goes deep.
+  // rapid: [from u, to u] where waves stand across the current (water.js). wall: [where the wall starts, where it ends]. It goes on past the edge of the picture
+  crag:{
+  far:function(u){return 40*hump(u,300,170)+62*smooth(560,820,u)-10*hump(u,840,120)},
+  near:function(u){return -62*hump(u,330,170)+26*smooth(560,760,u)-34*hump(u,1290,150)},
+  mid:function(u){return .50+.05*hump(u,320,160)-.16*hump(u,840,210)+.08*hump(u,1260,150)},
+  rocks:[[196,300,24],[222,322,11],[312,222,35],[352,238,15],[366,376,40],[408,394,17],[462,262,27],[530,372,30],[562,388,13],[604,250,17],[1066,238,37],[1108,258,19],[1040,272,12],[1172,372,24],[1200,390,11],[1300,300,20]],
+  pool:[812,268,180,72,.66],bars:[[1,830,165,.13]],falls:[[268,250,352,.16],[446,292,372,-.18]],rapid:[170,610],wall:[566,1460],
+  giants:[[-1,60,64,92,'block'],[-1,236,44,54,'block'],[-1,420,70,72,'block'],[1,392,46,58,'block'],[1,250,72,74,'block'],[1,1130,50,66,'block'],[1,1320,60,84,'block']],
+  big:[[508,-1,70,1.3,'spruce'],[150,-1,70,1.2,'spruce'],[330,1,92,1.35,'spruce'],[1225,1,72,1.3,'spruce'],[60,1,64,1.2,'lodgepole']],path:830,grove:0,bluff:[0,0],willows:[[-1,90,520],[1,60,600],[1,1030,1290]],
+  woods:function(u,far){return far?1:u<560||u>1090?.8:.03},wood:function(u,far,q){return q<.66?'spruce':q<.84?'lodgepole':'aspen'}},
   // Spring Creek below its reservoir, from photos: a beaver pond full of drowned willow, the dam, and the creek slipping out below it through brush and sage.
   // dam: [u at the banks, how far its middle bows downstream], and nothing gets through it but water. A fourth number on a rock marks the lodge
   beaver:{
