@@ -125,6 +125,19 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 - `scene.js`: picks stones or trees and finds the cat a spot: a level ledge on the stones, or the ground.
 - After a change, bump the `?v=` number on the four script tags and in `regression.cjs`, then run `node ink-stones/regression.cjs` (needs `@napi-rs/canvas`).
 
+## Prince of Wales Island
+
+`prince-of-wales/` is a free-roam 3D game on the real Prince of Wales Island, Alaska: walk, drive a truck, paddle a canoe (no server code, no build step; three.js r170 is in the folder). It works with a keyboard and mouse or by touch.
+
+- `main.js`: input, walking, cameras, boarding, travel, menus and saving (localStorage, keys start with `pow.`). Resolution drops by itself if the frame rate does; `?q=lo`, `mid` or `hi` picks a quality.
+- `world.js`: loads map tiles and answers what is at a spot: ground height, road, trail, stream, lake, canopy. `worker.js` turns tiles into terrain, road, stream, tree and plant shapes off the main thread. `land.js` decides what to load as you move.
+- `gfx.js`: light, weather, fog, and the ground, road and water shaders. `forest.js`: trees and plants. `rigs.js`: the truck and the canoe. `map.js`: the island map. `sound.js`: all sound, made in the browser.
+- `data/`: the island. 560 gzipped tiles of 4,096 m with 16 m height samples, a 64 m overview, and `meta.json.gz` (place names). Made by the scripts in `tools/`, so don't edit by hand.
+- `tools/`: Python that builds `data/` from USGS elevation, water, roads and trails (Alaska DOT and Forest Service lines), Meta/WRI canopy height, ESA WorldCover, Sentinel-2 and Overture buildings. Order: `dem`, `chm`, `s2list`, `s2`, `ov`, `vec`, `pack`.
+- Real: terrain, water, roads, trails, forest height, building locations. Made up: individual trees, plants, house looks, and which roads are paved (guessed from road class).
+- Add `?test` to the address to get `window.pow` for driving the game from a script.
+- After a change, bump the `?v=` number on every import, link and file load so browsers fetch the new files together.
+
 ## Old Growth
 
 `old-growth/` is a 3D adventure about the Prince of Wales flying squirrel (no server code, no build step; three.js r170 and the Spectral font are in the folder). The salmon haven't come and the river has vanished; a dipper leads the squirrel through five places to find it: forest, dry river, marble mountain, cave, beach. Play it with a phone held sideways, or with a keyboard and mouse.
