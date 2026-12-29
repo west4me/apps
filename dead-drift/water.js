@@ -74,10 +74,14 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
   function inside(u,v){return R.bank?Math.max(R.bank(u,v),R.creek(u)-v):Math.min(v-R.far(u),R.near(u)-v)}
   var rocks=R.rocks.filter(function(o){return !o.isle||o.s===13}).map(function(o){R.flow(o.u-o.r-16,o.v,F);if(R.loop)R.flow(o.u,o.v-o.r-14,F);var s=Math.hypot(F.u,F.v)||1;return{u:o.u,v:o.v,r:o.r*1.1,c:F.u/s,s:F.v/s,push:S.clamp(s/58,.25,1.15)}});
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;R.flow((x+.5)*5,(y+.5)*5,F);X[k]=F.u;Y[k]=F.v;P[k]=Math.hypot(F.u,F.v)}
+  // a rapid: waves that stand in one place across the current, breaking here and there along their tops. rapid: [from u, to u]
+  var rap=R.lay&&R.lay.rapid,RN=rap&&root.Fish.noise(R.seed%997+3);function rapid(u,v){var t=S.clamp((v-R.far(u))/(R.near(u)-R.far(u)),0,1),w=RN(u*.012+5,v*.02+5)*60,a=RN((u+w)*.052,v*.017+9),b=RN((u-w*.6)*.11+30,v*.036+3),m=RN(u*.017+60,v*.028+2);
+    return S.smooth(rap[0]-20,rap[0]+70,u)*(1-S.smooth(rap[1]-150,rap[1],u))*S.smooth(.05,.26,t)*(1-S.smooth(.74,.95,t))*S.clamp(S.smooth(.50,.74,a*.62+b*.38+(m-.5)*.30)*1.1+.16,0,1)}
   // where foam is made: along the edges between fast and slow water, and at the shoulders of boulders
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;u=(x+.5)*5;v=(y+.5)*5;if(inside(u,v)<4)continue;var s=P[k]||1,nx=-Y[k]/s,ny=X[k]/s,sh=Math.abs(R.speed(u+nx*9,v+ny*9)-R.speed(u-nx*9,v-ny*9))/18,q=S.clamp((sh-1)/4,0,.24)*S.smooth(16,46,s)*S.smooth(8,34,inside(u,v));
     rocks.forEach(function(o){var a=u-o.u,b=v-o.v,d=Math.hypot(a,b);if(d>o.r+16)return;var al=(a*o.c+b*o.s)/d;q=Math.max(q,o.push*.8*(1-S.smooth(.4,.8,Math.abs(al-.05)))*(1-S.smooth(o.r+2,o.r+9,d)))});if(R.lay&&R.lay.riffle)q=Math.max(q,R.lay.riffle*S.clamp((Math.sin(u*.083+v*.21)+Math.sin(v*.13-u*.047+2)+Math.sin(u*.19+v*.071+4)-1.15)*.8,0,1)*S.smooth(26,60,s)*S.smooth(6,40,inside(u,v))*(1-S.smooth(.62,.86,R.depth(u,v)))); // standing waves over the cobble
     if(R.lay&&R.lay.falls)R.lay.falls.forEach(function(p){if(v>p[1]&&v<p[2])q=Math.max(q,.95*Math.exp(-Math.pow((u-p[0]-p[3]*(v-p[1])-6*Math.sin(v*.055+p[0])-2*Math.sin(v*.29))/15,2))*S.smooth(4,14,inside(u,v)))}); // where it pours over a ledge
+    if(rap)q=Math.max(q,.95*rapid(u,v));
     Q[k]=q;Z[k]=q}
   // then it drifts away downstream, thinning as it goes
   for(var it=0;it<34;it++){var O=new Float32Array(W*H);for(y=1;y<H-1;y++)for(x=1;x<W-1;x++){k=y*W+x;s=P[k];if(s<2)continue;var gx=S.clamp(x-X[k]/s*1.4,0,W-1.01),gy=S.clamp(y-Y[k]/s*1.4,0,H-1.01),X0=gx|0,Y0=gy|0,p=gx-X0,w=gy-Y0,j=Y0*W+X0;
@@ -90,7 +94,7 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
           // two slow eddies turning in the pocket
           for(var sd=-1;sd<2;sd+=2){var ea=al-r*1.75,eb=ac-sd*r*.55,ed=Math.hypot(ea,eb),er=r*.62;if(ed<er*2.2){var vt=sd*14*o.push*(ed/er)*Math.exp(1-ed/er),ta=eb/(ed||1)*vt,tb=-ea/(ed||1)*vt; // fast side runs downstream, inside runs back up
             fu+=ta*o.c-tb*o.s;fv+=ta*o.s+tb*o.c;seam=Math.max(seam,.34*o.push*S.smooth(er*1.9,er*.6,ed)*S.smooth(0,er*.5,ed))}}}}
-      if(R.lay&&R.lay.falls)R.lay.falls.forEach(function(p){if(v>p[1]&&v<p[2])front=Math.max(front,.85*Math.exp(-Math.pow((u-p[0]-p[3]*(v-p[1])-6*Math.sin(v*.055+p[0])-2*Math.sin(v*.29))/(10+4*Math.sin(v*.17+1)),2))*S.smooth(4,14,e)*S.smooth(20,60,P[j]))})}
+      if(R.lay&&R.lay.falls)R.lay.falls.forEach(function(p){if(v>p[1]&&v<p[2])front=Math.max(front,.85*Math.exp(-Math.pow((u-p[0]-p[3]*(v-p[1])-6*Math.sin(v*.055+p[0])-2*Math.sin(v*.29))/(10+4*Math.sin(v*.17+1)),2))*S.smooth(4,14,e)*S.smooth(20,60,P[j]))});if(rap)front=Math.max(front,1.05*rapid(u,v)-.12)}
     A[i]=S.clamp((fu+95)/220*255,0,255);A[i+1]=S.clamp((fv+90)/180*255,0,255);A[i+2]=S.clamp((e+8)/68*255,0,255);A[i+3]=R.depth(u,v)*255;
     B[i]=Math.min(1,front)*255;B[i+1]=Math.min(1,slick)*255;B[i+2]=Math.min(1,seam)*255}
   // logs, boulders and branches stay dry

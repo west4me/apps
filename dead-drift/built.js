@@ -135,6 +135,38 @@ function trestle(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),G=45,E=half+26;
     if(wet&&Math.abs(a-(half-9))<4.6){z=19;set(o,134,118,100,.72+N(x*.8,y*.05)*.45);if(Math.abs((y+30)%118-59)<.7)blend(o,46,38,32,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.04,5)+.14),x,y,N)}
     b=Math.abs(a-G);if(b<5.2){if(b<2.3){z=(wet?14:8)+9;set(o,196,190,184,.86+N(y*.02,x)*.2);if(b>1.6)blend(o,120,84,62,.7)}else if(f<14.5||!wet){z=Math.max(z,(wet?14:8)+2.4);set(o,112,70,48,.8+N(y*.3,x)*.3)}else{z=(wet?14:8)+2;set(o,96,60,42,.8)}} // rust, and a bright line where the wheels run
     return z},{top:24,fine:1.2})}
+/* A two-lane county road over the river: gray asphalt gone pale, yellow down the middle, concrete curbs with a steel rail. x 0 is the center line, y runs
+   along it from 0 to len; it's over water between y0 and y1, and a gravel shoulder runs down each side where it isn't */
+function road(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+34,G=half-15;
+  return relief([-E,0,E*2,len],pp,function(x,y,o){var z=NONE,a=Math.abs(x),wet=y>y0&&y<y1,n=N(x*.05+4,y*.05+3),f=N(x*.9+5,y*.9+5),g=N(x*.012+9,y*.02+2),b,k,s;
+    if(!wet){b=E-6-(N(y*.05,3)-.5)*16-a;if(b<0)return NONE;k=hash(x/2.6|0,y/2.6|0,seed);z=14*smooth(0,24,b);set(o,158+k*30,136+k*28,120+k*24,.62+f*.42);o[3]=smooth(0,8,b+(f-.5)*8);if(sn)z+=snowOn(o,.9,x,y,N)*1.4}
+    if(wet&&a<half||a<G+6){
+      z=15+f*.25;set(o,128,126,122,.86+(f-.5)*.26+(n-.5)*.12);blend(o,96,94,92,smooth(13,3,Math.abs(a-G*.5)-9)*.22); // where the tires run
+      blend(o,84,82,80,smooth(.62,.68,g*.8+n*.2)*.35); // patches
+      s=Math.abs(N(x*.05+31,y*.012+11)-.5);if(s<.007&&N(x*.02,y*.02+60)>.5)blend(o,46,44,44,.6); // tar
+      if(a>2.2&&a<5.2)blend(o,222,170,52,.82-smooth(.5,.8,f)*.5);if(Math.abs(a-G+8)<1.7)blend(o,226,226,218,.8-smooth(.5,.8,f)*.5);
+      if(wet&&(y-y0<5||y1-y<5)){set(o,54,52,50,1);z=14}
+      if(sn){s=smooth(.40,.62,patchy(N,x*1.6,y*.35,.05)+smooth(G-34,G-4,a)*.42-smooth(34,12,Math.abs(a-G*.5))*.32-smooth(.9,.2,a/16)*.02);blend(o,170,178,186,.16);z+=snowOn(o,s*.8,x,y,N)*.35}}
+    if(wet&&a>=G&&a<half){z=21+f*.3;set(o,196,190,178,.80+n*.2+(f-.5)*.16);k=(y-y0)/58;s=Math.abs(k-Math.round(k))*58;if(s<.7)blend(o,90,86,80,.7);blend(o,120,112,100,smooth(.60,.8,N(x*.3,y*.05+8))*.45);if(sn)z+=snowOn(o,smooth(.3,.46,patchy(N,x,y,.07)+.12),x,y,N)}
+    // the rail, on past both ends of the bridge
+    if(y>y0-74&&y<y1+74){k=y/27;s=Math.abs(k-Math.round(k))*27;if(Math.abs(a-half+7)<3.4){z=Math.max(z,28);b=(a-half+7)/3.4;set(o,184,190,192,.72+.34*Math.cos(b*5.4)+(N(x,y*.1)-.5)*.12);if(Math.abs((y+400)%81-40)<.5)blend(o,90,92,92,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.05,4)+.12),x,y,N)}else if(s<2.4&&a>half-7&&a<half-1.5){z=Math.max(z,25);set(o,120,104,84,.9)}}
+    return z},{top:29,fine:1.2})}
+/* A granite wall from above. It broke along straight joints, so it stands in buttresses, blocks and columns, each higher than the one in front. x 0 to len,
+   and the rock ends at line(x) by the water. back(x): how much of its front is missing there, so it can start small and grow */
+function crag(pp,seed,len,deep,stone,o1){var N=noise(seed+3),line=o1.line,back=o1.back,lo=0,hi=0,q,A=[0,0,0,0],B=[0,0,0,0],D=[0,0,0,0];for(q=0;q<=len;q+=8){lo=Math.min(lo,line(q));hi=Math.max(hi,line(q))}
+  // which block a point is in: its number, middle, and how close the nearest joint is. Joints run in two directions, and no row lines up with the next
+  function cell(x,y,w,h,s,r){var g=y/h,j=Math.floor(g+(hash(Math.floor(g+.5),3,s)-.5)*.5),y0=(j-(hash(j,3,s)-.5)*.5)*h,y1=(j+1-(hash(j+1,3,s)-.5)*.5)*h,f=x/w+hash(j,5,s)*7,i=Math.floor(f+(hash(Math.floor(f+.5),j,s)-.5)*.72),x0=(i-(hash(i,j,s)-.5)*.72-hash(j,5,s)*7)*w,x1=(i+1-(hash(i+1,j,s)-.5)*.72-hash(j,5,s)*7)*w;
+    r[0]=hash(i,j,s+2);r[1]=(x0+x1)/2;r[2]=(y0+y1)/2;r[3]=Math.min(x-x0,x1-x,y-y0,y1-y)}
+  return relief([0,lo-4,len,deep+hi-lo+12],pp,function(x,y,o){var wb=(N(x*.10,y*.10+4)-.5)*7,wx=x*.95+y*.31+wb,wy=y*.95-x*.12+(N(x*.10+40,y*.10)-.5)*7,e,z,k,f=N(x*.5+5,y*.5+5),n=N(x*.04+9,y*.05+3),c,m;
+    cell(wx,wy,118,74,seed,A);cell(wx,wy,44,35,seed+5,B);cell(wx,wy,17,15,seed+9,D);
+    c=clamp(x+(B[1]-wx)*.9,0,len);e=deep+line(c)-back(c)-y-(B[2]-wy)*.8;if(e<-3)return NONE;
+    z=6+Math.max(0,e)*.26+A[0]*24+B[0]*13+D[0]*(B[0]>.5?5:1.2)+((wx-B[1])*(hash(B[0]*999|0,1,seed)-.5)+(wy-B[2])*(hash(B[0]*999|0,2,seed)-.3))*.20+(f-.5)*1.1+(N(x*.16,y*.16)-.5)*2.4;
+    m=B[0]*.6+A[0]*.4;k=.82+m*.24+(D[0]-.5)*.10+(f-.5)*.22;set(o,stone[0],stone[1]*(1+(D[0]-.5)*.05),stone[2]*(1-(n-.5)*.22),k);
+    blend(o,176,150,138,smooth(.42,.72,N(x*.022+70,y*.026+9))*.75);blend(o,206,124,62,smooth(.60,.80,N(x*.05+20,y*.06+31)*.75+f*.25)*.34);blend(o,84,76,72,smooth(.62,.82,N(x*.11+3,y*.03+77))*.36);
+    if(B[3]<1.2){z-=(1.2-B[3])*2;blend(o,66,52,46,(1-B[3]/1.2)*.42)}if(D[3]<.6&&B[0]>.5)blend(o,92,74,64,.32);
+    if(o1.sn)z+=snowOn(o,smooth(.44,.58,patchy(N,x,y,.05)*.8+(m-.4)*.22+.02),x,y,N)*1.4;
+    else{k=smooth(.66,.76,N(x*.03+50,y*.035+6)*.85+f*.15)*smooth(.62,.35,B[0]);if(k>0){blend(o,o1.green[0]*(.8+f*.4),o1.green[1]*(.8+f*.4),o1.green[2],k*.85)}}
+    return Math.max(.4,z)},{top:62,fine:1.2})}
 /* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
 function plank(pp,seed,len,half,sn){var N=noise(seed+3);
   return relief([-half-5,-2,half*2+10,len+4],pp,function(x,y,o){var z=NONE,i=Math.floor(y/9.4),f=y/9.4-i,e=half+(hash(i,7,seed)-.5)*4,a=Math.abs(x);if(y<0||y>len)return NONE;
@@ -195,5 +227,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
