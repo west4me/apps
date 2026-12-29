@@ -1,8 +1,10 @@
 // The real island: loads map tiles and answers "what is the ground like here?"
 // Shared by the page (walking, driving, paddling) and by the workers that build scenery.
 // World axes: x is east, y is up, z is south, all in metres from 55.55 N, 132.90 W.
-export const T = 4096, NX = 34, NY = 48, X0 = -69632, Z0 = -98304, V = '?v=1';
+export const T = 4096, NX = 34, NY = 48, X0 = -69632, Z0 = -98304, V = '?v=2';
 const N = 257, CELL = 64, CN = T / CELL;
+// stand types in the vegetation map
+export const VEG = { WH: 1, SS: 2, SH: 3, CE: 4, MC: 5, MH: 6, DC: 7, MS: 8, RA: 9, SR: 10, AS: 11, TS: 12, LS: 13, WHB: 14, AHB: 15, BR: 16, DEV: 17, WA: 18 };
 export const ROADW = [3.5, 2.7, 1.9];           // half widths: paved highway, main gravel, logging spur
 const REACH = 18;                               // how far a road or stream shapes the ground
 
@@ -83,7 +85,7 @@ export class World {
     const [hl, sl, cl, vl] = new Uint32Array(b, 0, 4), t = { x: X0 + i * T, z: Z0 + j * T }; let o = 16;
     const q = un16(b, o, N, N); t.h = new Float32Array(N * N); for (let k = 0; k < q.length; k++) t.h[k] = q[k] / 5 - 10; o += hl;
     const s = new Uint8Array(b, o, sl); t.s = new Int8Array(N * N); for (let r = 0, k = 0; r < N; r++) for (let c = 0, a = 0; c < N; c++, k++) { a = (a + s[k]) & 255; t.s[k] = a; } o += sl;
-    t.c = new Uint8Array(b, o, cl).slice(); o += cl;
+    t.c = new Uint8Array(b, o, cl).slice(); o += cl; t.v = new Uint8Array(b, o, cl).slice(); o += cl;
     const v = JSON.parse(new TextDecoder().decode(new Uint8Array(b, o, vl)));
     t.roads = new Segs(); for (const [c, n, p] of v.r) t.roads.run(p, ROADW[c], c, n);
     t.trails = new Segs(); for (const [n, p] of v.t) t.trails.run(p, .7, 3, n);
@@ -104,6 +106,8 @@ export class World {
     return (f(i, j) * (1 - a) + f(i + 1, j) * a) * (1 - b) + (f(i, j + 1) * (1 - a) + f(i + 1, j + 1) * a) * b;
   }
   cover(x, z) { const k = this.at(Math.round((x - X0) / 16), Math.round((z - Z0) / 16)); return k < 0 ? 32 : this.lt.c[k]; }
+  // Forest Service stand type here (see VEG), with ragged edges between stands
+  veg(x, z) { const k = this.at(Math.round((x - X0) / 16 + (noise(x * .09, z * .09 + 5) - .5) * 1.5), Math.round((z - Z0) / 16 + (noise(x * .09 + 60, z * .09) - .5) * 1.5)); return k < 0 ? 0 : this.lt.v[k] & 31; }
   // soft-edged amounts of each open-ground type: [bog, brush, tide meadow, alpine, bare]
   open(x, z, o) {
     const u = (x - X0) / 16 + (noise(x * .07, z * .07) - .5) * 1.3, v = (z - Z0) / 16 + (noise(x * .07 + 40, z * .07) - .5) * 1.3, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; o[0] = o[1] = o[2] = o[3] = o[4] = 0;

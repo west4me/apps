@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 export class IslandMap {
   constructor(meta, base, go) {
-    this.m = meta; this.go = go; this.c = $('mapc'); this.g = this.c.getContext('2d'); this.img = new Image(); this.img.onload = () => this.draw(); this.img.src = base + 'data/sat.webp?v=1'; this.s = .008; this.cx = 0; this.cz = 0; this.path = {}; const T = new Map();
+    this.m = meta; this.go = go; this.c = $('mapc'); this.g = this.c.getContext('2d'); this.img = new Image(); this.img.onload = () => this.draw(); this.img.src = base + 'data/sat.webp?v=2'; this.s = .008; this.cx = 0; this.cz = 0; this.path = {}; const T = new Map();
     const P = (a, f) => { for (const [c, n, p] of a) { const k = f(c); let q = T.get(k); if (!q) T.set(k, q = new Path2D()); let x = 0, z = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]; z += p[i + 1]; i ? q.lineTo(x * 10 + meta.X0, z * 10 - meta.Y1) : q.moveTo(x * 10 + meta.X0, z * 10 - meta.Y1); } } }; P(meta.rivers, () => 'w'); P(meta.roads, c => 'r' + c); P(meta.trails, () => 't'); P(meta.routes, () => 'c'); this.T = T;
     const pts = new Map(), el = this.c; let moved = 0, pinch = 0;
     el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; pinch = 0; };

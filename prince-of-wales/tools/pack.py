@@ -8,9 +8,9 @@ from concurrent.futures import ProcessPoolExecutor
 from common import *
 OUT='../data'
 dem=np.load('out/dem2.npy',mmap_mode='r');sea=np.load('out/sea.npy',mmap_mode='r');main=np.load('out/main.npy',mmap_mode='r')
-chm=np.load('out/chm.npy',mmap_mode='r');wc=np.load('out/wc.npy',mmap_mode='r');V=pickle.load(open('out/vec.pkl','rb'))
+veg=np.load('out/veg2.npy',mmap_mode='r');chm=np.load('out/chm.npy',mmap_mode='r');vh=np.load('out/vegh.npy',mmap_mode='r');wc=np.load('out/wc.npy',mmap_mode='r');V=pickle.load(open('out/vec.pkl','rb'))
 PAD=60;n=T//RES
-def cover(h,w,z):
+def cover(h,w,z,v=None):
     h=np.where(h==255,np.where(w==10,14,0),h)
     k=(np.clip(np.rint(nd.gaussian_filter(h,.6)*1.45/3),0,15)*2).astype('u1')   # tree height in 1.5 m units, 3 m steps
     ty=np.full(k.shape,2,'u1')                                   # 2 muskeg / open wet ground
@@ -18,7 +18,12 @@ def cover(h,w,z):
     ty[(w==30)&(z<4)]=3                                          # 3 tide flat meadow
     ty[(z>560)&(w!=10)]=4                                        # 4 alpine heath
     ty[w==60]=5;ty[w==50]=6;ty[w==70]=7;ty[w==80]=0
+    if v is not None:                                            # the Forest Service stand map wins where it speaks
+        t=v&31;b=(z<4)&((t==14)|(t==13)|(t==12));ty[(t==13)|(t==14)|(t==7)|(t==5)]=2;ty[((t==13)|(t==14)|(t==12))&(z>480)]=4;ty[(t==11)|(t==8)|((t==12)&(z<=480))]=1;ty[t==16]=5;ty[b]=3
     return np.where(k>=2,k,32+ty).astype('u1')
+def tall(h,m):                                                      # where the height map is blank but the stand map has trees, use the stand's mean height
+    h=np.where(h==255,0,h).astype('f4');g=np.random.default_rng(3).random(h.shape)
+    return np.where((h*1.45<3.5)&(m>=4),m/1.45*(.7+.6*g),h)
 def runs(P,Z,bx,ok=None):
     x0,y0,x1,y1=bx;i=(P[:,0]>x0-PAD)&(P[:,0]<x1+PAD)&(P[:,1]>y0-PAD)&(P[:,1]<y1+PAD)
     if ok is not None:i&=ok
@@ -57,7 +62,7 @@ def tile(ij):
     if ls: sm|=rasterize([l['g'] for l in ls],out_shape=sm.shape,transform=from_origin(X0+c0*RES-2,Y1-r0*RES+2,4,4))>0
     sd=(nd.distance_transform_edt(~sm)-nd.distance_transform_edt(sm))*4 if sm.any() and not sm.all() else np.full(sm.shape,127. if not sm.any() else -127.)
     sd=np.clip(np.rint(sd[::k,::k][m:-m,m:-m]),-70,70).astype('i1')
-    cv=cover(np.asarray(chm[s]),np.asarray(wc[s]),z)
+    vg=np.asarray(veg[s]);cv=cover(tall(np.asarray(chm[s]),np.asarray(vh[s])),np.asarray(wc[s]),z,vg)
     v=dict(r=[],t=[],s=[],l=[],b=[])
     for q in IR.get(ij,[]):
         o=V['roads'][q];v['r']+=[[o['c'],o['n'],p] for p in runs(o['p'],o['z'],bx)]
@@ -75,9 +80,9 @@ def tile(ij):
         b=V['buildings'][q]
         if x0<=b[0]<x0+T and y1-T<b[1]<=y1: v['b'].append([round(b[0]-x0,1),round(y1-b[1],1),round(b[2],1),round(b[3],1),round(b[4],2)])
     h=enc16(np.rint((z+10)*5));sb=np.diff(sd.astype('i2'),axis=1,prepend=0).astype('u1').tobytes();js=json.dumps(v,separators=(',',':')).encode()
-    d=struct.pack('<4I',len(h),len(sb),cv.size,len(js))+h+sb+cv.tobytes()+js
+    d=struct.pack('<4I',len(h),len(sb),cv.size,len(js))+h+sb+cv.tobytes()+vg.tobytes()+js
     c=gzip.compress(d,9);open(f'{OUT}/t/{i}_{j}.bin','wb').write(c)
-    return len(c),[len(gzip.compress(x)) for x in (h,sb,cv.tobytes(),js)]
+    return len(c),[len(gzip.compress(x)) for x in (h,sb,cv.tobytes(),js,vg.tobytes())]
 if __name__=='__main__':
     shutil.rmtree(OUT+'/t',ignore_errors=True);os.makedirs(OUT+'/t')
     mm=nd.maximum_filter(np.asarray(main[::8,::8]),7)
@@ -85,7 +90,7 @@ if __name__=='__main__':
     with ProcessPoolExecutor(4) as ex: R=list(ex.map(tile,ts,chunksize=8))
     print(len(ts),'tiles MB',sum(r[0] for r in R)/1e6,np.sum([r[1] for r in R],0)/1e6)
     # overview, 64 m
-    o=nd.uniform_filter(np.asarray(dem),3)[::4,::4];o=np.where(sea[::4,::4],0,o);cv=cover(nd.uniform_filter(np.where(chm[:]==255,0,chm[:]),3)[::4,::4],wc[::4,::4],o)
+    o=nd.uniform_filter(np.asarray(dem),3)[::4,::4];o=np.where(sea[::4,::4],0,o);cv=cover(nd.uniform_filter(tall(chm[:],vh[:]),3)[::4,::4],wc[::4,::4],o,veg[::4,::4])
     lk=rasterize([l['g'] for l in V['lakes'] if l['g'].area>20000],out_shape=o.shape,transform=from_origin(X0-32,Y1+32,64,64),fill=0)>0
     cv[lk]=63;cv[sea[::4,::4]]=62;h=enc16(np.rint(o+10));open(OUT+'/over.bin','wb').write(gzip.compress(h+cv.tobytes(),9))
     print('over',o.shape,os.path.getsize(OUT+'/over.bin')/1e6)

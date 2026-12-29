@@ -68,29 +68,30 @@ export function groundMat() {
   return patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), s => {
     s.vertexShader = rep(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 aC;varying vec4 vC;varying vec3 vP,vWN;');
     s.vertexShader = rep(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vWN=normal;vP=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = rep(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec4 vC;varying vec3 vP,vWN;vec3 gN;\n' + GP);
+    s.fragmentShader = rep(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec4 vC;varying vec3 vP,vWN;vec3 gN;float gPool;\n' + GP);
     s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', `
       vec2 w=vP.xz;float dist=length(vP-cameraPosition),near=1.-smoothstep(60.,420.,dist);vec3 N0=normalize(vWN);
       vec4 n1=texture2D(uNoise,w/64.),n2=texture2D(uNoise,w/512.),n3=texture2D(uNoise,w/8.);float forest=smoothstep(.12,.45,vC.r+(n1.r-.5)*.2),steep=1.-smoothstep(.62,.83,N0.y+(n1.g-.5)*.22);
       vec2 u1=w/2.,u2=w.yx/5.33+.37;vec3 moss=mix(G(u1,0.),G(u2,0.),.45),duff=mix(G(u1,1.),G(u2,1.),.45);
       moss=mix(vec3(dot(moss,vec3(.33))),moss,.62)*vec3(.52,.56,.42);duff=mix(vec3(dot(duff,vec3(.33))),duff,.7)*vec3(.60,.62,.55);
       vec3 fl=mix(duff,moss,smoothstep(.32,.62,n1.b+.25*n3.r-.1));
-      vec3 bogc=mix(vec3(.23,.19,.085),vec3(.13,.14,.06),smoothstep(.3,.7,n1.r))*(.6+n3.g*.7)+moss*.22;bogc=mix(bogc,vec3(.115,.098,.055),smoothstep(.62,.85,n1.b)*.45);
-      vec3 open_=mix(vec3(.085,.10,.045),vec3(.135,.128,.065),n1.g)*(.5+n3.r)+moss*.2;
-      vec3 col=mix(mix(open_,bogc,vC.g),fl,forest);
+      vec3 bogc=mix(vec3(.145,.12,.05),vec3(.08,.098,.036),smoothstep(.3,.7,n1.r))*(.6+n3.g*.7)+moss*.22;bogc=mix(bogc,vec3(.15,.05,.035)*(.6+n3.r*.7),smoothstep(.58,.72,n1.a)*.55);bogc=mix(bogc,vec3(.30,.235,.07)*(.6+n3.b*.6),smoothstep(.6,.8,n2.g)*.5);float pool=smoothstep(.735,.75,n1.b*.8+n3.r*.2)*vC.g*(1.-forest)*smoothstep(.985,.995,N0.y)*(1.-smoothstep(200.,500.,dist));bogc=mix(bogc,vec3(.05,.035,.018),smoothstep(.69,.735,n1.b*.8+n3.r*.2)*.7);
+      vec3 open_=mix(vec3(.042,.062,.022),vec3(.066,.078,.032),n1.g)*(.35+1.1*n3.r)+moss*.16;
+      bogc*=.72+.5*smoothstep(.35,.65,n3.g);vec3 col=mix(mix(open_,bogc,vC.g),fl,forest);
       vec3 rk=mix(G(w/4.,2.),G(vec2(w.x+w.y,vP.y)/6.,2.),steep*.8)*vec3(.36,.36,.35);
       vec3 heath=mix(vec3(.10,.095,.04),rk,smoothstep(.45,.7,n1.r));col=mix(col,heath,smoothstep(.2,.55,vC.a));
       col=mix(col,mix(rk,moss,.35*n1.g),steep*(1.-forest*.55));
       float sh=smoothstep(.35,.65,vC.b+(n3.g-.5)*.25);vec3 peb=mix(G(w/.64,4.),G(w/4.,3.),smoothstep(.45,.75,n1.g)*.7)*vec3(.5,.49,.47);peb=mix(vec3(dot(peb,vec3(.33))),peb,.55);
       float tide=(1.-smoothstep(1.2,2.6,vP.y+n1.g))*step(-60.,vP.y);vec3 weed=mix(peb*.6,vec3(.075,.06,.018),smoothstep(.4,.6,n1.r)*.8);col=mix(col,mix(peb,weed,tide),sh);
-      vec4 st=satAt(w);vec3 sc=mix(vec3(dot(st.rgb,vec3(.3,.6,.1))),st.rgb,.8)*vec3(.56,.52,.46);float lum=dot(sc,vec3(.3,.6,.1));
+      float bush=texture2D(uNoise,w/19.).g*.5+texture2D(uNoise,w.yx/33.+.2).r*.5;col*=mix(1.,mix(.42,1.12,smoothstep(.38,.6,bush)),(1.-forest)*(1.-steep)*(1.-sh)*(1.-.6*smoothstep(.2,.55,vC.a))*(1.-smoothstep(500.,1200.,dist)));vec4 st=satAt(w);vec3 sc=mix(vec3(dot(st.rgb,vec3(.3,.6,.1))),st.rgb,.8)*vec3(.56,.52,.46);float lum=dot(sc,vec3(.3,.6,.1));
       float cano=smoothstep(.25,.6,vC.r)*smoothstep(500.,1100.,dist);float tuft=texture2D(uNoise,w/128.).a*.45+texture2D(uNoise,w.yx/210.+.3).a*.55;
       sc=mix(sc,sc*vec3(.8,.92,.85)*(.05+1.95*smoothstep(.25,.75,tuft)),cano*(1.-smoothstep(3000.,9000.,dist)));
-      col=mix(col*mix(1.,clamp(lum/.07,.7,1.4),.35),sc,smoothstep(220.,1300.,dist)*.92);
-      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));diffuseColor.rgb=col;
+      col=mix(mix(col,sc*(dot(col,vec3(.3,.6,.1))/max(lum,.01)),.4*(1.-forest)*(1.-steep))*mix(1.,clamp(lum/.07,.7,1.4),.35),sc,smoothstep(220.,1300.,dist)*.92);
+      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));gPool=pool;col=mix(col,vec3(.012,.009,.005),pool);diffuseColor.rgb=col;
       vec3 t=mix(mix(GN(u1,1.),GN(u1,0.),smoothstep(.32,.62,n1.b)),GN(w/.64,4.),sh);t=mix(t,GN(w/4.,2.),steep);
       vec2 cb=vec2(texture2D(uNoise,(w+vec2(5.,0.))/128.).a-texture2D(uNoise,w/128.).a,texture2D(uNoise,(w+vec2(0.,5.))/128.).a-texture2D(uNoise,w/128.).a)*cano*1.6;
-      gN=normalize(N0+vec3(t.x,0.,-t.y)*near*.9-vec3(cb.x,0.,cb.y));`);
+      gN=normalize(mix(N0+vec3(t.x,0.,-t.y)*near*.9-vec3(cb.x,0.,cb.y),vec3(0.,1.,0.),pool));`);
+    s.fragmentShader = rep(s.fragmentShader, '#include <opaque_fragment>', `vec3 vd=normalize(vP-cameraPosition);outgoingLight+=gPool*mix(uFogC,uZen,.45)*(.03+.97*pow(1.-max(-vd.y,0.),5.));\n#include <opaque_fragment>`);
     s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
   }, 'ground');
 }
