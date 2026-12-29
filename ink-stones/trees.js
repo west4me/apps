@@ -155,6 +155,7 @@ function drawTree(c,t,s,o){
  const setTone=(x,y,v)=>{const i=Math.floor(x/G),j=Math.floor(y/G);if(i>=0&&j>=0&&i<GW&&j<GH)tone[j*GW+i]=v;};
  const mark=(a,b,w,rough=.5)=>pen(c,a,b,r,w*(1-fade*.6),rough);
  function limb(l){
+  if(outline&&!l.main&&t.species!=='bare')return; // inside the crown, so not part of the outline
   const pts=l.pts,left=[],right=[],s0=Math.floor(r()*1e9);
   for(let i=0;i<pts.length;i++){
    const a=pts[Math.max(0,i-1)].p,b=pts[Math.min(pts.length-1,i+1)].p,dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,q=pts[i],
