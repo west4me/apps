@@ -134,12 +134,12 @@ function rock(R,seed,pp,base,o){
 function log(len,w,an,seed,pp,o){
   o=o||{};var r=S.rng(seed),ext=len*1.22+w*5,n=Math.round(ext*pp),c0=n/2,f=field(n),ca=Math.cos(an),sa=Math.sin(an),i,segs=9,bend=(r()-.5)*len*.12,b2=(r()-.5)*len*.05,pts=[],W=w*pp;
   function at(s,t){var x=(s-.5)*len,y=Math.sin(s*3.1)*bend+Math.sin(s*6.3)*b2+(t||0);return[c0+(x*ca-y*sa)*pp,c0+(x*sa+y*ca)*pp]}
-  function wid(s){return W*(1-.5*Math.pow(s,1.2))*(1+.35*Math.max(0,1-s*9))}
+  function wid(s){return o.cut?W*(1-.3*s+.05*Math.sin(s*11+seed)):W*(1-.5*Math.pow(s,1.2))*(1+.35*Math.max(0,1-s*9))}
   // roots, splayed like fingers
-  var rn=8+(r()*4|0);for(i=0;i<rn;i++){var p=at(.02,(i/(rn-1)-.5)*w*1.7),a=an+3.1416+(i/(rn-1)-.5)*-2.5+(r()-.5)*.5,l=W*(1+r()*1.5),mx=p[0]+Math.cos(a)*l*.55,my=p[1]+Math.sin(a)*l*.55,a2=a+(r()-.5)*1.3;limb(f,p[0],p[1],mx,my,W*.34,W*.2,W*(r()*.7-.2),W*.1,3);limb(f,mx,my,mx+Math.cos(a2)*l*.6,my+Math.sin(a2)*l*.6,W*.19,W*.05,W*.1,-W*.1,3)}
+  var rn=o.cut?0:8+(r()*4|0);for(i=0;i<rn;i++){var p=at(.02,(i/(rn-1)-.5)*w*1.7),a=an+3.1416+(i/(rn-1)-.5)*-2.5+(r()-.5)*.5,l=W*(1+r()*1.5),mx=p[0]+Math.cos(a)*l*.55,my=p[1]+Math.sin(a)*l*.55,a2=a+(r()-.5)*1.3;limb(f,p[0],p[1],mx,my,W*.34,W*.2,W*(r()*.7-.2),W*.1,3);limb(f,mx,my,mx+Math.cos(a2)*l*.6,my+Math.sin(a2)*l*.6,W*.19,W*.05,W*.1,-W*.1,3)}
   for(i=0;i<segs;i++){var s=i/segs,A=at(s),B=at(s+1/segs);limb(f,A[0],A[1],B[0],B[1],wid(s),wid(s+1/segs),0,0,1)}
   // broken limbs
-  var ln=3+(r()*4|0);for(i=0;i<ln;i++){s=.25+r()*.65;p=at(s);var sd=r()<.5?-1:1;a=an+sd*(.5+r()*.7);l=w*(1.6+r()*3.4)*pp;mx=p[0]+Math.cos(a)*l*.6;my=p[1]+Math.sin(a)*l*.6;a2=a+(r()-.5)*.7;limb(f,p[0],p[1],mx,my,wid(s)*.32,wid(s)*.2,W*.35,W*.5,2);limb(f,mx,my,mx+Math.cos(a2)*l*.5,my+Math.sin(a2)*l*.5,wid(s)*.18,W*.05,W*.5,W*.3,2);if(r()<.5)limb(f,mx,my,mx+Math.cos(a2-sd*.9)*l*.35,my+Math.sin(a2-sd*.9)*l*.35,wid(s)*.12,W*.04,W*.5,W*.4,2)}
+  var ln=o.cut?1+(r()*2|0):3+(r()*4|0);for(i=0;i<ln;i++){s=.25+r()*.65;p=at(s);var sd=r()<.5?-1:1;a=an+sd*(.5+r()*.7);l=w*(o.cut?.7+r()*.6:1.6+r()*3.4)*pp;mx=p[0]+Math.cos(a)*l*.6;my=p[1]+Math.sin(a)*l*.6;a2=a+(r()-.5)*.7;limb(f,p[0],p[1],mx,my,wid(s)*.32,wid(s)*.2,W*.35,W*.5,2);limb(f,mx,my,mx+Math.cos(a2)*l*.5,my+Math.sin(a2)*l*.5,wid(s)*.18,W*.05,W*.5,W*.3,2);if(r()<.5)limb(f,mx,my,mx+Math.cos(a2-sd*.9)*l*.35,my+Math.sin(a2-sd*.9)*l*.35,wid(s)*.12,W*.04,W*.5,W*.4,2)}
   // splintered top
   for(i=0;i<5;i++){p=at(.985,(i-2)*w*.17);a=an+(r()-.5)*.35;l=W*(.4+r()*1.1);limb(f,p[0],p[1],p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l,W*.13,W*.03,W*.1,0,2)}
   var N=root.Fish.noise(seed+4),grain=new Float32Array(n*n),bk=new Float32Array(n*n),k,x,y;

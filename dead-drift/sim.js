@@ -161,7 +161,7 @@ var LEGENDS={
   crane:{name:'The Ghost',sp:'mccloud',len:19.5,when:'gray',at:[[900,294],[840,314],[840,264],[640,354],[900,334]]},
   timber:{name:'Buttermilk',sp:'brown',len:23,when:'night',at:[[800,274],[900,274],[740,294],[880,234],[860,294]]},
   black:{name:'Old Brass',sp:'apache',len:18.75,when:'dusk',at:[[880,254],[820,274],[740,274],[780,254],[680,294]]},
-  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[720,314],[660,344],[820,284],[780,314],[600,334]]},
+  willow:{name:'Ember',sp:'gila',len:17.5,when:'dawn',at:[[720,314],[660,344],[820,284],[780,314],[690,374]]},
   herman:{name:'The Mayor',sp:'greenback',len:15.75,when:'peak',at:[[740,294],[640,304],[720,324],[780,314],[840,284]]},
   eagle:{name:'Old Luck',sp:'steelhead',len:36.25,when:'gray',at:[[520,264],[620,270]],not:['summer','night']}};
 var WHEN={dawn:'Feeds only early, before the sun’s on the water',noon:'Feeds only around the middle of the day',dusk:'Feeds only in the last light',
@@ -1274,11 +1274,13 @@ function makeRiver(seed,o,shapeOnly){
 var SPECIES=['brown','rainbow','brook','cutthroat'];
 /* About one trout in 45 has lost some or all of its color */
 function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.007?'albino':x<.022?'piebald':''}
+// nobody holds on top of a log weir
+function onWeir(R,u,v){return !!(R.lay&&R.lay.weirs)&&R.lay.weirs.some(function(w){var b=v<w[1]?w[1]-R.far(u):R.near(u)-w[1],d=u-w[0]-w[3]*Math.abs(v-w[1])/Math.max(20,b);return d>-24&&d<30})}
 function makeFish(R,seed,o,lg){
   o=o||{};
   var r=rng(seed^0x5bd1e995),c=[],u,v,k=(o.speed||48)/48,fl=o.flat||0;
   for(u=Math.max(waterOf(o).from,o.from||0);u<=980;u+=14)for(v=100;v<=470;v+=10){
-    if(!R.wet(u,v,16))continue;
+    if(!R.wet(u,v,16)||onWeir(R,u,v))continue;
     var s=R.speed(u,v),f=Math.max(R.speed(u,v-28),R.speed(u,v+28));
     if(s<16*Math.min(1,k)||s>62*Math.max(1,k))continue;
     if(R.loop&&(v>R.near(u)||v<R.far(u)))continue;
@@ -1315,7 +1317,7 @@ function makeFish(R,seed,o,lg){
 /* Trout that feed near the bottom and won't come up for a dry. They have their own seed, so the risers and the legend are the same with or without them. */
 function makeDeep(R,seed,o,others,lg){
   o=o||{};var r=rng(hash('deep'+seed)),c=[],out=[],u,v,i,dp=o.deep||[3,5],n=dp[0]+(r()*(dp[1]-dp[0]+1)|0),lo=o.min||7.5,hi=o.max||16.5,all=others.concat(others.extra||[]),at=lg?lg.at.map(function(q){return{u:q[0],v:q[1]}}):[];
-  for(u=Math.max(440,o.from||0);u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
+  for(u=Math.max(440,o.from||0);u<=960;u+=12)for(v=100;v<=470;v+=10){if(!R.wet(u,v,16)||onWeir(R,u,v)||R.loop&&(v>R.near(u)||v<R.far(u)))continue;var s=R.speed(u,v),d=R.depth(u,v);if(d>.45&&s>14&&s<85)c.push({u:u,v:v,k:-Math.log(1-r())/(d*d)})}
   c.sort(function(a,b){return a.k-b.k});
   for(i=0;i<c.length&&out.length<n;i++){var p=c[i];
     if(all.concat(out,at).some(function(q){return Math.abs(q.u-p.u)<62&&Math.abs(q.v-p.v)<38}))continue;
