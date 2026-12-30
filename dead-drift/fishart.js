@@ -301,7 +301,7 @@ function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join
 var BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',todo=[],busy=0;
 function trout(sp,seed,opts){opts=opts||{};var w=opts.w||300,a=[w,sp,seed,opts.morph||'',opts.len,opts.at||''],wait=opts.lazy&&!cache[a.join()];if(wait){todo.push(a);if(!busy){busy=1;setTimeout(paintNext,30)}}
   var id=(opts.at||'').replace('!',''),dim=id&&opts.at!==id?'linear-gradient(rgba(18,52,62,.62),rgba(18,52,62,.62)),':'';
-  return'<img class="tr"'+(id?' style="background-image:'+dim+'url(views/'+id+'.webp?v=2)"':'')+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
+  return'<img class="tr"'+(id?' style="background-image:'+dim+'url(views/'+id+'.webp?v=3)"':'')+(wait?' data-tr="'+a.join()+'"':'')+' src="'+(wait?BLANK:url.apply(0,a))+'" width="'+w+'" height="'+Math.round(w*(opts.at?TALL:.4))+'" alt="'+(opts.morph?opts.morph.charAt(0).toUpperCase()+opts.morph.slice(1)+' ':'')+(opts.morph?low(sp):SP[sp].name)+'">'}
 /* The logbook's pictures are painted one at a time in a worker, so the tabs answer right away while they fill in. If a phone can't do that, or the
    worker trips on something, they're painted here instead. */
 var painter=null,onDone=null;

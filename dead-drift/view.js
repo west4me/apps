@@ -16,7 +16,7 @@ function plan(e){var R=e.river,L=R.lay||{},z=e.scenery,f=canvas(FW,FH),g=f.getCo
   for(i=0;i<=70;i++)far.push(R.far?R.far(i*20):0);
   return{floor:g.getImageData(0,0,FW,FH).data,wet:wet,far:far,at:{u:e.at.u,v:e.at.v},id:e.id,season:e.season,water:e.water,w:e.W,h:e.H,day:e.day,cloud:e.cloud||0,snow:e.snow||0,night:!!e.night,seed:R.seed,
     rocks:R.rocks.filter(function(o){return!o.isle&&!o.lodge}).map(function(o){return{u:o.u,v:o.v,r:o.r,s:o.s}}),trees:z.trees||[],bushes:z.bushes||[],stones:z.stones||[],cliff:z.cliff||null,props:z.props||[],
-    bridge:L.bridge||null,trestle:L.trestle||null,plank:L.plank||null,road:L.road||null,crag:!!L.wall,beds:e.place&&C.land(e.place).beds||null,isle:!!L.isle}}
+    bridge:L.bridge||null,trestle:L.trestle||null,plank:L.plank||null,road:L.road||null,canyon:!!L.canyon,crag:!!L.wall,beds:e.place&&C.land(e.place).beds||null,isle:!!L.isle}}
 
 /* ---------- Growing things, from the side ----------
    Built the same way as the ones from above (nature.js): a height map of leaves and limbs with the same light on it. n is the height in pixels. */
@@ -79,7 +79,7 @@ function paint(p){
   /* ----- Sky and what's on the horizon ----- */
   q=c.createLinearGradient(0,0,0,hz);q.addColorStop(0,css(sky[0]));q.addColorStop(1,css(sky[1]));c.fillStyle=q;c.fillRect(0,0,W,H);clouds();
   if(low>.1){var sx=W*(day<.5?.80:.16),g=c.createRadialGradient(sx,hz-H*.05,0,sx,hz-H*.05,W*.45);g.addColorStop(0,'rgba(255,236,190,'+(.75*low).toFixed(3)+')');g.addColorStop(.25,'rgba(255,206,140,'+(.38*low).toFixed(3)+')');g.addColorStop(1,'rgba(255,190,130,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}
-  K.hills.forEach(function(q,i){hill(q,i)});
+  if(p.canyon)canyon();else K.hills.forEach(function(q,i){hill(q,i)});
   m.save();m.translate(0,hz*2);m.scale(1,-1);m.drawImage(out,0,0,W,hz,0,0,W,hz);m.restore();m.fillStyle=css(sky[1]);
   /* ----- Ground and water, the overhead picture laid down flat ----- */
   var g0=Math.floor(hz)+1,im=c.getImageData(0,g0,W,H-g0),D=im.data,wt=new Float32Array(W*(H-g0)),F=p.floor;
@@ -105,12 +105,13 @@ function paint(p){
   function tree(q,v,h,hzy){var d=v0-v,s=f/d;if(Math.abs(X(q.u,d)-W/2)>W/2+h*s*.45)return;var im=picture(q.kind+q.k%3,h*s*1.05,function(n){return treePicture(q.kind,sea,q.k%3,n,sn)});shadow(q.u,d,h*.2);stand(hzy?hazy(q.kind+q.k%3,im,hzy):im,q.u,d,h,q.f)}
   function hazy(key,im,k){k=Math.round(k*8)/8;var id='hz'+key+im.width+k;if(pics[id])return pics[id];var a=canvas(im.width,im.height),g=a.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=css(mix(haze,[70,92,84],.35),k);g.fillRect(0,0,a.width,a.height);return pics[id]=a}
   function shadow(u,d,w){var x=X(u,d),y=Y(d),s=f/d*w;c.fillStyle='rgba(8,18,16,.10)';for(var k=1;k<4;k++){c.beginPath();c.ellipse(x+s*.12*k,y,s*k*.42,s*k*.07,0,0,7);c.fill()}}
+  if(p.canyon)things.push([v0+330,function(){var y=Y(v0+20)-hz,q=c.createLinearGradient(0,hz-2,0,hz+y);q.addColorStop(0,css(mix(mix(G[1],[34,54,42],.62),haze,.14)));q.addColorStop(1,css(mix(G[1],[30,46,36],.7)));if(sn)q=css([206,216,226]);c.fillStyle=q;c.fillRect(0,hz,W,y+2)},u0]); // the foot of the mountain, under the trees
   // the woods behind, or a few trees far off across open country
   function pick(z){var s=0,k;for(k=0;k<land.trees.length;k++){s+=land.trees[k][1];if(z<=s)return land.trees[k][0]}return land.trees[0][0]}
-  {var deep=land.dens>.8,rows=deep?3:land.dens>.4?2:1;for(j=0;j<rows;j++)for(k=0;k<(deep?34:land.dens>.4?20:10);k++){v=-24-j*110-r()*90;var d0=v0-v;u=u0+(k+r()-.5-(deep?17:land.dens>.4?10:5))/(deep?34:land.dens>.4?20:10)*2.3*d0*W/f/2*1.05;q={u:u,kind:pick(r()),k:r()*3|0,f:r()<.5};if(!deep&&N(u*.004+3,j+9)<(land.dens>.4?.38:.5))continue;var hh=(deep?230:170)*(.7+r()*.6)*(land.tr?clamp((land.tr[0]+land.tr[1])/60,.6,1.25):1);add(u,v,function(q,v,hh,j){return function(){tree(q,v,hh,.22+j*.16+gray*.1)}}(q,v,hh,j))}}
+  {var deep=land.dens>.8,rows=p.canyon?2:deep?3:land.dens>.4?2:1;for(j=0;j<rows;j++)for(k=0;k<(deep?34:land.dens>.4?20:10);k++){v=-24-j*110-r()*90;var d0=v0-v;u=u0+(k+r()-.5-(deep?17:land.dens>.4?10:5))/(deep?34:land.dens>.4?20:10)*2.3*d0*W/f/2*1.05;q={u:u,kind:pick(r()),k:r()*3|0,f:r()<.5};if(!deep&&N(u*.004+3,j+9)<(land.dens>.4?.38:.5))continue;var hh=(p.canyon?108-j*14:deep?230:170)*(.7+r()*.6)*(land.tr?clamp((land.tr[0]+land.tr[1])/60,.6,1.25):1);add(u,v,function(q,v,hh,j){return function(){tree(q,v,hh,.22+j*.16+gray*.1)}}(q,v,hh,j))}}
   // a tree on the bluff stands on whichever ledge it has from above
   function onCliff(q){return p.cliff&&q.u>p.cliff[0]+30&&q.u<p.cliff[1]&&q.v<farAt(q.u)-26}
-  p.trees.forEach(function(q){var h=q.r*tall(q.kind);if(onCliff(q)){var e=(farAt(q.u)-q.v)/farAt(q.u)*CH*.95;things.push([v0-cliffV()-1,function(){var d=v0-cliffV(),hh=q.r*3.4;stand(picture(q.kind+q.k%3,hh*f/d,function(n){return treePicture(q.kind,sea,q.k%3,n,sn)}),q.u,d,hh,q.f,0,0,e)},q.u]);return}add(q.u,q.v,function(){tree(q,q.v,h,0)},110)});
+  p.trees.forEach(function(q){var h=q.r*tall(q.kind)*(p.canyon?.66:1);if(onCliff(q)){var e=(farAt(q.u)-q.v)/farAt(q.u)*CH*.95;things.push([v0-cliffV()-1,function(){var d=v0-cliffV(),hh=q.r*3.4;stand(picture(q.kind+q.k%3,hh*f/d,function(n){return treePicture(q.kind,sea,q.k%3,n,sn)}),q.u,d,hh,q.f,0,0,e)},q.u]);return}add(q.u,q.v,function(){tree(q,q.v,h,0)},110)});
   p.bushes.forEach(function(q){var P=C.BUSH[q.b]&&C.BUSH[q.b][sea];if(P===-1||onCliff(q))return;add(q.u,q.v+q.r*.4,function(){var d=v0-q.v-q.r*.4,h=q.r*1.75;shadow(q.u,d,q.r);stand(picture('b'+q.b+q.k%3,h*f/d,function(n){return bush(q.b,S.hash(q.b+q.k%3),n,P||null,{snow:sn})}),q.u,d,h,q.f)},80)});
   function rock(u,v,rad,col,s,wet){if(v0-v<dist*.5&&Math.abs(X(u,v0-v)-W/2)<W*.36)return;add(u,v,function(){var d=v0-v,px=rad*2*f/d,im=picture('r'+(s%7)+(wet?'w':'')+(col+''),px,function(n){return A.rock(n/2.48,s%7*31+500,1,col,{long:0,snow:sn,moss:sn?0:land.moss*.7,warm:land.warm,form:land.rockform,big:n>300?1:0})}),x=X(u,d),y=Y(d),w=px*1.24;
       shadow(u,d,rad*1.3);[c,m].forEach(function(g,n){g.save();g.beginPath();g.rect(0,n?y:-H,W,n?H:H+y+px*.02);g.clip();g.translate(x,y);if(n)g.scale(1,-1);g.drawImage(im,-w/2,-w*.52,w,w*.82);g.restore()});
@@ -139,6 +140,17 @@ var n1=N(u*.055+3,v*.16+3)-.5,n2=N(u*.17+30,v*.62+9)-.5,n3=N(u*.5+7,v*1.7+40)-.5
     var w=W/5|0,h=hz/5|0,k0=canvas(w,h),q0=k0.getContext('2d'),im=q0.createImageData(w,h),d=im.data,am=.60-p.cloud*.34;
     for(j=0;j<h;j++)for(i=0;i<w;i++){var pf=1+(1-j/h)*1.4,n=N(i*.030*pf+3,j*.10+3)*.6+N(i*.09*pf+30,j*.24+9)*.28+N(i*.25+7,j*.6+3)*.12,a=smooth(am,am+.22,n),z=(j*w+i)*4,l=gray>.5?mix([170,180,190],[226,231,234],n):mix(mix(sky[1],[176,188,202],.6),[255,252,246],smooth(am+.03,am+.26,n));d[z]=l[0];d[z+1]=l[1];d[z+2]=l[2];d[z+3]=255*a*(gray>.5?.7:.9)}
     q0.putImageData(im,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(k0,0,0,W,hz+4);free(k0)}
+  // a canyon side: a steep mountain that fills most of the sky, ribs of pale broken rock running down it, gullies between them full of conifers
+  function canyon(){var Q=1.5,top=H*(H>W?.36:.62),b=hz+4,y0=Math.max(0,(b-top*1.2)/Q|0),w=Math.ceil(W/Q),h=Math.ceil(b/Q)-y0,k0=canvas(w,h),g=k0.getContext('2d'),im=g.createImageData(w,h),D=im.data,off=u0*.05,s0=600/H,i,j,rock=land.beds,wood=win?[58,74,66]:[52,80,58],q=S.rng(p.seed^0x99),L=[],k,e,x;
+    function rim(x){var a=x*Q*s0+off;return .54+.44*smooth(.25,.75,N(a*.0042+5,3))*.8+.12*N(a*.016+2,9)+.05*N(a*.07,4)-.26*Math.pow(1-Math.abs(N(a*.0055+40,6)*2-1),6)}
+    function rib(a,e){return N((a+e*26*(N(a*.004,8)-.5))*.013+7,e*1.1+2)*.72+N(a*.045+20,e*3+6)*.28}
+    for(i=0;i<w;i++){var a=i*Q*s0+off,rm=rim(i);for(j=0;j<h;j++){e=((h-j)*Q)/top;if(e>rm)continue;var t=rib(a,e),t2=rib(a+5,e),n=N(a*.16+4,e*46),n2=N(a*.5+9,e*130),l=clamp(.60-(t2-t)*7+(n-.5)*.55+(n2-.5)*.34,0,1.1),bare=smooth(.47,.58,t+(n-.5)*.24+(e-.4)*.12),cc=mix(mix(rock,[74,66,62],.62),mix(rock,[255,246,228],.35),l),gr=mix(mix(G[1],[34,54,42],.62),mix(G[1],[120,140,90],.35),l);if(N(a*.09+60,e*5+n*1.5)>.62)cc=mix(cc,[70,60,54],.35);cc=mix(gr,cc,bare);if(sn)cc=mix(cc,[238,244,250],smooth(.45,.7,l)*.8);cc=mix(cc,haze,.12+.16*e+gray*.2);x=(j*w+i)*4;D[x]=cc[0];D[x+1]=cc[1];D[x+2]=cc[2];D[x+3]=255*clamp((rm-e)*top/Q*.6,0,1)}}
+    g.putImageData(im,0,0);
+    // the conifers on it, one by one: far ones first and small
+    for(k=0;k<W*4.2;k++){x=q()*w;e=Math.pow(q(),1.15)*.98;if(e>rim(x)-.005)continue;var a1=x*Q*s0+off,t1=rib(a1,e);if(q()<smooth(.44,.57,t1)*.93)continue;L.push([x,e,q(),q()])}
+    L.sort(function(a,b){return b[1]-a[1]}).forEach(function(o){var z=(13+o[2]*13)*(1.15-o[1]*.75)/s0/Q,y=h-o[1]*top/Q,c1=mix(mix(wood,[24,42,40],.35+o[3]*.3),haze,.10+.18*o[1]+gray*.2),c2=mix(mix(wood,sn?[236,242,248]:[150,168,104],sn?.6:.28),haze,.10+.18*o[1]+gray*.2),n;
+      [[c1,1,0],[c2,.52,-.16]].forEach(function(v){g.fillStyle=css(v[0]);g.beginPath();g.moveTo(o[0],y-z);for(n=1;n<=4;n++){g.lineTo(o[0]+z*.052*n*v[1]+v[2]*z*.06,y-z+z*n*.24);g.lineTo(o[0]+z*.030*n*v[1]+v[2]*z*.06,y-z+z*n*.225)}for(n=4;n>=1;n--){g.lineTo(o[0]-z*.030*n*(v[1]>.9?1:1),y-z+z*n*.225);g.lineTo(o[0]-z*.052*n,y-z+z*n*.24)}g.closePath();g.fill()})});
+    c.imageSmoothingEnabled=true;c.drawImage(k0,0,y0*Q,w*Q,h*Q);free(k0)}
   // the country behind: the same hills the logbook's animal pictures have
   function hill(q,i){var kind=q[0],top=q[1]*H/600*(H>W?.7:.95),col=hex(q[2]),hzz=q[3]*(1+gray*.35),Q=2,w=W/Q|0,b=hz+3,y0=Math.max(0,(b-top*1.12)/Q|0),h=(b/Q|0)-y0,sd=i*50+p.seed%40,u,v,lx=low>.2&&day>.5?-1:1;if(h<2)return;var k0=canvas(w,h),x0=k0.getContext('2d'),im=x0.createImageData(w,h),d=im.data,S0=900/W,off=u0*.0006;
     if(kind==='ridge'||kind==='strips')col=win?mix(col,cover>.55?[206,214,222]:[128,112,92],.6):sea==='fall'?mix(col,[186,122,54],land.trees.some(function(a){return C.LEAF.fall[a[0]]})?.5:.12):sea==='spring'?mix(col,[150,178,96],.3):col;
