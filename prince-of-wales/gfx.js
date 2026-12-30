@@ -5,7 +5,7 @@ export const U = {
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) },
-  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uIce: { value: 0 }, uPack: { value: 0 }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
+  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uSee: { value: new THREE.Vector4() }, uIce: { value: 0 }, uPack: { value: 0 }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
 };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
@@ -20,6 +20,8 @@ C.fog_fragment = '#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,fogCol(n
 export function patch(mat, fn, key) {
   mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); if (fn) fn(s); }; mat.customProgramCacheKey = () => key || 'plain'; return mat;
 }
+// leaves between the camera and you thin out, so branches never hide you. uSee is the way from the camera to you, and how wide to clear (0 is off).
+export const seeThrough = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform vec4 uSee;').replace('#include <fog_fragment>', `if(uSee.w>0.){float L=length(uSee.xyz),t=dot(vFogW,uSee.xyz)/L,r=length(vFogW-uSee.xyz*t/L),k=(1.-smoothstep(uSee.w*.6,uSee.w,r))*(1.-smoothstep(L-.55,L-.2,t));k=max(k,1.-smoothstep(.45,1.1,length(vFogW)));if(k>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))+.01)discard;}\n#include <fog_fragment>`); };
 const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('shader hook missing: ' + a); return s.replace(a, b); };
 export const SKY = `uniform float uCloud,uTime;uniform sampler2D uNoise;uniform vec3 uSunCol;
 float cloudAt(vec2 p){vec2 w=vec2(uTime*.0006,uTime*.0002);float a=texture2D(uNoise,p*.09+w).r*.55+texture2D(uNoise,p*.23+w*1.7+.3).g*.3+texture2D(uNoise,p*.71+w*2.2).r*.15;float e=.72-uCloud*.5;return smoothstep(e,e+.24,a);}
