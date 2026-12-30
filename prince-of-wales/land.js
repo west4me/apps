@@ -1,15 +1,15 @@
 // Streams the island in around the player: ground squares (finer up close), roads, water, forest, houses.
 import * as THREE from './three.module.min.js';
-import { patch, houseMat, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=13';
-import { lean } from './forest.js?v=13';
+import { patch, houseMat, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=14';
+import { lean } from './forest.js?v=14';
 export class Land {
   constructor(scene, base, tiles, q, forest, world) {
     this.scene = scene; this.q = q; this.forest = forest; this.world = world; this.org = { x: 0, z: 0 }; this.id = 0; this.cb = new Map(); this.busy = []; this.queue = []; this.sets = {}; this.err = null;
     this.gm = groundMat(); this.rm = stripMat(); this.wm = waterMat(); this.sm = streamMat(); this.bm = patch(new THREE.MeshLambertMaterial({ color: 0x5d5a54, flatShading: true }));
     const n = q.cells, ix = [], e = n + 1; for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const a = j * e + k; ix.push(a, a + e, a + 1, a + 1, a + e, a + e + 1); }
     for (let s = 0; s < 4; s++) for (let k = 0; k < n; k++) { const b = e * e + s * e + k, a = s === 0 ? k : s === 1 ? n * e + k : s === 2 ? k * e : k * e + n, d = s < 2 ? 1 : e; if (s === 0 || s === 3) ix.push(a, a + d, b, a + d, b + 1, b); else ix.push(a, b, a + d, a + d, b, b + 1); } this.ix = new THREE.BufferAttribute(new Uint16Array(ix), 1);
-    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=13', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
-    this.nodes = new Map(); this.trees = new Map(); this.far = new Map(); this.ribs = new Map(); this.plants = new Map(); this.homes = new Map(); this.last = [1e9, 1e9];
+    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=14', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
+    this.nodes = new Map(); this.trees = new Map(); this.far = new Map(); this.ribs = new Map(); this.plants = new Map(); this.thick = new Map(); this.homes = new Map(); this.last = [1e9, 1e9];
   }
   pump() { if (this.queue.length > 1) this.queue.sort((a, b) => a.pri - b.pri); for (const w of this.ws) while (w.n < 2 && this.queue.length) { const j = this.queue.shift(); if (j.dead?.()) continue; j.msg.id = ++this.id; this.cb.set(j.msg.id, j); w.n++; w.postMessage(j.msg); } }
   get pending() { return this.queue.length + this.cb.size; }
@@ -19,7 +19,7 @@ export class Land {
     for (let j = Math.floor((z - this.q.view) / R); j <= Math.floor((z + this.q.view) / R); j++) for (let i = Math.floor((x - this.q.view) / R); i <= Math.floor((x + this.q.view) / R); i++) go(i * R, j * R, R); return out;
   }
   place(o, x, z) { o.position.set(x - this.org.x, 0, z - this.org.z); o.userData.w = [x, z]; o.updateMatrixWorld(true); o.matrixAutoUpdate = false; }
-  rebase(org) { this.org = org; for (const m of [this.nodes, this.trees, this.far, this.ribs, this.plants, this.homes]) for (const n of m.values()) if (n.o) { n.o.matrixAutoUpdate = true; n.o.position.set(n.x - org.x, 0, n.z - org.z); n.o.updateMatrix(); n.o.updateMatrixWorld(true); n.o.matrixAutoUpdate = false; } this.forest.at = [1e9, 1e9]; }
+  rebase(org) { this.org = org; for (const m of [this.nodes, this.trees, this.far, this.ribs, this.plants, this.thick, this.homes]) for (const n of m.values()) if (n.o) { n.o.matrixAutoUpdate = true; n.o.position.set(n.x - org.x, 0, n.z - org.z); n.o.updateMatrix(); n.o.updateMatrixWorld(true); n.o.matrixAutoUpdate = false; } this.forest.at = [1e9, 1e9]; }
   add(n, o) { n.o = o; this.place(o, n.x, n.z); this.scene.add(o); }
   drop(n) { n.dead = true; if (n.o) { this.scene.remove(n.o); n.o.traverse(c => { if (c.isInstancedMesh) c.dispose(); else if (c.geometry) { const g = c.geometry; if (g.index === this.ix) g.setIndex(null); g.dispose(); } }); } }
   groundNode(n, r) {
@@ -39,6 +39,7 @@ export class Land {
     grid(this.trees, 128, q.cardR, 60, (n, d) => job(n, { type: 'trees', gap: q.gap }, d * 1.1 + 20, r => { n.t = r.t; if (r.t.length) this.add(n, this.forest.cards(r.t, 128)); this.fresh = true; }));
     grid(this.far, 512, q.farR, 200, (n, d) => job(n, { type: 'trees', gap: q.farGap, far: 1 }, d * 1.3 + 300, r => { if (r.t.length) this.add(n, this.forest.cards(r.t, 512, true)); }));
     grid(this.plants, 32, q.plantR, 8, (n, d) => job(n, { type: 'plants', dens: q.dens }, d + 40, r => { n.t = r.t; if (r.t.length) this.add(n, this.forest.plants(r.t)); }));
+    grid(this.thick, 64, q.brushR, 12, (n, d) => job(n, { type: 'plants', dens: q.dens, far: 1 }, d + 60, r => { if (r.t.length) this.add(n, this.forest.plants(r.t, true)); }));
     grid(this.ribs, 512, q.roadR, 200, (n, d) => { job(n, { type: 'strips' }, d * .8, r => { const G = new THREE.Group(), mk = (o, m, w, l) => { if (!o.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); if (o.a) g.setAttribute('aA', new THREE.BufferAttribute(o.a, 4)); g.setIndex(new THREE.BufferAttribute(o.i, 1)); if (!w) { g.computeVertexNormals(); } g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.renderOrder = w; q.layers.set(l); q.receiveShadow = true; G.add(q); }; mk(r.R, this.rm, 1, 1); mk(r.S, this.sm, 3, 1); mk(r.B, this.bm, 0, 0); this.add(n, G); }); });
     for (const [k, n] of this.homes) if (Math.abs(n.x + 2048 - x) > 7000 || Math.abs(n.z + 2048 - z) > 7000) { this.drop(n); this.homes.delete(k); } this.pump(); this.world.forget(x, z, 9000); if (Math.random() < .1) for (const w of this.ws) w.postMessage({ type: 'forget', x, z, r: 12000 });
   }
@@ -50,12 +51,12 @@ export class Land {
   // boulders, logs and stumps with their true shape, for walking into and climbing on
   lows(x, z, R) {
     const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 16 + R + 10 || Math.abs(n.z + 16 - z) > 16 + R + 10) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4]; if (k < 16) continue; const h = t[i + 3], a = n.x + t[i], b = n.z + t[i + 2], y = t[i + 1]; if (Math.hypot(a - x, b - z) > R + (k === 17 ? 13 * h : 2)) continue;
-      if (k === 16) { if (h > .22) L.push({ x: a, z: b, y, r: h * .98, tall: h * .66 }); } else if (k === 18) L.push({ x: a, z: b, y, r: h * 1.1, tall: h * 2.4, flat: 1, wood: 1 }); else { const [w, e] = lean(t[i + 5]), c = Math.cos(e); L.push({ x: a, z: b, y: y + .55 * h, dx: Math.cos(w), dz: -Math.sin(w), half: 13 * h * c, r: .92 * h, rise: Math.tan(e), sway: u => Math.sin(u / h * .2) * .5 * h, wood: 1 }); } } }
+      if (k === 16) { if (h > .22) L.push({ x: a, z: b, y, r: h * .98, tall: h * .66 }); } else if (k === 19) L.push({ x: a, z: b, y, r: h * .95, tall: h * .25 }); else if (k === 18) L.push({ x: a, z: b, y, r: h * 1.1, tall: h * 2.4, flat: 1, wood: 1 }); else { const [w, e] = lean(t[i + 5]), c = Math.cos(e); L.push({ x: a, z: b, y: y + .55 * h, dx: Math.cos(w), dz: -Math.sin(w), half: 13 * h * c, r: .92 * h, rise: Math.tan(e), sway: u => Math.sin(u / h * .2) * .5 * h, wood: 1 }); } } }
     return L;
   }
   // the same things as plain circles [x, z, radius], for the animals
   lying(x, z) {
-    const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 36 || Math.abs(n.z + 16 - z) > 36) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4], h = t[i + 3]; if (k < 16) continue; const a = n.x + t[i], b = n.z + t[i + 2]; if (k !== 17) { L.push([a, b, h * 1.2]); continue; } const e = 13 * h, w = lean(t[i + 5])[0], c = Math.cos(w), s = Math.sin(w); for (let q = -e; q <= e; q += 1) L.push([a + c * q, b - s * q, h]); } }
+    const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 36 || Math.abs(n.z + 16 - z) > 36) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4], h = t[i + 3]; if (k < 16 || k === 19) continue; const a = n.x + t[i], b = n.z + t[i + 2]; if (k !== 17) { L.push([a, b, h * 1.2]); continue; } const e = 13 * h, w = lean(t[i + 5])[0], c = Math.cos(w), s = Math.sin(w); for (let q = -e; q <= e; q += 1) L.push([a + c * q, b - s * q, h]); } }
     return L;
   }
   sweep() {

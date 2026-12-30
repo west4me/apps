@@ -1,12 +1,12 @@
 // Fall at the cabin: the calendar, storms, the smokehouse, deer season and the neighbor. Added to the Camp class in camp.js.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt } from './world.js?v=13';
-import { now } from './gfx.js?v=13';
-import { arm, Heap, wrap } from './cabin.js?v=13';
-import { SMOKE } from './build.js?v=13';
-import { coldOf, dateOf, feet, inYear, lowNext, sunOf, tideAt, yearOf } from './season.js?v=13';
-import { Shore, FINDS, LIFE } from './shore.js?v=13';
-import { buildDale, TALK, TRADES } from './people.js?v=13';
+import { CABIN, cabinAt } from './world.js?v=14';
+import { now } from './gfx.js?v=14';
+import { arm, Heap, wrap } from './cabin.js?v=14';
+import { SMOKE } from './build.js?v=14';
+import { coldOf, dateOf, feet, inYear, lowNext, sunOf, tideAt, yearOf } from './season.js?v=14';
+import { Shore, FINDS, LIFE } from './shore.js?v=14';
+import { buildDale, TALK, TRADES } from './people.js?v=14';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 const PELT = { marten: 'marten', mink: 'mink', weasel: 'ermine' }, CURE = 14, PEG = [-1.1, 1.15], HANG = [-1.9, 3.75], DALE = [1.5, 6.3];

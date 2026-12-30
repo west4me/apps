@@ -1,8 +1,8 @@
 // The small stuff underfoot, in 3D: grass blades, moss, twigs and cones, loose stones. It only exists in a ring around you and shrinks away at the edge.
 import * as THREE from './three.module.min.js';
-import { patch, U, BRUSH } from './gfx.js?v=13';
-import { spotAt, SPOTS2 } from './spots.js?v=13';
-import { cabinAt, VEG } from './world.js?v=13';
+import { patch, U, BRUSH } from './gfx.js?v=14';
+import { spotAt, SPOTS2 } from './spots.js?v=14';
+import { cabinAt, VEG } from './world.js?v=14';
 const TAU = 6.28318, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 let s = 7; const rnd = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * rnd();
 class Geo {
@@ -39,7 +39,7 @@ export class Cover {
     const c = this.cs, a = hash(i, j, 1), b = hash(i, j, 2), e = hash(i, j, 3), x = (i + a) * c, z = (j + b) * c, W = this.W; if (!W.ready(x, z)) return null; const g = W.ground(x, z, true, this.g ||= {}); if (g.rd < .1 || g.td < .15 || g.sd < .25 || g.wd < .2) return 0; const [u, w] = cabinAt(x, z); if (Math.abs(u) < 3.4 && w > -3 && w < 3.6) return 0; for (const s of SPOTS2) if (s.pad && Math.abs(x - s.x) < 12) { const [p, q] = spotAt(s, x, z), H = s.id === 'whale' ? 6.8 : s.old ? 0 : 3.9; if (Math.abs(p) < H && Math.abs(q) < H) return 0; }
     const n1 = [0, 1, 2].map(k => this.noise(x / 64, z / 64, k)), n3 = this.noise(x / 8, z / 8, 0), can = W.canopy(x, z), v = W.veg(x, z), o = W.open(x, z, this.o ||= []), yard = Math.hypot(u, w - 3) < 5.5, sea = g.lvl < 1, sl = Math.abs(W.ground(x + .6, z, true, this.g2 ||= {}).h - g.h) + Math.abs(W.ground(x, z + .6, true, this.g2).h - g.h), out = (k, s, r, t, q) => [k, x, W.ground(x, z, true, this.g).h - .015, z, e * TAU, s, r, t, q];
     if (sl > .9) return 0; if (g.rd < 1.5 || Math.min(g.sd, g.wd) < 1.6 || sea && g.sd < 7 && g.h < 1.6) return a < .55 ? out(STONES, .7 + b * .9, .62, .61, .6) : 0;
-    const forest = can > 5 || yard, k = .75 + .5 * n1[0], mo = n1[2] + .25 * n3 - .1; if (forest) { if (!yard && mo > .33) return out(MOSS, .8 + b * .6, .13 * k, .155 * k, .032 * k); return a < .3 ? out(LITTER, .8 + b * .5, 1, 1, 1) : 0; }
+    const forest = can > 5 || yard, k = .75 + .5 * n1[0], mo = n1[2] + .25 * n3 - .1; if (forest) { if (!yard && mo > .17) return out(MOSS, .8 + b * .6, .135 * k, .185 * k, .04 * k); return a < .3 ? out(LITTER, .8 + b * .5, 1, 1, 1) : 0; }
     if (o[3] > .4 || g.h > 620) return a < .3 ? out(STONES, 1 + b, .95, .95, .95) : b < .5 ? out(SEDGE, .5 + e * .4, .13 * k, .115 * k, .04 * k) : 0; if (o[4] > .5 || v === VEG.BR) return a < .4 ? out(STONES, .8 + b * 1.2, .95, .95, .95) : 0;
     if (o[0] > .5) return n1[1] > .3 && a < .7 ? out(SEDGE, .6 + b * .7, .15 * k, .15 * k, .045 * k) : 0; const t = n1[1]; return out(GRASS, .65 + b * .75, (.075 + .055 * t) * k, (.12 + .02 * t) * k, (.026 + .008 * t) * k);
   }
