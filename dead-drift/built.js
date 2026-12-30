@@ -230,10 +230,10 @@ function sandbank(pp,seed,len,deep,o1){var N=noise(seed+3);
     var e=top-up;if(up<-2-m*3||e<-3)return NONE;
     if(e<4&&up>4){set(o,58,44,28,.8+f*.4);o[3]=smooth(-3,0,e);return 16} // the lip, and the dark under it
     var run=N(x*.10+(n-.5)*3,y*.013+30),r2=N(x*.31+(m-.5)*2,y*.03+60),bed=Math.abs(((up*.9+(N(x*.008,3)-.5)*40)/24)%1-.5),t=up/Math.max(40,top),z=2+t*13+(run-.5)*2.6*smooth(0,60,up)+(r2-.5)*.7+(f-.5)*.14+(m-.5)*.7;
-    set(o,216,186,136,.90+run*.12+(f-.5)*.09+(n-.5)*.16);blend(o,176,132,82,smooth(.62,.78,n)*.4+smooth(.10,.03,bed)*.22);blend(o,238,216,174,smooth(.55,.75,run)*.35);
+    set(o,216,186,136,.90+run*.12+(f-.5)*.09+(n-.5)*.16);blend(o,176,132,82,smooth(.62,.78,n)*.4+smooth(.10,.03,bed)*.22);blend(o,238,216,174,smooth(.55,.75,run)*.35);if(o1.tone)blend(o,o1.tone[0]*(.84+run*.22),o1.tone[1]*(.84+run*.22),o1.tone[2]*(.84+run*.22),.72);
     blend(o,120,92,54,smooth(16,0,up+(m-.5)*12)*.6); // damp at the foot
     blend(o,74,54,32,smooth(22,3,e)*(.35+m*.5));if(f>.84&&m>.60&&up<60){z+=.7;blend(o,150,136,112,.6)}
-    if(o1.sn)z+=snowOn(o,smooth(.50,.74,patchy(N,x,y,.03)*.55+(1-run)*.30+smooth(50,6,up)*.18)*.8,x,y,N)*1.2;else{var k=smooth(.64,.80,N(x*.03+50,y*.04+6)*.7+m*.2+f*.12)*smooth(14,40,up);if(k>0){z+=k*f*1.2;blend(o,o1.green[0]*(.8+f*.5),o1.green[1]*(.8+f*.5),o1.green[2]*(.8+f*.5),k*.8)}}
+    if(o1.sn)z+=snowOn(o,smooth(.50,.74,patchy(N,x,y,.03)*.55+(1-run)*.30+smooth(50,6,up)*.18)*.8,x,y,N)*1.2;else{var k=smooth(.64,.80,N(x*.03+50,y*.04+6)*.7+m*.2+f*.12)*smooth(14,40,up);if(o1.tone)k*=smooth(.35,.62,f)*.7;if(k>0){z+=k*f*1.2;blend(o,o1.green[0]*(.8+f*.5),o1.green[1]*(.8+f*.5),o1.green[2]*(.8+f*.5),k*.8)}}
     o[3]=smooth(-3,2,up+m*3);return Math.max(.4,z)},{top:16,fine:1.3})}
 /* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
 function plank(pp,seed,len,half,sn){var N=noise(seed+3);
