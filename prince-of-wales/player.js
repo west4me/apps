@@ -1,7 +1,7 @@
 // You, seen from behind: the body, its clothes and pack, and how it moves. Where the camera goes is in main.js.
 import * as THREE from './three.module.min.js';
-import { patch } from './gfx.js?v=12';
-import { Heap } from './cabin.js?v=12';
+import { patch } from './gfx.js?v=13';
+import { Heap } from './cabin.js?v=13';
 const PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 // colors are linear light. The canoe paddler in rigs.js wears the same clothes.
 const JACKET = [.068, .078, .058], SEAM = [.045, .053, .04], PANT = [.075, .068, .055], BOOT = [.12, .062, .03], SOLE = [.2, .135, .07], CAP = [.2, .04, .024], SKIN = [.36, .2, .13], HAIR = [.055, .033, .02], PACK = [.2, .115, .042], LID = [.155, .086, .03], LEATHER = [.085, .04, .018], ROLL = [.09, .1, .075], STEEL = [.32, .33, .33], DARK = [.02, .02, .02];

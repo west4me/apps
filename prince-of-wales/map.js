@@ -1,5 +1,5 @@
 // The island map: satellite picture, every road and trail, and a tap to travel.
-import { sign } from './aunt.js?v=12';
+import { sign } from './aunt.js?v=13';
 const $ = id => document.getElementById(id);
 export class IslandMap {
   constructor(meta, base, go) {

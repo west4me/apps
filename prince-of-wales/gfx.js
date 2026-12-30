@@ -66,7 +66,7 @@ async function stack(u, srgb, an) {
 }
 export async function tex(u, srgb = true, an = 4) { const t = await new THREE.TextureLoader().loadAsync(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return t; }
 export async function loadGround(v, an) {
-  [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp?v=4', true, an), stack('tex/ground_n.webp?v=4', false, an)])).map(value => ({ value }));
+  [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp?v=5', true, an), stack('tex/ground_n.webp?v=5', false, an)])).map(value => ({ value }));
   U.uSat.value = await tex('data/sat.webp' + v); U.uSat.value.wrapS = U.uSat.value.wrapT = THREE.ClampToEdgeWrapping; U.uNoise.value = makeNoise(); U.uWave.value = makeWaves();
 }
 const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime,uFall,uSnow,uTide,uFresh;
@@ -97,7 +97,7 @@ const surfaceMat = (kind, key) => patch(new THREE.MeshLambertMaterial({ vertexCo
   s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', `vec3 N=normalize(vN3),c,n;vec2 mp;vec4 z1=texture2D(uNoise,vW3.xz*.23+vW3.y*.11),z2=texture2D(uNoise,vW3.xz*1.3+vW3.y*.9);float am;` + (rock ? `
     vec3 w=abs(N);w=pow(w,vec3(5.));w/=w.x+w.y+w.z;vec3 p=vW3/1.6;c=texture(uGC,vec3(p.zy,2.)).rgb*w.x+texture(uGC,vec3(p.xz,2.)).rgb*w.y+texture(uGC,vec3(p.xy,2.)).rgb*w.z;n=(texture(uGN,vec3(p.zy,2.)).rgb*w.x+texture(uGN,vec3(p.xz,2.)).rgb*w.y+texture(uGN,vec3(p.xy,2.)).rgb*w.z);c*=(.24+.3*z2.r)*mix(vec3(1.),vec3(.8,.9,.72),z1.g);mp=vW3.xz/1.1;am=smoothstep(.1,.75,N.y+(z1.r-.5)*1.3+(z2.g-.5)*.5)*1.1-.1;bN=vec3(0.);`
     : `bool end=vB.z>4.5;float ly=end?5.:9.+floor(vB.z+.5);c=texture(uGC,vec3(vB.xy,ly)).rgb;n=texture(uGN,vec3(vB.xy,ly)).rgb;` + (log ? `c*=end?vec3(.5,.36,.24):mix(vec3(.5,.46,.42),vec3(.85,.7,.55),z1.g);mp=vB.yx;am=end?-.4+z1.r*.8:smoothstep(-.25,.75,N.y+(z1.r-.5)*1.5+(z2.g-.5)*.6);`
-      : `c*=.72+.5*z1.g;mp=vB.xy;float foot=exp(-max(vB.w,0.)*.62);am=foot*1.25+(z1.r-.5)*1.1+(N.x-N.z)*.12-.1;am*=vB.z>.5&&vB.z<1.5?.8:1.;am=min(am,1.);if(vB.w>14.)am-=.3;`) + `vec3 Tg=normalize(cross(${log ? 'vAx,N' : 'N,vAx'}));vec2 sl=n.xy*2.-1.;bN=(Tg*sl.x${log ? '+' : '-'}vAx*sl.y)*(end?.5:1.);`) + `
+      : `c*=.72+.5*z1.g;if(!end&&ly>9.5&&ly<10.5)c*=vec3(.64,.55,.5);mp=vB.xy;float foot=exp(-max(vB.w,0.)*.62);am=foot*1.25+(z1.r-.5)*1.1+(N.x-N.z)*.12-.1;am*=vB.z>.5&&vB.z<1.5?.8:1.;am=min(am,1.);if(vB.w>14.)am-=.3;`) + `vec3 Tg=normalize(cross(${log ? 'vAx,N' : 'N,vAx'}));vec2 sl=n.xy*2.-1.;bN=(Tg*sl.x${log ? '+' : '-'}vAx*sl.y)*(end?.5:1.);`) + `
     float mk=smoothstep(.38,.62,am+(n.b-.5)*.32);if(mk>.0){vec3 mn=texture(uGN,vec3(mp,0.)).rgb;float mm=smoothstep(.2,.8,mk+(mn.b-.5)*.7*(1.-mk));c=mix(c,mossAt(mp,z1.g*.6+z2.r*.4),mm);bN=mix(bN,vec3(mn.x-.5,0.,mn.y-.5)*1.1,mm);}
     c*=1.-.22*uWet*(1.-mk);${rock || log ? 'c=mix(c,vec3(.6,.64,.7),smoothstep(uSnow-40.,uSnow+60.,vW3.y)*.92*smoothstep(.15,.6,N.y));' : ''}diffuseColor.rgb=c*vT;`);
   s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+mat3(viewMatrix)*bN);');
