@@ -4,7 +4,8 @@ export const U = {
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
-  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) }
+  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) },
+  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }   // fall colour 0 to 1, snow line and sea level in metres, wind
 };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
@@ -60,7 +61,7 @@ export async function loadGround(v, an) {
   [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp' + v, true, an), stack('tex/ground_n.webp' + v, false, an)])).map(value => ({ value }));
   U.uSat.value = await tex('data/sat.webp' + v); U.uSat.value.wrapS = U.uSat.value.wrapT = THREE.ClampToEdgeWrapping; U.uNoise.value = makeNoise(); U.uWave.value = makeWaves();
 }
-const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime;
+const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime,uFall,uSnow,uTide;
 vec3 G(vec2 p,float l){return texture(uGC,vec3(p,l)).rgb;}vec3 GN(vec2 p,float l){return texture(uGN,vec3(p,l)).rgb*2.-1.;}
 vec4 satAt(vec2 w){vec2 q=(w+uOrg-vec2(-69632.,-98304.))/vec2(139264.,196608.);return texture2D(uSat,vec2(q.x,1.-q.y));}
 `;
@@ -77,17 +78,20 @@ export function groundMat() {
       vec3 fl=mix(duff,moss,smoothstep(.32,.62,n1.b+.25*n3.r-.1));
       vec3 bogc=mix(vec3(.145,.12,.05),vec3(.08,.098,.036),smoothstep(.3,.7,n1.r))*(.6+n3.g*.7)+moss*.22;bogc=mix(bogc,vec3(.15,.05,.035)*(.6+n3.r*.7),smoothstep(.58,.72,n1.a)*.55);bogc=mix(bogc,vec3(.30,.235,.07)*(.6+n3.b*.6),smoothstep(.6,.8,n2.g)*.5);float pool=smoothstep(.735,.75,n1.b*.8+n3.r*.2)*vC.g*(1.-forest)*smoothstep(.985,.995,N0.y)*(1.-smoothstep(200.,500.,dist));bogc=mix(bogc,vec3(.05,.035,.018),smoothstep(.69,.735,n1.b*.8+n3.r*.2)*.7);
       vec3 open_=mix(vec3(.042,.062,.022),vec3(.066,.078,.032),n1.g)*(.35+1.1*n3.r)+moss*.16;
+      float fa=smoothstep(.1,.5,uFall);bogc=mix(bogc,mix(vec3(.24,.135,.035),vec3(.19,.065,.028),smoothstep(.45,.65,n1.g))*(.5+n3.r),fa*.72);open_=mix(open_,vec3(.115,.078,.034)*(.4+1.1*n3.g),fa*.6);
       bogc*=.72+.5*smoothstep(.35,.65,n3.g);vec3 col=mix(mix(open_,bogc,vC.g),fl,forest);
       vec3 rk=mix(G(w/4.,2.),G(vec2(w.x+w.y,vP.y)/6.,2.),steep*.8)*vec3(.36,.36,.35);
-      vec3 heath=mix(vec3(.10,.095,.04),rk,smoothstep(.45,.7,n1.r));col=mix(col,heath,smoothstep(.2,.55,vC.a));
+      vec3 heath=mix(mix(vec3(.10,.095,.04),vec3(.17,.075,.026),fa),rk,smoothstep(.45,.7,n1.r));col=mix(col,heath,smoothstep(.2,.55,vC.a));
       col=mix(col,mix(rk,moss,.35*n1.g),steep*(1.-forest*.55));
       float sh=smoothstep(.35,.65,vC.b+(n3.g-.5)*.25);vec3 peb=mix(G(w/.64,4.),G(w/4.,3.),smoothstep(.45,.75,n1.g)*.7)*vec3(.5,.49,.47);peb=mix(vec3(dot(peb,vec3(.33))),peb,.55);
-      float tide=(1.-smoothstep(1.2,2.6,vP.y+n1.g))*step(-60.,vP.y);vec3 weed=mix(peb*.6,vec3(.075,.06,.018),smoothstep(.4,.6,n1.r)*.8);col=mix(col,mix(peb,weed,tide),sh);
+      float ty=vP.y+(n3.r-.5)*.5,salt=step(vP.y,.9)*step(-60.,vP.y);vec3 zone=mix(peb,peb*.42,smoothstep(1.3,.5,ty));                                  // the shore in bands: dark lichen,
+      zone=mix(zone,mix(peb*.6,vec3(.25,.24,.21),smoothstep(.45,.6,n3.b)*.8),smoothstep(.25,-.15,ty));zone=mix(zone,mix(peb*.5,vec3(.085,.066,.018),smoothstep(.34,.5,n1.r*.5+n3.g*.5)),smoothstep(-.75,-1.15,ty)); // barnacles, rockweed,
+      zone=mix(zone,mix(vec3(.03,.045,.014),vec3(.055,.03,.018),n3.r)*(.5+n3.g),smoothstep(-2.1,-2.6,ty));zone*=1.-.35*smoothstep(uTide+.5,uTide+.05,vP.y);col=mix(col,mix(peb,zone,salt),max(sh,salt*smoothstep(.1,-.3,vP.y)*smoothstep(.02,.12,vC.b)));          // and kelp
       float bush=texture2D(uNoise,w/19.).g*.5+texture2D(uNoise,w.yx/33.+.2).r*.5;col*=mix(1.,mix(.42,1.12,smoothstep(.38,.6,bush)),(1.-forest)*(1.-steep)*(1.-sh)*(1.-.6*smoothstep(.2,.55,vC.a))*(1.-smoothstep(500.,1200.,dist)));vec4 st=satAt(w);vec3 sc=mix(vec3(dot(st.rgb,vec3(.3,.6,.1))),st.rgb,.8)*vec3(.56,.52,.46);float lum=dot(sc,vec3(.3,.6,.1));
       float cano=smoothstep(.25,.6,vC.r)*smoothstep(500.,1100.,dist);float tuft=texture2D(uNoise,w/128.).a*.45+texture2D(uNoise,w.yx/210.+.3).a*.55;
-      sc=mix(sc,sc*vec3(.8,.92,.85)*(.05+1.95*smoothstep(.25,.75,tuft)),cano*(1.-smoothstep(3000.,9000.,dist)));
+      sc*=mix(vec3(1.),vec3(1.32,.95,.62),fa*(1.-smoothstep(.15,.4,vC.r))*max(vC.g,.35)*step(.9,vP.y));sc=mix(sc,sc*vec3(.8,.92,.85)*(.05+1.95*smoothstep(.25,.75,tuft)),cano*(1.-smoothstep(3000.,9000.,dist)));
       col=mix(mix(col,sc*(dot(col,vec3(.3,.6,.1))/max(lum,.01)),.4*(1.-forest)*(1.-steep))*mix(1.,clamp(lum/.07,.7,1.4),.35),sc,smoothstep(220.,1300.,dist)*.92);
-      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));gPool=pool;col=mix(col,vec3(.012,.009,.005),pool);diffuseColor.rgb=col;
+      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));float sno=smoothstep(uSnow-50.,uSnow+70.,vP.y+(n2.r-.5)*150.+(n1.g-.5)*40.)*(1.-.75*steep)*mix(1.,.55,forest);col=mix(col,vec3(.62,.66,.72)*(.88+.2*n3.g),sno*.94);gPool=pool*(1.-sno);col=mix(col,vec3(.012,.009,.005),pool);diffuseColor.rgb=col;
       vec3 t=mix(mix(GN(u1,1.),GN(u1,0.),smoothstep(.32,.62,n1.b)),GN(w/.64,4.),sh);t=mix(t,GN(w/4.,2.),steep);
       vec2 cb=vec2(texture2D(uNoise,(w+vec2(5.,0.))/128.).a-texture2D(uNoise,w/128.).a,texture2D(uNoise,(w+vec2(0.,5.))/128.).a-texture2D(uNoise,w/128.).a)*cano*1.6;
       gN=normalize(mix(N0+vec3(t.x,0.,-t.y)*near*.9-vec3(cb.x,0.,cb.y),vec3(0.,1.,0.),pool));`);
@@ -124,9 +128,9 @@ vec2 waves(vec2 w,float a){float t=uTime;return (wv(w/8.+t*vec2(.021,.013))*.5+w
 export function waterMat() {
   return new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
-    vertexShader: 'attribute vec4 aW;varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform mat4 uReflM;void main(){vD=aW.w;vec4 p=modelMatrix*vec4(aW.xyz,1.);vP=p.xyz;vR=uReflM*p;vFogW=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}',
+    vertexShader: 'attribute vec4 aW;varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform mat4 uReflM;uniform float uTide;void main(){float td=aW.y<.35?uTide:0.;vD=aW.w+td;vec4 p=modelMatrix*vec4(aW.x,aW.y+td,aW.z,1.);vP=p.xyz;vR=uReflM*p;vFogW=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}',
     fragmentShader: FOG + SKY + WAVE + `varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform sampler2D uRefl;uniform float uReflY,uWet,uWind;uniform vec4 uBoat;uniform float uHull;uniform vec3 uAmb;
-    void main(){vec3 V=normalize(vFogW);float dist=length(vFogW);if(vD<-1.5)discard;if(uBoat.z>0.||uBoat.x!=0.){vec2 h=vP.xz-uBoat.xy;vec2 f=vec2(sin(uBoat.w),cos(uBoat.w));float lz=abs(dot(h,f))/2.38,lx=abs(dot(h,vec2(f.y,-f.x)));if(uHull>.5&&lz<1.&&lx<.41*pow(1.-pow(lz,2.5),.62))discard;}bool sea=vP.y<.35;float amp=(sea?.26:.11)*uWind/(1.+dist*.0011);vec2 g=waves(vP.xz,amp);
+    void main(){vec3 V=normalize(vFogW);float dist=length(vFogW);if(vD<-1.5)discard;if(uBoat.z>0.||uBoat.x!=0.){vec2 h=vP.xz-uBoat.xy;vec2 f=vec2(sin(uBoat.w),cos(uBoat.w));float lz=abs(dot(h,f))/2.38,lx=abs(dot(h,vec2(f.y,-f.x)));if(uHull>.5&&lz<1.&&lx<.41*pow(1.-pow(lz,2.5),.62))discard;}bool sea=vP.y<.6;float amp=(sea?.26:.11)*uWind/(1.+dist*.0011);vec2 g=waves(vP.xz,amp);
       vec2 b=vP.xz-uBoat.xy;float bl=length(b);if(bl<40.&&uBoat.z>.05){vec2 bd=normalize(b+1e-4),fw=vec2(sin(uBoat.w),cos(uBoat.w));float ast=-dot(b,fw),sd=abs(dot(b,vec2(fw.y,-fw.x)));float arm=exp(-pow((sd-ast*.34)/(.25+ast*.06),2.))*step(0.,ast)*exp(-ast*.09);float ring=sin(bl*5.-uTime*7.)*exp(-bl*.32);g+=bd*(ring*.10+arm*sin(ast*4.+uTime*3.)*.28)*min(uBoat.z,1.4);}
       if(uWet>.2&&dist<60.){vec2 c=vP.xz*2.5,ci=floor(c);float h=fract(sin(dot(ci,vec2(127.1,311.7)))*43758.5),t=fract(uTime*1.3+h);vec2 q=fract(c)-.5;float r=length(q);g+=q/(r+.01)*sin((r-t*.5)*40.)*smoothstep(.1,0.,abs(r-t*.5))*(1.-t)*.5*uWet;}
       vec3 N=normalize(vec3(-g.x,1.,-g.y));vec3 R=reflect(V,N);R.y=abs(R.y);float c=max(dot(-V,N),0.);float F=.02+.98*pow(1.-c,5.);F=mix(F,F*.75,smoothstep(100.,3000.,dist));
@@ -159,16 +163,16 @@ export function streamMat() {
 }
 // ---- sun, sky colour and haze for a time of day and a kind of weather
 const mix = (a, b, t) => a + (b - a) * t, S = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-export const WEATHER = { clear: { c: .28, f: .9, w: 0, s: 1 }, broken: { c: .62, f: 1.5, w: 0, s: .82 }, overcast: { c: 1.15, f: 3.2, w: .25, s: .16 }, rain: { c: 1.35, f: 7, w: 1, s: .05 } };
-export const now = { c: .62, f: 1.5, w: 0, s: .82 };
-export function setLight(hour, sun, hemi, dt = 1) {
-  const a = (hour - 13.6) / 24 * Math.PI * 2, lat = 55.6 * Math.PI / 180, dec = .27, y = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(a), x = -Math.cos(dec) * Math.sin(a), z = Math.cos(lat) * -Math.sin(dec) + Math.sin(lat) * Math.cos(dec) * Math.cos(a);
+export const WEATHER = { clear: { c: .28, f: .9, w: 0, s: 1, v: 0 }, broken: { c: .62, f: 1.5, w: 0, s: .82, v: .08 }, overcast: { c: 1.15, f: 3.2, w: .25, s: .16, v: .12 }, rain: { c: 1.35, f: 7, w: 1, s: .05, v: .25 }, storm: { c: 1.5, f: 9.5, w: 1, s: .02, v: 1 } };
+export const now = { c: .62, f: 1.5, w: 0, s: .82, v: .08 };
+export function setLight(hour, sun, hemi, dt = 1, dec = .24, noon = 12.94) {
+  const a = (hour - noon) / 24 * Math.PI * 2, lat = 55.6 * Math.PI / 180, y = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(a), x = -Math.cos(dec) * Math.sin(a), z = Math.cos(lat) * -Math.sin(dec) + Math.sin(lat) * Math.cos(dec) * Math.cos(a);
   const d = U.uSun.value.set(x, y, z).normalize(), day = S(-.1, .18, d.y), low = 1 - S(.02, .4, d.y), gold = low * S(-.12, .05, d.y), gray = S(.6, 1.15, now.c);
   const sc = U.uSunCol.value.setRGB(1, mix(.94, .55, low), mix(.84, .25, low)).multiplyScalar(3.1 * S(-.03, .14, d.y) * now.s);
   const night = [.006, .009, .018], C3 = (u, r, g, b, k) => u.value.setRGB(mix(night[0], mix(r, k, gray), day), mix(night[1], mix(g, k * 1.03, gray), day), mix(night[2], mix(b, k * 1.07, gray), day));
   C3(U.uZen, mix(.085, .11, low), mix(.21, .17, low), mix(.46, .34, low), .36); C3(U.uFogC, mix(.47, .56, gold), mix(.57, .47, gold), mix(.68, .46, gold), .47);
   U.uFogS.value.setRGB(1, mix(.86, .5, low), mix(.66, .2, low)).multiplyScalar((.75 + .5 * gold) * S(-.12, .1, d.y) * (1 - gray * .85));
-  U.uAmb.value.copy(U.uZen.value).lerp(U.uFogC.value, .6); U.uCloud.value = now.c; U.uFogD.value = 1.9e-5 * now.f * (1 + gold * .5); U.uWet.value = now.w; U.uWind.value = .75 + now.w * .7 + gray * .3;
+  U.uAmb.value.copy(U.uZen.value).lerp(U.uFogC.value, .6); U.uCloud.value = now.c; U.uFogD.value = 1.9e-5 * now.f * (1 + gold * .5); U.uWet.value = now.w; U.uWind.value = .75 + now.w * .6 + gray * .3 + now.v * 2.1; U.uGust.value = 1.2 + now.v * 7; U.uBlow.value = (U.uBlow.value + dt * U.uGust.value) % 3000;
   // the moon takes over as the key light at night
   if (d.y < -.03) { sun.color.setRGB(.2, .26, .4); sun.intensity = 1; sun.userData.dir.set(.4, .7, .3).normalize(); } else { sun.color.copy(sc).multiplyScalar(1.75); sun.intensity = 1; sun.userData.dir.copy(d); if (d.y < .05) sun.userData.dir.y = .05; }
   hemi.color.copy(U.uZen.value).lerp(U.uFogC.value, .65).multiplyScalar(2.1); hemi.groundColor.setRGB(.075, .075, .05).multiplyScalar(.5 + 2.4 * day); hemi.intensity = 1.5 + gray * 1.1 + (1 - day) * 1.5; return { day, gold, dark: 1 - S(-.02, .16, d.y) };

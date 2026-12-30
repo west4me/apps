@@ -1,16 +1,19 @@
 // Things you build, the leaky roof, her stakes and the tarp camp: shapes only. The rules are in home.js.
 import * as THREE from './three.module.min.js';
-import { Heap, flameMat } from './cabin.js?v=5';
-import { sign } from './aunt.js?v=5';
+import { Heap, flameMat } from './cabin.js?v=6';
+import { patch } from './gfx.js?v=6';
+import { sign } from './aunt.js?v=6';
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(41), NEW = [.27, .165, .08], POLE = [.17, .125, .08], tone = (c, v = .25) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };
 const RISE = 1.25 / 2.75, TOP = 3.55, ANG = Math.atan(RISE);                      // the cabin roof: ridge height and pitch, from cabin.js
 export const roofY = z => TOP - Math.abs(z) * RISE;
 export const HOLES = [[-1.35, -1.45], [.35, -1.3], [1.35, 1.25]];                 // where the roof leaks: over the bunk, by the stove, over the table
+export const SMOKE = { u: -5.5, w: .7, spot: [-5.5, 2.35] };                       // the smokehouse: its middle, and where you stand
 export const DOCK = { u: -1.6, half: .78, a: 13.7, b: 23.2, y: -1.12 };
 // boards needed, level needed, where you stand (right of the door, out from the door), what it does for you
 export const PROJECTS = {
   shed: ['Woodshed', 12, 2, [4.35, -.2], 'A roof over the woodpile. Dry wood lights more easily and burns longer.'],
   rack: ['Drying rack', 5, 1, [.95, -1.05], 'Hang wet clothes behind the stove. You dry out twice as fast indoors.'],
+  smoke: ['Smokehouse', 16, 3, SMOKE.spot, 'Smoke fish and venison over alder. Smoked food keeps all fall, and fresh food only lasts a couple of nights.'],
   bench: ['Porch bench', 6, 3, [1.95, 3], 'Somewhere to sit and look at the lake. A sit gives you back some energy.'],
   dock: ['Dock', 24, 4, [-1.6, 12.6], 'Walk out over the water and cast to deeper fish with dry feet.']
 };
@@ -44,8 +47,16 @@ export function buildHome(mats) {
   B.rack = add(staged(flat, 1, u => { u(h => h.box(.05, 1.6, .05, tone(NEW), .55, .8, -1.8)); u(h => h.box(.05, 1.6, .05, tone(NEW), 1.4, .8, -1.8)); for (const y of [1.55, 1.2]) u(h => h.box(1.05, .035, .035, tone(NEW), .97, y, -1.76)); u(h => { h.box(1, .035, .035, tone(NEW), .97, .8, -1.74); h.box(.42, .5, .02, [.16, .05, .035], .82, 1.29, -1.735, .03); h.box(.13, .3, .02, [.16, .05, .035], .56, 1.37, -1.735, .03, 0, -.25); h.box(.13, .3, .02, [.16, .05, .035], 1.08, 1.37, -1.735, .03, 0, .25); for (const x of [.72, .9]) h.box(.08, .24, .02, [.3, .28, .22], x + .4, 1.07, -1.735); }); }));
   B.bench = add(staged(flat, 0, u => { for (const x of [1.42, 2.4]) u(h => { h.box(.08, .42, .36, tone(POLE), x, .22, 2.55); h.box(.06, .85, .06, tone(POLE), x, .45, 2.36, -.12); }); u(h => plank(h, 1.24, .035, .17, 1.91, .45, 2.47)); u(h => plank(h, 1.24, .035, .17, 1.91, .45, 2.655)); u(h => plank(h, 1.24, .13, .03, 1.91, .68, 2.345, -.12)); u(h => plank(h, 1.24, .13, .03, 1.91, .84, 2.325, -.12)); }));
   B.dock = add(staged(flat, 0, u => { const D = DOCK, n = PROJECTS.dock[1], L = (D.b - D.a) / n; for (let i = 0; i < n; i++) u(h => { const z = D.a + (i + .5) * L; if (i % 6 === 0) { const w = Math.min(6 * L, D.b - D.a - i * L); for (const e of [-.62, .62]) { h.box(.09, .12, w, tone(POLE), D.u + e, D.y - .1, z - L / 2 + w / 2); } } if (i % 6 === 4) for (const e of [-.72, .72]) h.put(new THREE.CylinderGeometry(.07, .08, 3.4, 8), tone(POLE), D.u + e, D.y - 1.5 + (i > 20 ? .55 : 0), z); for (let k = 0; k < 2; k++) plank(h, D.half * 2 + rnd() * .06, .04, L / 2 - .012, D.u + rnd() * .03, D.y - .02, z + (k - .5) * L / 2); }); }));
+  // ---------- smokehouse: board and batten, the door standing ajar, racks inside
+  B.smoke = add(staged(flat, 0, u => {
+    const X = SMOKE.u, Z = SMOKE.w, S = .62, side = (h, y0, y1, e) => { for (let i = 0; i < 5; i++) h.box(.025, y1 - y0, .236, tone(NEW), X + e * (S + .03), (y0 + y1) / 2, Z - .5 + i * .25); };
+    for (const [a, b] of [[-S, -S], [S, -S], [-S, S], [S, S]]) u(h => h.box(.085, b > 0 ? 2.05 : 1.85, .085, tone(POLE), X + a, b > 0 ? 1.02 : .92, Z + b)); u(h => { for (const b of [-S, S]) h.box(1.3, .07, .07, tone(POLE), X, .2, Z + b); for (const a of [-S, S]) h.box(.07, .07, 1.3, tone(POLE), X + a, .2, Z); }); u(h => { for (const y of [1.5, 1.72]) for (const a of [-.3, 0, .3]) h.box(.024, .024, 1.24, tone(POLE), X + a, y, Z); });
+    u(h => { for (let i = 0; i < 3; i++) plank(h, .236, 1.72, .025, X - .5 + i * .25, .96, Z - S - .03); }); u(h => { for (let i = 3; i < 5; i++) plank(h, .236, 1.72, .025, X - .5 + i * .25, .96, Z - S - .03); }); u(h => side(h, .1, 1.02, -1)); u(h => side(h, 1.02, 1.86, -1)); u(h => side(h, .1, 1.02, 1)); u(h => side(h, 1.02, 1.86, 1));
+    u(h => { plank(h, .2, 1.94, .025, X - .53, 1.03, Z + S + .03); plank(h, .2, 1.94, .025, X + .53, 1.03, Z + S + .03); }); u(h => plank(h, .9, .2, .025, X, 1.9, Z + S + .03)); u(h => { for (let i = 0; i < 4; i++) plank(h, .212, 1.66, .025, X - .42 - (i + .5) * .03, .98, Z + S + .06 + (i + .5) * .21, 0, Math.PI / 2 - .15); }); for (const e of [0, 1]) u(h => { for (let i = 0; i < 3; i++) plank(h, .27, .025, 1.66, X - .68 + (e * 3 + i) * .272, 2.09 + i % 2 * .012, Z + .02, -.13); });
+  }));
+  { const g = new Heap(); g.box(.13, .34, .018, [.42, .15, .07], 0, -.17, 0, .05); g.box(.09, .1, .014, [.36, .12, .055], .008, -.36, .002, .05); G.hang = Array.from({ length: 6 }, (_, i) => { const m = new THREE.Mesh(g.mesh(flat).geometry, patch(new THREE.MeshLambertMaterial({ vertexColors: true }), null, 'cflat')); m.position.set(SMOKE.u - .3 + (i % 3) * .3, i < 3 ? 1.5 : 1.72, SMOKE.w + (i < 3 ? .36 : .02)); m.rotation.y = (i * 7 % 5 - 2) * .12; m.visible = false; return add(m); }); }
   // four pegs and string where something could go
-  G.pegs = {}; const pegs = (k, x0, x1, z0, z1, y) => { const h = new Heap(); for (const x of [x0, x1]) for (const z of [z0, z1]) h.box(.035, .34, .035, tone(NEW), x, y + .12, z); for (const z of [z0, z1]) h.box(x1 - x0, .008, .008, [.5, .47, .38], (x0 + x1) / 2, y + .25, z); for (const x of [x0, x1]) h.box(.008, .008, z1 - z0, [.5, .47, .38], x, y + .25, (z0 + z1) / 2); G.pegs[k] = add(h.mesh(flat)); }; pegs('shed', 2.95, 4.05, -1.9, 1.55, 0); pegs('bench', 1.4, 2.42, 2.38, 2.75, .02); pegs('dock', -2.35, -.85, 13.2, 14.4, -1);
+  G.pegs = {}; const pegs = (k, x0, x1, z0, z1, y) => { const h = new Heap(); for (const x of [x0, x1]) for (const z of [z0, z1]) h.box(.035, .34, .035, tone(NEW), x, y + .12, z); for (const z of [z0, z1]) h.box(x1 - x0, .008, .008, [.5, .47, .38], (x0 + x1) / 2, y + .25, z); for (const x of [x0, x1]) h.box(.008, .008, z1 - z0, [.5, .47, .38], x, y + .25, (z0 + z1) / 2); G.pegs[k] = add(h.mesh(flat)); }; pegs('shed', 2.95, 4.05, -1.9, 1.55, 0); pegs('smoke', SMOKE.u - .65, SMOKE.u + .65, SMOKE.w - .65, SMOKE.w + .65, 0); pegs('bench', 1.4, 2.42, 2.38, 2.75, .02); pegs('dock', -2.35, -.85, 13.2, 14.4, -1);
   return G;
 }
 
@@ -78,6 +89,7 @@ export function homeTools(arm, wrap) {
   const T = {}, ASH = [.36, .24, .12], STEEL = [.3, .31, .32];
   { const h = new Heap(); h.put(new THREE.CylinderGeometry(.013, .016, .36, 8), ASH, 0, .16, 0); h.put(new THREE.CylinderGeometry(.018, .018, .11, 10), STEEL, 0, .35, -.01, Math.PI / 2); h.box(.02, .012, .07, STEEL, 0, .355, .07, .35); arm(h, 0, .03, .01, .13, -.2, .3); T.hammer = wrap(h); }
   { const h = new Heap(); h.box(.36, .07, .012, STEEL, -.12, 0, 0); h.put(new THREE.CylinderGeometry(.018, .02, .42, 8), ASH, .09, .2, 0); arm(h, .09, .32, .01, .3, .3, 1.05); T.froe = wrap(h); }
+  { const h = new Heap(); h.put(new THREE.SphereGeometry(.075, 12, 8).scale(1.1, .22, .75), [.2, .05, .035]); h.put(new THREE.SphereGeometry(.07, 12, 8).scale(1.1, .2, .7), [.13, .06, .03], 0, .004, 0); T.steak = wrap(h); }
   { const h = new Heap(); h.put(new THREE.CylinderGeometry(.055, .05, .24, 10), [.25, .17, .09], 0, .3, 0); h.put(new THREE.CylinderGeometry(.02, .024, .26, 8), ASH, 0, .08, 0); arm(h, 0, .05, .01, -.1, -.8, .12); T.maul = wrap(h); } return T;
 }
 

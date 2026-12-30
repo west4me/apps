@@ -1,8 +1,8 @@
 // Making the cabin a home: the leaky roof, building, her journal and marks, and camping out. Added to the Camp class in camp.js.
-import { CABIN, cabinAt } from './world.js?v=5';
-import { U, now } from './gfx.js?v=5';
-import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=5';
-import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=5';
+import { CABIN, cabinAt } from './world.js?v=6';
+import { U, now } from './gfx.js?v=6';
+import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=6';
+import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=6';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], ladder = i => [HOLES[i][0], HOLES[i][1] < 0 ? -3.55 : 4.2];
 const PATCH = 4;                                                                  // boards for one hole
@@ -36,7 +36,7 @@ export const HOME = {
     }
     const m = this.mk; if (m && this.mkd < 2.4 && !s.seen.includes(m.id)) L.unshift({ t: 'Read her stake', fn: () => this.solve(m) });
     if (s.tent) {
-      const d = Math.hypot(p.x - s.tent.x, p.z - s.tent.z); if (d < 3.2) { const late = c.hour > 19.5 || c.hour < 5; if (late || s.rest < 45) L.push({ t: late ? 'Sleep under the tarp' : 'Take a nap', fn: () => this.sleep(late, 'tarp') }); }
+      const d = Math.hypot(p.x - s.tent.x, p.z - s.tent.z); if (d < 3.2) { const late = this.late; if (late || s.rest < 45) L.push({ t: late ? 'Sleep under the tarp' : 'Take a nap', fn: () => this.sleep(late, 'tarp') }); }
       if (d < 45 && s.sticks < 10 && L.length < 3 && this.W.canopy(p.x, p.z) > 4 && !this.tentIn(p.x, p.z)) L.push({ t: `Gather dead branches (${s.sticks})`, fn: () => this.gather() }); if (d < 3.2) L.push({ t: 'Pack up camp', fn: () => this.strike() });
     } else if (!home && !this.under && L.length < 2 && c.v < .6 && (c.hour > 17 || c.hour < 5 || now.w > .5 || s.rest < 45 || s.warm < 40)) L.push({ t: 'Set up the tarp', fn: () => this.pitch() });
     return L;

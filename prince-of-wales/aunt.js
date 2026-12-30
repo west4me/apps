@@ -6,6 +6,7 @@ export const SIGNS = {
   notch: ['Deer trail', 'A notch', 'A narrow path is worn into the moss, with split hoofprints in the mud. A notch is a deer trail.', 'Go slowly here and you may see them.'],
   tall: ['Big tree', 'A barred line', 'The trunk beside you goes up and up. The barred line stands for the tallest trees around.', 'The rain hardly gets through beneath one.'],
   wave: ['Pink salmon creek', 'A wavy line', 'Dark backs hold in the current. A wavy line is where the pink salmon come in.', 'Fish bite sooner near one.'],
+  star: ['Tide pools', 'A star', 'Below the drift logs the rocks go down in bands: gray, then white, then gold. A star is a sea star, and this is where to see them.', 'Come at low water, look all you like, and leave everything there.'],
   peak: ['Lookout', 'A peak with a dot', 'The trees drop away and you can see for miles. The dot over the peak is her, standing here.', 'Finding one teaches you a lot of country.']
 };
 // id, sign, x, z, title, what she wrote
@@ -21,6 +22,8 @@ export const MARKS = [
   ['t2', 'tall', 209, -12976, 'The far giant', 'I measured around it with my arms and gave up. In a hard winter the deer bed under trees like this, where the snow is thin.'],
   ['w1', 'wave', 9928, -14934, 'Pinks, east side', 'You smell them before you see them. So do the bears. Make noise, and take only what you’ll eat.'],
   ['w2', 'wave', -262, -12024, 'Pinks, west side', 'The year I was too sick to come, I lay in the bunk and listened to the rain and knew they were in.'],
+  ['s1', 'star', -2039, -8251, 'Pools, west side', 'Be here an hour before low water and keep one eye on the sea behind you. I don’t eat the clams. I’ve known people who did.'],
+  ['s2', 'star', 22508, -15592, 'Pools, east side', 'The purple ones hold on like they’ve paid rent. After a blow, walk the high line first. The sea brings back what it’s done with.'],
   ['p1', 'peak', 2701, -19236, 'Above the cabin', 'From up here the lake is a puddle and my smoke is a thread. Go up at least once a year to see how small the trouble is.'],
   ['p2', 'peak', 8221, -12276, 'The long way up', 'It took me all day and I had cold beans for supper. I’d do it again tomorrow if my knees would.']
 ].map(([id, sign, x, z, title, note]) => ({ id, sign, x, z, title, note }));
@@ -34,6 +37,7 @@ export function sign(g, k, x, y, r, color, w) {
   if (k === 'notch') { g.moveTo(-r * .75, -r * .7); g.lineTo(0, r * .7); g.lineTo(r * .75, -r * .7); }
   if (k === 'tall') { g.moveTo(0, -r); g.lineTo(0, r); for (const [a, b] of [[-.5, .35], [0, .5], [.5, .65]]) { g.moveTo(-r * b, r * a); g.lineTo(r * b, r * a); } }
   if (k === 'wave') { g.moveTo(-r, r * .1); g.bezierCurveTo(-r * .6, -r * .9, -r * .35, -r * .9, 0, r * .1); g.bezierCurveTo(r * .35, r * 1.1, r * .6, r * 1.1, r, r * .1); }
+  if (k === 'star') for (let i = 0; i < 5; i++) { const a = i * 1.2566 - Math.PI / 2; g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * .92, Math.sin(a) * r * .92); }
   if (k === 'peak') { g.moveTo(-r * .85, r * .75); g.lineTo(0, -r * .3); g.lineTo(r * .85, r * .75); }
   g.stroke(); if (k === 'peak') { g.beginPath(); g.arc(0, -r * .8, r * .17, 0, 7); g.fill(); } g.restore();
 }

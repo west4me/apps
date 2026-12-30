@@ -1,7 +1,7 @@
 // Trees and undergrowth. Near trees are full models; past that, each tree is a card
 // photographed from the same model at load time, so the forest keeps its shape into the distance.
 import * as THREE from './three.module.min.js';
-import { U, patch, FOG } from './gfx.js?v=5';
+import { U, patch, FOG } from './gfx.js?v=6';
 const rngOf = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const CELLUV = k => [(k % 4) / 4, k < 4 ? .5 : 0];     // cell of trees.webp: 0 hemlock 1 spruce 2 redcedar 3 yellow-cedar 4 pine 5 mountain hemlock 6 alder 7 lichen
 const PLANTUV = k => [(k % 4) / 4, .75 - (k >> 2) * .25];
@@ -96,15 +96,21 @@ export const KINDS = [
   { name: 'standing dead cedar', g: () => conifer({ seed: 11, r: .0125, flare: 1, flute: .1, snag: 1, bark: 1, shade: 1.9 }), tint: [.95, .95, .95] }
 ];
 const KN = KINDS.length;
+// what each plant does in fall: its colour, then how much it lets go (above 0 drops its leaves, below 0 dies back to the ground). Evergreens are left out.
+const FALL = { 0: [.42, .29, .1, -1], 2: [.36, .125, .06, .85], 3: [.4, .28, .09, .88], 4: [.55, .42, .05, .95], 5: [.34, .25, .06, -1], 6: [.4, .085, .055, 0], 7: [.42, .23, .07, 0], 8: [.4, .19, .055, 0], 10: [.42, .34, .16, 0], 11: [.3, .2, .08, -1], 12: [.44, .1, .07, -.9], 13: [.46, .2, .06, .75], 14: [.4, .3, .07, -1], 15: [.46, .38, .1, .9] }, ALDER = [.3, .2, .075, .9];
+const TURN = `uniform float uFall,uSnow;uniform sampler2D uNoise;varying vec4 vF;varying float vS;
+void turnLeaf(inout vec4 d,vec2 u){if(vF.r>0.){float c=smoothstep(.1+vS*.12,.42+vS*.12,uFall),l=dot(d.rgb,vec3(.3,.6,.1));vec4 tn=texture2D(uNoise,u*.37+vS*7.);vec3 fc=vF.rgb/dot(vF.rgb,vec3(.3,.6,.1));fc=mix(fc,vec3(1.35,.95,.4),(tn.g-.35)*.9+vS*.25);d.rgb=mix(d.rgb,fc*l*.86,c*clamp(.5+tn.b*.7,0.,.92));d.rgb*=1.-.3*smoothstep(.6,1.,uFall);if(vF.a>0.)d.a*=step(smoothstep(.45+vS*.12,.78+vS*.12,uFall)*vF.a,.12+texture2D(uNoise,u).r);}}`;
 const VIEWS = 8, UNDER = 1.02;                            // each card covers half as much width as height
+const fallAttr = (g, f) => { const n = g.attributes.position.count, a = new Float32Array(n * 4); if (f) for (let i = 0; i < n; i++) a.set(f, i * 4); g.setAttribute('aF', new THREE.BufferAttribute(a, 4)); };
 export class Forest {
   constructor(renderer, scene, T, q) {
     this.scene = scene; this.q = q; this.geos = KINDS.map(k => k.g()); const wind = `float ph=dot(instanceMatrix[3].xz,vec2(.13,.17));float hh=position.y*instanceMatrix[1].y;transformed.xz+=vec2(sin(uTime*1.1+ph)+.5*sin(uTime*2.7+ph*3.),cos(uTime*.9+ph))*uWind*hh*hh*.00016/max(instanceMatrix[1].y,1.)*1.6;`;
     const tw = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\n' + wind + '\n#endif'); };
-    const soft = s => { tw(s); s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nvec2 tx=vMapUv*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));diffuseColor.a*=1.+lod*.1;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
+    this.geos.forEach((g, i) => fallAttr(g, i === 9 || i === 10 ? ALDER : null));
+    const soft = s => { tw(s); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aF;varying vec4 vF;varying float vS,vA;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=aF;vS=0.;vA=0.;\n#ifdef USE_INSTANCING\nvS=fract(dot(instanceMatrix[3].xz,vec2(.37,.71)));vA=instanceMatrix[3].y;\n#endif'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vA;' + TURN).replace('#include <map_fragment>', '#include <map_fragment>\nturnLeaf(diffuseColor,vMapUv*3.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.64,.7),.6*smoothstep(uSnow-30.,uSnow+90.,vA));vec2 tx=vMapUv*vec2(2048.,1024.);float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));diffuseColor.a*=1.+lod*.1;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); };
     this.bark = patch(new THREE.MeshLambertMaterial({ map: T.bark, vertexColors: true, color: 0xd6cfc2 }), tw, 'bark'); this.leaf = patch(new THREE.MeshLambertMaterial({ map: T.leaf, vertexColors: true, alphaTest: .42, side: THREE.DoubleSide }), soft, 'leaf');
-    this.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.leaf, alphaTest: .4, side: THREE.DoubleSide });
-    this.max = q.nearTrees; this.near = this.geos.map((g, i) => { const m = new THREE.InstancedMesh(g, [this.bark, this.leaf], this.max); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = this.depth; m.layers.set(1); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 3), 3); scene.add(m); return m; });
+    this.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: T.leaf, alphaTest: .4, side: THREE.DoubleSide }); this.depthA = this.depth.clone();
+    this.max = q.nearTrees; this.near = this.geos.map((g, i) => { const m = new THREE.InstancedMesh(g, [this.bark, this.leaf], this.max); m.count = 0; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.customDepthMaterial = i === 9 || i === 10 ? this.depthA : this.depth; m.layers.set(1); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 3), 3); scene.add(m); return m; });
     this.bake(renderer, T, q.card); this.cardMat(); this.plantInit(T); this.at = [1e9, 1e9];
   }
   bake(R, T, w) {
@@ -116,13 +122,14 @@ export class Forest {
   }
   cardMat() {
     U.uCards = { value: this.rt.texture }; const mk = (a, b) => new THREE.ShaderMaterial({
-      uniforms: { ...U, uCardR: { value: new THREE.Vector2(a, b) } }, vertexShader: `attribute vec4 iP;attribute vec3 iK;varying vec2 vU;varying vec3 vN,vFogW,vT;varying float vH;uniform float uNearR,uFarR,uTime,uWind;uniform vec2 uCardR;
+      uniforms: { ...U, uCardR: { value: new THREE.Vector2(a, b) } }, vertexShader: `attribute vec4 iP;attribute vec3 iK;varying vec2 vU,vQ;varying vec3 vN,vFogW,vT;varying float vH;uniform float uNearR,uFarR,uTime,uWind;uniform vec2 uCardR;
       void main(){vec3 o=(modelMatrix*vec4(iP.xyz,1.)).xyz;vec3 e=o-cameraPosition;float d=length(e.xz);vec2 f=e.xz/max(d,.01);vec3 r=vec3(-f.y,0.,f.x);float h=iP.w;if(d<uCardR.x||d>uCardR.y)h=0.;
       float a=atan(f.x,f.y)-iK.y+3.14159;float vw=mod(floor(a/6.28318*8.+.5),8.);vU=vec2((vw+position.x+.5)/8.,(iK.x+position.y)/${KN}.);float yy=position.y*1.02;vH=yy;
       float tilt=clamp(-e.y/max(d,1.),-.2,1.2);vec3 up=normalize(vec3(-f.x*tilt*.35,1.,-f.y*tilt*.35));float wd=iK.x==10.?1.326:iK.x==9.?.6375:.51;vec3 p=o+r*position.x*h*wd+up*yy*h;p.xz+=vec2(sin(uTime*1.1+o.x*.13))*uWind*yy*yy*.02*min(h,20.)*.1;
-      vN=normalize(r*position.x*1.7-vec3(f.x,0.,f.y)*.65+vec3(0.,.35+yy*.5,0.));vT=vec3(iK.z);vFogW=p-cameraPosition;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: FOG + `uniform sampler2D uCards;uniform vec3 uSunCol,uAmb;varying vec2 vU;varying vec3 vN,vFogW,vT;varying float vH;void main(){vec4 c=texture2D(uCards,vU);vec2 tx=vU*vec2(textureSize(uCards,0));float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));if(c.a*(1.+lod*.35)<.45)discard;
-      vec3 al=c.rgb*c.rgb*vT,N=normalize(vN);float l=max(dot(N,uSun),0.)*.8+.12*max(uSun.y,0.),bk=pow(max(dot(normalize(vFogW),uSun),0.),4.)*.25;vec3 col=al*(uSunCol*1.75*(l*(.5+.5*vH)+bk)/3.14159*1.05+uAmb*(.55+.75*vH)*1.0);gl_FragColor=vec4(mix(col,fogCol(normalize(vFogW)),fogAmt(vFogW)),1.);
+      vN=normalize(r*position.x*1.7-vec3(f.x,0.,f.y)*.65+vec3(0.,.35+yy*.5,0.));vT=vec3(iK.z);vQ=vec2(iK.x==9.||iK.x==10.?1.+fract(o.x*.37+o.z*.71):0.,iP.y);vFogW=p-cameraPosition;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: FOG + `uniform sampler2D uCards,uNoise;uniform float uFall,uSnow;uniform vec3 uSunCol,uAmb;varying vec2 vU,vQ;varying vec3 vN,vFogW,vT;varying float vH;void main(){vec4 c=texture2D(uCards,vU);vec2 tx=vU*vec2(textureSize(uCards,0));float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));if(c.a*(1.+lod*.35)<.45)discard;
+      vec3 al=c.rgb*c.rgb*vT,N=normalize(vN);if(vQ.x>0.){float s=(vQ.x-1.)*.12,g=smoothstep(.0,.05,c.g-max(c.r,c.b)*.98);if(g>.3&&texture2D(uNoise,vU*vec2(9.,14.)).r+.12<smoothstep(.45+s,.78+s,uFall)*.9)discard;al=mix(al,vec3(1.36,.91,.34)*dot(al,vec3(.3,.6,.1))*1.1,g*.88*smoothstep(.1+s,.42+s,uFall));}
+      al=mix(al,vec3(.5,.54,.6),.62*smoothstep(uSnow-30.,uSnow+90.,vQ.y)*(.35+.65*vH));float l=max(dot(N,uSun),0.)*.8+.12*max(uSun.y,0.),bk=pow(max(dot(normalize(vFogW),uSun),0.),4.)*.25;vec3 col=al*(uSunCol*1.75*(l*(.5+.5*vH)+bk)/3.14159*1.05+uAmb*(.55+.75*vH)*1.0);gl_FragColor=vec4(mix(col,fogCol(normalize(vFogW)),fogAmt(vFogW)),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }` });
@@ -136,6 +143,8 @@ export class Forest {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(size / 2, (lo + hi) / 2, size / 2), Math.hypot(size * .72, (hi - lo) / 2) + 12);
     return new THREE.Mesh(g, this.mats[far ? 1 : 0]);
   }
+  // bare alders cast thinner shadows
+  season(fall) { this.depthA.alphaTest = .4 + .55 * sm(.5, .85, fall); }
   // hand the closest trees to the full models
   refresh(cells, x, z, org, force) {
     if (!force && Math.hypot(x - this.at[0], z - this.at[1]) < 5) return; this.at = [x, z]; const R = this.q.nearR + 1, n = new Array(KN).fill(0), m = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(); this.solid = [];
@@ -159,10 +168,10 @@ export class Forest {
     kinds[16] = solid(new THREE.SphereGeometry(1, 11, 8), (p, i) => { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 1 + .16 * Math.sin(x * 4 + 1) * Math.cos(z * 5) + .12 * Math.sin(y * 7 + x * 3); p.setXYZ(i, x * n * 1.1, y * n * .62, z * n * .85); });
     kinds[17] = solid(new THREE.CylinderGeometry(.8, 1, 26, 9, 5).rotateZ(Math.PI / 2), (p, i) => { const x = p.getX(i); p.setXYZ(i, x, p.getY(i) * (1 + .08 * Math.sin(x * 2)) + .75, p.getZ(i) + Math.sin(x * .2) * .5); });
     kinds[18] = solid(new THREE.CylinderGeometry(.85, 1.35, 2.6, 10, 3), (p, i) => { const a = Math.atan2(p.getZ(i), p.getX(i)); p.setY(i, p.getY(i) + 1.1 + (p.getY(i) > 1 ? .25 * Math.sin(a * 3) : 0)); });
-    const fade = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind;uniform float uPR;uniform vec3 uFlat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvec3 io=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;transformed*=1.-smoothstep(uPR*.72,uPR,distance(io.xz,cameraPosition.xz));if(uFlat.z>0.)transformed*=.02+.98*smoothstep(uFlat.z*.7,uFlat.z,distance(io.xz,uFlat.xy));float ph=dot(io.xz,vec2(1.3,1.7));transformed.xz+=vec2(sin(uTime*1.7+ph),cos(uTime*1.3+ph))*.035*uWind*position.y*SWAY;'); s.uniforms.uPR = { value: this.q.plantR }; };
-    const mk = (map, o, sway, key) => patch(new THREE.MeshLambertMaterial({ map, vertexColors: true, ...o }), s => { fade(s); s.vertexShader = s.vertexShader.replace('SWAY', sway); if (sway === '1.') s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nvec2 tx=vMapUv*vec2(2048.);float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));diffuseColor.a*=1.+lod*.03;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }, key);
+    const fade = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind;uniform float uPR,uFall;uniform vec3 uFlat;attribute vec4 aF;varying vec4 vF;varying float vS,vA;uniform float uSnow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF=aF;vA=smoothstep(uSnow-40.,uSnow+60.,instanceMatrix[3].y);transformed.y*=1.-.45*vA;vS=fract(dot(instanceMatrix[3].xz,vec2(.37,.71)));if(aF.a<0.){float sk=smoothstep(.42+vS*.15,.8+vS*.15,uFall)*-aF.a;transformed.y*=1.-.86*sk;transformed.xz*=1.-.25*sk;}vec3 io=(modelMatrix*vec4(instanceMatrix[3].xyz,1.)).xyz;transformed*=1.-smoothstep(uPR*.72,uPR,distance(io.xz,cameraPosition.xz));if(uFlat.z>0.)transformed*=.02+.98*smoothstep(uFlat.z*.7,uFlat.z,distance(io.xz,uFlat.xy));float ph=dot(io.xz,vec2(1.3,1.7));transformed.xz+=vec2(sin(uTime*1.7+ph),cos(uTime*1.3+ph))*.035*uWind*position.y*SWAY;'); s.uniforms.uPR = { value: this.q.plantR }; };
+    const mk = (map, o, sway, key) => patch(new THREE.MeshLambertMaterial({ map, vertexColors: true, ...o }), s => { fade(s); s.vertexShader = s.vertexShader.replace('SWAY', sway); if (sway === '1.') s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vA;' + TURN).replace('#include <map_fragment>', '#include <map_fragment>\nturnLeaf(diffuseColor,vMapUv*9.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.64,.7),vA*.78);vec2 tx=vMapUv*vec2(2048.);float lod=max(0.,.5*log2(max(dot(dFdx(tx),dFdx(tx)),dot(dFdy(tx),dFdy(tx)))));diffuseColor.a*=1.+lod*.03;').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); }, key);
     const stem = mk(T.bark, { color: 0x8f9a6a }, '0.', 'pstem'), leafy = mk(T.plants, { alphaTest: .5, side: THREE.DoubleSide }, '1.', 'pleaf'), rock = mk(T.bark, { color: 0x8b8d8a }, '0.', 'prock'), log = mk(T.bark, { color: 0x8d8a62 }, '0.', 'plog'); this.pk = {}; for (const k in kinds) this.pk[k] = { g: kinds[k], m: k == 16 ? [rock] : k > 16 ? [log] : [stem, leafy] };
-    this.ptint = {}; for (const k in kinds) this.ptint[k] = k > 15 ? [1, 1, 1] : k == 7 || k == 8 || k == 10 ? [.74, .82, .72] : [.7, .74, .66];
+    for (const k in kinds) fallAttr(kinds[k], FALL[k]); this.ptint = {}; for (const k in kinds) this.ptint[k] = k > 15 ? [1, 1, 1] : k == 7 || k == 8 || k == 10 ? [.74, .82, .72] : [.7, .74, .66];
   }
   plants(t) {
     const G = new THREE.Group(), by = {}; for (let i = 0; i < t.length; i += 7) (by[t[i + 4]] ||= []).push(i); const m = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();

@@ -122,3 +122,15 @@ button:disabled{opacity:.55;cursor:default}
 .note p,#jBody>p{font-size:14px;line-height:1.45;margin:6px 0}
 .camp #tip{top:32%}
 @media (max-width:640px){.camp #tip{top:33%}}
+#scope{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 41vmin,rgba(0,0,0,.55) 42.5vmin,#000 44vmin)}
+#scope::before,#scope::after{content:"";position:absolute;left:50%;top:50%;background:linear-gradient(90deg,#050505 0 38%,rgba(5,5,5,.85) 38% 62%,#050505 62%)}
+#scope::before{width:84vmin;height:2px;margin:-1px 0 0 -42vmin}
+#scope::after{width:2px;height:84vmin;margin:-42vmin 0 0 -1px;background:#0a0a0a}
+.aiming #acts{left:auto;right:calc(18px + var(--sr));transform:none;flex-direction:column;align-items:stretch;z-index:1}
+.aiming #tip,.aiming #level{z-index:1}
+.aiming #acts button{min-height:52px}
+.aiming #life,.aiming #where,.aiming #tools,.aiming #stick{opacity:0}
+#card .row button{text-align:left}
+.aiming #tip{top:calc(18px + var(--st));font-size:16px}.aiming #level{top:4%}
+@media (orientation:landscape){.camp.aiming{--w:min(320px,50vw - 43vh - 44px)}.camp.aiming #tip,.camp.aiming #level{left:calc(18px + var(--sl) + var(--w)/2);width:calc(var(--w));text-align:left}.camp.aiming #tip{top:34%}.aiming #level b{font-size:28px}.aiming #level span{font-size:15px}}
+@media (orientation:portrait){.camp.aiming #acts{bottom:calc(24px + var(--sb))}}
