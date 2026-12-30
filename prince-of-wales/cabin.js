@@ -1,7 +1,7 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=8';
-import { CABIN } from './world.js?v=8';
+import { patch, U } from './gfx.js?v=9';
+import { CABIN } from './world.js?v=9';
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {

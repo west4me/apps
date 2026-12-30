@@ -1,6 +1,6 @@
 // Dale, the neighbor: an invented person, a retired troller who knew the great-aunt. Shapes, movement and words; the rules are in fall.js.
 import * as THREE from './three.module.min.js';
-import { Heap } from './cabin.js?v=8';
+import { Heap } from './cabin.js?v=9';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const SKIN = [.34, .19, .125], WOOL = [.085, .086, .086], PANT = [.05, .062, .075], BOOT = [.085, .06, .035], CAP = [.05, .11, .15], HAIR = [.42, .41, .39];
 export function buildDale(mats) {

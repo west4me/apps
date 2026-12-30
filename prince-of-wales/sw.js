@@ -1,15 +1,16 @@
 // Lets the game open and play without signal once it has been opened with signal.
 // CODE and DATA are the ?v= numbers used across the game. When you bump one there, bump it here too.
-const CODE = '8', DATA = '2';
+const CODE = '9', DATA = '2';
 const SHELL = 'pow-code-' + CODE, LAND = 'pow-data-' + DATA;      // pwa.js uses the LAND name as well
-const code = ['main', 'world', 'worker', 'gfx', 'forest', 'land', 'rigs', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
+const code = ['main', 'world', 'worker', 'gfx', 'forest', 'cover', 'land', 'rigs', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
   .concat('./', 'three.module.min.js', 'manifest.json', 'icon-180.png', 'icon-192.png');
-const data = ['data/meta.json.gz', 'data/over.bin', 'data/animals.bin', 'data/sat.webp', ...['trees', 'plants', 'bark', 'ground_c', 'ground_n'].map(n => `tex/${n}.webp`)]
-  .concat([15, 16, 17, 18, 19, 20].flatMap(i => [17, 18, 19, 20, 21, 22].map(j => `data/t/${i}_${j}.bin`))).map(n => n + '?v=' + DATA);   // the map around the cabin
+const data = ['data/meta.json.gz', 'data/over.bin', 'data/animals.bin', 'data/sat.webp', ...['trees', 'plants', 'bark'].map(n => `tex/${n}.webp`)]
+  .concat([15, 16, 17, 18, 19, 20].flatMap(i => [17, 18, 19, 20, 21, 22].map(j => `data/t/${i}_${j}.bin`)))
+  .map(n => n + '?v=' + DATA).concat('tex/ground_c.webp?v=3', 'tex/ground_n.webp?v=3');   // the map around the cabin
 
 async function fill() {
   const [a, b] = await Promise.all([caches.open(SHELL), caches.open(LAND)]), miss = [];
-  for (const u of data) if (!await b.match(u)) miss.push(u);
+  for (const u of data) if (!await b.match(u)) miss.push(u); for (const n of ['c', 'n']) await b.delete(`tex/ground_${n}.webp?v=2`);
   await Promise.all([a.addAll(code.map(u => new Request(u, { cache: 'reload' }))), b.addAll(miss)]);
 }
 self.addEventListener('install', e => e.waitUntil(fill().then(() => self.skipWaiting())));

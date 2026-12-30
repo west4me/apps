@@ -1,8 +1,8 @@
 // Things you build, the leaky roof, her stakes and the tarp camp: shapes only. The rules are in home.js.
 import * as THREE from './three.module.min.js';
-import { Heap, flameMat } from './cabin.js?v=8';
-import { patch } from './gfx.js?v=8';
-import { sign } from './aunt.js?v=8';
+import { Heap, flameMat } from './cabin.js?v=9';
+import { patch } from './gfx.js?v=9';
+import { sign } from './aunt.js?v=9';
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(41), NEW = [.27, .165, .08], POLE = [.17, .125, .08], tone = (c, v = .25) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };
 const RISE = 1.25 / 2.75, TOP = 3.55, ANG = Math.atan(RISE);                      // the cabin roof: ridge height and pitch, from cabin.js
 export const roofY = z => TOP - Math.abs(z) * RISE;
