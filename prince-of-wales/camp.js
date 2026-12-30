@@ -1,8 +1,8 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=3';
-import { U, now } from './gfx.js?v=3';
-import { buildCabin, buildTools, FishMesh, SOLID, SPOTS } from './cabin.js?v=3';
+import { CABIN, cabinAt, noise } from './world.js?v=4';
+import { U, now } from './gfx.js?v=4';
+import { buildCabin, buildTools, FishMesh, SOLID, SPOTS } from './cabin.js?v=4';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 

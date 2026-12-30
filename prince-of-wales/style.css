@@ -114,3 +114,4 @@ button:disabled{opacity:.55;cursor:default}
 .item div span{display:block}
 @media (max-width:640px){.camp #gains{top:calc(118px + var(--st))}.camp #where{top:calc(66px + var(--st));max-width:90vw}.camp #life{top:calc(116px + var(--st))}.camp.touch #gauge{top:calc(206px + var(--st))}.camp #tip{top:29%}.camp #tools button{padding:0 9px}.touch #meter{bottom:calc(238px + var(--sb))}}
 @media (prefers-reduced-motion:reduce){#gains p,#level.on{animation-timing-function:steps(1)}#life i b{transition:none}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}

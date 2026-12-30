@@ -12,7 +12,7 @@ export const cabinAt = (x, z) => { const a = x - CABIN.x, b = z - CABIN.z, c = M
 const REACH = 18;                               // how far a road or stream shapes the ground
 
 export async function gunzip(url) {
-  const r = await fetch(url);
+  const r = await fetch(url).catch(e => { throw new Error(navigator.onLine === false ? 'You have no signal, and this part of the island isn’t saved on your phone.' : 'Could not load the island.', { cause: e }); });
   if (!r.ok) throw new Error('Could not load ' + url + ' (' + r.status + ')');
   const b = new Uint8Array(await r.arrayBuffer());
   // some servers unpack .gz files on the way out
