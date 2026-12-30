@@ -1,9 +1,9 @@
 // The island's animals: what lives here, where it can be met, and how it behaves.
 // Habitats follow Alaska Fish and Game species notes; the salmon, bears and antlers follow the time of year.
 import * as THREE from './three.module.min.js';
-import { gunzip, VEG as E, V as VER } from './world.js?v=11';
-import { patch } from './gfx.js?v=11';
-import { bearsOf, pinksOf } from './season.js?v=11';
+import { gunzip, VEG as E, V as VER } from './world.js?v=12';
+import { patch } from './gfx.js?v=12';
+import { bearsOf, pinksOf } from './season.js?v=12';
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + (b - a) * R(), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const turn = (a, b, m) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + clamp(d, -m, m); }, face = (e, x, z) => Math.atan2(x - e.x, z - e.z);
 // Four-legged animals. walk/run in m/s, see = distance at which they notice a person, flee = distance at which they leave

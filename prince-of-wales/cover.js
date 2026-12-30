@@ -1,8 +1,8 @@
 // The small stuff underfoot, in 3D: grass blades, moss, twigs and cones, loose stones. It only exists in a ring around you and shrinks away at the edge.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=11';
-import { spotAt, SPOTS2 } from './spots.js?v=11';
-import { cabinAt, VEG } from './world.js?v=11';
+import { patch, U, BRUSH } from './gfx.js?v=12';
+import { spotAt, SPOTS2 } from './spots.js?v=12';
+import { cabinAt, VEG } from './world.js?v=12';
 const TAU = 6.28318, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 let s = 7; const rnd = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * rnd();
 class Geo {
@@ -25,9 +25,9 @@ export class Cover {
     for (let i = 0; i < 8; i++) { const r = .008 + .034 * rnd() ** 2.2, g = new THREE.IcosahedronGeometry(r, 0), P = g.attributes.position; for (let k = 0; k < P.count; k++) { const x = P.getX(k), y = P.getY(k), z = P.getZ(k); P.setXYZ(k, x * (1.1 + .25 * Math.sin(z * 90 + i)), y * .62, z * (.85 + .2 * Math.sin(x * 80 + i))); } g.computeVertexNormals(); const c = [[.2, .2, .2], [.14, .145, .155], [.25, .23, .2], [.3, .3, .29]][i % 4]; G[3].add(g, c, R(-.3, .3), r * .35, R(-.3, .3), 0, R(0, TAU)); }
     for (let i = 0; i < 15; i++) { const a = R(0, TAU), d = Math.sqrt(rnd()) * Z * .55; G[4].blade(Math.cos(a) * d, Math.sin(a) * d, R(0, TAU), R(.05, .17), R(.1, .27), R(.002, .0035), rnd() < .35 ? [1.6, 1.1, .6] : [1, 1, 1]); }
     const mat = (key, leaf) => patch(new THREE.MeshLambertMaterial({ vertexColors: true, side: leaf ? THREE.DoubleSide : THREE.FrontSide }), s => {
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aP,aT;uniform float uTime,uWind,uFall,uFresh,uSnow;uniform vec3 uFlat;uniform vec4 uCab;varying float vSn;`).replace('#include <beginnormal_vertex>', 'float cs=cos(aP.w),sn=sin(aP.w);mat2 rot=mat2(cs,-sn,sn,cs);vec3 objectNormal=normal;objectNormal.xz=rot*objectNormal.xz;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${leaf ? BRUSH : ''}attribute vec4 aP,aT;uniform float uTime,uWind,uFall,uFresh,uSnow;uniform vec3 uFlat;uniform vec4 uCab;varying float vSn;`).replace('#include <beginnormal_vertex>', 'float cs=cos(aP.w),sn=sin(aP.w);mat2 rot=mat2(cs,-sn,sn,cs);vec3 objectNormal=normal;objectNormal.xz=rot*objectNormal.xz;')
         .replace('#include <begin_vertex>', `vec3 transformed=position*aT.w;transformed.xz=rot*transformed.xz;float dd=distance((modelMatrix*vec4(aP.xyz,1.)).xz,cameraPosition.xz);transformed*=1.-smoothstep(${(this.R * .62).toFixed(1)},${this.R.toFixed(1)},dd);${leaf ? 'transformed.xz+=vec2(sin(uTime*2.1+aP.x*2.),cos(uTime*1.7+aP.z*2.))*.05*uWind*position.y*step(.03,position.y);' : ''}
-          if(uFlat.z>0.)transformed*=smoothstep(uFlat.z*.7,uFlat.z,distance((modelMatrix*vec4(aP.xyz,1.)).xz,uFlat.xy));float dp=clamp((aP.y-uSnow+50.)/600.,0.,.4);vSn=smoothstep(0.,.03,dp);transformed.y-=dp;transformed+=aP.xyz;`)
+          if(uFlat.z>0.)transformed*=smoothstep(uFlat.z*.7,uFlat.z,distance((modelMatrix*vec4(aP.xyz,1.)).xz,uFlat.xy));float dp=clamp((aP.y-uSnow+50.)/600.,0.,.4);vSn=smoothstep(0.,.03,dp);transformed.y-=dp;transformed+=aP.xyz;${leaf ? 'vec3 pv=shove((modelMatrix*vec4(transformed,1.)).xyz+vec3(0.,.05,0.),.42);transformed.xz+=pv.xz*smoothstep(.02,.2,transformed.y-aP.y)*.8;transformed.y=mix(transformed.y,aP.y,min(.75,-pv.y*7.)*step(aP.y,transformed.y));' : ''}`)
         .replace('#include <color_vertex>', `vec3 k=aT.rgb;${leaf ? 'float lu=dot(k,vec3(.35,.5,.15));k=mix(k,vec3(.72,1.32,.26)*lu,uFresh*.5);k=mix(k,vec3(1.6,1.05,.45)*lu,smoothstep(.1,.5,uFall)*(1.-uFresh)*' + (key === 'cmoss' ? '.1' : '.75') + ');' : ''}vColor=color*k;`);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSn;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.64,.7),vSn*.7);').replace('#include <normal_fragment_begin>', leaf ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>');
     }, key), leaf = mat('cleaf', 1), M = [leaf, mat('cmoss', 1), mat('chard', 0), null, leaf]; M[3] = M[2]; const max = this.max = Math.ceil((2 * this.R / this.cs) ** 2 * .82);

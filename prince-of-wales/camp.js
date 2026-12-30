@@ -1,14 +1,14 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=11';
-import { U, now } from './gfx.js?v=11';
-import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=11';
-import { homeTools, SMOKE } from './build.js?v=11';
-import { freshHome, HOME } from './home.js?v=11';
-import { AUTUMN, freshFall } from './fall.js?v=11';
-import { CROP, freshWinter, WINTER } from './winter.js?v=11';
-import { freshPlaces, PLACES } from './places.js?v=11';
-import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=11';
+import { CABIN, cabinAt, noise } from './world.js?v=12';
+import { U, now } from './gfx.js?v=12';
+import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=12';
+import { homeTools, SMOKE } from './build.js?v=12';
+import { freshHome, HOME } from './home.js?v=12';
+import { AUTUMN, freshFall } from './fall.js?v=12';
+import { CROP, freshWinter, WINTER } from './winter.js?v=12';
+import { freshPlaces, PLACES } from './places.js?v=12';
+import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=12';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 
@@ -46,7 +46,7 @@ export class Camp {
   inside(x, z) { const [u, w] = cabinAt(x, z); return Math.abs(u) < 2.62 && Math.abs(w) < 2.05; }
   roof(x, z) { const [u, w] = cabinAt(x, z); return Math.abs(u) < 3.2 && w > -2.7 && w < 3.3 || this.roofed(x, z); }
   by(p, k, r) { if (k === 'tarp') { const [x, z] = this.at(k); return Math.hypot(p.x - x, p.z - z) < r; } const [u, w] = cabinAt(p.x, p.z), q = SPOTS[k]; return Math.hypot(u - q[0], w - q[1]) < r; }
-  collide(me) { this.bump(me); if (Math.hypot(me.x - CABIN.x, me.z - CABIN.z) > 12) return; let [u, w] = cabinAt(me.x, me.z), hit = false; for (let n = 0; n < 2; n++) for (const [x, z, a, b] of [...SOLID, ...(this.done('bench') ? [[1.9, 2.5, .55, .2]] : []), ...(this.done('smoke') ? [[SMOKE.u, SMOKE.w, .68, .68]] : [])]) { const A = a + .27, B = b + .27, i = u - x, j = w - z; if (Math.abs(i) >= A || Math.abs(j) >= B) continue; const p = A - Math.abs(i), q = B - Math.abs(j); if (p < q) u += Math.sign(i || 1) * p; else w += Math.sign(j || 1) * q; hit = true; } if (hit) [me.x, me.z] = out(u, w); }
+  collide(me) { this.bump(me); if (Math.hypot(me.x - CABIN.x, me.z - CABIN.z) > 12) return; let [u, w] = cabinAt(me.x, me.z), hit = false; for (let n = 0; n < 2; n++) for (const [x, z, a, b] of [...SOLID, ...(this.done('bench') ? [[1.9, 2.5, .55, .2]] : []), ...(this.done('smoke') ? [[SMOKE.u, SMOKE.w, .68, .68], [SMOKE.u - .49, SMOKE.w + 1.1, .1, .45]] : []), ...(this.done('shed') ? [[4.02, -1.85, .06, .06], [4.02, 1.5, .06, .06]] : []), ...(this.h.ladder.visible ? [[this.h.ladder.position.x, this.h.ladder.position.z, .27, .12]] : [])]) { const A = a + .27, B = b + .27, i = u - x, j = w - z; if (Math.abs(i) >= A || Math.abs(j) >= B) continue; const p = A - Math.abs(i), q = B - Math.abs(j); if (p < q) u += Math.sign(i || 1) * p; else w += Math.sign(j || 1) * q; hit = true; } if (hit) [me.x, me.z] = out(u, w); }
   // ---------- the body: slower when tired, cold or hungry
   get pace() { if (!this.on) return 1; const s = this.s; return (s.rest < 12 ? .72 : 1) * (s.warm < 18 ? .8 : 1) * (s.load ? .74 : 1); }
   get canRun() { return !this.on || this.s.rest > 8 && !this.s.load; }

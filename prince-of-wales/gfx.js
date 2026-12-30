@@ -5,9 +5,11 @@ export const U = {
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) },
-  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uSee: { value: new THREE.Vector4() }, uIce: { value: 0 }, uPack: { value: 0 }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
+  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uSee: { value: new THREE.Vector4() }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uIce: { value: 0 }, uPack: { value: 0 }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
 };
 const C = THREE.ShaderChunk;
+// the last touch on every pixel: a little more contrast, cooler shadows, warmer lights, and greens pulled back from neon
+C.tonemapping_fragment = '#if defined( TONE_MAPPING )\ngl_FragColor.rgb=toneMapping(gl_FragColor.rgb);{vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.2126,.7152,.0722));g=mix(vec3(l),g,.86);g*=mix(vec3(.93,.985,1.07),vec3(1.03,1.,.965),smoothstep(.02,.4,l));g=max(g,0.)*mix(.8,1.08,smoothstep(0.,.3,l));gl_FragColor.rgb=g;}\n#endif';
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
 C.fog_vertex = '#ifdef USE_FOG\nvFogW=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz;\n#endif';
 export const FOG = `uniform vec3 uSun,uFogC,uFogS,uZen;uniform float uFogD,uFogH,uEyeY;
@@ -22,6 +24,10 @@ export function patch(mat, fn, key) {
 }
 // leaves between the camera and you thin out, so branches never hide you. uSee is the way from the camera to you, and how wide to clear (0 is off).
 export const seeThrough = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform vec4 uSee;').replace('#include <fog_fragment>', `if(uSee.w>0.){float L=length(uSee.xyz),t=dot(vFogW,uSee.xyz)/L,r=length(vFogW-uSee.xyz*t/L),k=(1.-smoothstep(uSee.w*.6,uSee.w,r))*(1.-smoothstep(L-.55,L-.2,t));k=max(k,1.-smoothstep(.45,1.1,length(vFogW)));if(k>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))+.01)discard;}\n#include <fog_fragment>`); };
+// branches and brush give way: uBr holds where you are and where you just were, with how hard each spot still pushes. Old spots swing back past straight, then settle.
+export const BRUSH = `uniform vec4 uBr[8];
+vec3 shove(vec3 p,float R){vec3 q=p-uBr[0].xyz;if(dot(q.xz,q.xz)>64.)return vec3(0.);vec2 d=vec2(0.);for(int i=0;i<8;i++){float a=uBr[i].w;if(a==0.)continue;q=p-uBr[i].xyz;float l=length(q.xz);if(l<R)d+=q.xz/max(l,.04)*(R-l)*a*smoothstep(-.4,.05,q.y)*(1.-smoothstep(1.75,2.5,q.y));}float m=length(d);if(m>R*.85)d*=R*.85/m;return vec3(d.x,-.3*min(m,R),d.y);}
+`;
 const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('shader hook missing: ' + a); return s.replace(a, b); };
 export const SKY = `uniform float uCloud,uTime;uniform sampler2D uNoise;uniform vec3 uSunCol;
 float cloudAt(vec2 p){vec2 w=vec2(uTime*.0006,uTime*.0002);float a=texture2D(uNoise,p*.09+w).r*.55+texture2D(uNoise,p*.23+w*1.7+.3).g*.3+texture2D(uNoise,p*.71+w*2.2).r*.15;float e=.72-uCloud*.5;return smoothstep(e,e+.24,a);}
@@ -60,7 +66,7 @@ async function stack(u, srgb, an) {
 }
 export async function tex(u, srgb = true, an = 4) { const t = await new THREE.TextureLoader().loadAsync(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return t; }
 export async function loadGround(v, an) {
-  [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp?v=3', true, an), stack('tex/ground_n.webp?v=3', false, an)])).map(value => ({ value }));
+  [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp?v=4', true, an), stack('tex/ground_n.webp?v=4', false, an)])).map(value => ({ value }));
   U.uSat.value = await tex('data/sat.webp' + v); U.uSat.value.wrapS = U.uSat.value.wrapT = THREE.ClampToEdgeWrapping; U.uNoise.value = makeNoise(); U.uWave.value = makeWaves();
 }
 const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime,uFall,uSnow,uTide,uFresh;
@@ -77,6 +83,37 @@ void lay(float l,vec2 p,vec2 V,vec2 S,float nr,out vec3 c,out vec3 n){
   n.xy=n.xy*2.-1.;
 }
 `;
+// Bark, rock and fallen wood. They read the same picture stack as the ground: 0 moss, 2 rock, 5 bare wood, 9 to 11 bark.
+// The picture repeats by the metre, so a big trunk gets more bark, not bigger bark. Moss climbs the foot of trees and lies on top of rocks and logs.
+const SURF = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uNoise;uniform float uSnow,uWet;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;vec3 bN;
+vec3 mossAt(vec2 p,float k){return texture(uGC,vec3(p,0.)).rgb*mix(vec3(.3,.4,.24),vec3(.62,.64,.36),k);}
+`;
+const surfaceMat = (kind, key) => patch(new THREE.MeshLambertMaterial({ vertexColors: true }), s => {
+  const log = kind === 'log', rock = kind === 'rock'; s.vertexShader = rep(s.vertexShader, '#include <common>', `#include <common>\n${BRUSH}uniform float uTime,uWind;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;`);
+  s.vertexShader = rep(s.vertexShader, '#include <project_vertex>', `float hS=length(instanceMatrix[1].xyz);${rock ? 'vB=vec4(0.);' : log ? 'float rp=max(1.,floor(6.283*hS/1.1+.5));vB=vec4(uv.x*rp,uv.y*hS/1.1,color.b,position.y*hS);' : 'float rp=max(1.,floor(6.283*color.g*hS/1.1+.5));vB=vec4(uv.x*rp,uv.y*hS/1.1,color.b,position.y*hS);'}
+    vT=vec3(color.r);\n#ifdef USE_INSTANCING_COLOR\nvT*=instanceColor;\n#endif\n${!rock && !log ? 'WIND' : 'transformed.y-=clamp((instanceMatrix[3].y-uSnowV+50.)/600.,0.,.4)/max(.05,hS);'}\nvW3=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vN3=normalize(mat3(instanceMatrix)*objectNormal);vAx=normalize(instanceMatrix[${log ? 0 : 1}].xyz);\n#include <project_vertex>`);
+  if (rock || log) s.vertexShader = s.vertexShader.replace('uniform float uTime,uWind;', 'uniform float uTime,uWind;uniform float uSnow;').replace('uSnowV', 'uSnow');
+  s.fragmentShader = rep(s.fragmentShader, '#include <common>', '#include <common>\n' + SURF); s.fragmentShader = rep(s.fragmentShader, '#include <color_fragment>', '');
+  s.fragmentShader = rep(s.fragmentShader, '#include <map_fragment>', `vec3 N=normalize(vN3),c,n;vec2 mp;vec4 z1=texture2D(uNoise,vW3.xz*.23+vW3.y*.11),z2=texture2D(uNoise,vW3.xz*1.3+vW3.y*.9);float am;` + (rock ? `
+    vec3 w=abs(N);w=pow(w,vec3(5.));w/=w.x+w.y+w.z;vec3 p=vW3/1.6;c=texture(uGC,vec3(p.zy,2.)).rgb*w.x+texture(uGC,vec3(p.xz,2.)).rgb*w.y+texture(uGC,vec3(p.xy,2.)).rgb*w.z;n=(texture(uGN,vec3(p.zy,2.)).rgb*w.x+texture(uGN,vec3(p.xz,2.)).rgb*w.y+texture(uGN,vec3(p.xy,2.)).rgb*w.z);c*=(.24+.3*z2.r)*mix(vec3(1.),vec3(.8,.9,.72),z1.g);mp=vW3.xz/1.1;am=smoothstep(.1,.75,N.y+(z1.r-.5)*1.3+(z2.g-.5)*.5)*1.1-.1;bN=vec3(0.);`
+    : `bool end=vB.z>4.5;float ly=end?5.:9.+floor(vB.z+.5);c=texture(uGC,vec3(vB.xy,ly)).rgb;n=texture(uGN,vec3(vB.xy,ly)).rgb;` + (log ? `c*=end?vec3(.5,.36,.24):mix(vec3(.5,.46,.42),vec3(.85,.7,.55),z1.g);mp=vB.yx;am=end?-.4+z1.r*.8:smoothstep(-.25,.75,N.y+(z1.r-.5)*1.5+(z2.g-.5)*.6);`
+      : `c*=.72+.5*z1.g;mp=vB.xy;float foot=exp(-max(vB.w,0.)*.62);am=foot*1.25+(z1.r-.5)*1.1+(N.x-N.z)*.12-.1;am*=vB.z>.5&&vB.z<1.5?.8:1.;am=min(am,1.);if(vB.w>14.)am-=.3;`) + `vec3 Tg=normalize(cross(${log ? 'vAx,N' : 'N,vAx'}));vec2 sl=n.xy*2.-1.;bN=(Tg*sl.x${log ? '+' : '-'}vAx*sl.y)*(end?.5:1.);`) + `
+    float mk=smoothstep(.38,.62,am+(n.b-.5)*.32);if(mk>.0){vec3 mn=texture(uGN,vec3(mp,0.)).rgb;float mm=smoothstep(.2,.8,mk+(mn.b-.5)*.7*(1.-mk));c=mix(c,mossAt(mp,z1.g*.6+z2.r*.4),mm);bN=mix(bN,vec3(mn.x-.5,0.,mn.y-.5)*1.1,mm);}
+    c*=1.-.22*uWet*(1.-mk);${rock || log ? 'c=mix(c,vec3(.6,.64,.7),smoothstep(uSnow-40.,uSnow+60.,vW3.y)*.92*smoothstep(.15,.6,N.y));' : ''}diffuseColor.rgb=c*vT;`);
+  s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+mat3(viewMatrix)*bN);');
+}, key);
+export const rockMat = () => surfaceMat('rock', 'prock'), logMat = () => surfaceMat('log', 'plog');
+export const barkMat = wind => { const m = surfaceMat('bark', 'bark'), f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.vertexShader = s.vertexShader.replace('WIND', wind); }; return m; };
+// painted houses: lap siding, ribbed or shingled roofs gone mossy, glass that holds the sky, and damp stains low on the walls
+export const houseMat = () => patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), s => {
+  s.vertexShader = rep(s.vertexShader, '#include <common>', '#include <common>\nattribute vec3 aH;varying vec3 vH;varying vec3 vHW;'); s.vertexShader = rep(s.vertexShader, '#include <begin_vertex>', '#include <begin_vertex>\nvH=aH;vHW=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader = rep(s.fragmentShader, '#include <common>', '#include <common>\nvarying vec3 vH,vHW;uniform sampler2D uNoise;uniform float uSnow;float gls;'); s.fragmentShader = rep(s.fragmentShader, '#include <color_fragment>', `#include <color_fragment>
+    gls=0.;vec4 q1=texture2D(uNoise,vHW.xz*.11+vHW.y*.07),q2=texture2D(uNoise,vH.xy*vec2(1.3,.35));float fd=1.-smoothstep(.12,.5,fwidth(vH.y)*5.);diffuseColor.rgb*=.8+.4*q2.r;
+    if(vH.z<.5){float t=fract(vH.y/.19),k=.62+.42*smoothstep(0.,.14,t)-.08*t;diffuseColor.rgb*=mix(.95,k,fd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.2,.19),step(vH.y,.12)*.85);diffuseColor.rgb*=mix(vec3(.55,.6,.48),vec3(1.),smoothstep(-.1,1.4,vH.y+q1.r*1.1-.3));}
+    else if(vH.z<1.5){float rb=abs(fract(vH.x/.42)-.5),sh=fract(vH.y/.24);diffuseColor.rgb*=mix(1.,.72+.38*smoothstep(.0,.09,rb)-.1*sh,fd);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.075,.022)*(.6+q2.g),smoothstep(.55,.8,q1.g+.3*q2.b-.1)*.8);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.64,.7),smoothstep(uSnow-40.,uSnow+60.,vHW.y)*.92);}
+    else if(vH.z<2.5)gls=1.;`);
+  s.fragmentShader = rep(s.fragmentShader, '#include <opaque_fragment>', 'if(gls>.5){vec3 V=normalize(vHW-cameraPosition),Nw=normalize(cross(dFdx(vHW),dFdy(vHW)));vec3 r=reflect(V,Nw);float fr=.12+.7*pow(1.-abs(dot(V,Nw)),4.);outgoingLight+=mix(uFogC,uZen,clamp(r.y*1.4,0.,1.))*fr*(r.y>-.02?1.:.25);}\n#include <opaque_fragment>');
+}, 'house');
 export function groundMat() {
   return patch(new THREE.MeshLambertMaterial({ color: 0xffffff }), s => {
     s.vertexShader = rep(s.vertexShader, '#include <common>', '#include <common>\nattribute vec4 aC;varying vec4 vC;varying vec3 vP,vWN;');
@@ -88,11 +125,11 @@ export function groundMat() {
       vec3 vv=(cameraPosition-vP)/max(dist,.01);float nr=dist>45.?-1.:1.-smoothstep(6.,12.,dist);vec2 V=vv.xz/max(vv.y,.35)*.05,S=uSun.xz/max(uSun.y,.3)*.012;
       // four layers: moss and needle litter under trees, grass and sphagnum in the open, plus the worn yard at the cabin
       vec2 yq=vP.xz-uCab.xy;float yard=smoothstep(8.5,3.5,length(yq-vec2(uCab.w,uCab.z)*3.+(n3.rg-.5)*5.));forest=max(forest,yard*.9);
-      float mo=smoothstep(.24,.46,n1.b+.25*n3.r-.1)*(1.-yard*.8),bg=smoothstep(.25,.75,vC.g+(n3.g-.5)*.5)*(1.-forest);vec4 W=vec4(forest*mo,forest*(1.-mo),(1.-forest)*(1.-bg),bg);W*=step(.06,W)*step(dist,1400.);
+      float mo=smoothstep(.3,.52,n1.b+.25*n3.r-.1)*(1.-yard*.8),bg=smoothstep(.25,.75,vC.g+(n3.g-.5)*.5)*(1.-forest);vec4 W=vec4(forest*mo,forest*(1.-mo),(1.-forest)*(1.-bg),bg);W*=step(.06,W)*step(dist,1400.);
       vec3 c0=vec3(0.),t0=vec3(0.),c1=c0,t1=c0,c2=c0,t2=c0,c3=c0,t3=c0;vec2 up=w/1.25;
-      if(W.x>0.){lay(0.,up,V,S,nr,c0,t0);c0*=mix(vec3(.42,.5,.42),vec3(.68,.66,.5),smoothstep(.3,.7,n3.g))*(.7+.6*n1.r);}
+      if(W.x>0.){lay(0.,up,V,S,nr,c0,t0);c0*=mix(vec3(.3,.4,.27),vec3(.52,.55,.36),smoothstep(.3,.7,n3.g))*(.7+.6*n1.r);}
       if(W.y>0.){lay(1.,up,V*.7,S,nr,c1,t1);c1*=vec3(.58,.6,.6)*(.72+.55*n1.g);}
-      if(W.z>0.){lay(6.,up,V*1.3,S*1.4,nr,c2,t2);c2*=mix(vec3(.62,.86,.62),vec3(.92,.95,.66),smoothstep(.3,.75,n1.g))*(.6+.75*n3.r);}
+      if(W.z>0.){lay(6.,up,V*1.3,S*1.4,nr,c2,t2);c2*=mix(vec3(.5,.7,.5),vec3(.82,.84,.6),smoothstep(.3,.75,n1.g))*(.6+.75*n3.r);}
       if(W.w>0.){lay(7.,up,V*1.2,S,nr,c3,t3);c3*=mix(vec3(.55,.62,.5),vec3(.85,.7,.55),n1.r)*(.65+.7*n3.g);}
       vec4 H=W*(vec4(t0.b,t1.b,t2.b,t3.b)+.22);H*=H;H*=H;H/=dot(H,vec4(1.))+1e-6;vec3 moss=c0+c2*.4,fl=(c0*H.x+c1*H.y)/max(H.x+H.y,1e-3);vec3 gt=t0*H.x+t1*H.y+t2*H.z+t3*H.w;
       vec3 bogc=c3;float bl=dot(c3,vec3(.35,.5,.15)),ol=dot(c2,vec3(.35,.5,.15));bogc=mix(bogc,vec3(1.9,1.35,.42)*bl,smoothstep(.6,.8,n2.g)*.6);float pool=smoothstep(.735,.75,n1.b*.8+n3.r*.2)*vC.g*(1.-forest)*smoothstep(.985,.995,N0.y)*(1.-smoothstep(200.,500.,dist));bogc=mix(bogc,vec3(.05,.035,.018),smoothstep(.69,.735,n1.b*.8+n3.r*.2)*.7);
