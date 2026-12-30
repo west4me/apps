@@ -1,8 +1,8 @@
 // The island's animals: what lives here, where it can be met, and how it behaves.
 // Habitats follow Alaska Fish and Game species notes; the season is mid-August, so pink salmon are running and bears are at the creeks.
 import * as THREE from './three.module.min.js';
-import { gunzip, VEG as E, V as VER } from './world.js?v=6';
-import { patch } from './gfx.js?v=6';
+import { gunzip, VEG as E, V as VER } from './world.js?v=7';
+import { patch } from './gfx.js?v=7';
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + (b - a) * R(), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const turn = (a, b, m) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + clamp(d, -m, m); }, face = (e, x, z) => Math.atan2(x - e.x, z - e.z);
 // Four-legged animals. walk/run in m/s, see = distance at which they notice a person, flee = distance at which they leave

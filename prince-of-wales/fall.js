@@ -1,12 +1,12 @@
 // Fall at the cabin: the calendar, storms, the smokehouse, deer season and the neighbor. Added to the Camp class in camp.js.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt } from './world.js?v=6';
-import { now } from './gfx.js?v=6';
-import { arm, Heap, wrap } from './cabin.js?v=6';
-import { SMOKE } from './build.js?v=6';
-import { dateOf, feet, inYear, LAST, lowNext, sunOf, tideAt, yearOf } from './season.js?v=6';
-import { Shore, FINDS, LIFE } from './shore.js?v=6';
-import { buildDale, TALK, TRADES } from './people.js?v=6';
+import { CABIN, cabinAt } from './world.js?v=7';
+import { now } from './gfx.js?v=7';
+import { arm, Heap, wrap } from './cabin.js?v=7';
+import { SMOKE } from './build.js?v=7';
+import { dateOf, feet, inYear, LAST, lowNext, sunOf, tideAt, yearOf } from './season.js?v=7';
+import { Shore, FINDS, LIFE } from './shore.js?v=7';
+import { buildDale, TALK, TRADES } from './people.js?v=7';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 const CURE = 14, PER = 3, RIPE = { blueberry: 26, salmonberry: 16, huckleberry: 46 }, PEG = [-1.1, 1.15], HANG = [-1.9, 3.75], DALE = [1.5, 6.3];
@@ -31,9 +31,9 @@ export const AUTUMN = {
   ripe(k) { return inYear(this.s.cal) <= RIPE[k]; },
   // days go by: things spoil, tickets and berries come back, and after November the calendar skips the part that isn't built
   pass(n) {
-    const s = this.s, was = inYear(s.cal); s.cal += n; const cold = 53 - inYear(s.cal) * .16 < 44 ? 2 : 0; this.gone = 0; for (const L of ['fish', 'meals']) s[L] = s[L].filter(f => { f.age = (f.age || 0) + 1; if (f.age <= 2 + cold) return true; this.gone++; return false; });
+    const s = this.s, was = inYear(s.cal); s.cal += n; const cold = 53 - inYear(s.cal) * .16 < 44 ? 2 : 0; this.gone = 0; for (const L of ['fish', 'meals']) s[L] = s[L].filter(f => { f.age = (f.age || 0) + n; if (f.age <= 2 + cold) return true; this.gone++; return false; });
     if (was <= LAST && inYear(s.cal) > LAST) { s.cal = (Math.floor(s.cal / 365) + 1) * 365; s.tickets = 4; s.used = {}; this.newYear = 1; }
-    const D = s.dale; if (D.here) { D.here = 0; D.next = s.day + 3 + (R() * 3 | 0); } if (s.day >= D.next && now.v < .5) D.here = 1; this.c.date(s.cal);
+    const D = s.dale; if (D.here) { D.here = 0; D.next = s.day + 4 + (R() * 5 | 0); } if (s.day >= D.next && now.v < .5) D.here = 1; this.c.date(s.cal);
   },
   // what the weather glass on the wall says before the sky does
   glass() { const s = this.s; if (s.front === 'storm' && s.sky !== 'storm') this.c.tip('The wind is backing around and the glass is falling. A storm is a few hours out.', 6); },
@@ -43,7 +43,7 @@ export const AUTUMN = {
   larder() { const s = this.s; let n = 0; for (const k in s.pack) n += s.pack[k] * (this.food(k)?.[2] || 0); return n + s.meals.reduce((a, m) => a + m.f, 0); },
   week() {
     const s = this.s, W = 10, F = 110, have = this.larder(); if (s.splits < W || have < F) return this.card('Let a week go by?', `A quiet week takes ${W} pieces of firewood and enough food for seven days. You have ${s.splits} pieces, and about ${Math.floor(have / F * 7)} day${Math.floor(have / F * 7) === 1 ? '' : 's'} of food.`, [['Not yet']]);
-    this.card('Let a week go by?', `You’ll stay close to home, burn ${W} pieces of firewood and eat about seven days of food.`, [['Settle in', () => { this.modal = 1; this.c.fade(async () => { s.splits -= W; let n = F; while (n > 0 && s.meals.length) n -= s.meals.shift().f; for (const k of ['salmonberry', 'blueberry', 'huckleberry', 'smoked', 'jerky', 'beans']) while (n > 0 && s.pack[k]) { s.pack[k]--; n -= this.food(k)[2]; } s.day += 2; this.dawn(4); s.food = 80; s.rest = 95; s.warm = 80; s.wet = 0; if (s.smoke?.on) s.smoke.h = CURE; s.hour = this.wake; this.wh = -99; s.front = ''; this.c.time(s.hour); this.stack(); this.bars(true); this.c.save(); }, () => { this.modal = 0; this.wakeCard('A week of small jobs and early nights.'); }); }], ['Not yet']]);
+    this.card('Let a week go by?', `You’ll stay close to home, burn ${W} pieces of firewood and eat about seven days of food.`, [['Settle in', () => { this.modal = 1; this.c.fade(async () => { s.splits -= W; let n = F; while (n > 0 && s.meals.length) n -= s.meals.shift().f; for (const k of ['salmonberry', 'blueberry', 'huckleberry', 'smoked', 'jerky', 'beans']) while (n > 0 && s.pack[k]) { s.pack[k]--; n -= this.food(k)[2]; } s.day += 6; this.dawn(6); s.food = 80; s.rest = 95; s.warm = 80; s.wet = 0; if (s.smoke?.on) s.smoke.h = CURE; s.hour = this.wake; this.wh = -99; s.front = ''; this.c.time(s.hour); this.stack(); this.bars(true); this.c.save(); }, () => { this.modal = 0; this.wakeCard('A week of small jobs and early nights.'); }); }], ['Not yet']]);
   },
   wakeCard(t) {
     const s = this.s; if (this.newYear) { this.newYear = 0; return this.card(`Year ${this.year}`, 'The first real snow closed the road. Winter at the cabin isn’t built yet, so the calendar skips ahead to mid-August. Everything you’ve learned and everything you built is still here.', [['Start the new year']]); }
