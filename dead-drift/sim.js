@@ -124,7 +124,7 @@ var LATER={
   rapidan:[{plan:'steps'},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
   slough:[{plan:'isle',turf:1},{plan:'bar',form:1},{plan:'narrows'},{plan:'bend',cut:1}],
   madison:[{lay:'steel'},{lay:'bench',riffle:.9},{lay:'channels',riffle:1},{lay:'beartrap'}],
-  platte:[{plan:'steps'},{plan:'isle'},{plan:'narrows'},{plan:'bend'}],
+  platte:[{lay:'whaleback'},{lay:'dream',far:176,near:452,flat:.35,speed:40,rocks:[2,3]},{lay:'piers'},{lay:'deckers',flat:.2,riffle:.4}],
   kern:[{plan:'narrows'},{plan:'isle'},{plan:'bar',form:1},{plan:'bend',cut:1}],
   lane:[{plan:'bar',form:1},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
   crane:[{plan:'bar',form:0},{plan:'isle'},{plan:'bend'},{plan:'narrows'}],
@@ -569,6 +569,49 @@ var LAYS={
     [1,200,66,104],[1,46,58,72],[1,352,58,46],[1,1200,68,112],[1,1352,58,84],[1,1072,62,44]],
   big:[[1010,1,92,1.4,'ponderosa'],[336,-1,112,1.35,'ponderosa'],[1392,-1,120,1.3,'spruce'],[690,-1,128,1.2,'spruce']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?.95:u>560&&u<960?.12:.8},wood:function(u,far,q){return far&&(u<360||u>1180)?(q<.75?'spruce':'ponderosa'):q<.86?'ponderosa':'spruce'}},
+  // the South Platte lower in Cheesman Canyon, from photos: slabs of pink granite the size of a house sliding straight into the river, smooth enough to sit on, a white
+  // ledge at the head of the hole and a tongue of orange sand on the inside. slabs: [side, u, how far back its middle is, radius], like giants but flat and worn
+  whaleback:{
+  far:function(u){return -26*hump(u,120,150)+44*hump(u,360,110)-40*hump(u,600,120)+62*hump(u,890,150)-30*hump(u,1190,150)},
+  near:function(u){return -44*hump(u,330,130)+30*hump(u,640,170)-16*hump(u,900,140)+22*hump(u,1160,140)},
+  mid:function(u){return .50-.13*hump(u,620,170)+.14*hump(u,890,150)-.10*hump(u,1180,150)},
+  snags:[[818,250,40],[866,280,46],[924,282,46],[968,252,36]],rocks:[[330,252,30],[356,286,15],[352,404,34],[392,424,17],[338,336,22],[1010,330,26],[1036,352,13],[1150,250,20],[1290,380,24],[186,330,18]],
+  pool:[640,292,190,74,.68],bars:[[1,700,150,.20]],falls:[[352,268,330,.10],[366,342,396,-.14]],
+  slabs:[[-1,900,92,176],[-1,1075,34,96],[-1,690,30,70],[-1,360,56,92],[-1,470,96,72],[1,300,56,92],[1,1010,74,108],[1,1160,40,62]],
+  giants:[[-1,220,70,62],[-1,1240,58,74],[-1,1370,80,82],[1,90,64,66],[1,1330,62,70],[-1,60,96,70]],
+  big:[[560,-1,84,1.4,'ponderosa'],[430,1,84,1.35,'ponderosa'],[1240,1,86,1.3,'ponderosa'],[150,-1,64,1.2,'spruce']],path:790,grove:0,bluff:[0,0],willows:[[-1,520,610],[1,1180,1290]],
+  woods:function(u,far){return far?.9:u<470||u>1060?.8:.06},wood:function(u,far,q){return q<.8?'ponderosa':'spruce'}},
+  // the same river up in South Park, where they call it the Dream Stream, from a photo and accounts: gold grass to the horizon and nothing to hide behind, the river winding
+  // through it between cut banks, with a long hump of sod it has left standing in the middle
+  dream:{
+  far:function(u){return 46*hump(u,150,130)-54*hump(u,430,150)+52*hump(u,700,120)-66*hump(u,960,160)+50*hump(u,1290,130)},
+  near:function(u){return 40*hump(u,150,130)-34*hump(u,430,150)+52*hump(u,690,130)-56*hump(u,960,160)+36*hump(u,1290,130)},
+  mid:function(u){return .50+.14*hump(u,150,130)-.15*hump(u,430,150)+.16*hump(u,690,120)-.19*hump(u,950,160)+.13*hump(u,1290,120)},
+  isle:[410,322,128,19],turf:1,rocks:[[604,330,9],[622,346,6],[1130,300,10]],
+  pool:[930,204,160,54,.74],pool2:[690,436,120,46,.60],bars:[[1,960,160,.17],[-1,700,100,.09]],under:[800,1100],
+  big:[],path:880,grove:0,bluff:[0,0],willows:[],woods:function(){return 0}},
+  // Eleven Mile Canyon, from photos: a slow dark run under a gray cliff all cracks and ledges with spruce growing out of it, and what's left of the bridge the railroad
+  // took away when it pulled out: a pier of cut stone standing in the river and its two ends on the banks. piers: [u, half width, [v of each one in the water]]
+  piers:{
+  far:function(u){return 20*hump(u,60,140)+34*smooth(330,640,u)-26*hump(u,860,170)+20*hump(u,1300,140)},
+  near:function(u){return -30*hump(u,190,120)+14*hump(u,520,170)-28*hump(u,900,190)+12*hump(u,1260,150)},
+  mid:function(u){return .50-.14*hump(u,800,280)+.08*hump(u,1260,150)},
+  snags:[[214,304,27],[214,334,27],[214,364,27]],rocks:[[330,404,18],[352,420,9],[486,246,22],[512,264,11],[1080,370,24],[1104,390,12],[1210,262,17],[424,372,12]],
+  pool:[740,270,230,72,.66],bars:[[1,900,180,.15]],wall:[392,1460],piers:[214,34,[[306,362]]],
+  giants:[[1,1180,56,58,'block'],[1,470,52,50,'block'],[-1,330,40,46,'block'],[1,60,58,54,'block']],
+  big:[[1290,1,72,1.3,'spruce'],[400,1,78,1.3,'ponderosa'],[110,-1,64,1.25,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[-1,250,390],[1,270,420],[1,1040,1160],[1,1220,1390]],
+  woods:function(u,far){return far?1:u<450||u>1100?.7:.04},wood:function(u,far,q){return q<.6?'spruce':q<.92?'ponderosa':'aspen'}},
+  // and down by Deckers, where the canyon lets go of it, from a photo and an account: wide, smooth and shallow between grass as high as your chest and willows, big
+  // ponderosas standing by themselves, and the hillside the Hayman Fire burned in 2002 still full of black trunks
+  deckers:{
+  far:function(u){return -34*hump(u,260,210)+22*hump(u,560,130)-44*hump(u,850,200)+30*hump(u,1240,150)},
+  near:function(u){return 22*hump(u,260,190)-34*hump(u,540,150)+16*hump(u,840,190)-24*hump(u,1230,160)},
+  mid:function(u){return .50+.11*hump(u,300,190)-.14*hump(u,840,230)+.08*hump(u,1230,150)},
+  isle:[262,300,150,34],
+  rocks:[[520,356,16],[542,374,8],[640,250,14],[1040,330,18],[1062,348,9],[1180,410,14]],
+  pool:[820,234,200,64,.62],bars:[[1,560,150,.17],[-1,1250,120,.12]],under:[690,980],giants:[[-1,470,70,58]],
+  big:[[604,-1,64,1.45,'ponderosa'],[1090,1,70,1.4,'ponderosa'],[1010,-1,58,1.3,'ponderosa']],path:770,grove:0,bluff:[0,0],willows:[[-1,40,420],[-1,1090,1390],[1,60,330],[1,900,1050],[1,1160,1390]],
+  woods:function(u,far){return far?.55:u<330||u>1100?.3:0},wood:function(u,far,q){return far?(q<.86?'burnt':'aspen'):'ponderosa'}},
   // the North Fork where a big spring comes in, from photos of Rainbow Spring: milky blue water out from under a ledge, more of it than most creeks carry,
   // with cress in mats at its mouth and weed combed out below. in: [from u, to u, how hard] where water enters from the top
   spring:{
