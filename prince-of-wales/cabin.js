@@ -1,8 +1,8 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=11';
-import { CABIN } from './world.js?v=11';
-import { SPOTS2 } from './spots.js?v=11'; const WH = SPOTS2[0];   // no snow under its roof
+import { patch, U } from './gfx.js?v=12';
+import { CABIN } from './world.js?v=12';
+import { SPOTS2 } from './spots.js?v=12'; const WH = SPOTS2[0];   // no snow under its roof
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -25,7 +25,8 @@ const tone = (c, v = .18) => { const k = 1 - v / 2 + rnd() * v; return c.map(x =
 export const flameMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, a: { value: 0 } }, vertexShader: 'varying vec2 q;uniform float uTime,a;void main(){q=uv;vec3 p=position;p.y*=.35+.65*a;p.x+=sin(uTime*7.+p.z*9.+p.y*8.)*.05*q.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 q;uniform float uTime,a;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=q-vec2(.5,0.);float w=n(vec2(q.x*5.,q.y*4.-uTime*2.6))*.6+n(vec2(q.x*11.,q.y*9.-uTime*4.3))*.4;float b=(1.-smoothstep(.1,.5,abs(p.x)*(1.+q.y*1.5)))*(1.-q.y);float f=smoothstep(.18,.62,b+w*.55-.3*q.y);vec3 c=mix(vec3(1.,.22,.03),vec3(1.,.78,.3),f*(1.-q.y*.7));gl_FragColor=vec4(c*f*a*1.6,1.);\n#include <colorspace_fragment>\n}' });
 
 // Inside is x -2.6..2.6, z -2..2; the door is in the +z wall. Boxes you bump into are [x, z, half width, half depth].
-export const SOLID = [[-2.18, 2.1, .52, .16], [1.1, 2.1, 1.6, .16], [0, -2.1, 2.8, .16], [-2.7, 0, .16, 2.2], [2.7, 0, .16, 2.2], [2, -1.35, .42, .42], [-1.6, -1.52, .95, .42], [1.55, 1.25, .62, .32], [-2.42, .35, .16, .6], [4.6, 3.6, .3, .3], [3.35, -.2, .35, 1.6], [-2.55, 3.2, .1, .1], [2.55, 3.2, .1, .1]];
+export const SOLID = [[-2.18, 2.1, .52, .16], [1.1, 2.1, 1.6, .16], [0, -2.1, 2.8, .16], [-2.7, 0, .16, 2.2], [2.7, 0, .16, 2.2], [2, -1.35, .42, .42], [-1.6, -1.52, .95, .42], [1.55, 1.25, .62, .32], [-2.42, .35, .16, .6], [4.6, 3.6, .3, .3], [3.35, -.2, .35, 1.6], [-2.55, 3.2, .1, .1], [2.55, 3.2, .1, .1],
+  [-2.88, 2.1, .18, .14], [2.88, 2.1, .18, .14], [-2.88, -2.1, .18, .14], [2.88, -2.1, .18, .14], [-2.7, 2.36, .14, .18], [2.7, 2.36, .14, .18], [-2.7, -2.36, .14, .18], [2.7, -2.36, .14, .18], [-1.72, 1.42, .12, .5]];    // the ends of the logs at the corners, and the open door
 export const SPOTS = { stove: [2, -1.35], bed: [-1.6, -1.5], shelf: [-2.4, .35], block: [4.6, 3.6], ring: [-3.7, 6.2] };
 export function buildCabin(bark) {
   const G = new THREE.Group(), m = G.mats = mats(bark), W = new Heap(), F = new Heap(), I = new Heap(), log = [.52, .49, .44], old = [.15, .115, .075], dim = [.105, .085, .062], floor = [.13, .1, .07], r = .125, H = 9;

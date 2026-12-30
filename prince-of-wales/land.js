@@ -1,13 +1,14 @@
 // Streams the island in around the player: ground squares (finer up close), roads, water, forest, houses.
 import * as THREE from './three.module.min.js';
-import { patch, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=11';
+import { patch, houseMat, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=12';
+import { lean } from './forest.js?v=12';
 export class Land {
   constructor(scene, base, tiles, q, forest, world) {
     this.scene = scene; this.q = q; this.forest = forest; this.world = world; this.org = { x: 0, z: 0 }; this.id = 0; this.cb = new Map(); this.busy = []; this.queue = []; this.sets = {}; this.err = null;
     this.gm = groundMat(); this.rm = stripMat(); this.wm = waterMat(); this.sm = streamMat(); this.bm = patch(new THREE.MeshLambertMaterial({ color: 0x5d5a54, flatShading: true }));
     const n = q.cells, ix = [], e = n + 1; for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const a = j * e + k; ix.push(a, a + e, a + 1, a + 1, a + e, a + e + 1); }
     for (let s = 0; s < 4; s++) for (let k = 0; k < n; k++) { const b = e * e + s * e + k, a = s === 0 ? k : s === 1 ? n * e + k : s === 2 ? k * e : k * e + n, d = s < 2 ? 1 : e; if (s === 0 || s === 3) ix.push(a, a + d, b, a + d, b + 1, b); else ix.push(a, b, a + d, a + d, b, b + 1); } this.ix = new THREE.BufferAttribute(new Uint16Array(ix), 1);
-    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=11', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
+    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=12', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
     this.nodes = new Map(); this.trees = new Map(); this.far = new Map(); this.ribs = new Map(); this.plants = new Map(); this.homes = new Map(); this.last = [1e9, 1e9];
   }
   pump() { if (this.queue.length > 1) this.queue.sort((a, b) => a.pri - b.pri); for (const w of this.ws) while (w.n < 2 && this.queue.length) { const j = this.queue.shift(); if (j.dead?.()) continue; j.msg.id = ++this.id; this.cb.set(j.msg.id, j); w.n++; w.postMessage(j.msg); } }
@@ -41,9 +42,20 @@ export class Land {
     grid(this.ribs, 512, q.roadR, 200, (n, d) => { job(n, { type: 'strips' }, d * .8, r => { const G = new THREE.Group(), mk = (o, m, w, l) => { if (!o.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(o.p, 3)); if (o.a) g.setAttribute('aA', new THREE.BufferAttribute(o.a, 4)); g.setIndex(new THREE.BufferAttribute(o.i, 1)); if (!w) { g.computeVertexNormals(); } g.computeBoundingSphere(); const q = new THREE.Mesh(g, m); q.renderOrder = w; q.layers.set(l); q.receiveShadow = true; G.add(q); }; mk(r.R, this.rm, 1, 1); mk(r.S, this.sm, 3, 1); mk(r.B, this.bm, 0, 0); this.add(n, G); }); });
     for (const [k, n] of this.homes) if (Math.abs(n.x + 2048 - x) > 7000 || Math.abs(n.z + 2048 - z) > 7000) { this.drop(n); this.homes.delete(k); } this.pump(); this.world.forget(x, z, 9000); if (Math.random() < .1) for (const w of this.ws) w.postMessage({ type: 'forget', x, z, r: 12000 });
   }
-  // big things on the ground nearby (boulders, fallen logs, stumps) as circles [x, z, radius]
+  // how much brush or low branches you are pushing through, 0 to about 2
+  brush(x, z, y) {
+    let b = 0; for (const n of this.plants.values()) { if (!n.t || x < n.x - 1 || x > n.x + 33 || z < n.z - 1 || z > n.z + 33) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const h = t[i + 3], k = t[i + 4]; if (k > 15 || k === 6 || k === 14 || h < .45) continue; const d = Math.hypot(n.x + t[i] - x, n.z + t[i + 2] - z); if (d < h * .55 + .2) b += Math.min(1, h * .6); } }
+    for (const n of this.trees.values()) { if (!n.t || x < n.x - 6 || x > n.x + 134 || z < n.z - 6 || z > n.z + 134) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4], h = t[i + 3]; if (k < 4 || k === 9 || k === 11) continue; const d = Math.hypot(n.x + t[i] - x, n.z + t[i + 2] - z); if (d < h * (k === 10 ? .45 : .15)) b += .7; } } return Math.min(2, b);
+  }
+  // boulders, logs and stumps with their true shape, for walking into and climbing on
+  lows(x, z, R) {
+    const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 16 + R + 10 || Math.abs(n.z + 16 - z) > 16 + R + 10) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4]; if (k < 16) continue; const h = t[i + 3], a = n.x + t[i], b = n.z + t[i + 2], y = t[i + 1]; if (Math.hypot(a - x, b - z) > R + (k === 17 ? 13 * h : 2)) continue;
+      if (k === 16) { if (h > .22) L.push({ x: a, z: b, y, r: h * .98, tall: h * .66 }); } else if (k === 18) L.push({ x: a, z: b, y, r: h * 1.1, tall: h * 2.4, flat: 1, wood: 1 }); else { const [w, e] = lean(t[i + 5]), c = Math.cos(e); L.push({ x: a, z: b, y: y + .55 * h, dx: Math.cos(w), dz: -Math.sin(w), half: 13 * h * c, r: .92 * h, rise: Math.tan(e), sway: u => Math.sin(u / h * .2) * .5 * h, wood: 1 }); } } }
+    return L;
+  }
+  // the same things as plain circles [x, z, radius], for the animals
   lying(x, z) {
-    const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 36 || Math.abs(n.z + 16 - z) > 36) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4], h = t[i + 3]; if (k < 16) continue; const a = n.x + t[i], b = n.z + t[i + 2]; if (k !== 17) { L.push([a, b, h * 1.2]); continue; } const e = 13 * h, c = Math.cos(t[i + 5]), s = Math.sin(t[i + 5]); for (let q = -e; q <= e; q += 1) L.push([a + c * q, b - s * q, h]); } }
+    const L = []; for (const n of this.plants.values()) { if (!n.t || Math.abs(n.x + 16 - x) > 36 || Math.abs(n.z + 16 - z) > 36) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { const k = t[i + 4], h = t[i + 3]; if (k < 16) continue; const a = n.x + t[i], b = n.z + t[i + 2]; if (k !== 17) { L.push([a, b, h * 1.2]); continue; } const e = 13 * h, w = lean(t[i + 5])[0], c = Math.cos(w), s = Math.sin(w); for (let q = -e; q <= e; q += 1) L.push([a + c * q, b - s * q, h]); } }
     return L;
   }
   sweep() {
@@ -55,10 +67,21 @@ export class Land {
   }
   // simple houses on the real building footprints
   houses(t, key) {
-    if (this.homes.has(key)) return; const n = { x: t.x, z: t.z }; this.homes.set(key, n); if (!t.houses.length) return; const P = [], C = [], I = [], cols = [[.36, .35, .32], [.22, .27, .3], [.42, .36, .27], [.3, .2, .15], [.45, .45, .44], [.2, .26, .2]], roof = [[.12, .13, .14], [.2, .08, .06], [.08, .14, .1]];
-    t.houses.forEach((b, q) => { const y = Math.max(this.world.ground(b.x, b.z, false).h, 1.5), h = b.l * b.w > 300 ? 5.5 : 3.1 + (q * 7 % 3) * .9, rh = Math.min(3, b.w * .28), c = Math.cos(b.r), s = -Math.sin(b.r), col = cols[q * 5 % 6], rc = roof[q % 3], v = (u, yy, w, k) => { P.push(b.x - t.x + c * u - s * w, y + yy, b.z - t.z + s * u + c * w); C.push(...k); return P.length / 3 - 1; }, L = b.l / 2, W = b.w / 2, f = (...a) => { const m = a.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]; for (const i of m) I.push(a[i]); };
-      for (const [a, e, d, g] of [[-L, -W, L, -W], [L, -W, L, W], [L, W, -L, W], [-L, W, -L, -W]]) { f(v(a, -1.5, e, col), v(d, -1.5, g, col), v(d, h, g, col), v(a, h, e, col)); const n = Math.max(1, Math.floor(Math.hypot(d - a, g - e) / 3.4)); for (let i = 0; i < n; i++) { const m = (i + .5) / n, o = .52 / Math.hypot(d - a, g - e), nx = Math.sign(a + d) * (Math.abs(g - e) > .1 ? 1 : 0) * .04, nz = Math.sign(e + g) * (Math.abs(d - a) > .1 ? 1 : 0) * .04, P2 = (t, yy) => v(a + (d - a) * t + nx, yy, e + (g - e) * t + nz, [.035, .045, .05]); f(P2(m - o, 1), P2(m + o, 1), P2(m + o, 2.1), P2(m - o, 2.1)); } }
-      for (const e of [-1, 1]) { f(v(e * L, h, -W, col), v(e * L, h, W, col), v(e * L, h + rh, 0, col)); f(v(-L - .4, h - .15, e * (W + .4), rc), v(L + .4, h - .15, e * (W + .4), rc), v(L + .4, h + rh + .08, 0, rc), v(-L - .4, h + rh + .08, 0, rc)); } });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); const m = new THREE.Mesh(g, this.hm ||= patch(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), null, 'house')); m.castShadow = m.receiveShadow = true; this.add(n, m);
+    if (this.homes.has(key)) return; const n = { x: t.x, z: t.z }; this.homes.set(key, n); if (!t.houses.length) return; const P = [], C = [], H = [], I = [], cols = [[.36, .35, .32], [.17, .22, .25], [.38, .33, .25], [.24, .15, .1], [.42, .42, .41], [.15, .21, .16]], roof = [[.1, .11, .12], [.17, .065, .05], [.06, .115, .08]], trim = [.5, .49, .45];
+    t.houses.forEach((b, q) => {
+      const y = Math.max(this.world.ground(b.x, b.z, false).h, 1.5), h = b.l * b.w > 300 ? 5.5 : 3.1 + (q * 7 % 3) * .9, rh = Math.min(3, b.w * .28), c = Math.cos(b.r), s = -Math.sin(b.r), col = cols[q * 5 % 6], rc = roof[q % 3], L = b.l / 2, W = b.w / 2, E = .5;
+      // a vertex: along, up, across the house; colour; then metres across and up the surface, and what it is (0 siding, 1 roof, 2 glass, 3 plain)
+      const v = (u, yy, w, k, i, j, kind) => { P.push(b.x - t.x + c * u - s * w, y + yy, b.z - t.z + s * u + c * w); C.push(...k); H.push(i, j, kind); return P.length / 3 - 1; }, f = (...a) => { for (const i of a.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3]) I.push(a[i]); };
+      [[-L, -W, L, -W], [L, -W, L, W], [L, W, -L, W], [-L, W, -L, -W]].forEach(([a, e, d, g], side) => {
+        const D = Math.hypot(d - a, g - e), nx = (g - e) / D, nz = -(d - a) / D, at = (m, yy, o, k, kind) => v(a + (d - a) * m / D + nx * o, yy, e + (g - e) * m / D + nz * o, k, m, yy, kind), rect = (m0, m1, y0, y1, o, k, kind) => f(at(m0, y0, o, k, kind), at(m1, y0, o, k, kind), at(m1, y1, o, k, kind), at(m0, y1, o, k, kind));
+        rect(0, D, -1.5, h, 0, col, 0); rect(-.03, .11, -.1, h, .03, trim, 3); rect(D - .11, D + .03, -.1, h, .03, trim, 3); const n = Math.max(1, Math.floor(D / 3.4)), door = side === 0 ? n >> 1 : -1;
+        for (let i = 0; i < n; i++) for (let fl = 0; fl < (h > 5 ? 2 : 1); fl++) { const m = (i + .5) * D / n; if (i === door && !fl) { rect(m - .56, m + .56, -.1, 2.16, .03, trim, 3); rect(m - .46, m + .46, -.1, 2.06, .05, [.16, .09, .06], 3); continue; } const lo = 1 + fl * 2.5, wd = .52 + .2 * ((i + q) % 2); rect(m - wd - .09, m + wd + .09, lo - .12, lo + 1.19, .03, trim, 3); for (const e of [-1, 1]) rect(m + (e < 0 ? -wd : .025), m + (e < 0 ? -.025 : wd), lo, lo + 1.1, .05, [.03, .04, .045], 2); }
+      });
+      for (const e of [-1, 1]) {
+        f(v(e * L, h, -W, col, 0, h, 0), v(e * L, h, W, col, b.w, h, 0), v(e * L, h + rh, 0, col, W, h + rh, 0)); const sl = Math.hypot(W + E, rh + .23), lo = h - .15, hi = h + rh + .08, R = (d, k) => f(v(-L - E, lo - d, e * (W + E), k, 0, sl, k === rc ? 1 : 3), v(L + E, lo - d, e * (W + E), k, b.l + 2 * E, sl, k === rc ? 1 : 3), v(L + E, hi - d, 0, k, b.l + 2 * E, 0, k === rc ? 1 : 3), v(-L - E, hi - d, 0, k, 0, 0, k === rc ? 1 : 3)); R(0, rc); R(.16, [.16, .13, .1]);
+        f(v(-L - E, lo - .16, e * (W + E), trim, 0, 0, 3), v(L + E, lo - .16, e * (W + E), trim, 0, 0, 3), v(L + E, lo, e * (W + E), trim, 0, 0, 3), v(-L - E, lo, e * (W + E), trim, 0, 0, 3)); for (const g of [-1, 1]) f(v(g * (L + E), lo - .16, e * (W + E), trim, 0, 0, 3), v(g * (L + E), lo, e * (W + E), trim, 0, 0, 3), v(g * (L + E), hi, 0, trim, 0, 0, 3), v(g * (L + E), hi - .16, 0, trim, 0, 0, 3));
+      }
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aH', new THREE.Float32BufferAttribute(H, 3)); g.setIndex(I); const m = new THREE.Mesh(g, this.hm ||= houseMat()); m.castShadow = m.receiveShadow = true; this.add(n, m);
   }
 }

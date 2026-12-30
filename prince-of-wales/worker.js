@@ -1,6 +1,6 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { spotsIn } from './spots.js?v=11';
-import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=11';
+import { spotsIn } from './spots.js?v=12';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=12';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -133,6 +133,13 @@ const UNDER = {
 };
 UNDER[E.SR] = UNDER[E.RA];
 const BEACH = [[10, 60, .5, .5], [11, 7, .8, .6], [12, 4, .6, .5], [3, 6, .7, .6]], ROADSIDE = [[3, 20, .6, .7], [12, 6, .6, .6], [11, 9, .7, .6], [10, 12, .25, .25], [15, 6, 1, .8], [0, 8, .4, .3], [2, 8, .5, .5]], ALPINE = [[9, 34, .1, .12], [7, 26, .1, .14], [12, 2, .3, .2]];
+// Lay a fallen log to fit the slope, or not at all if any of it would cross a road, a trail, water or a sharp dip.
+const LG = {};
+function lay(x, z, s, yaw) {
+  const e = 13 * s, c = Math.cos(yaw), d = -Math.sin(yaw), n = Math.ceil(e / .8), H = []; for (let i = -n; i <= n; i++) { const u = i / n * e, a = x + c * u, b = z + d * u; W.ground(a, b, true, LG); if (LG.rd < 2.2 + s || LG.td < 1.3 + s || LG.wd < .3 || LG.sd < .3) return null; const [p, q] = cabinAt(a, b); if (Math.abs(p) < 5.6 && q > -3.6 && q < 7.6 || Math.abs(p) < 1.6 && q > 0 && q < 22) return null; H.push(LG.h); }
+  let t = 0, m = 0; H.forEach((h, i) => { const u = (i / n - 1) * e; t += u * h; m += u * u; }); t /= m; const y = H.reduce((a, b) => a + b) / H.length; if (Math.abs(t) > .6 || H.some((h, i) => { const g = y + t * (i / n - 1) * e - h; return g > .45 * s + .1 || g < -1.5 * s; })) return null;
+  return [yaw + 10 * (Math.round(Math.atan(t) / .02) + 40), y - .04];
+}
 async function plants({ x, z, size, dens }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, 3), n = size * size * dens * 1.7, SP = spotsIn(x, z, size, 24);
   for (let q = 0; q < n; q++) {
@@ -148,10 +155,11 @@ async function plants({ x, z, size, dens }) {
       else if (g.h > 560 && can < 2) L = ALPINE;
       else if (v === E.MS && can > 6 || can > 9 && patch < .3 && v !== E.CE) L = FEW;      // deep shade, little but moss
       else if (v === E.BR) { if (a > .15) continue; L = ROADSIDE; }
-      if (can > 5) { if (a < .0035) { k = 17; s = .28 + b * .45; } else if (a < .007) { k = 16; s = .3 + b * .8; } } else if (v === E.MS && a < .012) { k = a < .008 ? 18 : 17; s = .3 + b * .25; }
+      if (can > 5) { if (a < .0019) { k = 17; s = .2 + b * .4; } else if (a < .0055) { k = 16; s = .3 + b * .8; } } else if (v === E.MS && a < .012) { k = a < .008 ? 18 : 17; s = .3 + b * .25; }
       if (k < 0) { let t = ((a * 7919) % 1) * 100 / cut; for (const [i, w, lo, ex] of L) { let u = w; if (i === 5) u *= damp > .55 ? 2.4 : .3; else if (i === 2 || i === 3 || i === 4) u *= .45 + patch * 1.2; else if (i === 9) u *= 1.5 - damp; if ((t -= u) < 0) { k = i; s = lo + b * b * ex; break; } } if (k < 0) continue; }
     }
-    out.push(px - x, g.h - .04, pz - z, s, k, c * 6.28, .78 + a * .36);
+    let yaw = c * 6.28, y = g.h - .04; if (k > 15) { if (k === 17) { const l = lay(px, pz, s, yaw); if (!l) continue; yaw = l[0]; y = l[1]; } else if (g.rd < s + 1.2 || g.td < s + .8) continue; }
+    out.push(px - x, y, pz - z, s, k, yaw, .78 + a * .36);
     if (k > 6 && k < 11) for (let i = 0; i < (v === E.DC && dens > .5 ? 4 : 2); i++) {                            // sedge, heath and grass grow in drifts, not single tufts
       const u = px + (r() - .5) * 2.6, w = pz + (r() - .5) * 2.6; W.ground(u, w, true, g); if (g.rd > .5 && g.td > .3 && g.sd > .3 && g.wd > .3) out.push(u - x, g.h - .04, w - z, s * (.6 + .5 * r()), k, r() * 6.28, .75 + r() * .4); }
   }

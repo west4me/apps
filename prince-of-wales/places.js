@@ -1,12 +1,12 @@
 // Old places to find, sketch and report, the neighbors in the towns, their small jobs, and the buildings you can visit. Added to the Camp class in camp.js.
 // The history in OLD and VISIT comes from published sources, listed in the README. The people are invented, and so is every old place's spot.
 import * as THREE from './three.module.min.js';
-import { patch, U, now } from './gfx.js?v=11';
-import { spotAt, spotOut, SPOTS2 } from './spots.js?v=11';
-import { build, poleShape, stick } from './relics.js?v=11';
-import { arm, Heap, wrap } from './cabin.js?v=11';
-import { buildPerson } from './people.js?v=11';
-import { FINDS } from './shore.js?v=11';
+import { patch, U, now } from './gfx.js?v=12';
+import { spotAt, spotOut, SPOTS2 } from './spots.js?v=12';
+import { build, poleShape, stick } from './relics.js?v=12';
+import { arm, Heap, wrap } from './cabin.js?v=12';
+import { buildPerson } from './people.js?v=12';
+import { FINDS } from './shore.js?v=12';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 export const freshPlaces = () => ({ old: { lead: [], got: [], told: [], at: {}, seen: [], met: [], said: [] }, work: null, worked: {}, jobs: 0 });
 
