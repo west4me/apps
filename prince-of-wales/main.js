@@ -1,15 +1,16 @@
 // Prince of Wales Island: input, the player, cameras and the main loop.
 import * as THREE from './three.module.min.js';
-import { World, gunzip, V as VER } from './world.js?v=3';
-import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=3';
-import { Forest } from './forest.js?v=3';
-import { Land } from './land.js?v=3';
-import { Truck, Canoe } from './rigs.js?v=3';
-import { IslandMap } from './map.js?v=3';
-import { Wildlife } from './wildlife.js?v=3';
-import { Camp } from './camp.js?v=3';
-import { CABIN } from './world.js?v=3';
-import * as snd from './sound.js?v=3';
+import { World, gunzip, V as VER } from './world.js?v=4';
+import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=4';
+import { Forest } from './forest.js?v=4';
+import { Land } from './land.js?v=4';
+import { Truck, Canoe } from './rigs.js?v=4';
+import { IslandMap } from './map.js?v=4';
+import { Wildlife } from './wildlife.js?v=4';
+import { Camp } from './camp.js?v=4';
+import { CABIN } from './world.js?v=4';
+import * as snd from './sound.js?v=4';
+import { app, keeper, copyGame, pasteGame } from './pwa.js?v=4';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ease = t => t * t * (3 - 2 * t), P = new URLSearchParams(location.search);
 const save = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('pow.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pow.' + k, JSON.stringify(v)); } catch { } } };
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -136,7 +137,7 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; l
   if (raw < .2) { slow = damp(slow, raw, .7, dt); if (T > 6 && slow > 1 / 38 && px > .7) { px = Math.max(.7, px * .88); slow = 1 / 55; size(); } } }
 const v0 = [0, 0, 0];
 async function boot() {
-  const base = new URL('./', import.meta.url).href; meta = JSON.parse(new TextDecoder().decode(await gunzip(base + 'data/meta.json.gz' + VER))); W = new World(base);  W.have = new Set(meta.tiles); px = Math.min(devicePixelRatio || 1, Q.px); if (P.has('px')) px = +P.get('px');
+  const base = new URL('./', import.meta.url).href; meta = JSON.parse(new TextDecoder().decode(await gunzip(base + 'data/meta.json.gz' + VER))); W = new World(base); keeper($('bKeep'), base, meta.tiles);  W.have = new Set(meta.tiles); px = Math.min(devicePixelRatio || 1, Q.px); if (P.has('px')) px = +P.get('px');
   const an = Math.min(8, R.capabilities.getMaxAnisotropy()), [leaf, plants, bark] = await Promise.all([tex('tex/trees.webp?v=2', true, an), tex('tex/plants.webp?v=2', true, an), tex('tex/bark.webp?v=2', true, an), loadGround('?v=2', an)]); forest = new Forest(R, scene, { leaf, plants, bark }, Q); truck = new Truck(scene); canoe = new Canoe(scene); land = new Land(scene, base, meta.tiles, Q, forest, W); await land.up; wild = new Wildlife(scene, W, land, forest, { splash, puff, call: snd.call, thump: d => d < 45 && snd.hit(110, .35 / (1 + d / 8), .12), whoosh: d => snd.hit(500, .25 / (1 + d / 8), .35) }); camp = new Camp(scene, W, land, bark, { splash, puff, hit: snd.hit, call: snd.call, chime: snd.chime, ring: (...a) => wild.ring(...a) }); wild.fresh = 1; wild.load(base).catch(e => console.error(e)); map = new IslandMap(meta, base, travel); chase = save.get('chase', true); help(); $('hour').value = hour; $('hourOut').textContent = clock(hour); $('sky').value = weather; Object.assign(now, WEATHER[weather]); size();
   const at = P.get('at')?.split(',').map(Number), s = at || [4329, -17090]; await W.need(s[0] - 300, s[1] - 300, s[0] + 300, s[1] + 300); const r = at ? s : roadNear(...s); await putTruck(...r); me.x = truck.x + Math.cos(truck.yaw) * 3.6 - Math.sin(truck.yaw) * 4; me.z = truck.z - Math.sin(truck.yaw) * 3.6 - Math.cos(truck.yaw) * 4; me.y = W.stand(me.x, me.z).y; me.yaw = Math.atan2(me.x - truck.x, me.z - truck.z) + .35; await settle(me.x, me.z); v0[0] = truck.x; v0[1] = truck.y; v0[2] = truck.z; requestAnimationFrame(loop); $('fade').style.opacity = 0; $('status').textContent = 'Built from USGS, Alaska DOT and Forest Service maps of the real island.'; $('start').disabled = false; const old = save.get('at'), oc = save.get('camp'); if (old) $('resume').hidden = false; $('cabin').disabled = false; if (oc) $('cabin').textContent = `Back to the cabin, day ${oc.s.day}`; const au = save.get('auto', 0); if (au) { save.set('auto', 0); if (au === 2 && oc) $('cabin').click(); else if (old) $('resume').click(); }
 }
@@ -154,7 +155,12 @@ async function live() {
     wild.clear(); persist(); if (!a) { camp.modal = 1; camp.tell0 = 1; } } catch (e) { fail(e); } $('fade').style.opacity = 0; paused = false; tell(.01); if (camp.tell0) { camp.tell0 = 0; $('tip').classList.remove('on'); camp.card('Your great-aunt’s cabin', 'She lived out here for 40 years, and now it’s yours. There’s a little split wood, four tins of beans and her fly rod. Start by getting the stove going, then see about supper.', [['Take a look around']]); }
 }
 $('cabin').onclick = live;
-$('bAnew').onclick = e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to erase this cabin and start over'; return; } save.set('camp', null); camp.on = false; save.set('auto', 0); location.reload(); };
+$('bAnew').onclick = e => { if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to erase this cabin and start over'; return; } save.set('camp', null); camp.on = playing = false; save.set('auto', 0); location.reload(); };
+// ---------- Home Screen app (pwa.js)
+$('bCopy').onclick = async e => { const b = e.target; persist(); try { await copyGame(save); b.textContent = 'Copied. Now paste it in the other one'; } catch { b.textContent = 'Copying was blocked. Tap to try again'; } };
+const bring = async e => { const b = e.target; if (playing && save.get('camp') && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to replace the game saved here'; return; } try { if (await pasteGame(save)) { playing = false; save.set('auto', 0); location.reload(); } else b.textContent = 'No copied game found. Tap to try again'; } catch { b.textContent = 'Pasting was blocked. Tap to try again'; } };
+$('bPaste').onclick = $('bBring').onclick = bring; $('bBring').hidden = !app || !!(save.get('camp') || save.get('at'));
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !going && $('fade').style.opacity === '0') persist(); });   // phones close apps without warning
 function begin() { snd.start(); $('title').remove(); $('hud').hidden = false; playing = true; mode = 'walk'; C.focus(); tip(TIPS.walk[touch ? 1 : 0], 7); }
 $('start').onclick = begin; $('resume').onclick = async () => { const o = save.get('at'); begin(); paused = true; await travel(o.x, o.z, false); if (o.t) { await W.need(o.t[0] - 60, o.t[1] - 60, o.t[0] + 60, o.t[1] + 60); truck.x = o.t[0]; truck.z = o.t[1]; truck.yaw = o.t[2]; truck.y = W.stand(truck.x, truck.z).y; truck.rest(W); } if (o.c) { canoe.x = o.c[0]; canoe.z = o.c[1]; canoe.yaw = o.c[2]; canoe.out = true; canoe.y = W.stand(canoe.x, canoe.z).water; } if (o.mode !== 'walk') { mode = o.mode; if (mode === 'truck') truck.on = true; document.body.classList.toggle('driving', mode === 'truck'); } me.yaw = o.yaw; };
 if (P.has('test')) window.pow = { get s() { return { camp, wild, W, land, truck, canoe, me, mode, org, look, map, forest, meta, R, cam, now, U, scene, light, px }; }, set: o => { if ('hour' in o) hour = o.hour; if ('sky' in o) { weather = o.sky; Object.assign(now, WEATHER[weather]); } if ('chase' in o) chase = o.chase; if ('mode' in o) { mode = o.mode; truck.on = mode === 'truck'; } }, travel, launch: () => { spot = shoreBy(); if (spot) launch(); return !!spot; }, step, render, camera, shot: () => { const X = window.pow; step(.03); camera(.03); camp.view(cam, org, .03); if (X.eye) { const e = X.eye; cam.position.set(e[0] - org.x, e[1], e[2] - org.z); cam.quaternion.setFromEuler(e1.set(e[4], e[3], 0)); cam.updateMatrixWorld(); } const t = performance.now(); render(.5); const d = C.toDataURL('image/jpeg', .9); return [d, performance.now() - t, { ...R.info.render }]; }, inp, keys, putTruck, settle };

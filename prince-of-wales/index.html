@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#1c2622">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="style.css?v=3">
+<meta name="apple-mobile-web-app-title" content="POW Island">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="View of Prince of Wales Island"></canvas>
@@ -20,6 +25,7 @@
   <button id="cabin" class="main" disabled>Live at the cabin</button>
   <button id="start" disabled>Explore freely</button>
   <button id="resume" hidden>Explore from where I was</button>
+  <button id="bBring" hidden>Paste my game from Safari</button>
 </section>
 
 <div id="hud" hidden>
@@ -72,12 +78,14 @@
     <select id="qual"><option value="">Automatic</option><option value="lo">Phone</option><option value="mid">Balanced</option><option value="hi">Best</option></select>
     <button id="bSound">Sound: on</button>
     <button id="bLost">Bring the truck to the nearest road</button>
+    <button id="bKeep">Save map for offline (39 MB)</button>
+    <div class="pair"><button id="bCopy">Copy my game</button><button id="bPaste">Paste a game</button></div>
     <button id="bAnew">Start the cabin over</button>
     <dl id="keys"></dl>
     <p class="src">Land shape and water: USGS. Roads: Alaska DOT and US Forest Service. Trails: US Forest Service. Tree heights: Meta and WRI. Land cover: ESA WorldCover 2021. Forest and plant types: US Forest Service vegetation map of Prince of Wales. Which plants and animals live here: iNaturalist sightings and Alaska Department of Fish and Game. Color: Copernicus Sentinel-2. Buildings: Overture Maps, © OpenStreetMap contributors.</p>
     <button id="menuClose" class="main">Back to the island</button>
   </div>
 </section>
-<script type="module" src="main.js?v=3"></script>
+<script type="module" src="main.js?v=4"></script>
 </body>
 </html>

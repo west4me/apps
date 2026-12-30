@@ -139,6 +139,7 @@ Use case: photorealistic-natural. A high-resolution panoramic 16:9 wide 2048x115
 - Real: terrain, water, roads, trails, forest height, building locations, forest and plant types, and which animals live in which habitat. Made up: the exact spot of each tree, plant and animal, house looks, and which roads are paved (guessed from road class).
 - Add `?test` to the address to get `window.pow` for driving the game from a script.
 - After a change, bump the `?v=` number on every import, link and file load so browsers fetch the new files together.
+- `manifest.json`, `icon-*.png`, `sw.js` and `pwa.js` make it a Home Screen app. `sw.js` saves the game, the textures and the map around the cabin for playing offline; map tiles are saved as they're visited, and the Menu can save all of them. Files with a `?v=` never go stale, so **when you bump `?v=`, bump `CODE` (or `DATA`) at the top of `sw.js` too**, and add any new script to its list. Safari and the Home Screen app keep separate saves; Copy my game and Paste a game in the Menu carry one across.
 
 ## Old Growth
 
