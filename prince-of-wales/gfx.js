@@ -26,7 +26,7 @@ export function patch(mat, fn, key) {
   mat.onBeforeCompile = s => { Object.assign(s.uniforms, U); if (fn) fn(s); }; mat.customProgramCacheKey = () => key || 'plain'; return mat;
 }
 // leaves between the camera and you thin out, so branches never hide you. uSee is the way from the camera to you, and how wide to clear (0 is off).
-export const seeThrough = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform vec4 uSee;').replace('#include <fog_fragment>', `if(uSee.w>0.){float L=length(uSee.xyz),t=dot(vFogW,uSee.xyz)/L,r=length(vFogW-uSee.xyz*t/L),k=(1.-smoothstep(uSee.w*.6,uSee.w,r))*(1.-smoothstep(L-.55,L-.2,t));k=max(k,1.-smoothstep(.45,1.1,length(vFogW)));if(k>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))+.01)discard;}\n#include <fog_fragment>`); };
+export const seeThrough = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform vec4 uSee;').replace('#include <fog_fragment>', `if(uSee.w>0.){float L=length(uSee.xyz),t=dot(vFogW,uSee.xyz)/L,r=length(vFogW-uSee.xyz*t/L),k=(1.-smoothstep(uSee.w*.6,uSee.w,r))*(1.-smoothstep(L-.12,L+.12,t));k=max(k,1.-smoothstep(.45,1.1,length(vFogW)));if(k*1.04>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;}\n#include <fog_fragment>`); };
 // branches and brush give way: uBr holds where you are and where you just were, with how hard each spot still pushes. Old spots swing back past straight, then settle.
 export const BRUSH = `uniform vec4 uBr[8];
 vec3 shove(vec3 p,float R){vec3 q=p-uBr[0].xyz;if(dot(q.xz,q.xz)>64.)return vec3(0.);vec2 d=vec2(0.);for(int i=0;i<8;i++){float a=uBr[i].w;if(a==0.)continue;q=p-uBr[i].xyz;float l=length(q.xz);if(l<R)d+=q.xz/max(l,.04)*(R-l)*a*smoothstep(-.4,.05,q.y)*(1.-smoothstep(1.75,2.5,q.y));}float m=length(d);if(m>R*.85)d*=R*.85/m;return vec3(d.x,-.3*min(m,R),d.y);}
@@ -89,7 +89,7 @@ void lay(float l,vec2 p,vec2 V,vec2 S,float nr,out vec3 c,out vec3 n){
 // Bark, rock and fallen wood. They read the same picture stack as the ground: 0 moss, 2 rock, 5 bare wood, 9 to 11 bark.
 // The picture repeats by the metre, so a big trunk gets more bark, not bigger bark. Moss climbs the foot of trees and lies on top of rocks and logs.
 const SURF = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uNoise;uniform float uSnow,uWet;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;vec3 bN;
-vec3 mossAt(vec2 p,float k){return texture(uGC,vec3(p,0.)).rgb*mix(vec3(.32,.42,.2),vec3(.68,.76,.3),k);}
+vec3 mossAt(vec2 p,float k){return texture(uGC,vec3(p,0.)).rgb*mix(vec3(.32,.42,.2),vec3(.52,.64,.25),k);}
 `;
 const surfaceMat = (kind, key) => patch(new THREE.MeshLambertMaterial({ vertexColors: true }), s => {
   const log = kind === 'log', moss = kind === 'moss', rock = moss || kind === 'rock'; s.vertexShader = rep(s.vertexShader, '#include <common>', `#include <common>\n${BRUSH}uniform float uTime,uWind;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;`);

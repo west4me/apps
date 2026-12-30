@@ -1,6 +1,6 @@
 // What you can't walk through: tree trunks at their real width, logs, boulders, stumps, walls, the truck and the canoe.
-// Low things don't stop you. You step up on them, and jump onto the ones above your knee.
-const STEP = .38;
+// Low things don't stop you. You step up on them, and climb over anything up to about chest height. Only the giants make you go around.
+const STEP = .38, REACH = 1.45;
 export class Solid {
   constructor(o) { this.o = o; this.at = [1e9, 1e9]; this.low = []; this.n = 0; }                 // o: { W, forest, land, truck, canoe, camp }
   // logs, boulders and stumps within reach, listed again as you move
@@ -12,6 +12,14 @@ export class Solid {
   }
   // the ground, or whatever low thing you are standing on
   stand(x, z, y, g) { for (const q of this.low) { const t = Solid.top(q, x, z); if (t !== null && t > g.y && t < y + STEP) { g.y = t; g.depth = Math.max(0, g.water - t); g.on = q.wood ? 'log' : 'rock'; } } return g; }
+  // something ahead worth climbing: walking from x, z along dx, dz with your feet at y. Returns its crest { x, y, z, wood }, or null.
+  crest(x, z, y, dx, dz, body) {
+    const high = (a, b) => { let t = -1e9, w = 0; for (const q of this.low) { const v = Solid.top(q, a, b); if (v !== null && v > t) { t = v; w = q.wood; } } return [t, w]; };
+    { const p = { x: x + dx * .12, z: z + dz * .12, y }, [a, c] = this.push(p, body, 9); if (Math.hypot(a, c) < .02) return null; }      // nothing in the way
+    let hit = 0; for (let d = .1; d < body + .66; d += .06) if (high(x + dx * d, z + dz * d)[0] > y + .2) { hit = d; break; } if (!hit) return null;
+    let b = null; for (let d = hit; d < hit + 1.3; d += .06) { const [t, w] = high(x + dx * d, z + dz * d); if (b && t < b.y - .02) break; if (!b || t > b.y + .004) b = { x: x + dx * d, z: z + dz * d, y: t, wood: w }; }
+    if (b.y > y + REACH || b.y < y + .25) return null; for (const q of this.o.forest.solid) { const u = Math.max(0, Math.min(1, ((q[0] - x) * (b.x - x) + (q[1] - z) * (b.z - z)) / ((b.x - x) ** 2 + (b.z - z) ** 2))); if (q[2] > .018 && Math.hypot(x + (b.x - x) * u - q[0], z + (b.z - z) * u - q[1]) < q[2] + body * .6) return null; } const p = { x: b.x, y: b.y, z: b.z }; this.push(p, body * .75, 9); return Math.hypot(p.x - b.x, p.z - b.z) > .12 ? null : b;      // no room up there
+  }
   // move p out of everything. body is how wide you are, ease the most a low thing may shove you at once. Returns the way you were pushed.
   push(p, body, ease) {
     const X = p.x, Z = p.z, round = (x, z, r, most = 9) => { const a = p.x - x, b = p.z - z, d = Math.hypot(a, b); if (d >= r) return; const m = Math.min(most, r - d), k = d > 1e-4 ? m / d : 0; p.x += k ? a * k : m; p.z += b * k; };

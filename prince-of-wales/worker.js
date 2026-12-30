@@ -1,6 +1,6 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { spotsIn } from './spots.js?v=14';
-import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=14';
+import { spotsIn } from './spots.js?v=15';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=15';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

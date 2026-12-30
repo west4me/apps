@@ -1,6 +1,6 @@
 // The pickup, the canoe and the person paddling it: shapes, handling and motion.
 import * as THREE from './three.module.min.js';
-import { patch } from './gfx.js?v=14';
+import { patch } from './gfx.js?v=15';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), S = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const std = (color, roughness, metalness = 0, { key, ...o } = {}) => patch(new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .75, ...o }), null, 'std' + (key || '')); 
 const add = (g, geo, m, x = 0, y = 0, z = 0, cast = true) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = cast; q.receiveShadow = true; g.add(q); return q; };
