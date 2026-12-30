@@ -1,12 +1,12 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=6';
-import { U, now } from './gfx.js?v=6';
-import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=6';
-import { homeTools, SMOKE } from './build.js?v=6';
-import { freshHome, HOME } from './home.js?v=6';
-import { AUTUMN, freshFall } from './fall.js?v=6';
-import { inYear, skyNext, tempAt } from './season.js?v=6';
+import { CABIN, cabinAt, noise } from './world.js?v=7';
+import { U, now } from './gfx.js?v=7';
+import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=7';
+import { homeTools, SMOKE } from './build.js?v=7';
+import { freshHome, HOME } from './home.js?v=7';
+import { AUTUMN, freshFall } from './fall.js?v=7';
+import { inYear, skyNext, tempAt } from './season.js?v=7';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 
@@ -113,7 +113,7 @@ export class Camp {
       const out1 = where === 'tarp', F = s.fires[where], leak = !out1 && now.w > .5 ? this.holes : 0, warmH = Math.min(h, F.lit ? F.fuel * 1.6 : 0); F.fuel = Math.max(0, F.fuel - h / 1.6); if (!F.fuel) F.lit = 0; for (const q of FIRES) if (q !== where) { s.fires[q].fuel = 0; s.fires[q].lit = 0; } s.food = Math.max(0, s.food - h * 2.1); s.rest = clamp(s.rest + h * (s.warm > 30 || warmH > 3 ? 11 : 7), 0, 100); s.warm = clamp((out1 ? 47 - s.wet * 12 - now.v * 8 - (53 - this.temp) * .7 : 58 - (53 - this.temp) * .5) + warmH * 5 + (s.gear.wool ? 5 : 0) - leak * 5, 34, 96); s.wet = Math.max(leak * .13, s.wet - .4 - warmH * .15); this.leaked = leak; if (s.smoke?.on) { s.smoke.h += h; if (s.smoke.h >= 14) s.smoke.on = 0; } s.hour = (c.hour + h) % 24; if (crossed || c.hour + h >= 24) this.dawn(); this.wh = Math.floor(s.day * 24 + s.hour) - 9; c.time(s.hour); this.bars(true); c.save();
     }, () => { this.modal = 0; if (late) this.wakeCard(this.morning(where)); else c.tip('A couple of hours’ sleep helped.'); });
   }
-  dawn(n = 0) { const s = this.s; s.day++; this.pass(3 + n); s.kept = { trout: 0, dolly: 0, salmon: 0 }; this.loose = 0; if (now.w > .5 && !this.holes && R() < .12 + now.v * .4 - this.lv('build') * .001) { s.roof[R() * 3 | 0] = 0; this.loose = 1; } }
+  dawn(n = 0) { const s = this.s; s.day++; this.pass(1 + n); s.kept = { trout: 0, dolly: 0, salmon: 0 }; this.loose = 0; if (now.w > .5 && !this.holes && R() < .12 + now.v * .4 - this.lv('build') * .001) { s.roof[R() * 3 | 0] = 0; this.loose = 1; } }
   morning(where) { const s = this.s, a = []; if (where === 'tarp') { a.push(s.fires.tarp.lit ? 'The fire is still smoking.' : 'You wake up stiff, with damp boots and birds overhead.'); if (s.food < 30) a.push('You need to eat.'); return a.join(' '); } if (this.leaked) a.push('Rain came through the roof all night and your blanket is damp.'); if (this.loose) a.push('A patch on the roof worked loose.'); a.push(s.fires.stove.lit ? 'There are still coals in the stove.' : 'The stove went cold in the night.'); a.push(s.food < 30 ? 'You need to eat.' : s.splits < 4 ? 'You’re nearly out of split wood.' : 'You slept well.'); return a.join(' '); }
   collapse() { const s = this.s, c = this.c; this.stop(); this.modal = 1; this.fx.hit(90, .8, .5); c.fade(async () => { this.dawn(); s.fish = []; s.meals = s.meals.slice(0, s.meals.length >> 1); for (const k in s.pack) s.pack[k] = Math.ceil(s.pack[k] / 2); s.carry = 0; s.load = 0; for (const k in s.fires) Object.assign(s.fires[k], { fuel: 0, lit: 0, h: 0 }); s.warm = 52; s.wet = 0; s.food = Math.max(25, s.food - 25); s.rest = 60; s.hour = 9; s.sky = 'overcast'; s.front = ''; this.wh = Math.floor(s.day * 24 + 9);  c.sky(s.sky); c.time(9); await c.home(); this.bars(true); c.save(); }, () => { this.modal = 0; this.card('The cold got you', 'You made it back to the bunk and don’t remember how. A day is gone, and so is some of your food. Everything you’ve learned is still yours.', [['Start again']]); }); }
   stop() { this.job = null; this.f = null; this.look = null; this.meter(); this.stand.visible = false; this.c?.fishing?.(false); }
