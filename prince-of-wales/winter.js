@@ -1,12 +1,12 @@
 // Winter and spring at the cabin: snow, lake ice, tracks, the trapline and spring foods. Added to the Camp class in camp.js.
 // Seasons and rules are the state's for Unit 2: marten and mink December 1 to February 15.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise, VEG } from './world.js?v=16';
-import { now, U } from './gfx.js?v=16';
-import { Heap } from './cabin.js?v=16';
-import { airAt, coldOf, inYear, skyNext, snowOf } from './season.js?v=16';
-import { Prints } from './snow.js?v=16';
-import { MARKS } from './aunt.js?v=16';
+import { CABIN, cabinAt, noise, VEG } from './world.js?v=17';
+import { now, U } from './gfx.js?v=17';
+import { Heap } from './cabin.js?v=17';
+import { airAt, coldOf, inYear, skyNext, snowOf } from './season.js?v=17';
+import { Prints } from './snow.js?v=17';
+import { MARKS } from './aunt.js?v=17';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], hash = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
 const OPEN = 108, CLOSE = 184, SAFE = 10, BIN = [-3.2, .9], TABLE = [1.55, .8], CELL = 90, DRY = 5;          // days after August 15; centimeters of ice; places at the cabin; days a fur takes to dry
