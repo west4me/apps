@@ -90,7 +90,7 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   // dawn: mornings start clear, so the sun can come over the canyon walls (morning.js)
   {id:'springcreek',creek:1,way:'shycreek',land:'springcreek',name:'Spring Creek',place:'Colorado',level:'Easy',dawn:1,note:'Steep small water in the canyon, then willows, slow water and deep pools. It’s beautiful and peaceful there.',
     speed:41,rocks:[4,6],rockR:[7,12],far:256,near:452,fish:[8,10],mix:{brown:.94,cutthroat:.06},big:[13,16],max:12,min:6.5,fussy:-.12,tol:2,water:[112,106,70],pic:[160,60,640],
-    tone:[[0,[206,172,116],.10],[.30,[156,138,88],.30],[.55,[98,108,74],.52],[.78,[46,76,62],.72],[1,[16,40,44],.90]],first:{lay:'box',way:'steps',speed:47,far:270,near:446,rocks:[7,9],fish:[7,9],max:10.5,pic:[430,70,640]}},
+    tone:[[0,[206,172,116],.10],[.30,[156,138,88],.30],[.55,[98,108,74],.52],[.78,[46,76,62],.72],[1,[16,40,44],.90]],first:{lay:'box',way:'steps',speed:47,far:202,near:378,water:[118,110,82],tone:[[0,[198,176,132],.10],[.30,[146,132,96],.30],[.55,[104,102,72],.52],[.78,[58,72,56],.72],[1,[24,40,38],.90]],rocks:[7,9],fish:[7,9],max:10.5,pic:[430,20,640]}},
   {id:'timber',creek:1,land:'driftless',name:'Timber Coulee Creek',place:'Wisconsin',level:'Easy',note:'A cold spring creek winding through pasture. Rarely, a wild tiger trout.',
     speed:38,rocks:[2,4],rockR:[7,10],far:250,near:456,flat:.4,fish:[7,9],mix:{brown:.76,brook:.2,tiger:.04},big:[13,17],max:12,min:6.5,fussy:-.05,tol:2,tame:1,water:[96,108,80],pic:[330,60,640],
     tone:[[0,[158,136,92],.12],[.30,[118,112,76],.34],[.55,[78,88,66],.56],[.78,[40,60,50],.76],[1,[16,34,34],.92]],first:{lay:'coulee'}},
@@ -285,12 +285,13 @@ var LAYS={
   far:function(u){return 24*hump(u,150,110)-20*hump(u,330,100)+30*hump(u,545,85)-32*hump(u,760,150)+34*hump(u,1010,95)-16*hump(u,1190,110)+22*hump(u,1370,90)},
   near:function(u){return 18*hump(u,140,110)-24*hump(u,352,95)+14*hump(u,545,100)-26*hump(u,770,150)+20*hump(u,1010,110)-28*hump(u,1210,110)},
   mid:function(u){return .50+.10*hump(u,340,110)-.10*hump(u,760,170)+.12*hump(u,1010,110)-.08*hump(u,1200,110)},
-  rocks:[[206,318,19],[190,398,15],[226,432,8],[396,296,15],[380,392,20],[410,418,10],[566,324,21],[584,352,10],[548,428,17],[610,410,9],[930,306,12],[966,404,20],[990,428,9],[984,330,13],[1140,290,17],[1126,376,14],[1310,322,18],[1296,412,15]],
-  pool:[748,308,128,46,.66],bars:[[1,772,120,.09]],
-  falls:[[212,286,452,-.10],[396,268,424,-.14],[574,306,456,-.12],[978,308,460,.10],[1134,264,420,-.12],[1306,290,440,-.10]],
-  giants:[[1,452,34,52,'block'],[1,330,64,66,'block'],[1,1082,40,58,'block'],[1,1226,66,72,'slab'],[1,170,54,60,'block'],[1,40,46,54,'block'],[1,1352,48,56,'block']],
-  big:[[560,1,70,1.15,'spruce'],[1010,1,62,1.1,'spruce'],[1150,1,96,1.2,'spruce'],[246,1,88,1.2,'spruce']],path:800,grove:0,bluff:[-420,1900],
-  willows:[[1,480,600],[1,930,1050],[1,1110,1200]],woods:function(u,far){return far?0:u<600||u>950?.8:0},wood:function(u,far,q){return q<.72?'spruce':q<.9?'lodgepole':'aspen'}},
+  rocks:[[206,250,19],[190,330,15],[226,364,8],[396,228,15],[380,324,20],[410,350,10],[566,256,21],[584,284,10],[548,360,17],[610,342,9],[930,238,12],[966,336,20],[990,360,9],[984,262,13],[1140,222,17],[1126,308,14],[1310,254,18],[1296,344,15]],
+  pool:[748,240,128,46,.66],bars:[[1,772,120,.09]],
+  falls:[[212,218,384,-.10],[396,200,356,-.14],[574,238,388,-.12],[978,240,392,.10],[1134,196,352,-.12],[1306,222,372,-.10]],
+  lane:function(u){return 463+7*Math.sin(u*.0042+1.1)+4*Math.sin(u*.011)},slope:517,
+  giants:[[1,452,20,30,'block'],[1,1086,4,27,'block'],[1,1352,20,30,'block'],[-1,300,26,38,'block'],[-1,905,24,34,'block']],
+  big:[],path:800,grove:0,canyon:1,
+  willows:[[1,180,330],[1,480,640],[1,930,1050],[1,1110,1300],[-1,60,180],[-1,640,800],[-1,1180,1290]],woods:function(){return 0},wood:function(u,far,q){return q<.72?'spruce':q<.9?'lodgepole':'aspen'}},
   // where the canyon lets go of it: open ground, willows on both sides, water that hardly seems to move, and two holes you can't see the bottom of
   willows:{
   far:function(u){return 34*hump(u,190,130)-58*hump(u,430,150)+44*hump(u,640,90)-64*hump(u,880,165)+42*hump(u,1150,120)-40*hump(u,1370,110)},

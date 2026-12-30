@@ -167,6 +167,22 @@ function crag(pp,seed,len,deep,stone,o1){var N=noise(seed+3),line=o1.line,back=o
     if(o1.sn)z+=snowOn(o,smooth(.44,.58,patchy(N,x,y,.05)*.8+(m-.4)*.22+.02),x,y,N)*1.4;
     else{k=smooth(.66,.76,N(x*.03+50,y*.035+6)*.85+f*.15)*smooth(.62,.35,B[0]);if(k>0){blend(o,o1.green[0]*(.8+f*.4),o1.green[1]*(.8+f*.4),o1.green[2],k*.85)}}
     return Math.max(.4,z)},{top:62,fine:1.2})}
+/* An open slope of weathered rock, cracked every which way, with grass and duff wherever there's a hole in it. o1.inside(x,y): above 0 is rock, how far in
+   it is. Every piece is its own shape and leans its own way; a few long joints run right through and stay dark */
+function outcrop(pp,seed,len,deep,stone,o1){var N=noise(seed+3),A=[0,0,0,0,0],B=[0,0,0,0,0],fall=o1.fall||0;
+  function cell(x,y,w,h,s,r){var i=Math.floor(x/w),j=Math.floor(y/h),a,b,d1=1e9,d2=1e9,x1=0,y1=0,x2=0,y2=0,c=0;for(b=j-1;b<j+2;b++)for(a=i-1;a<i+2;a++){var px=(a+.08+hash(a,b,s)*.84)*w,py=(b+.08+hash(b,a,s+1)*.84)*h,dx=(x-px)/w,dy=(y-py)/h,d=Math.max(Math.abs(dx),Math.abs(dy))*.55+Math.sqrt(dx*dx+dy*dy)*.6;if(d<d1){d2=d1;x2=x1;y2=y1;d1=d;x1=px;y1=py;c=hash(a,b,s+7)}else if(d<d2){d2=d;x2=px;y2=py}}
+    r[0]=c;r[1]=x-x1;r[2]=y-y1;r[3]=(d2-d1)*Math.min(w,h)*.8;r[4]=c*9999|0}
+  return relief([0,0,len,deep],pp,function(x,y,o){var n=N(x*.028+9,y*.034+3),f=N(x*.5+5,y*.5+5),m=N(x*.13+4,y*.15+8),wx=x*.93+y*.37+(N(x*.05,y*.05+4)-.5)*22+(m-.5)*7,wy=y*.93-x*.37+(N(x*.05+40,y*.05)-.5)*22+(f-.5)*2,e,z,k,j;
+    cell(wx,wy,38,52,seed,A);cell(wx,wy,14,17,seed+5,B);
+    e=o1.inside(x+A[1]*-.35,y+A[2]*-.35)+(m-.5)*.16+(A[0]-.5)*.22;if(e<=0)return NONE;
+    z=1+smooth(0,.35,e)*(4+A[0]*9)+fall*(y-deep*.5)+(A[1]*(hash(A[4],1,seed)-.5)+A[2]*(hash(A[4],2,seed)-.4))*.32;if(A[0]>.22)z+=B[0]*4.6+(B[1]*(hash(B[4],1,seed)-.5)+B[2]*(hash(B[4],2,seed)-.4))*.42;z+=(f-.5)*.8+(m-.5)*1.6;
+    k=.90+A[0]*.14+(B[0]-.5)*.10+(f-.5)*.18+(n-.5)*.18;set(o,stone[0],stone[1]*(1+(B[0]-.5)*.04),stone[2]*(1-(n-.5)*.12),k);
+    blend(o,198,168,146,smooth(.52,.74,N(x*.03+70,y*.03+9))*.55);blend(o,150,142,130,smooth(.58,.78,N(x*.06+20,y*.05+31))*.5); // pink feldspar, gray lichen
+    if(A[3]<1.1){z-=(1.1-A[3])*1.4;blend(o,104,92,78,(1-A[3]/1.1)*.42)}if(B[3]<.6&&A[0]>.22)blend(o,140,124,106,(1-B[3]/.6)*.3)
+    j=Math.abs(((x*.30+y*.95*.12+(N(x*.02,y*.05)-.5)*22)/21)%1-.5)*21;if(j<1.1&&N(x*.02+60,y*.012)>.52){z-=.8;blend(o,72,64,56,.42*(1-j/1.1))}
+    if(o1.sn)z+=snowOn(o,smooth(.42,.56,patchy(N,x,y,.05)*.8+(A[0]-.4)*.2+.03),x,y,N)*1.4;
+    else{k=smooth(.58,.68,N(x*.05+50,y*.06+6)*.85+f*.15)*smooth(3.4,1,A[3]);if(k>0){z-=k;blend(o,o1.green[0]*(.8+f*.4),o1.green[1]*(.8+f*.4),o1.green[2]*(.8+f*.4),k*.85)}}
+    return Math.max(.4,z)},{top:16,fine:1.3})}
 /* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
 function plank(pp,seed,len,half,sn){var N=noise(seed+3);
   return relief([-half-5,-2,half*2+10,len+4],pp,function(x,y,o){var z=NONE,i=Math.floor(y/9.4),f=y/9.4-i,e=half+(hash(i,7,seed)-.5)*4,a=Math.abs(x);if(y<0||y>len)return NONE;
@@ -227,5 +243,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,outcrop:outcrop,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
