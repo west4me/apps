@@ -14,7 +14,7 @@ var SHOTS={
   bighorn:{at:'bank',w:.5,in:60},blackbear:{at:'bank',w:.5,in:60},grizzly:{at:'bank',w:.54,in:78},cow:{at:'bank',w:.62,in:96},wolf:{at:'bank',w:.52,in:64},sitkadeer:{at:'bank',w:.46,in:54},islandwolf:{at:'bank',w:.5,in:50},
   coyote:{at:'bank',w:.48,in:46},fox:{at:'bank',w:.5,in:41},raccoon:{at:'bank',w:.46,in:34},armadillo:{at:'bank',w:.42,in:26},marmot:{at:'bank',w:.42,in:22},turkey:{at:'bank',w:.5,in:40},crane:{at:'bank',w:.5,in:40},
   heron:{at:'wade',w:.5,in:34,sink:.07},mallard:{at:'swim',w:.44,in:23,sink:.03},merganser:{at:'swim',w:.46,in:25,sink:.05},goose:{at:'swim',w:.5,in:38,sink:.02},swan:{at:'swim',w:.52,in:56,sink:.03},
-  otter:{at:'swim',w:.4,in:30,sink:.05},beaver:{at:'swim',w:.44,in:34,sink:.06},sockeye:{at:'under',w:.58,in:24,draw:1},coho:{at:'under',w:.58,in:26,draw:1},
+  otter:{at:'swim',w:.4,in:30,sink:.05},beaver:{at:'swim',w:.44,in:34,sink:.06},sockeye:{at:'under',w:.58,in:24,draw:1},coho:{at:'under',w:.58,in:26,draw:1},pink:{at:'under',w:.56,in:20,draw:1},chum:{at:'under',w:.58,in:27,draw:1},
   eagle:{at:'air',w:.58,in:82},goldeneagle:{at:'air',w:.5,in:80},osprey:{at:'air',w:.5,in:66},redtail:{at:'air',w:.5,in:50},vulture:{at:'air',w:.52,in:69},pelican:{at:'air',w:.54,in:90},raven:{at:'air',w:.46,in:47},
   crow:{at:'bank',w:.34,in:18},magpie:{at:'bank',w:.42,in:18},kingfisher:{at:'air',w:.42,in:18},swallow:{at:'air',w:.34,in:10}},TALLEST={bank:405,wade:430,swim:330,air:420,under:400};
 
