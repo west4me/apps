@@ -452,7 +452,7 @@ function doCast(p){
   if(st!=='ready')return;
   p=fixTarget({u:p.u,v:p.v});var d=Math.hypot(p.u-ang.u,p.v-ang.v),e=(2+d*.012)*rod.miss;
   p.u+=(Math.random()-.5)*2*e;p.v+=(Math.random()-.5)*1.4*e;
-  cast={to:p,from:{u:tip.u,v:tip.v},t:calm?0:-S.WIND,d:1.15};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');
+  cast={to:p,from:{u:tip.u,v:tip.v},t:calm?0:-S.WIND,d:1.31};st='cast';game.casts++;save.tips.cast=1;store();snd.cast();coach('');
   var shy=standoff();if(shy)fish.forEach(function(f){if(f.state==='feed'&&Math.hypot(f.u-ang.u,f.v-ang.v)<shy){spook(f,'It saw you cast');tipOnce('standT','Keep rising trout outside the dashed ring when you cast.',8)}});
   ui()}
 function upWord(){return tall?'up':save.left?'right':'left'}
@@ -571,7 +571,7 @@ var fightFx={
   move:function(z){var m=z.kind;z.bz=.16;if(m!=='jump'&&!calm)z.jolt=1;if(m==='run'||m==='cover')fx.kick(z.u,z.v,10+16*weight(z.f),bed());if(MOVES[m]&&fight===z&&!learning()&&!save.tips['m_'+m]){save.tips['m_'+m]=1;store();z.show=m}if(m==='jump')return;buzz(m==='run'||m==='cover'?110:45);jolt=m==='run'||m==='cover'?3:1.5;ring(z.u,z.v,m==='run'||m==='cover'?30:20)},
   leap:function(z){leap(z)},
   line:function(z,dt,rate){snd.reel(dt,rate);jolt=Math.max(jolt,1.1);z.bz-=dt;if(z.bz<=0){buzz(z.T>.8?75:Math.round(30+28*z.stam));z.bz=z.T>.8?.1:.15}},
-  reel:function(z,dt,rate){snd.reel(dt,rate)},
+  reel:function(z,dt,rate){if(z.reel)snd.reel(dt,rate);else if((z.gain||0)>4&&(z.pull=(z.pull||0)-dt*1.45)<=0){z.pull=1;snd.strip()}},
   thump:function(z,th){if(th>.5&&!z.th){z.th=1;buzz(28);if(mainDown){jolt=Math.max(jolt,1.2+z.size);ring(z.u,z.v,10+z.f.len*.4,.5)}}else if(th<.2)z.th=0},
   thrash:function(z,dt){z.bz-=dt;if(z.bz>0)return;z.bz=.13+Math.random()*.1;var L=bodyLen(z.f);if(LACE&&!lite)froth(z.u,z.v,1,L*.34);throwDrops(z.u,z.v,lite?3:8,L*.3,L*.9);ring(z.u,z.v,12+z.f.len*.6,.7);if(Math.random()<.5){snd.splash(panOf(z.u,z.v),z.f.len*.9);buzz(22)}}};
 function stepFight(dt){

@@ -45,6 +45,7 @@ function temper(f){var b=TEMPER[f.sp]||TEMPER.rainbow,o={},k,r=S.rng((f.seed^0x2
 
 function start(f,rand){rand=rand||Math.random;var z={f:f,u:f.x,v:f.y,T:.35,stam:1,run:0,next:.2+rand()*.7,warn:0,slack:0,a:0,big:f.legend?2.1:clamp(f.len/15,.55,1.55),t:0,covers:0,jumps:0,
   kind:'',mt:0,side:0,sideT:-9,did:'',rand:rand,k:temper(f),h:0,way:null,pulse:0,bz:0,seen:{}};
+  z.reel=f.len>=15||f.sp==='steelhead'||!!f.legend; // worth getting on the reel. Anything smaller is stripped in by hand
   if(f.sp==='steelhead')z.big=Math.max(z.big,1.85);
   z.size=clamp(f.len/15,.45,1.45);if(f.sp==='steelhead'||f.legend)z.size=Math.max(z.size,1.3);
   z.k.grit*=lerp(1.4,1.95,clamp((z.size-.45)/.75,0,1)); // a good trout has to be worn down, a little one gives up sooner

@@ -100,7 +100,8 @@ function make(Ctx,isOn){
         if(now>=next[c[0]]){next[c[0]]=now+rnd(c[3][0],c[3][1]);sing(c[0],c[4])}})},
     rise:function(len,pan){if(!ac||!isOn())return;var t=ac.currentTime,k=len/20,o=fx(pan,.12);sine(t,[330-90*k,820-260*k],.07+.05*k,.1+.09*k,o,'sine',.004);hiss(t,.09+.1*k,.05+.09*k,[1700-500*k,700],1.1,o);drops(t+.04,2+Math.round(k*7),.2+.2*k,700,2600,.045,o)},
     plip:function(pan){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(pan,.08);sine(t,[1300,2100],.035,.05,o,'sine',.003);hiss(t,.03,.02,[3000,2000],1,o)},
-    cast:function(){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(0,0);[[0,.3,.07],[.36,.3,.085]].forEach(function(s){hiss(t+s[0],s[1],s[2],[420,2300,650],1.7,o,'bandpass',s[1]*.55)});hiss(t+.7,.24,.05,[900,3400],1.2,o,'bandpass',.1)},
+    cast:function(){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(0,0);[[0,.3,.07],[.54,.28,.085]].forEach(function(s){hiss(t+s[0],s[1],s[2],[420,2300,650],1.7,o,'bandpass',s[1]*.55)});hiss(t+.86,.24,.05,[900,3400],1.2,o,'bandpass',.1)},
+    strip:function(){if(!ac||!isOn())return;var o=fx(0,0);hiss(ac.currentTime,.34,.022,[1500,3000,1800],1.4,o,'bandpass',.12)}, // line drawn over the cork
     swish:function(){if(!ac||!isOn())return;var t=ac.currentTime,o=fx(0,0);hiss(t,.24,.06,[500,1900,700],1.6,o,'bandpass',.11);hiss(t+.05,.26,.04,[4200,1800],.8,o);drops(t+.1,5,.25,900,3000,.02,o)},
     take:function(pan,len){if(!ac||!isOn())return;var t=ac.currentTime,k=(len||12)/20,o=fx(pan,.08);sine(t,[260-60*k,620-180*k],.1,.2+.1*k,o,'sine',.004);hiss(t,.2+.25*k,.16+.18*k,[2600,600],.7,o);hiss(t,.12,.12*k,[300,140],.8,o,'lowpass');drops(t+.06,8+Math.round(14*k),.45+.4*k,600,3200,.07,o)},
     splash:function(pan,len){if(!ac||!isOn())return;var t=ac.currentTime,k=(len||12)/20,o=fx(pan,.1);hiss(t,.14+.2*k,.07+.12*k,[2100,550],.7,o);drops(t+.03,4+Math.round(9*k),.35,600,3000,.05,o)},
