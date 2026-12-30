@@ -1,7 +1,7 @@
 // Shapes for places.js: the buildings you can visit, and what is left of the old ones. Metres, front toward +z, ground at y = 0.
 import * as THREE from './three.module.min.js';
-import { patch } from './gfx.js?v=16';
-import { Heap } from './cabin.js?v=16';
+import { patch } from './gfx.js?v=17';
+import { Heap } from './cabin.js?v=17';
 let sd = 5; const rnd = () => (sd = Math.imul(sd, 1664525) + 1013904223 | 0, (sd >>> 0) / 4294967296), rr = (a, b) => a + rnd() * (b - a), tone = (c, v = .25) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };
 const cyl = (a, b, h, n = 12, open) => new THREE.CylinderGeometry(a, b, h, n, 1, !!open), ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
 const GREY = [.13, .118, .1], CEDAR = [.2, .15, .1], DARK = [.05, .04, .032], RUST = [.17, .065, .028], RUST2 = [.1, .045, .025], MOSS = [.06, .085, .02], IRON = [.045, .045, .046], LIME = [.15, .15, .138], BLACK = [.004, .004, .004], ROT = [.13, .06, .028], LOGC = [.5, .46, .4];

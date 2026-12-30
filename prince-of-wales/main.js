@@ -1,23 +1,23 @@
 // Prince of Wales Island: input, the player, cameras and the main loop.
 import * as THREE from './three.module.min.js';
-import { Compass } from './compass.js?v=16';
-import { World, gunzip, V as VER } from './world.js?v=16';
-import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=16';
-import { Forest } from './forest.js?v=16';
-import { Cover } from './cover.js?v=16';
-import { Land } from './land.js?v=16';
-import { Solid } from './solid.js?v=16';
-import { Truck, Canoe } from './rigs.js?v=16';
-import { Player } from './player.js?v=16';
-import { spotAt } from './spots.js?v=16';
-import { IslandMap } from './map.js?v=16';
-import { Wildlife } from './wildlife.js?v=16';
-import { Camp } from './camp.js?v=16';
-import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=16';
-import { CABIN, cabinAt } from './world.js?v=16';
-import { flakes, Prints } from './snow.js?v=16';
-import * as snd from './sound.js?v=16';
-import { app, keeper, copyGame, pasteGame } from './pwa.js?v=16';
+import { Compass } from './compass.js?v=17';
+import { World, gunzip, V as VER } from './world.js?v=17';
+import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=17';
+import { Forest } from './forest.js?v=17';
+import { Cover } from './cover.js?v=17';
+import { Land } from './land.js?v=17';
+import { Solid } from './solid.js?v=17';
+import { Truck, Canoe } from './rigs.js?v=17';
+import { Player } from './player.js?v=17';
+import { spotAt } from './spots.js?v=17';
+import { IslandMap } from './map.js?v=17';
+import { Wildlife } from './wildlife.js?v=17';
+import { Camp } from './camp.js?v=17';
+import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=17';
+import { CABIN, cabinAt } from './world.js?v=17';
+import { flakes, Prints } from './snow.js?v=17';
+import * as snd from './sound.js?v=17';
+import { app, keeper, copyGame, pasteGame } from './pwa.js?v=17';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ease = t => t * t * (3 - 2 * t), P = new URLSearchParams(location.search);
 const save = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('pow.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pow.' + k, JSON.stringify(v)); } catch { } } };
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -39,7 +39,7 @@ addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyE') act
 const C = $('view'), pts = new Map(); C.addEventListener('contextmenu', e => e.preventDefault());
 // Mouse: hold a button and drag to look, with the pointer always free for the buttons. Or, from the menu, the older way where the game holds the pointer.
 let freeLook = save.get('mouse', 'drag') === 'free'; const grab = () => { if (freeLook && !touch && playing && !paused && document.pointerLockElement !== C) C.requestPointerLock?.()?.catch?.(() => { }); };
- const turn = (dx, dy, k) => { if (camp?.hunt) k *= camp.zoom ? .14 : .6; if (mode === 'walk') { me.yaw -= dx * k; me.pitch = clamp(me.pitch - dy * k, -1.45, 1.45); } else { look.yaw -= dx * k; look.pitch = clamp(look.pitch - dy * k, -1.2, 1.1); look.t = 0; } };
+ const turn = (dx, dy, k) => { if (camp?.hunt) k *= camp.zoom ? .14 : .6; if (mode === 'walk') { me.looked = T; me.yaw -= dx * k; me.pitch = clamp(me.pitch - dy * k, -1.45, 1.45); } else { look.yaw -= dx * k; look.pitch = clamp(look.pitch - dy * k, -1.2, 1.1); look.t = 0; } };
 C.addEventListener('pointerdown', e => { if (!playing || paused) return; if (e.pointerType === 'touch' && !touch) { touch = true; document.body.classList.add('touch'); help(); } if (e.pointerType === 'mouse') { if (freeLook) return grab(); pts.clear(); C.setPointerCapture(e.pointerId); C.classList.add('drag'); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, k: 'look' }); return; } C.setPointerCapture(e.pointerId); const left = e.clientX < innerWidth * .42 && ![...pts.values()].some(p => p.k === 'stick'); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, k: left ? 'stick' : 'look' }); });
 addEventListener('pointermove', e => { if (document.pointerLockElement === C) { turn(e.movementX, e.movementY, .0021); return; } const p = pts.get(e.pointerId); if (!p) return; if (e.pointerType === 'mouse' && !e.buttons) return void (pts.delete(e.pointerId), C.classList.remove('drag')); if (p.k === 'look') turn(e.clientX - p.x, e.clientY - p.y, e.pointerType === 'touch' ? .0052 : .0046); else { const dx = (e.clientX - p.sx) / 52, dy = (e.clientY - p.sy) / 52, l = Math.max(1, Math.hypot(dx, dy)); inp.x = dx / l; inp.y = -dy / l; inp.run = Math.hypot(dx, dy) > 1.35; $('stick').firstElementChild.style.transform = `translate(${inp.x * 38}px,${-inp.y * 38}px)`; } p.x = e.clientX; p.y = e.clientY; });
 const lift = e => { const p = pts.get(e.pointerId); pts.delete(e.pointerId); C.classList.remove('drag'); if (p?.k === 'stick') { inp.x = inp.y = 0; inp.run = false; $('stick').firstElementChild.style.transform = ''; } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift);
@@ -85,9 +85,17 @@ function climb(dt) {
   if (p < .82 && u >= .82) { snd.hit(c.wood ? 240 : 420, .3, .14); if (over) shake = Math.max(shake, .16); const sn = deep(c.x1, c.z1, c.y1) > 1.2; for (let i = 0; i < 8; i++) { const a = i * .785; puff(c.x1 + Math.cos(a) * .16, c.y1 + .05, c.z1 + Math.sin(a) * .16, Math.cos(a) * .7, .5, Math.sin(a) * .7, now.w > .5 && !sn ? .02 : .07, now.w > .5 && !sn ? 0 : sn ? .3 : .12, sn ? .9 : 0, .7); } }
   if (u >= 1) { me.climb = 0; me.ground = true; me.vx = c.dx * 1.3; me.vz = c.dz * 1.3; }
 }
+// On the keyboard the camera stays behind you: left and right steer, and holding back turns you round (a tap just steps back).
+// While the mouse is steering, left and right sidestep instead. Returns [forward, right].
+function swing(dt, f, s) {
+  const on = !freeLook && !camp.lock && !camp.hunt && !inp.x && !inp.y && T - (me.looked ?? -9) > .6 && ![...pts.values()].some(p => p.k === 'look'), a = on ? Math.sign(s) : 0, back = on && f < -.1;
+  me.spin = damp(me.spin || 0, a * (f > .1 ? 1.5 : 2.3), 8, dt); if (Math.abs(me.spin) > .002) me.yaw -= me.spin * dt;
+  if (!back) { me.back = 0; me.round = null; } else if ((me.back = (me.back || 0) + dt) > .45) { me.round = (me.round ?? me.yaw + Math.PI) - me.spin * dt; let o = me.round - me.yaw; const d = Math.sign(o) * Math.min(Math.abs(o), Math.min(5, 1.2 + Math.abs(o) * 4) * dt); me.yaw += d; o -= d; return [Math.cos(o), -Math.sin(o)]; }
+  return a && !back ? [Math.cos(.22), a * Math.sin(.22)] : [f, s];
+}
 function walk(dt) {
   if (me.climb) return climb(dt);
-  let f = K('KeyW', 'ArrowUp') - K('KeyS', 'ArrowDown') + inp.y, s = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft') + inp.x; const l = Math.max(1, Math.hypot(f, s)); f /= l; s /= l; if (camp.lock) f = s = 0; const run = (K('ShiftLeft', 'ShiftRight') || inp.run) && camp.canRun, g = foot(me.x, me.z), dep = g.depth; me.swim = dep > 1.35; let sp = me.swim ? 1.1 : (run ? 5.6 : 2.1) * (1 - Math.min(.65, dep * .55)); if (g.rd > 1 && g.td > .3 && !me.swim) sp *= .86; sp *= (1 - .22 * (me.brush || 0)) * camp.pace * camp.wade(g.rd < 0 ? 0 : deep(me.x, me.z, g.y));
+  let f = K('KeyW', 'ArrowUp') - K('KeyS', 'ArrowDown') + inp.y, s = K('KeyD', 'ArrowRight') - K('KeyA', 'ArrowLeft') + inp.x; const l = Math.max(1, Math.hypot(f, s)); f /= l; s /= l; if (camp.lock) f = s = 0; [f, s] = swing(dt, f, s); const run = (K('ShiftLeft', 'ShiftRight') || inp.run) && camp.canRun, g = foot(me.x, me.z), dep = g.depth; me.swim = dep > 1.35; let sp = me.swim ? 1.1 : (run ? 5.6 : 2.1) * (1 - Math.min(.65, dep * .55)); if (g.rd > 1 && g.td > .3 && !me.swim) sp *= .86; sp *= (1 - .22 * (me.brush || 0)) * camp.pace * camp.wade(g.rd < 0 ? 0 : deep(me.x, me.z, g.y));
   const dx = -Math.sin(me.yaw) * f + Math.cos(me.yaw) * s, dz = -Math.cos(me.yaw) * f - Math.sin(me.yaw) * s, up = (foot(me.x + dx * .6, me.z + dz * .6).y - g.y) / .6; if (up > .35) sp *= Math.max(0, 1 - (up - .35) * 1.05); const k = me.ground ? 11 : 1.5; me.vx = damp(me.vx, dx * sp, k, dt); me.vz = damp(me.vz, dz * sp, k, dt); const hard = solid.move(me, dt, over ? .3 : .4); if (l > .3 && f * f + s * s > .1 && me.ground && !me.swim && !me.load && !camp.lock) { const n = Math.hypot(dx, dz), c = solid.crest(me.x, me.z, me.y, dx / n, dz / n, over ? .3 : .4); if (c) { me.climb = { t: 0, T: (.5 + .42 * (c.y - me.y)) * (run ? .78 : 1), x0: me.x, y0: me.y, z0: me.z, x1: c.x, y1: c.y, z1: c.z, dx: dx / n, dz: dz / n, wood: c.wood }; me.vx = me.vz = 0; return; } } if (hard > 1.6 && T - (me.knock || -9) > .5) { me.knock = T; snd.hit(150, Math.min(.5, hard * .08), .16); snd.hit(700, Math.min(.2, hard * .03), .08); }
   const h = foot(me.x, me.z), v = Math.hypot(me.vx, me.vz); if (me.swim) { me.y = damp(me.y, h.water - 1.48 + Math.sin(T * 1.7) * .04, 4, dt); me.vy = 0; me.ground = true; } else { me.vy -= 14 * dt; me.y += me.vy * dt; if (me.y <= h.y || (me.ground && me.vy <= 0 && me.y - h.y < .45)) { if (!me.ground && me.vy < -3) { snd.hit(180, .4, .15); me.dip = Math.min(.25, -me.vy * .03); if (over) land2(h); } me.y = me.ground ? damp(me.y, h.y, 22, dt) : h.y; if (me.y < h.y - .3) me.y = h.y; me.vy = 0; me.ground = true; } else me.ground = false; if (me.load) { me.load += dt; if (me.load > .13) { me.load = 0; if (me.ground) { me.vy = 4.7; me.ground = false; } } } else if (me.ground && K('Space') && !camp.lock) { if (over) me.load = .001; else { me.vy = 4.7; me.ground = false; } } }
   if (!over && me.ground && (me.trod = (me.trod || 0) + v * dt) > (run ? 1.05 : .7)) { me.trod = 0; if (!h.planks && !(h.depth > .05) && !(h.ice && U.uPack.value < .3) && !camp.under && deep(me.x, me.z, h.y) > 1.2) { me.side = -(me.side || 1); prints.add(me.x + Math.cos(me.yaw) * .12 * me.side, h.y, me.z - Math.sin(me.yaw) * .12 * me.side, Math.atan2(me.vx, me.vz), 0, .19, .9); } }
@@ -167,7 +175,7 @@ function persist() { const p = who(); if (camp.on) { save.set('camp', { s: camp.
 // ---------- screens
 function openMap() { document.exitPointerLock?.(); keys.clear(); paused = true; const p = who(); map.open(p.x, p.z, mode === 'walk' ? me.yaw + Math.PI : p.yaw, [truck.x, truck.z]); map.onclose = () => { if (!going) paused = false; C.focus(); grab(); }; }
 function menu(on) { $('menu').hidden = !on; paused = on; document.exitPointerLock?.(); keys.clear(); if (on) $('hour').focus(); else { C.focus(); persist(); grab(); } }
-function help() { const t = touch ? [['Walk', 'Left thumb. Push farther to run.'], ['Look', 'Drag with the right thumb.'], ['Drive', 'Left thumb steers, Gas and Brake on the right.'], ['Paddle', 'Left thumb.']] : [['Look', freeLook ? 'Move the mouse. Esc frees the pointer.' : 'Hold a mouse button and drag'], ['Walk', 'W A S D, Shift to run, Space to jump'], ['Drive', 'W gas, S brake and reverse, A D steer, Space hand brake, L lights'], ['Paddle', 'W A S D, Shift to paddle harder'], ['Buttons on screen', 'E, F, 3, 4, or click them'], ['Put the canoe in', 'E or F, next to water'], ['Change view', 'C'], ['Map', 'M'], ['Journal', 'J, at the cabin'], ['Menu', 'Esc']]; $('keys').replaceChildren(...t.flatMap(([a, b]) => { const x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; return [x, y]; })); }
+function help() { const t = touch ? [['Walk', 'Left thumb. Push farther to run.'], ['Look', 'Drag with the right thumb.'], ['Drive', 'Left thumb steers, Gas and Brake on the right.'], ['Paddle', 'Left thumb.']] : [['Look', freeLook ? 'Move the mouse. Esc frees the pointer.' : 'Hold a mouse button and drag'], ['Walk', (freeLook ? 'W A S D' : 'W forward, A D turn, S back up, hold S to turn around') + ', Shift to run, Space to jump'], ['Drive', 'W gas, S brake and reverse, A D steer, Space hand brake, L lights'], ['Paddle', 'W A S D, Shift to paddle harder'], ['Buttons on screen', 'E, F, 3, 4, or click them'], ['Put the canoe in', 'E or F, next to water'], ['Change view', 'C'], ['Map', 'M'], ['Journal', 'J, at the cabin'], ['Menu', 'Esc']]; $('keys').replaceChildren(...t.flatMap(([a, b]) => { const x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; return [x, y]; })); }
 const clock = h => { const m = Math.floor(h % 24 * 60), a = Math.floor(m / 60); return (a % 12 || 12) + ':' + String(m % 60).padStart(2, '0') + (a < 12 ? ' AM' : ' PM'); };
 $('mouse').value = freeLook ? 'free' : 'drag'; $('mouse').onchange = e => { freeLook = e.target.value === 'free'; save.set('mouse', e.target.value); C.classList.toggle('free', freeLook); help(); }; C.classList.toggle('free', freeLook); $('bMap').onclick = openMap; $('bCam').onclick = () => { view(); C.focus(); }; $('bMenu').onclick = () => menu(true); $('menuClose').onclick = () => menu(false); $('hour').oninput = e => { hour = +e.target.value; $('hourOut').textContent = clock(hour); }; $('sky').onchange = e => { weather = e.target.value; save.set('wetter', 1); save.set('sky', weather); }; $('season').onchange = e => { cal = +e.target.value; save.set('cal', cal); }; $('qual').value = save.get('q', ''); $('qual').onchange = e => { save.set('q', e.target.value); persist(); save.set('auto', camp.on ? 2 : 1); location.reload(); }; $('bSound').onclick = e => { snd.mute(!snd.muted()); e.target.textContent = 'Sound: ' + (snd.muted() ? 'off' : 'on'); };
 $('bLost').onclick = async () => { const p = who(), r = roadNear(p.x, p.z, 1e6); menu(false); if (r && await putTruck(...r)) tip(mode === 'walk' ? 'Your truck is on the nearest road. The red square on the map shows where.' : 'Back on the road.'); };
