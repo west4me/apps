@@ -7,7 +7,7 @@ const N = 257, CELL = 64, CN = T / CELL;
 export const VEG = { WH: 1, SS: 2, SH: 3, CE: 4, MC: 5, MH: 6, DC: 7, MS: 8, RA: 9, SR: 10, AS: 11, TS: 12, LS: 13, WHB: 14, AHB: 15, BR: 16, DEV: 17, WA: 18 };
 export const ROADW = [3.5, 2.7, 1.9];           // half widths: paved highway, main gravel, logging spur
 // The great-aunt's cabin, on a grassy point at Balls Lake. yaw is the way the door faces; y is its floor.
-import { spotsIn } from './spots.js?v=15';
+import { spotsIn } from './spots.js?v=16';
 export const CABIN = { x: 3765, z: -17164, yaw: 4.3, y: 106.72 };
 export const cabinAt = (x, z) => { const a = x - CABIN.x, b = z - CABIN.z, c = Math.cos(CABIN.yaw), s = Math.sin(CABIN.yaw); return [a * c - b * s, a * s + b * c]; };   // right of the door, out from the door
 const REACH = 18;                               // how far a road or stream shapes the ground
@@ -74,8 +74,8 @@ export class World {
   }
   load(i, j) {
     const k = i + '_' + j; if (this.tiles.has(k)) return null; if (this.wait.has(k)) return this.wait.get(k);
-    if (i < 0 || j < 0 || i >= NX || j >= NY || !this.have.has(k)) { this.tiles.set(k, null); return null; }
-    const p = gunzip(this.base + 'data/t/' + k + '.bin' + V).then(b => { this.tiles.set(k, this.parse(b, i, j)); this.wait.delete(k); }, e => { this.wait.delete(k); throw e; });
+    if (i < 0 || j < 0 || i >= NX || j >= NY || !this.have.has(k)) { this.tiles.set(k, null); this.lk = null; return null; }
+    const p = gunzip(this.base + 'data/t/' + k + '.bin' + V).then(b => { this.tiles.set(k, this.parse(b, i, j)); this.wait.delete(k); this.lk = null; }, e => { this.wait.delete(k); throw e; });
     this.wait.set(k, p); return p;
   }
   // make sure every tile touching this box is in memory
@@ -83,6 +83,8 @@ export class World {
     const w = []; for (let j = Math.floor((z0 - Z0) / T); j <= Math.floor((z1 - Z0) / T); j++) for (let i = Math.floor((x0 - X0) / T); i <= Math.floor((x1 - X0) / T); i++) { const p = this.load(i, j); if (p) w.push(p); }
     if (w.length) await Promise.all(w);
   }
+  // keep the map loaded well ahead of someone on the move; a square that fails is asked for again next time
+  keep(x, z, r) { return this.need(x - r, z - r, x + r, z + r).catch(() => { }); }
   ready(x, z, m = 40) { for (const [a, b] of [[-m, -m], [m, -m], [-m, m], [m, m]]) if (!this.tiles.has(Math.floor((x + a - X0) / T) + '_' + Math.floor((z + b - Z0) / T))) return false; return true; }
   forget(x, z, r) { for (const k of this.tiles.keys()) { const [i, j] = k.split('_'); if (Math.abs(X0 + (+i + .5) * T - x) > r || Math.abs(Z0 + (+j + .5) * T - z) > r) this.tiles.delete(k); } this.lk = null; }
   parse(b, i, j) {

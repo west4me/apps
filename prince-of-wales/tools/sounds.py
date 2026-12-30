@@ -30,6 +30,7 @@ S = {
     'thud': many('default_dirt_footstep.*', level=.16) + many('default_place_node.*', level=.16, hi=2500), 'knock': many('default_wood_footstep.*') + many('default_dug_node.*'), 'snap': many('default_dig_choppy.*', level=.14),
     'step': many('default_grass_footstep.*', level=.1), 'gravel': many('default_gravel_footstep.*'), 'snow': many('default_snow_footstep.*'), 'splash': many('default_water_footstep.*', level=.14), 'rustle': many('default_dig_snappy') + many('default_sand_footstep.*', level=.08, hi=7000) + many('default_grass_footstep.*', level=.1, lo=400),
     'crackle': pops('fireplace', 9), 'eagle': [shot('eagle1', lo=700, level=.2)], 'raven': [shot('raven1', .3, 1.2, lo=250, hi=6000, level=.2), shot('raven1', 3.35, 5.4, lo=250, hi=6000, level=.2)] + [shot('raven2', 3.8, 9, lo=250, level=.2)] }
+S.update({'cord': [shot('saw', 0, .3, lo=80, level=.1)], 'crack': [shot('treecrack', a, b, level=.13) for a, b in ((0, .3), (.33, .5), (.54, .68), (.7, .95), (1.15, 1.3), (1.5, 1.72))], 'fall': [np.concatenate([0 * np.zeros(1), shot('treefall', level=.26)]), shot('treecrack', .95, 2.35, level=.2)]})
 CUT = {'loon1': (0, 9), 'gull1': (0, 6), 'thrush1': (0, 8), 'jay1': (0, 5)}
 for k, n, lo in (('jay', 'jay1', 600), ('gull', 'gull1', 400), ('loon', 'loon1', 300), ('thrush', 'thrush1', 1200)):
     if have(n): S[k] = [shot(n, *CUT[n], lo=lo, level=.2)]
@@ -38,7 +39,7 @@ def lay(srcs, sec, level, n, name, lo=60):           # short recordings laid end
     R = np.random.default_rng(3); L = int(sec * SR); y = np.zeros(L); xs = [read(s, lo) for s in srcs]
     for i in range(n): x = xs[i % len(xs)]; m = min(len(x), L); x = x[:m] * np.sin(np.linspace(0, np.pi, m)) ** .7; at = int((i + .4 * R.random()) / n * L); ix = (at + np.arange(m)) % L; y[ix] += x * (.8 + .4 * R.random())
     y *= level / rms(y); y = np.tanh(y * 1.1) / 1.1; w = int(.3 * SR); save(name, np.concatenate([y[-w // 2:], y, y[:w]]), '56k'); return L / SR
-LOOPS['lap'] = lay([f'env_sounds_water.{i}' for i in (1, 2, 3, 4)], 18, .1, 8, 'lap'); LOOPS['gravel'] = loop('gravel', 'gravel', 2.6, .12, a=0, lo=80, wrap=.12)
+LOOPS['saw'] = loop('saw', 'saw', 1.15, .16, a=.58, lo=60, hi=9000, wrap=.25); LOOPS['lap'] = lay([f'env_sounds_water.{i}' for i in (1, 2, 3, 4)], 18, .1, 8, 'lap'); LOOPS['gravel'] = loop('gravel', 'gravel', 2.6, .12, a=0, lo=80, wrap=.12)
 out, at, T = [np.zeros(SR // 5)], .2, {}
 for k, L in S.items():
     T[k] = []

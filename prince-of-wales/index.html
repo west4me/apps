@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="View of Prince of Wales Island"></canvas>
@@ -30,6 +30,7 @@
 
 <div id="hud" hidden>
   <div id="where"><strong id="place"></strong><span id="sub"></span></div>
+  <canvas id="compass" role="img" aria-label="Compass"></canvas>
   <div id="gauge" aria-live="off"><b id="mph"></b><span id="unit"></span></div>
   <div id="life" role="group" aria-label="How you are doing">
     <p><span>Warmth</span><i role="meter" aria-label="Warmth" aria-valuemin="0" aria-valuemax="100"><b id="bWarm"></b></i></p>
@@ -79,6 +80,8 @@
     <select id="season"><option value="0">Mid-August</option><option value="31">Mid-September</option><option value="61">Mid-October</option><option value="92">Mid-November</option><option value="153">Mid-January</option><option value="212">Mid-March</option><option value="273">Mid-May</option><option value="320">Early July</option></select></div>
     <label for="qual">Picture quality</label>
     <select id="qual"><option value="">Automatic</option><option value="lo">Phone</option><option value="mid">Balanced</option><option value="hi">Best</option></select>
+    <label for="mouse" class="pc">Looking around with the mouse</label>
+    <select id="mouse" class="pc"><option value="drag">Hold a button and drag</option><option value="free">Just move the mouse (Esc frees the pointer)</option></select>
     <button id="bSound">Sound: on</button>
     <button id="bLost">Bring the truck to the nearest road</button>
     <button id="bKeep">Save map for offline (39 MB)</button>
@@ -89,6 +92,6 @@
     <button id="menuClose" class="main">Back to the island</button>
   </div>
 </section>
-<script type="module" src="main.js?v=15"></script>
+<script type="module" src="main.js?v=16"></script>
 </body>
 </html>

@@ -4,6 +4,11 @@
 html,body{height:100%;overflow:hidden;background:#1c2622;color:var(--paper);font:400 16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 canvas{display:block;touch-action:none}
 #view{position:fixed;inset:0;width:100%;height:100%;outline:none}
+#view{cursor:grab}#view.drag{cursor:grabbing}#view.free{cursor:default}
+.touch .pc{display:none}
+#compass{position:fixed;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);width:min(280px,30vw);height:52px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(14,22,19,.5) 22%,rgba(14,22,19,.5) 78%,transparent)}
+@media (min-width:641px) and (max-width:960px){#compass{left:51%;width:22vw}#where{max-width:38vw}#where span{font-size:13px}}
+.aiming #compass{opacity:0}
 #fade{position:fixed;inset:0;background:#1c2622;pointer-events:none;transition:opacity .7s}
 button,select{font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--paper);background:var(--dark);border:1px solid var(--line);border-radius:var(--r);min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
 button:hover{border-color:var(--paper)}
@@ -137,3 +142,5 @@ button:disabled{opacity:.55;cursor:default}
 .old canvas{width:132px;height:auto;flex:none;border-radius:2px;align-self:flex-start}
 .old span+span{margin-top:6px}
 @media (max-width:380px){.old{flex-direction:column}}
+
+@media (max-width:640px){#compass{top:calc(64px + var(--st));width:min(300px,86vw)}#where{top:calc(116px + var(--st))}.camp #where{top:calc(116px + var(--st))}.camp #life{top:calc(166px + var(--st))}.touch #gauge{top:calc(166px + var(--st))}.camp.touch #gauge{top:calc(256px + var(--st))}.camp #gains{top:calc(168px + var(--st))}}

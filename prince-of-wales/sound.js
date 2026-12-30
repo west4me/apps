@@ -1,7 +1,7 @@
 // Every sound is a recording: rain, creeks, wind, birds, footsteps. Sources and credits are in the README. tools/sounds.py cut them to size.
 // Nothing here is made up by the computer. A thing with no recording stays quiet.
 let A, out, S = null, L = {}, on = true, bird = 9, eng = null, last = {};
-const V = '?v=1';
+const V = '?v=2';
 const load = async n => { const r = await fetch(`snd/${n}.mp3${V}`); if (!r.ok) throw 0; const b = await r.arrayBuffer(); return new Promise((ok, no) => A.decodeAudioData(b, ok, no)); };
 export function start() {
   if (A) { A.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; A = new C(); out = A.createGain(); out.gain.value = on ? .8 : 0; out.connect(A.destination);
@@ -36,5 +36,7 @@ export function tick(s, dt) {
   lv('brook', s.brook * .75); lv('lap', Math.max(s.lap * .4, Math.min(.5, s.hull * .16))); lv('rain', s.rain * (s.cab ? .3 : .55), .4, s.cab ? 1500 : 16000);
   // the truck: a recorded engine, faster and brighter as it works, with gravel under the tires
   lv('engine', s.drive ? (s.cab ? .3 : .42) * (.6 + s.gas * .5) : 0, .08, 500 + s.rpm * 2600 + s.gas * 1500); if (L.engine && s.drive) set(L.engine.s.playbackRate, .85 + s.rpm * 1.25, .06); lv('gravel', s.drive ? Math.min(.6, s.speed * (s.road === 0 ? .008 : .035)) : 0, .06, s.road === 0 ? 1200 : 9000);
+  // the chainsaw: one recording, slow and low while it idles, up to speed on the trigger, and down a little as the chain bites
+  { const w = s.saw; lv('saw', w ? .1 + .42 * w.rev : 0, w ? .05 : .12, w ? 900 + 8500 * w.rev : 900); if (w && L.saw) set(L.saw.s.playbackRate, .4 + .66 * w.rev - .13 * w.load, .07); }
   bird -= dt; if (bird < 0) { bird = 14 + Math.random() * 30; if (s.day > .35 && s.rain < .6 && s.forest > .3) { const r = Math.random(), p = Math.random() * 1.4 - .7; if (s.song && r < .55) play('thrush', .16 + .14 * Math.random(), 1, 0, p, 0, 7000); else if (r < .8) play('raven', .1 + .12 * Math.random(), 1, 0, p, 0, 2600); else play('jay', .1 + .1 * Math.random(), 1, 0, p, 0, 5000); } }
 }
