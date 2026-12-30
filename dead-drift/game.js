@@ -918,7 +918,7 @@ Object.keys(FILL).forEach(function(id){var d=$(id),x0=null,y0;
 function fitAll(){for(var k in FILL)if($(k).open)FILL[k]()}
 function pickSea(){var c=document.querySelector('#seas input:checked');return game?season:c?c.value:S.seasonOf(new Date())}
 // Pictures of the real scenery, one per river and season, made by make-thumbs.py
-function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=19"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
+function thumb(o,sea){return'<img src="thumbs/'+o.id+'-'+scn(sea)+'.webp?v=20"'+(sea==='night'?' class="dk"':'')+' width="320" height="222" loading="lazy" decoding="async" alt="">'}
 function fillRivers(){var sea=pickSea();
   function trouts(o){var L=Object.keys(o.mix).concat(o.also||[]).map(P.low);return L.length>1?L.map(function(t){return t.replace(' trout','')}).join(', '):L[0]}
   function card(o){var here=!!game&&!!place&&o.id===place.id;return'<button type="button" class="tile" data-r="'+o.id+'"'+(here?' aria-current="true"':'')+'><span class="pic">'+thumb(o,sea)+(here?'<i class="had">You’re here</i>':'')+'</span><span class="tx"><b>'+o.name+'</b><small>'+o.place+(o.creek?' creek':'')+' <span class="lv">'+o.level+'</span></small><small class="sp">'+trouts(o)+'</small><small class="nt">'+o.note+'</small></span></button>'}
@@ -1051,7 +1051,7 @@ $('eCopy').onclick=function(){var b=this,n=game.caught.length,where=game.from===
   function copy(){if(navigator.clipboard)navigator.clipboard.writeText(t+'\n'+url).then(function(){b.textContent='Link copied. Send it!'},no);else no()}
   if(touchy&&navigator.share)navigator.share({title:'Dead Drift',text:t,url:url}).catch(function(e){if(!e||e.name!=='AbortError')copy()});else copy()};
 var duel=readDuel();
-if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=19';$('uPic').classList.toggle('dk',duel.sea==='night')}
+if(duel){var dr=duel.id&&S.riverById(duel.id);$('uPic').hidden=!dr;if(dr){$('uPic').src='thumbs/'+dr.id+'-'+scn(duel.sea)+'.webp?v=20';$('uPic').classList.toggle('dk',duel.sea==='night')}
   $('uTitle').textContent='Beat '+inch(duel.len)+' inches';$('uText').textContent='A friend landed '+duel.n+' trout'+(dr?' on '+dr.name+', '+dr.place:'')+(duel.sea==='night'?', after dark in summer':', in '+duel.sea)+'. You get the same water, weather and fish, and the same rod: '+rodName(Rk.get(duel.rod))+'.';
   try{history.replaceState(null,'',location.pathname+(/[?&]debug\b/.test(location.search)?'?debug':''))}catch(e){}}
 $('uGo').onclick=function(){$('dDuel').close();startDay(duel.seed===S.hash('drift'+today())&&duel.id===S.riverOn(today())&&duel.sea===S.seasonOf(new Date()),duel.id,duel.sea,{seed:duel.seed,duel:duel})};

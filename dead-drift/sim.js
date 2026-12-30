@@ -106,7 +106,8 @@ first:{scene:'lane',loop:1,speed:34,flat:.3,far:200,near:356,max:11,water:[104,1
   /* The outlet of Luck Lake: 2.8 km of tea-stained water, then the sea. Steelhead here averaged 31 inches at the state's 2006 weir (ADF&G
      Fishery Data Series 09-14), arriving mid-March to late May with a few in winter; sockeye come in July. */
   {id:'eagle',land:'tongass',name:'Eagle Creek',place:'Alaska',level:'Medium',note:'Dark, tea-colored water on Prince of Wales Island.',
-    speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,44,14],first:{keep:1}, // the lake's outlet, painted from photos
+    speed:46,rocks:[3,5],rockR:[9,17],far:222,near:506,fish:[6,8],mix:{coastal:.74,dolly:.26},also:'steelhead',big:[14.5,18.5],max:13,min:6.5,fussy:-.05,tol:2,rainy:1,water:[74,50,20],first:{keep:1,set:[[1010,408,27]]}, // the lake's outlet and the grass bank below it, painted from photos
+    tone:[[0,[150,108,48],.16],[.30,[104,82,40],.44],[.55,[60,52,28],.68],[.78,[30,30,20],.84],[1,[13,17,15],.93]],
    
     by:{spring:{bigSp:'steelhead',big:[25,35]},winter:{bigSp:'steelhead',bigOdds:.45,big:[25,34]},fall:{mix:{coastal:.58,dolly:.42}}}}];
 // A river as it is on one of its runs: some have a first run unlike the rest
@@ -132,7 +133,7 @@ var LATER={
   black:[{lay:'daisies'},{lay:'sprucerun',speed:46},{lay:'blackcanyon',speed:43},{lay:'needleflat',speed:28}],
   willow:[{lay:'pineroots',way:'shycreek',speed:38},{lay:'springmeadow',way:'shycreek',speed:34},{lay:'floodwood'},{lay:'pinkbox'}],
   herman:[{lay:'rills',way:'shycreek',speed:36},{lay:'slidepath'},{lay:'stairs'},{lay:'timberline',way:'shycreek',speed:36}],
-  eagle:[{lay:'bigwood'},{lay:'alderbar'},{lay:'mossdrops',way:'pocket'},{lay:'tideflat',speed:36}],
+  eagle:[{lay:'bigwood'},{lay:'gravelbar'},{lay:'mossdrops',way:'pocket'},{lay:'tideflat',speed:36}],
   firehole:[{lay:'muleshoe'},{lay:'lavaledge',way:'pocket',flat:.1,speed:54,rocks:[4,6],riffle:.8},{lay:'broads',far:150},{lay:'firecanyon',way:'pocket',flat:0,weeds:0,speed:60,far:158,near:478,riffle:.9,rocks:[8,10]}],
   thorofare:[{lay:'lodges',way:'smooth',speed:40,flat:.5,riffle:.4,rocks:[1,2]},{lay:'oldburn'},{lay:'hawksrest'},{lay:'longmeadow',flat:.2,riffle:.8}],
   taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{lay:'windfall'},{lay:'almont'}],
@@ -930,22 +931,22 @@ var LAYS={
   pool:[960,280,150,60,.80],pool2:[500,270,120,54,.72],bars:[[1,960,150,.14],[-1,740,90,.12]],falls:[[716,320,430,.14]],
   heap:[[330,250,1.02,250,22],[360,292,.20,150,12],[344,270,1.44,130,10],[384,322,-.30,120,9],[372,300,.62,110,8]],
   big:[[620,-1,60,1.35,'sitka'],[1160,-1,58,1.4,'sitka'],[410,1,80,1.35,'sitka']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<600||u>1090?1:.04},wood:function(u,far,q){return q<.5?'sitka':q<.85?'whemlock':'cedar'}},
-  // the flat below, all red alder: gravel the river moves every winter, salmonberry over your head, two channels
-  alderbar:{
-  far:function(u){return -30*hump(u,190,160)+40*hump(u,480,130)-30*hump(u,800,200)+38*hump(u,1210,140)},
-  near:function(u){return -44*hump(u,190,160)+30*hump(u,480,140)+20*hump(u,830,220)-52*hump(u,1230,150)},
-  mid:function(u){return .50-.11*hump(u,190,150)+.11*hump(u,480,120)-.12*hump(u,820,210)+.06*hump(u,1230,130)},
-  isle:[640,390,130,26],turf:0,rocks:[[430,320,13],[1090,320,15],[1116,346,11]],snags:[[512,384,12]],
-  pool:[850,290,170,60,.74],bars:[[-1,480,110,.18],[1,1240,170,.24],[1,220,120,.16]],falls:[[442,290,420,.16]],
-  big:[[380,-1,58,1.25,'redalder'],[1050,-1,60,1.3,'redalder'],[1080,1,96,1.25,'redalder']],path:860,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<520||u>1100?.9:.03},wood:function(u,far,q){return q<.78?'redalder':'sitka'}},
-  // a short steep reach in the old hemlocks: green boulders, dark drops between them
+  // from a photo: a long bar of fine gravel on your side, thin brown water sliding off it, and the deep run tight against tall spruce with a skirt of bright grass
+  gravelbar:{
+  far:function(u){return -26*hump(u,260,190)+16*hump(u,560,140)-34*hump(u,900,250)+22*hump(u,1300,120)},
+  near:function(u){return 18*hump(u,120,130)-58*hump(u,650,330)+14*hump(u,1240,170)},
+  mid:function(u){return .40-.10*hump(u,300,190)+.05*hump(u,570,120)-.13*hump(u,900,230)+.07*hump(u,1290,120)},
+  rocks:[[350,262,12],[1150,286,15],[1176,308,9]],
+  pool:[890,252,210,54,.76],pool2:[300,262,120,44,.60],bars:[[1,660,380,.36]],
+  big:[[470,-1,62,1.3,'sitka'],[1010,-1,64,1.35,'sitka']],path:820,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<230||u>1130?.9:.02},wood:function(u,far,q){return q<.72?'sitka':q<.92?'whemlock':'redalder'}},
+  // a short steep reach in the old hemlocks: green boulders, dark drops between them, and from a photo, berry bushes down a steep bank to a block of rock furred with moss
   mossdrops:{
   far:function(u){return 34*hump(u,220,130)-26*hump(u,470,140)+42*hump(u,680,90)-34*hump(u,920,160)+40*hump(u,1220,120)},
   near:function(u){return -36*hump(u,220,130)+16*hump(u,470,140)-32*hump(u,680,100)+16*hump(u,920,170)-38*hump(u,1220,120)},
   mid:function(u){return .50-.10*hump(u,470,140)+.09*hump(u,670,90)-.13*hump(u,910,160)+.09*hump(u,1210,120)},
   rocks:[[210,300,24],[238,332,15],[226,396,26],[640,310,24],[668,340,15],[656,400,26],[320,300,14],[1150,306,22],[1178,338,14],[1166,396,26],[780,410,15]],
   pool:[910,296,160,62,.78],pool2:[470,300,100,54,.66],bars:[[1,880,130,.09]],falls:[[226,270,430,.06],[656,280,430,-.08],[1166,274,424,.08]],
-  giants:[[-1,200,40,56,'round'],[-1,640,40,60,'round'],[1,660,42,54,'round'],[-1,1160,44,60,'round'],[1,1190,46,54,'round'],[1,240,44,50,'round']],
+  giants:[[-1,200,40,56,'round'],[-1,652,16,66,'block'],[1,660,42,54,'round'],[-1,1160,44,60,'round'],[1,1190,46,54,'round'],[1,240,44,50,'round']],
   big:[[420,-1,62,1.35,'whemlock'],[1010,-1,60,1.35,'cedar'],[420,1,82,1.35,'whemlock']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<590||u>1090?1:.04},wood:function(u,far,q){return q<.6?'whemlock':'cedar'}},
   // and the last of it before the salt, from accounts of the island's streams: tide flats, sedge and rye grass, rockweed on the cobble, silver drift logs the storms left
   tideflat:{
@@ -1214,6 +1215,7 @@ function makeRiver(seed,o,shapeOnly){
     for(i=0;i<R.rocks.length;i++){var q=R.rocks[i];if(Math.hypot(q.u-u,(q.v-v)*1.6)<gap)ok=false}
     if(ok)R.rocks.push({u:u,v:v,r:rad,s:r()*1000|0});
   }
+  (o.set||[]).forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:417})}); // a rock everyone knows, put there by hand
   // a beaver dam, bowed downstream: where its crest is, straight across from v
   if(lay&&lay.dam){var da=R.far(lay.dam[0])-26,db=R.near(lay.dam[0])+26;R.dam=function(v){var q=clamp((v-da)/(db-da),0,1);return lay.dam[0]+lay.dam[1]*4*q*(1-q)}}
   if(shapeOnly)return R;var shelf=lay&&lay.shelf,inn=lay&&lay.in;
