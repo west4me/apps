@@ -1,8 +1,8 @@
 // The beach: what storms leave on the wrack line, and tide pools at low water. Animals are ones people have recorded on the island.
 import * as THREE from './three.module.min.js';
-import { hash } from './world.js?v=9';
-import { patch, U } from './gfx.js?v=9';
-import { Heap } from './cabin.js?v=9';
+import { hash } from './world.js?v=10';
+import { patch, U } from './gfx.js?v=10';
+import { Heap } from './cabin.js?v=10';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(19), tone = (c, v = .3) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };
 export const FINDS = { buoy: ['net float', 'net floats', 'Dale will trade for these'], rope: ['coil of rope', 'coils of rope', 'Dale will trade for these'], bottle: ['old bottle', 'old bottles', 'Washed smooth by the sea'], glass: ['glass float', 'glass floats', 'From an old fishing net. Hung on the porch'] };
 const WHAT = [['wood', .3, 'driftwood'], ['board', .52, 'the boards'], ['buoy', .72, 'the net float'], ['rope', .87, 'the rope'], ['bottle', .965, 'the bottle'], ['glass', 1, 'the glass float']];

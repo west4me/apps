@@ -1,12 +1,12 @@
 // Fall at the cabin: the calendar, storms, the smokehouse, deer season and the neighbor. Added to the Camp class in camp.js.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt } from './world.js?v=9';
-import { now } from './gfx.js?v=9';
-import { arm, Heap, wrap } from './cabin.js?v=9';
-import { SMOKE } from './build.js?v=9';
-import { coldOf, dateOf, feet, inYear, lowNext, sunOf, tideAt, yearOf } from './season.js?v=9';
-import { Shore, FINDS, LIFE } from './shore.js?v=9';
-import { buildDale, TALK, TRADES } from './people.js?v=9';
+import { CABIN, cabinAt } from './world.js?v=10';
+import { now } from './gfx.js?v=10';
+import { arm, Heap, wrap } from './cabin.js?v=10';
+import { SMOKE } from './build.js?v=10';
+import { coldOf, dateOf, feet, inYear, lowNext, sunOf, tideAt, yearOf } from './season.js?v=10';
+import { Shore, FINDS, LIFE } from './shore.js?v=10';
+import { buildDale, TALK, TRADES } from './people.js?v=10';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 const PELT = { marten: 'marten', mink: 'mink', weasel: 'ermine' }, CURE = 14, PEG = [-1.1, 1.15], HANG = [-1.9, 3.75], DALE = [1.5, 6.3];
@@ -99,7 +99,7 @@ export const AUTUMN = {
   // ---------- the neighbor
   talk() {
     const s = this.s, D = s.dale, d = this.dale; this.c.inp(); this.fx.hit(300, .15, .2); if (!D.met) { D.met = 1; return this.card('Dale', '“You’d be the family. I’m Dale. I fished out of Craig for forty years and your great-aunt fixed my nets for most of them. I’m over this way now and then. If you need something, trade me for it.”', [['Good to meet you', () => this.talk()]]); }
-    const T = TALK.filter(t => (!t.from || inYear(s.cal) >= t.from) && (!t.to || inYear(s.cal) <= t.to) && !(D.said || []).includes(t.id)), t = T[0]; const b = [['Trade', () => this.trade()]]; if (t && !D.told) b.push([t.ask, () => { D.told = 1; (D.said ||= []).push(t.id); if (t.skill) this.gain(t.skill, 20); this.card('Dale', `“${t.say}”`, [['Thanks', () => this.talk()]]); }]); b.push(['See you, Dale', () => { d.bye = d.bye || this.t; D.bye = 1; }]); this.card('Dale', D.told ? '“Anything else?”' : '“How’s the cabin treating you?”', b);
+    const T = TALK.filter(t => (!t.from || inYear(s.cal) >= t.from) && (!t.to || inYear(s.cal) <= t.to) && !(D.said || []).includes(t.id)), t = T[0]; const b = [['Trade', () => this.trade()]]; if (t && !D.told) b.push([t.ask, () => { D.told = 1; (D.said ||= []).push(t.id); if (t.skill) this.gain(t.skill, 20); if (t.lead) { this.lead(t.lead); setTimeout(() => this.c.tip('Marked on your map.', 4), 1200); } this.card('Dale', `“${t.say}”`, [['Thanks', () => this.talk()]]); }]); b.push(['See you, Dale', () => { d.bye = d.bye || this.t; D.bye = 1; }]); this.card('Dale', D.told ? '“Anything else?”' : '“How’s the cabin treating you?”', b);
   },
   trade() {
     const s = this.s, has = k => k in FINDS ? s.finds[k] || 0 : (k in PELT ? s.pelts : s.pack)[k] || 0, L = TRADES.filter(t => !t.gear || !s.gear[t.gear]), name = (k, n) => k in PELT ? `${n} ${PELT[k]} fur${n > 1 ? 's' : ''}` : k in FINDS ? `${n} ${FINDS[k][n > 1 ? 1 : 0]}` : k === 'smoked' ? `${n} strips of smoked fish` : `${n} strips of dried venison`, ok = L.filter(t => has(t.for) >= t.n);

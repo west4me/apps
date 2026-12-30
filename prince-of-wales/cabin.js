@@ -1,7 +1,8 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=9';
-import { CABIN } from './world.js?v=9';
+import { patch, U } from './gfx.js?v=10';
+import { CABIN } from './world.js?v=10';
+import { SPOTS2 } from './spots.js?v=10'; const WH = SPOTS2[0];   // no snow under its roof
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -17,7 +18,7 @@ export class Heap {
 // snow settles on anything facing up, except under the cabin roof and on what you hold
 const white = s => {
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp,vSn;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=vec4(transformed,1.);vec3 n=objectNormal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;n=mat3(instanceMatrix)*n;\n#endif\nvSp=(modelMatrix*q).xyz;vSn=mat3(modelMatrix)*n;}');
-  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp,vSn;uniform float uPack;uniform vec4 uCab;uniform sampler2D uNoise;').replace('#include <color_fragment>', `#include <color_fragment>\nif(uPack>.01){vec2 q=vSp.xz-uCab.xy;q=vec2(q.x*uCab.z-q.y*uCab.w,q.x*uCab.w+q.y*uCab.z);float n=texture2D(uNoise,vSp.xz*.7+vSp.y).r,h=vSp.y-${CABIN.y.toFixed(2)}-3.5+abs(q.y)*.4545,k=smoothstep(.25,.6,normalize(vSn).y+(n-.5)*.35)*smoothstep(1.4,2.2,distance(vSp,cameraPosition));if(abs(q.x)<3.35&&q.y>-2.85&&q.y<3.5&&h<0.)k=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.72)*(.85+.25*n),k*smoothstep(.55-uPack*.6,.8-uPack*.6,n+.12));}`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp,vSn;uniform float uPack;uniform vec4 uCab;uniform vec2 uOrg;uniform sampler2D uNoise;').replace('#include <color_fragment>', `#include <color_fragment>\nif(uPack>.01){vec2 q=vSp.xz-uCab.xy;q=vec2(q.x*uCab.z-q.y*uCab.w,q.x*uCab.w+q.y*uCab.z);float n=texture2D(uNoise,vSp.xz*.7+vSp.y).r,h=vSp.y-${CABIN.y.toFixed(2)}-3.5+abs(q.y)*.4545,k=smoothstep(.25,.6,normalize(vSn).y+(n-.5)*.35)*smoothstep(1.4,2.2,distance(vSp,cameraPosition));if(abs(q.x)<3.35&&q.y>-2.85&&q.y<3.5&&h<0.)k=0.;q=vSp.xz+uOrg-vec2(${WH.x}.,${WH.z}.);q=vec2(q.x*${Math.cos(WH.yaw).toFixed(5)}-q.y*${Math.sin(WH.yaw).toFixed(5)},q.x*${Math.sin(WH.yaw).toFixed(5)}+q.y*${Math.cos(WH.yaw).toFixed(5)});if(max(abs(q.x),abs(q.y))<6.8&&length(q)>.9&&vSp.y<${(WH.y + 4.84).toFixed(2)}-abs(q.x)*.3134)k=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.72)*(.85+.25*n),k*smoothstep(.55-uPack*.6,.8-uPack*.6,n+.12));}`);
 };
 export const mats = bark => ({ bark: patch(new THREE.MeshLambertMaterial({ map: bark, vertexColors: true }), white, 'cbark'), flat: patch(new THREE.MeshLambertMaterial({ vertexColors: true }), white, 'cflat') });
 const tone = (c, v = .18) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };

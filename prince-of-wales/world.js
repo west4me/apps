@@ -7,6 +7,7 @@ const N = 257, CELL = 64, CN = T / CELL;
 export const VEG = { WH: 1, SS: 2, SH: 3, CE: 4, MC: 5, MH: 6, DC: 7, MS: 8, RA: 9, SR: 10, AS: 11, TS: 12, LS: 13, WHB: 14, AHB: 15, BR: 16, DEV: 17, WA: 18 };
 export const ROADW = [3.5, 2.7, 1.9];           // half widths: paved highway, main gravel, logging spur
 // The great-aunt's cabin, on a grassy point at Balls Lake. yaw is the way the door faces; y is its floor.
+import { spotsIn } from './spots.js?v=10';
 export const CABIN = { x: 3765, z: -17164, yaw: 4.3, y: 106.72 };
 export const cabinAt = (x, z) => { const a = x - CABIN.x, b = z - CABIN.z, c = Math.cos(CABIN.yaw), s = Math.sin(CABIN.yaw); return [a * c - b * s, a * s + b * c]; };   // right of the door, out from the door
 const REACH = 18;                               // how far a road or stream shapes the ground
@@ -94,6 +95,7 @@ export class World {
     t.trails = new Segs(); for (const [n, p] of v.t) t.trails.run(p, .7, 3, n);
     t.streams = new Segs(); for (const [w, n, p] of v.s) t.streams.run(p, w / 20, 0, n);
     t.houses = v.b.map(a => { const [x, z, l, w, r] = a; return { x: t.x + x, z: t.z + z, l, w, r }; });
+    t.pads = spotsIn(t.x, t.z, T, 12).filter(s => s.pad);
     return t;
   }
   tile(x, z) {
@@ -156,6 +158,7 @@ export class World {
     }
     const Q = t.trails.near(lx, lz, this.Q); g.td = Q.d; g.tr = Q.r; if (Q.d < 1 && g.rd > 1) h -= .1 * (1 - ss(0, 1, Q.d));
     { const a = x - CABIN.x, b = z - CABIN.z, d = a * a + b * b; if (d < 225) h = CABIN.y - .04 + (h - CABIN.y + .04) * ss(8.5, 15, Math.sqrt(d)); }      // level ground under the cabin
+    if (t.pads.length) for (const s of t.pads) { const a = x - s.x, b = z - s.z, d = a * a + b * b, e = s.pad + 4.5; if (d < e * e) h = s.y - .04 + (h - s.y + .04) * Math.max(ss(s.pad, e, Math.sqrt(d)), 1 - ss(1, 5, R.d)); }      // and under the buildings in the towns
     g.h = h; return g;
   }
   // what a boot, tire or hull would touch

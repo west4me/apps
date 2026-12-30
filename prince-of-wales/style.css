@@ -134,3 +134,6 @@ button:disabled{opacity:.55;cursor:default}
 .aiming #tip{top:calc(18px + var(--st));font-size:16px}.aiming #level{top:4%}
 @media (orientation:landscape){.camp.aiming{--w:min(320px,50vw - 43vh - 44px)}.camp.aiming #tip,.camp.aiming #level{left:calc(18px + var(--sl) + var(--w)/2);width:calc(var(--w));text-align:left}.camp.aiming #tip{top:34%}.aiming #level b{font-size:28px}.aiming #level span{font-size:15px}}
 @media (orientation:portrait){.camp.aiming #acts{bottom:calc(24px + var(--sb))}}
+.old canvas{width:132px;height:auto;flex:none;border-radius:2px;align-self:flex-start}
+.old span+span{margin-top:6px}
+@media (max-width:380px){.old{flex-direction:column}}
