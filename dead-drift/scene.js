@@ -132,10 +132,16 @@ var LATER={
     {extras:['ballpark'],dens:1.3,bushes:[['alder',26],['fern',10]]},{extras:['spit'],wild:1,dens:1.6,bar:'#c0a184',peb:['#a5866c','#8f8478','#c2a88a','#9a7a66','#b79a7c','#857c72']}],
   black:[{extras:['daisies'],dens:0,bushes:[['willow',16],['alder',6]],strip:1.1,tuft:1.9,flowers:.8,dry:.42,land:10},{extras:['sprucerun'],dens:1.5,wild:1,tr:[22,42],strip:.4,dry:.12,tuft:1.4,flowers:.8},
     {extras:['blackcanyon'],dens:1.3,trees:[['burnt',.74],['aspen',.26]],bushes:[['aspenling',34],['alder',8]],strip:.6,dry:.4,flowers:1.5,rock:'#6a625c',rockform:'block',beds:[98,90,84],land:28},{extras:['needleflat'],dens:.8,tr:[26,44],trees:[['ponderosa',.92],['aspen',.08]],bushes:[['willow',8]],strip:.8,dry:.7,litter:1.6,flowers:.6}],
-  willow:[{extras:['ledges','thickets'],trees:[['ponderosa',.8],['spruce',.2]],litter:1.4},{extras:['burn'],trees:[['burnt',.45],['aspen',.55]],bushes:[['aspenling',60]]},{extras:['ledges','burn']},
-    {extras:['burn'],dens:.6,trees:[['burnt',1]],bushes:[['willow',30],['aspenling',20]],flowers:1.3}],
-  herman:[{extras:['gulch'],land:60},{extras:['gulch'],dens:.3,flowers:3},{extras:['boulderbank','gulch'],dens:1.7,wild:1,flowers:.8},{extras:['talus','gulch'],bushes:[['willow',50]],dens:.5}],
-  eagle:[{},{trees:[['redalder',.7],['sitka',.3]],bushes:[['salmonberry',50],['fern',30]],logs:2},{trees:[['whemlock',.6],['cedar',.4]],land:44,extras:['boulderbank','rainforest']},{trees:[['sitka',.8],['whemlock',.2]],dens:2}],
+  willow:[{extras:['pineroots'],dens:1.1,tr:[22,42],trees:[['ponderosa',.85],['spruce',.15]],bushes:[['willow',12],['alder',8]],litter:1.6,dry:.6,bar:'#c4a274',peb:['#c09a62','#a08468','#d0b080','#8f7c6c','#b88e6a','#a89a88'],barw:1.1,land:20},
+    {extras:['springmeadow'],dens:.7,trees:[['aspen',.7],['ponderosa',.3]],bushes:[['willow',14],['aspenling',10]],strip:1.1,dry:.2,tuft:1.7,flowers:1.2,land:14},
+    {extras:['floodwood'],dens:1.2,trees:[['burnt',.72],['aspen',.28]],bushes:[['aspenling',44],['willow',10]],strip:.4,bar:'#b8a49c',peb:['#a89c98','#8e8886','#c4a49a','#9a8a84','#b4aaa6','#a4847a'],barw:1.3,land:24},
+    {extras:['pinkbox'],dens:1,trees:[['ponderosa',.6],['spruce',.3],['burnt',.1]],bushes:[['alder',8]],strip:.4,litter:1.2,rock:'#b08a7e',rockform:'block',land:24}],
+  herman:[{extras:['rills'],dens:.7,flowers:3,strip:1,dry:.08,tuft:1.7,land:16,rockform:'round'},{extras:['slidepath'],dens:1.7,wild:1,flowers:2.4,tuft:1.3,land:24,rockform:'round'},
+    {extras:['stairs'],dens:2,wild:1,flowers:.5,strip:.3,moss:.4,litter:1,land:26,rockform:'round'},{extras:['timberline'],dens:0,bushes:[['willow',34]],flowers:2.2,strip:.7,dry:.35,land:22,rockform:'block'}],
+  eagle:[{extras:['bigwood'],dens:2,tr:[24,48],trees:[['sitka',.55],['whemlock',.35],['cedar',.1]],bushes:[['devil',30],['fern',40],['skunk',16]],logs:0},
+    {extras:['alderbar'],dens:1.7,trees:[['redalder',.8],['sitka',.2]],bushes:[['salmonberry',60],['fern',24]],moss:.6,logs:0,barw:1.2},
+    {extras:['mossdrops'],dens:2,tr:[22,46],trees:[['whemlock',.65],['cedar',.35]],bushes:[['fern',46],['devil',16]],moss:1.3,logs:0,land:26,rockform:'round'},
+    {extras:['tideflat'],dens:0,bushes:[],strip:1.2,tuft:1.5,flowers:.4,moss:.2,logs:0,barw:1.2,land:6,g:{spring:['#5f6a38','#8a9250','#b0b074'],summer:['#4d6a34','#7d9448','#aab464'],fall:['#7a6a34','#a58c48','#c8b070'],winter:['#6f6844','#958a5e','#b6aa80']},peb:['#6c6c66','#8b8a80','#5a5c58','#9c988a','#77705f','#4c504c']}],
   firehole:[{extras:['muleshoe'],sandtone:[226,218,198],dens:0,strip:1,flowers:.9,land:14},
     {extras:['lavaledge'],dens:.4,strip:.8,flowers:.8,litter:.7,land:10,rockform:'slab',barw:.6},
     {extras:['broads'],dens:0,strip:1.1,flowers:1.2,reeds:1.8},
@@ -395,7 +401,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       over={c:o,u:x0,v:y0-14,w:wd,h:len+58,u0:u-w,u1:u+w}}
     // long grass hanging over both edges, thick in some places and gone in others. o.side: only that bank
     function offroad(u){return lay.road&&Math.abs(u-lay.road[0])<lay.road[1]+10}
-    function fringe(F,n,k,o){o=o||{};for(var i=0;i<n;i++){var sd=o.side||(i%2?-1:1),u=F()*S.U;if(N(u*.012+sd*7,4)<(o.gap||.40)||sd>0&&Math.abs(u-lay.path)<80||offroad(u)||cliff&&sd<0&&u>cliff[0]-20&&u<cliff[1])continue;tuft(u,(sd<0?R.far(u):R.near(u))-sd*(F()*F()*(o.back||20)-4),F,k*(.8+F()*.5))}}
+    function fringe(F,n,k,o){o=o||{};for(var i=0;i<n;i++){var sd=o.side||(i%2?-1:1),u=F()*S.U;if(N(u*.012+sd*7,4)<(o.gap||.40)||sd>0&&Math.abs(u-lay.path)<80||offroad(u)||o.bars&&barAt(u,sd)>10||cliff&&sd<0&&u>cliff[0]-20&&u<cliff[1])continue;tuft(u,(sd<0?R.far(u):R.near(u))-sd*(F()*F()*(o.back||20)-4),F,k*(.8+F()*.5))}}
     // color lying in the grass: straw, needles, bare dirt
     function patches(F,n,cols,wd,ht,al){for(var i=0;i<n;i++){var u=F()*S.U,v=i%3?F()*(R.far(u)-40):R.near(u)+40+F()*140,col=cols[i%cols.length];if(cover>.9)col=SN[1];dirt(u,v,wd*(.6+F()*.8),ht*(.6+F()*.8),mix(col,G[1],F()*.5),al)}}
     // bunchgrass standing in the open, each clump with its own shade
@@ -412,6 +418,11 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     function rubble(F,T,tone,col,n,sz){function open(x,y){return Math.min(smooth(T[0]-20,T[0]+150,x+y*.5+(N(x*.03,y*.03)-.5)*70),T[1]>S.U?1:1-smooth(T[1]-130,T[1]+30,x-y*.3+(N(x*.03+9,y*.03)-.5)*70))*1.5-.55+(N(x*.012+4,y*.02+9)-.5)*1.1+(N(x*.05+13,y*.05+8)-.5)*.5}
       set(built(['rubble',R.seed,sn,sea],function(B,p){return B.outcrop(Math.min(p,1.4),R.seed%5000,S.U+20,250,col,{sn:sn,green:win?[128,116,78]:mix(G[0],G[1],.5),fall:.02,inside:function(x,y){return Math.min(open(x-10,y),(R.far(clamp(x-10,0,S.U))+4-y)/18)}})}),-10,-8);
       for(var k=0;k<n;k++){var u=T[0]-60+F()*(Math.min(T[1],S.U)-T[0]+100),v=F()*(R.far(u)+4);if(open(u,v)<-.3)continue;if(F()<.3)v=R.far(u)-10+F()*18;shoreRock(u,v,4+F()*F()*F()*sz,mix(tone[k%tone.length],stone,F()*.3),0)}return open}
+    // loose rock run down off a ridge, stone by stone: fine stuff high up, the big ones rolled to the bottom, thinning into the grass. T: [from u, to u]
+    function scree(F,T,tone,n){var k,u,v,L=[];function on(u,v){return Math.min(smooth(T[0]-30,T[0]+60,u),1-smooth(T[1]-190,T[1]+30,u+v*.35+(N(u*.02,v*.02+5)-.5)*150))}
+      for(k=0;k<90;k++){u=S.lerp(Math.max(-20,T[0]),T[1],F());v=F()*R.far(u);if(on(u,v)>.3)dirt(u,v,50+F()*50,20+F()*20,cover>.9?SN[1]:mix(tone[k%tone.length],[120,104,88],.35+F()*.3),.55)}
+      for(k=0;k<n;k++){u=S.lerp(Math.max(-20,T[0]),T[1]+30,F());v=F()*(R.far(u)+4);if(on(u,v)<F())continue;var t=v/R.far(u);L.push([u,v,2.4+Math.pow(F(),3)*(6+t*t*24)+F()*3])}
+      L.sort(function(a,b){return a[2]-b[2]}).forEach(function(p,k){shoreRock(p[0],p[1],p[2],mix(tone[k%tone.length],stone,F()*.35),0)})}
     // bare bank too steep to hold grass, from lay.sand. o.tone recolors it, o.lip leaves out what's slid off the top
     function sandface(F){var A=lay.sand,a=A[0],b=A[1],k,q,u,v,hi=0;for(u=a;u<=S.U;u+=20)hi=Math.max(hi,R.far(u));cliff=A;
       set(built(['sand',R.seed,sn,sea],function(B,p){return B.sandbank(Math.min(p,1.5),R.seed%5000,b-a,hi+14,{sn:sn,tone:land.sandtone,green:win?[132,116,76]:mix(G[0],G[1],.5),line:function(x){return R.far(Math.min(a+x,S.U+20))-hi}})}),a,-12);
@@ -433,9 +444,19 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     // brush standing right along the water. side, from u, to u, [[kind, share]], how much of it
     function brushline(F,side,a,b,list,much){var u,q,x,i,fn=side<0?R.far:R.near;for(u=a;u<b;u+=(9+F()*11)/(much||1)){if(side>0&&Math.abs(u-lay.path)<74||N(u*.014+side*9,6)<.34)continue;q=12+F()*13;x=F();i=0;while(i<list.length-1&&(x-=list[i][1])>0)i++;if(win&&BUSH[list[i][0]].winter===-1)continue;spots.push({u:u,v:fn(u)+side*(barAt(u,side)+3+q*.35+F()*22),r:q,b:list[i][0],k:F()*5|0,f:F()<.5,x:.9+F()*.3,y:.88+F()*.26})}}
     // a thread of clear water off the hill, stuffed with cress, from lay.seep: [u, v] where it rises
-    function springrun(F){var Q=lay.seep,P=[],k,q,u,a;for(k=0;k<=40;k++){q=k/40;u=S.lerp(Q[0]-60,Q[0]+44,q)+Math.sin(q*7)*13;P.push([u,S.lerp(Q[1]-46,R.far(Q[0]+44)+8,q)])}
-      if(cover<.95||1){c.lineCap='round';c.lineJoin='round';[[30,mix(lush,G[0],.5),.22],[21,[66,66,40],.40],[16,win?[58,84,84]:[52,82,72],.95],[8,[96,128,110],.6]].forEach(function(o){for(k=1;k<P.length;k++){c.strokeStyle=css(o[1],o[2]);c.lineWidth=o[0]*(.7+k/50)*(.8+N(k*.3,o[0])*.5);c.beginPath();c.moveTo(P[k-1][0],P[k-1][1]);c.lineTo(P[k][0],P[k][1]);c.stroke()}});
-        for(k=0;k<120;k++){a=P[F()*40|0];cressAt(a[0]+(F()-.5)*20,a[1]+(F()-.5)*9)}for(k=0;k<330;k++){q=F()*40|0;var sd=F()<.5?-1:1;tuft(P[q][0]+sd*(15+F()*9),P[q][1]+(F()-.5)*8,F,.55+F()*.4)}for(k=0;k<90;k++){u=Q[0]+40+F()*110;cressAt(u,R.far(u)+F()*F()*26)}for(k=0;k<41;k+=4)keep(P[k][0],P[k][1],20)}}
+    function springrun(F,S0,plain){var Q=S0||lay.seep,P=[],k,q,u,v,a,b,sd=S.hash('run'+Q[0]+R.seed)%997,end=Q[0]+44,y0=Q[1]-46,y1=R.far(end)+10,wd=11*(plain||1),x0=Q[0]-130,w0=300,z=Math.min(pp,1.8),o=canvas(w0*z,(y1-y0)*z),g=o.getContext('2d'),im=g.createImageData(o.width,o.height),d=im.data,ice=win&&cover>.9;
+      // it wanders, splits around a hummock and comes back, pools up where it's flat and thins to nothing where it isn't
+      function mid(v){var t=clamp((v-y0)/(y1-y0),0,1);return S.lerp(Q[0]-60+(sd%5-2)*22,end,t)+(N(v*.017+sd,3)-.5)*86*(1-t*.55)+(N(v*.07+sd,8)-.5)*17}
+      function hw(v){return wd*(.34+Math.pow(N(v*.035+sd,17),1.4)*1.5)*smooth(y0,y0+44,v)}
+      for(b=0;b<o.height;b++){v=y0+b/z;var m=mid(v),h=hw(v),sp=smooth(.50,.66,N(v*.02+sd,40))*wd*1.7;for(a=0;a<o.width;a++){u=x0+a/z;var n1=N(u*.12+sd,v*.12),n2=N(u*.5,v*.5+sd),e1=Math.abs(u-m-sp)-h,e2=Math.abs(u-m+sp)-h*.7,e=Math.min(e1,sp>1?e2:e1)+(n1-.5)*7+(n2-.5)*2.4;if(e>wd*1.6)continue;
+        var C,A;if(e<0){C=ice?mix([196,214,226],[232,240,246],n1):mix([84,104,92],[34,56,54],smooth(0,-wd*.7,e));if(!ice&&n2>.66&&n1>.52)C=mix(C,[176,196,196],.55);A=smooth(0,-1.6,e)*.94}else{C=win?[104,88,58]:mix([58,64,36],mix(lush,G[0],.4),smooth(0,wd,e));A=.62*smooth(wd*1.6,0,e)*(.6+n1*.6)}
+        q=(b*o.width+a)*4;var l=.88+n2*.24;d[q]=clamp(C[0]*l,0,255);d[q+1]=clamp(C[1]*l,0,255);d[q+2]=clamp(C[2]*l,0,255);d[q+3]=255*clamp(A,0,1)}}
+      g.putImageData(im,0,0);c.save();c.beginPath();c.moveTo(x0,y0-5);for(u=x0;u<=x0+w0;u+=6)c.lineTo(u,R.far(u)+3);c.lineTo(x0+w0,y0-5);c.clip();c.drawImage(o,x0,y0,w0,y1-y0);c.restore();free(o);
+      for(k=0;k<=40;k++){v=S.lerp(y0+14,y1-8,k/40);P.push([mid(v),v,hw(v)])}
+      if(!plain)for(k=0;k<120;k++){a=P[F()*40|0];cressAt(a[0]+(F()-.5)*a[2]*2.4,a[1]+(F()-.5)*9)}
+      for(k=0;k<(plain?200:330);k++){a=P[F()*40|0];var s=F()<.5?-1:1;tuft(a[0]+s*(a[2]+3+F()*F()*12),a[1]+(F()-.5)*8,F,.4+F()*.55)}
+      if(plain)for(k=0;k<16;k++){a=P[F()*40|0];shoreRock(a[0]+(F()-.5)*a[2]*2.6,a[1]+(F()-.5)*9,1.8+F()*F()*5,null,.2)}
+      if(!plain)for(k=0;k<90;k++){u=Q[0]+40+F()*110;cressAt(u,R.far(u)+F()*F()*26)}for(k=0;k<41;k+=4)keep(P[k][0],P[k][1],12+P[k][2])}
     // a bank of bare dirt the current is still cutting, from lay.peat. cols: its layers, dark to light. roots: how many hang out of it
     function cutface(F,cols,roots,tall){var B=lay.peat,j,k,u,h,y,v;function up(u){return smooth(B[0],B[0]+110,u)*(1-smooth(B[1]-110,B[1],u))}
       // painted a spot at a time: damp and dark at the foot, dry and pale up top, cut by little gullies, clods sitting where they stopped
@@ -453,6 +474,8 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     function downed(u,v,an,len,w,F){rootwad(u,v,an+3.14,w*2.3,F);log(u+Math.cos(an)*len*.5,v+Math.sin(an)*len*.5,an,len,w,1);log(u+Math.cos(an+.20)*len*.86,v+Math.sin(an+.20)*len*.86,an+.42,len*.44,w*.5,1);log(u+Math.cos(an-.16)*len*.80,v+Math.sin(an-.16)*len*.80,an-.36,len*.40,w*.45,1)}
     // leaves on the water in fall
     function leaves(F,n,cols){if(sea!=='fall')return;for(var k=0;k<n;k++){var u=F()*S.U,v=S.lerp(R.far(u)+6,R.near(u)-6,F()<.5?F()*.2:1-F()*.25);c.fillStyle=cols[k%cols.length];c.globalAlpha=.5+F()*.4;c.beginPath();c.ellipse(u,v,2.3,1.4,F()*3,0,7);c.fill()}c.globalAlpha=1}
+    // a tree down so long it's half moss, with ferns and seedling hemlocks growing along it
+    function nurse(u,v,a,l,w,k,F){var dx=Math.cos(a),dy=Math.sin(a),q,t,e=get(['nurse',id,k,R.seed,sn,pp.toFixed(2)].join(),function(){return root.Nature.log(l,w,a,R.seed%997+k*31,pp,{dry:1,snow:sn,moss:sn?0:1.15,wood:[120,100,80],bark:[74,58,42]})});put(c,e,u,v,1,pp,.42,6,6);for(q=-3;q<4;q++)keep(u+dx*l*.15*q,v+dy*l*.15*q,w+4);if(win)return;for(q=0;q<5;q++){t=(F()-.5)*l*.9;spots.push({u:u+dx*t+(F()-.5)*w,v:v+dy*t+(F()-.5)*w,r:7+F()*8,b:'fern',k:q,f:F()<.5,x:1,y:1})}}
     function oxeye(x,y){dot(x+1.2,y+1.6,1.9,'rgba(20,36,14,.28)');var r0=1.3+N(x*.7,y*.7)*1.1;dot(x,y,r0,'#f7f5ea');dot(x+.1,y+.1,r0*.32,'#dfb545')}
     // a two-track of loose sand that goes in one side of the river and out the other, from lay.ford: ruts worn a spot at a time, grass down the middle, wheel-churned edges
     function twotrack(T,F){var x0=T[0]-T[1]*3,w0=T[1]*6,z=Math.min(pp,1.5),o=canvas(w0*z,(S.V+20)*z),g=o.getContext('2d'),im=g.createImageData(o.width,o.height),d=im.data,a,b,q,sand=win&&cover>.9?[208,206,204]:[222,200,158],dk=win&&cover>.9?[150,140,130]:[176,146,104];
@@ -804,6 +827,60 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       log(556,R.far(556)+16,.42,150,10,1);log(596,R.far(596)+30,-.18,100,7,1);bunch(F,360,.9);fringe(F,320,1);clumps(F,160,9,9);sward(F,500);brushline(F,-1,20,1060,[['alder',.6],['aspenling',.4]],.6);brushline(F,1,20,560,[['aspenling',.6],['alder',.4]],.6);if(sea==='summer'){drifts(F,12,10,oxeye);sunflowers(F,16)}},
     needleflat:function(){var F=S.rng(R.seed^0x56b7),tone=[[112,102,94],[90,84,80],[134,118,104]];patches(F,110,[[182,104,52],[204,176,110],[164,120,66]],64,22,.42);undercut(lay.under[0],lay.under[1],F);strew(F,70,tone,0,11,{moss:.2});strew(F,34,tone,1,9,{at:1210,w:90,back:30});
       log(1010,R.far(1010)+8,.72,130,11,1);deadfall(330,R.far(330)-60,.24,170,12,145);deadfall(1190,R.near(1190)+44,-.3,130,10,146);fringe(F,560,1.1,{gap:.34});bunch(F,900,1);clumps(F,150,10,9);sward(F,600);thicket(lay.willows,F);if(sea==='summer')drifts(F,12,9,oxeye)},
+    // Willow Creek: the pine the creek has got in under
+    pineroots:function(){var F=S.rng(R.seed^0x57a1),tone=[[192,152,96],[160,132,104],[208,176,128],[184,142,106]],B=[[112,70,48],[146,98,66],[130,86,58],[176,132,92]],k;patches(F,90,[[182,104,52],[204,170,104],[164,120,66]],64,20,.42);
+      cutface(F,B,90,30);for(k=0;k<4;k++)rootwad(806+k*42,R.far(806+k*42)-15+k%2*4,1.2+k*.22,22+F()*16,F);strew(F,340,tone,1,6,{at:900,w:230,back:56,on:1});strew(F,90,tone,-1,6,{off:function(u){return u>700&&u<1110}});
+      log(1010,R.far(1010)+12,.62,130,11,1);deadfall(250,R.far(250)-60,.3,170,12,161);bunch(F,420,.9);fringe(F,260,.9,{gap:.44});clumps(F,110,9,9);brushline(F,1,20,560,[['willow',.6],['alder',.4]],.5)},
+    springmeadow:function(){var F=S.rng(R.seed^0x57a3),tone=[[186,154,136],[164,136,122],[202,170,148]];patches(F,50,[[170,170,84],[190,160,90],[110,140,58]],80,16,.4);undercut(lay.under[0],lay.under[1],F);
+      springrun(F);lay.springs.forEach(function(q){springrun(F,q,.5)});strew(F,90,tone,0,8);fringe(F,800,1.15,{back:28,gap:.28});bunch(F,600,1);clumps(F,330,11,10);sward(F,1400);thicket(lay.willows,F);if(sea==='summer'){drifts(F,14,10,paintbrush);sunflowers(F,18)}},
+    floodwood:function(){var F=S.rng(R.seed^0x57a5),tone=[[176,164,158],[150,142,140],[198,170,158],[132,126,124]],k,I=lay.isle;patches(F,70,[[86,76,68],[176,150,108],[150,136,120]],70,20,.42);
+      lay.bars.forEach(function(b){strew(F,190,tone,b[0],8,{at:b[1],w:b[2]*1.2,back:60,on:1})});for(k=0;k<30;k++){var t=F()*6.283;shoreRock(I[0]+Math.cos(t)*I[2]*F(),I[1]+S.isleBend(Math.cos(t))+Math.sin(t)*I[3]*.7,4+F()*8,tone[k%4],0)}
+      EX.jam(F);[[560,-34,.10,170,13],[470,-52,-.24,130,10],[640,-26,.34,110,9]].forEach(function(o,i){deadfall(o[0],R.far(o[0])+o[1],o[2],o[3],o[4],165+i)});deadfall(1210,R.near(1210)+30,-.16,150,12,169);
+      for(k=0;k<7;k++){var u=70+k*200+F()*60;if(u>400&&u<700)continue;deadfall(u,R.far(u)-60-F()*Math.max(10,farD-120),(F()-.5)*1.2,120+F()*50,8+F()*3,170+k)}
+      bunch(F,260,.8);clumps(F,80,8,8);brushline(F,-1,700,1390,[['aspenling',.7],['willow',.3]],.6);if(sea==='summer')drifts(F,14,10,paintbrush)},
+    // pink tuff, in blocks
+    pinkbox:function(){var F=S.rng(R.seed^0x57a7),W=lay.wall,tone=[[190,146,132],[168,128,118],[208,168,148],[150,116,110]];cliff=W;patches(F,60,[[182,104,52],[196,160,110]],60,18,.4);
+buttress(F,'pinkbox',150,W[0]-20,W[1]+20,function(u,v){var d=R.far(u)-v,g=N(u*.007+3,7),top=smooth(W[0]-20,W[0]+170,u)*(1-smooth(W[1]-190,W[1]+20,u))*(104+g*74);return Math.min(d-3,top-d,(d-14)*.9)/14+(N(u*.03,v*.05)-.5)*1.4},tone,[44,25,12],{tall:.6,moss:.10,warm:1});wood(F,260,function(u,v){return v<R.far(u)-168&&u>W[0]-30&&u<W[1]+30},14,34,[['ponderosa',.6],['spruce',.4]]);gloom(W[0]+40,W[1]-20,8);
+      giants(lay.giants,tone,F,0,1);strew(F,190,tone,0,15,{back:26});log(700,R.far(700)+14,.5,110,9,1);bunch(F,140,.8);fringe(F,120,.9,{side:1});clumps(F,60,8,8);dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
+    // Herman Gulch: snowmelt
+    rills:function(){var F=S.rng(R.seed^0x57b1),tone=[[210,180,156],[188,164,146],[218,192,166],[176,158,146]];patches(F,40,[[130,150,66],[178,166,96]],80,16,.36);undercut(lay.under[0],lay.under[1],F);
+      if(!win)lay.springs.forEach(function(q,i){springrun(F,q,[.42,.58,.36,.5][i])});giants(lay.giants,tone,F,.1,1);strew(F,110,tone,0,11);fringe(F,700,1,{gap:.30});clumps(F,280,9,9);sward(F,1100);thicket(lay.willows,F);
+      if(sea==='summer'){sunflowers(F,40);drifts(F,30,14,columbine);drifts(F,24,12,paintbrush)}dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
+    // the avalanche chute
+    slidepath:function(){var F=S.rng(R.seed^0x57b3),T=lay.slide,tone=[[210,180,156],[188,164,146],[218,192,166],[176,158,146]],k,u,v,a;giants(lay.giants,tone,F,.1,1);patches(F,30,[[170,150,90],[120,140,60]],70,18,.4);
+      for(k=0;k<30;k++){u=dirtAt();dirt(u,F()*R.far(u),40+F()*40,16+F()*14,mix([164,138,96],G[1],F()*.6),.36)}
+      function dirtAt(){return S.lerp(T[0]+20,T[1]-20,F())}
+      if(sea==='summer')for(k=0;k<420;k++){u=dirtAt();v=F()<.7?F()*(R.far(u)-14):R.near(u)+20+barAt(u,1)+F()*80;if(N(u*.03,v*.04+9)<.5||v>R.near(u)&&Math.abs(u-lay.path)<26)continue;(k%3?paintbrush:columbine)(u,v,F)}
+      for(k=0;k<34;k++){u=dirtAt();v=k%5===4?R.near(u)+34+F()*50:12+F()*(R.far(u)-50);if(v>R.near(u)&&Math.abs(u-lay.path)<70)continue;a=1.52+(F()-.5)*.62;deadfall(u,v,a+(F()<.12?.8:0),54+F()*66,4+F()*5,180+k)}
+      for(k=0;k<26;k++){u=dirtAt();v=8+F()*(R.far(u)-30);c.fillStyle='rgba(20,18,10,.3)';blob(u+2.5,v+3,4.4,4,k);c.fillStyle=cover>.9?'#e8edf2':'#8c7558';blob(u,v,3.6+F(),3.4,k);c.fillStyle=cover>.9?'#f8fafc':'#d8b98c';blob(u-.4,v-.4,2.4,2.2,k+3)}
+      log(800,R.far(800)+14,1.2,100,9,1);log(842,R.far(842)+4,1.42,70,7,1);strew(F,150,tone,0,15,{back:26});strew(F,60,tone,0,12,{at:880,w:170,back:50});fringe(F,300,.95);clumps(F,130,8,8);sward(F,400);
+      if(sea==='summer')sunflowers(F,20);
+      dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
+    stairs:function(){var F=S.rng(R.seed^0x57b5),tone=[[210,180,156],[188,164,146],[218,192,166],[176,158,146]];patches(F,50,[[120,96,62],[96,104,56]],54,18,.42);giants(lay.giants,tone,F,.22,1);strew(F,260,tone,0,18,{moss:.2,back:28});
+      log(620,R.far(620)+10,.34,120,10,1);log(1060,R.far(1060)+6,.9,100,9,1);deadfall(330,R.far(330)-50,.5,130,10,215);clumps(F,50,7,7);fringe(F,90,.8);if(sea==='summer')drifts(F,10,8,columbine);dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
+    // the last of the snow
+    timberline:function(){var F=S.rng(R.seed^0x57b7),tone=[[206,184,160],[184,164,146],[220,200,176],[170,154,142]],k,u,v;patches(F,60,[[176,156,100],[140,146,70],[190,166,130]],70,16,.4);
+      scree(F,lay.talus,tone,1500);giants(lay.giants,tone,F,.05,1);strew(F,170,tone,0,14,{back:34});for(k=0;k<70;k++){u=F()*S.U;v=F()<.6?F()*(R.far(u)-20):R.near(u)+30+F()*100;if(v>R.near(u)&&Math.abs(u-lay.path)<40)continue;shoreRock(u,v,3+F()*F()*13,tone[k%4],0)}
+      fringe(F,340,.8);clumps(F,150,7,8);sward(F,500);thicket(lay.willows,F);if(sea==='summer'){sunflowers(F,26);drifts(F,20,11,paintbrush);drifts(F,14,10,columbine)}
+      if(cover<.8&&(sea==='summer'||sea==='spring'))lay.melt.forEach(function(q,n){set(built(['drift',n],function(B,p){return B.drift(p,q[2],q[2]*.8,17+n*3)}),q[0],q[1]+(n%2?0:12),.22,1.7);keep(q[0],q[1],q[2]*1.2)});},
+    // Eagle Creek: wood
+    bigwood:function(){var F=S.rng(R.seed^0x57c1),tone=[[96,102,98],[78,86,82],[116,120,112]],k,u,v;patches(F,80,[[62,78,30],[84,66,38],[46,60,26]],70,24,.5);strew(F,110,tone,0,14,{moss:.9});EX.jam(F);log(620,R.far(620)+4,.40,170,15,1);log(1070,R.far(1070)+14,.86,170,15,1);log(1120,R.far(1120)+6,.22,110,8,1);
+      for(k=0;k<8;k++){u=60+k*180+F()*60;v=k%3===2?R.near(u)+50+F()*24:R.far(u)-50-F()*Math.max(10,farD-80);if(v>R.near(u)&&Math.abs(u-lay.path)<120)continue;nurse(u,v,(F()-.5)*1.2,150+F()*80,14+F()*8,220+k,F)}
+      brushline(F,-1,20,1390,[['fern',.45],['devil',.3],['salmonberry',.25]],.9);brushline(F,1,20,680,[['fern',.5],['salmonberry',.5]],.9);brushline(F,1,1030,1390,[['fern',.5],['devil',.5]],.9)},
+    alderbar:function(){var F=S.rng(R.seed^0x57c3),tone=[[120,122,114],[98,102,98],[142,140,128],[84,88,86]],k,I=lay.isle;patches(F,50,[[84,100,40],[92,74,44]],70,20,.45);
+      lay.bars.forEach(function(b){strew(F,170,tone,b[0],7,{at:b[1],w:b[2]*1.2,back:58,on:1})});for(k=0;k<30;k++){var t=F()*6.283;shoreRock(I[0]+Math.cos(t)*I[2]*F(),I[1]+S.isleBend(Math.cos(t))+Math.sin(t)*I[3]*.7,4+F()*8,tone[k%4],.1)}
+      deadfall(I[0]-I[2]*.6,I[1]-6,.24,150,12,231);deadfall(I[0]-I[2]*.5,I[1]+10,-.3,110,8,232);rootwad(I[0]-I[2]*.92,I[1]-4,3.2,34,F);EX.brush(I,F,9,['alder']);deadfall(1240,R.near(1240)+36,.14,170,12,233);deadfall(470,R.far(470)-34,-.10,150,11,234);log(1010,R.far(1010)+6,.5,140,10,1);
+      brushline(F,-1,620,1390,[['salmonberry',.7],['fern',.3]],1.1);brushline(F,-1,20,360,[['salmonberry',.8],['fern',.2]],1);brushline(F,1,340,700,[['salmonberry',.8],['fern',.2]],1);leaves(F,150,['#7a7434','#8c6a2c','#5f6a30'])},
+    mossdrops:function(){var F=S.rng(R.seed^0x57c5),tone=[[96,102,98],[78,86,82],[116,120,112]],k,u;patches(F,80,[[62,78,30],[84,66,38],[46,60,26]],70,24,.5);giants(lay.giants,tone,F,1,0);strew(F,220,tone,0,19,{moss:1,back:30});
+      log(590,R.far(590)+18,.7,150,13,1);log(1100,R.far(1100)+12,.36,130,11,1);for(k=0;k<6;k++){u=90+k*235+F()*60;nurse(u,k%3===2?R.near(u)+54+F()*20:R.far(u)-70-F()*Math.max(10,farD-110),(F()-.5)*1.4,130+F()*70,13+F()*6,240+k,F)}
+      brushline(F,-1,20,1390,[['fern',.8],['devil',.2]],.9);brushline(F,1,20,700,[['fern',1]],.9);brushline(F,1,1040,1390,[['fern',.8],['devil',.2]],.9);dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
+    // the tide's edge
+    tideflat:function(){var F=S.rng(R.seed^0x57c7),tone=[[104,104,98],[78,80,76],[134,130,118],[64,68,64]],k,u,v,j;patches(F,70,[[150,150,80],[112,124,62],[128,112,72]],100,14,.42);
+      lay.bars.forEach(function(b){strew(F,260,tone,b[0],7,{at:b[1],w:b[2]*1.15,back:78,on:1})});
+      // rockweed, olive and brown, on everything the tide covers
+      for(k=0;k<520;k++){var b=lay.bars[k%3],sd=b[0];u=b[1]+(F()+F()-1)*b[2]*1.1;v=sd<0?R.far(u)-2-F()*F()*36:R.near(u)+2+F()*F()*36;if(sd>0&&Math.abs(u-lay.path)<34||N(u*.03+4,v*.05+4)<.42)continue;for(j=0;j<4;j++){c.fillStyle=css([[92,84,34],[120,102,42],[66,64,30],[142,120,54]][(k+j)%4],.8);blob(u+(F()-.5)*8,v+(F()-.5)*5,1.4+F()*2.2,1+F()*1.4,k+j)}}
+      fringe(F,1200,1.35,{back:34,gap:.28,bars:1});bunch(F,1300,1.15);sward(F,1700);clumps(F,260,12,11);
+      [[330,-1,34,.06,190,15],[420,-1,60,-.12,150,12],[1080,-1,40,.10,210,16],[1190,-1,66,-.2,130,10],[640,1,58,.08,170,13],[1090,1,46,-.10,190,15],[1010,1,70,.22,120,9],[230,1,40,.05,160,12]].forEach(function(o,i){deadfall(o[0],o[1]<0?R.far(o[0])-o[2]-barAt(o[0],-1)*.7:R.near(o[0])+o[2],o[3],o[4],o[5],250+i)});lay.ponds.forEach(function(p,i){pondlet(p[0],p[1],p[2],p[3],i+7,F)})},
     // Batten Kill: the long flat under the oak
     oakflat:function(){var F=S.rng(R.seed^0x54a1),k,u,v,wild=[['alder',.62],['osier',.22],['willow',.16]];
       patches(F,40,[[92,110,48],[120,104,62]],60,18,.4);

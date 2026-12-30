@@ -130,9 +130,9 @@ var LATER={
   lane:[{lay:'pineybluff'},{lay:'chunkrock',speed:36},{lay:'vida'},{lay:'cedarbar'}],
   crane:[{lay:'sycamores'},{lay:'cranebluff'},{lay:'ballpark'},{lay:'spit'}],
   black:[{lay:'daisies'},{lay:'sprucerun',speed:46},{lay:'blackcanyon',speed:43},{lay:'needleflat',speed:28}],
-  willow:[{plan:'narrows'},{plan:'bend'},{plan:'steps'},{plan:'isle'}],
-  herman:[{plan:'steps'},{plan:'bend'},{plan:'narrows'},{plan:'isle',turf:1}],
-  eagle:[{plan:'bend'},{plan:'isle'},{plan:'steps'},{plan:'narrows'}],
+  willow:[{lay:'pineroots',way:'shycreek',speed:38},{lay:'springmeadow',way:'shycreek',speed:34},{lay:'floodwood'},{lay:'pinkbox'}],
+  herman:[{lay:'rills',way:'shycreek',speed:36},{lay:'slidepath'},{lay:'stairs'},{lay:'timberline',way:'shycreek',speed:36}],
+  eagle:[{lay:'bigwood'},{lay:'alderbar'},{lay:'mossdrops',way:'pocket'},{lay:'tideflat',speed:36}],
   firehole:[{lay:'muleshoe'},{lay:'lavaledge',way:'pocket',flat:.1,speed:54,rocks:[4,6],riffle:.8},{lay:'broads',far:150},{lay:'firecanyon',way:'pocket',flat:0,weeds:0,speed:60,far:158,near:478,riffle:.9,rocks:[8,10]}],
   thorofare:[{lay:'lodges',way:'smooth',speed:40,flat:.5,riffle:.4,rocks:[1,2]},{lay:'oldburn'},{lay:'hawksrest'},{lay:'longmeadow',flat:.2,riffle:.8}],
   taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{lay:'windfall'},{lay:'almont'}],
@@ -850,6 +850,111 @@ var LAYS={
   pool:[730,292,290,62,.78],bars:[],under:[520,860],falls:[[274,304,412,.16]],
   big:[[470,-1,70,1.35,'ponderosa'],[930,-1,62,1.3,'ponderosa'],[1130,1,74,1.35,'ponderosa'],[430,1,80,1.3,'ponderosa']],path:830,grove:0,bluff:[0,0],willows:[[-1,1040,1240]],
   woods:function(u,far){return far?.55:u<570||u>1080?.5:.02},wood:function(u,far,q){return q<.9?'ponderosa':'aspen'}},
+  // Willow Creek in the Gila, from photos: it has cut in under a big pine and left the roots hanging out of a red dirt bank, gold cobble in the shallows across from it
+  pineroots:{
+  far:function(u){return 34*hump(u,190,140)-34*hump(u,430,130)+38*hump(u,650,90)-46*hump(u,900,170)+36*hump(u,1240,130)},
+  near:function(u){return 24*hump(u,190,140)-26*hump(u,430,140)+22*hump(u,650,100)-48*hump(u,900,180)+26*hump(u,1240,130)},
+  mid:function(u){return .50+.12*hump(u,190,130)-.12*hump(u,430,130)+.12*hump(u,640,90)-.17*hump(u,890,170)+.12*hump(u,1230,120)},
+  rocks:[[330,330,12],[352,352,8],[620,330,14],[642,356,10],[1100,316,12],[1128,338,9]],snags:[[1010,258,9]],
+  pool:[880,264,160,40,.72],pool2:[430,272,80,34,.52],bars:[[1,900,190,.28]],peat:[720,1090],falls:[[612,308,412,-.18]],
+  big:[[866,-1,46,1.45,'ponderosa'],[350,-1,58,1.3,'ponderosa'],[1180,-1,56,1.25,'ponderosa'],[400,1,72,1.3,'ponderosa']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?.75:u<590||u>1090?.7:.02},wood:function(u,far,q){return q<.8?'ponderosa':'spruce'}},
+  // the meadow above the cabin, from a survey of the creek: springs come up in the grass and run down to it, aspens round the edge, the trail stepping across on rocks
+  springmeadow:{
+  far:function(u){return -30*hump(u,200,150)+34*hump(u,470,120)-40*hump(u,740,170)+36*hump(u,1020,110)-28*hump(u,1270,130)},
+  near:function(u){return -30*hump(u,200,150)+26*hump(u,470,130)-38*hump(u,740,180)+28*hump(u,1020,120)-24*hump(u,1270,130)},
+  mid:function(u){return .50-.12*hump(u,200,140)+.12*hump(u,470,110)-.16*hump(u,740,170)+.13*hump(u,1010,110)-.10*hump(u,1270,120)},
+  rocks:[[450,326,10],[470,348,8],[1000,320,10],[1024,344,8]],
+  pool:[740,266,160,40,.66],bars:[],under:[620,880],seep:[1060,40],springs:[[330,70]],falls:[[460,300,404,.16]],
+  big:[[180,-1,120,1.3,'aspen'],[1290,1,70,1.2,'ponderosa']],path:830,grove:0,bluff:[0,0],willows:[[-1,40,200],[1,60,300],[1,1090,1300]],woods:function(u,far){return far?u<230||u>1220?.8:0:u<330?.4:0},wood:function(u,far,q){return q<.65?'aspen':'ponderosa'}},
+  // what the floods did after the fire, from photos: gray and pink gravel spread bank to bank, silver logs stacked where they stopped, black poles and young aspen above it
+  floodwood:{
+  far:function(u){return 30*hump(u,170,140)-34*hump(u,430,140)-20*hump(u,800,220)+40*hump(u,1150,130)},
+  near:function(u){return 22*hump(u,170,140)-20*hump(u,430,140)+34*hump(u,800,230)-34*hump(u,1190,140)},
+  mid:function(u){return .50+.11*hump(u,170,130)-.10*hump(u,430,130)-.10*hump(u,850,200)-.05*hump(u,1190,130)},
+  isle:[590,366,120,18],turf:0,rocks:[[300,336,13],[324,360,9],[1080,320,13],[1106,346,10]],snags:[[484,356,12],[506,372,12]],
+  pool:[850,290,150,46,.68],bars:[[-1,520,170,.22],[1,1190,170,.26],[1,360,110,.14]],falls:[[312,308,416,.16]],
+  heap:[[494,356,.36,170,12],[504,378,-.10,150,11],[486,366,.92,120,9],[520,360,-.46,110,8],[532,384,.22,96,7],[476,350,.10,90,6]],
+  big:[],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?u>360&&u<690?.25:.95:u<440||u>1080?.7:0},wood:function(u,far,q){return q<.7?'burnt':'aspen'}},
+  // down where it squeezes through pink volcanic rock on its way to Gilita Creek, from accounts of the canyon: short walls, ledges across the bottom, a pool under each
+  pinkbox:{
+  far:function(u){return 34*hump(u,200,140)-24*hump(u,450,130)+40*hump(u,680,100)-32*hump(u,920,160)+38*hump(u,1240,130)},
+  near:function(u){return -28*hump(u,200,140)+20*hump(u,450,130)-26*hump(u,680,110)+20*hump(u,920,170)-30*hump(u,1240,130)},
+  mid:function(u){return .50-.10*hump(u,450,130)+.09*hump(u,670,100)-.13*hump(u,910,170)+.09*hump(u,1230,130)},
+  rocks:[[250,330,13],[274,352,10],[266,390,13],[640,336,14],[664,360,10],[652,396,14],[1130,326,13],[1152,350,10],[1140,386,15]],
+  pool:[900,290,150,48,.74],pool2:[450,296,90,40,.60],bars:[[1,890,110,.10]],wall:[380,1240],falls:[[262,304,410,.06],[656,312,410,-.06],[1142,304,410,.08]],
+  giants:[[1,230,40,44,'block'],[1,650,36,40,'block'],[1,1180,42,46,'block'],[-1,1320,44,46,'block']],
+  big:[[290,-1,64,1.3,'ponderosa'],[400,1,78,1.25,'ponderosa'],[1290,1,60,1.2,'spruce']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?u<350||u>1270?.8:0:u<560||u>1070?.7:.02},wood:function(u,far,q){return q<.55?'ponderosa':q<.85?'spruce':'burnt'}},
+  // Herman Gulch where it opens out, from accounts: little meadows between the trees and snowmelt running down through all of it in threads. springs: where they start
+  rills:{
+  far:function(u){return -26*hump(u,160,130)+36*hump(u,390,110)-40*hump(u,640,150)+38*hump(u,880,100)-38*hump(u,1110,140)+30*hump(u,1350,100)},
+  near:function(u){return -24*hump(u,160,130)+30*hump(u,390,120)-36*hump(u,640,160)+30*hump(u,880,110)-36*hump(u,1110,150)+26*hump(u,1350,100)},
+  mid:function(u){return .50-.12*hump(u,160,120)+.13*hump(u,390,100)-.16*hump(u,640,140)+.14*hump(u,870,100)-.15*hump(u,1100,130)},
+  rocks:[[370,330,11],[392,352,8],[860,326,12],[884,350,9],[1290,330,11]],
+  pool:[640,270,130,38,.66],pool2:[1100,268,110,36,.56],bars:[[1,640,110,.12],[-1,390,80,.12]],under:[540,760],springs:[[236,40],[500,90],[960,60],[1200,30]],falls:[[380,302,410,.18],[872,300,408,-.18]],
+  giants:[[-1,820,50,34,'round'],[1,330,38,32,'round']],
+  big:[[60,-1,80,1.2,'spruce'],[1330,1,56,1.15,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[-1,300,420],[1,900,1060],[-1,1240,1390],[1,40,240]],woods:function(u,far){return far?u<140||u>1290?.7:.16:u<260||u>1240?.7:0}},
+  // below an avalanche chute, from accounts of two of them a mile in: every spruce in its way snapped off and laid down pointing the same way, flowers where the shade was.
+  // slide: [from u, to u]
+  slidepath:{
+  far:function(u){return 34*hump(u,190,140)-28*hump(u,440,130)+36*hump(u,680,100)-36*hump(u,930,160)+34*hump(u,1250,130)},
+  near:function(u){return 26*hump(u,190,140)-24*hump(u,440,140)+22*hump(u,680,110)-32*hump(u,930,170)+24*hump(u,1250,130)},
+  mid:function(u){return .50+.12*hump(u,190,130)-.12*hump(u,440,130)+.12*hump(u,670,90)-.15*hump(u,920,160)+.12*hump(u,1240,120)},
+  rocks:[[300,330,15],[326,356,10],[640,326,16],[664,352,11],[654,386,14],[1120,324,16],[1146,350,11],[1156,384,13]],snags:[[800,262,9]],
+  pool:[920,272,140,40,.64],pool2:[440,276,80,34,.50],bars:[[1,930,130,.13]],slide:[690,1080],falls:[[312,304,412,.16],[652,300,412,-.12],[1134,300,412,.12]],
+  giants:[[-1,250,30,40,'round'],[-1,1200,36,44,'round'],[1,1190,36,36,'round'],[1,300,40,34,'round']],
+  big:[[560,-1,54,1.25,'spruce'],[1240,-1,60,1.25,'spruce'],[420,1,60,1.2,'spruce']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return u>660&&u<1110?0:far?1:u<570?.9:.8}},
+  // the steep part beside the start of the trail, from accounts: it comes down in one little waterfall after another through dark trees and tan boulders
+  stairs:{
+  far:function(u){return 30*hump(u,180,110)-22*hump(u,380,100)+34*hump(u,560,80)-30*hump(u,770,120)+36*hump(u,980,80)-20*hump(u,1150,100)+30*hump(u,1330,90)},
+  near:function(u){return -26*hump(u,180,110)+20*hump(u,380,110)-24*hump(u,560,90)+20*hump(u,770,130)-26*hump(u,980,90)+18*hump(u,1150,100)-22*hump(u,1330,90)},
+  mid:function(u){return .50-.09*hump(u,380,100)+.08*hump(u,560,80)-.12*hump(u,770,130)+.08*hump(u,980,80)-.08*hump(u,1150,90)},
+  rocks:[[190,336,16],[214,362,11],[204,392,16],[540,330,17],[566,358,12],[554,392,18],[950,330,17],[974,360,12],[962,394,18],[1290,334,16],[1312,362,12],[1300,394,16]],
+  pool:[770,300,120,46,.70],pool2:[380,300,90,40,.58],bars:[],falls:[[206,306,408,.04],[558,310,408,-.04],[966,310,408,.04],[1304,306,408,-.04]],
+  giants:[[-1,150,34,50,'round'],[-1,540,30,52,'round'],[1,560,36,48,'block'],[-1,960,34,56,'round'],[1,980,38,50,'round'],[1,190,40,46,'round'],[-1,1290,40,50,'block'],[1,1310,40,46,'round'],[-1,660,84,40,'round']],
+  big:[[420,-1,50,1.3,'spruce'],[820,-1,52,1.35,'spruce'],[1130,-1,54,1.3,'spruce'],[400,1,58,1.3,'spruce'],[1120,1,60,1.3,'spruce']],path:820,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<600||u>1040?1:.03}},
+  // up above the trees below Herman Lake, from accounts and a photo: tan rubble off the ridge, mats of willow, snow that hangs on into July
+  timberline:{
+  far:function(u){return -30*hump(u,200,150)+34*hump(u,460,110)-36*hump(u,760,190)+34*hump(u,1090,110)-22*hump(u,1320,110)},
+  near:function(u){return -28*hump(u,200,150)+28*hump(u,460,120)-34*hump(u,760,200)+28*hump(u,1090,120)-20*hump(u,1320,110)},
+  mid:function(u){return .50-.12*hump(u,200,140)+.12*hump(u,460,110)-.16*hump(u,760,190)+.12*hump(u,1080,110)},
+  rocks:[[430,328,14],[456,352,10],[1060,322,14],[1084,348,10]],
+  pool:[760,266,180,40,.62],bars:[[1,770,150,.13]],talus:[-200,560],melt:[[640,60,62],[900,34,48],[1230,70,56]],falls:[[442,300,410,.18],[1072,298,410,.16]],
+  giants:[[-1,470,36,44,'round'],[-1,300,60,56,'block'],[1,1130,40,42,'round'],[-1,1050,44,40,'round'],[1,280,40,38,'block']],
+  big:[],path:830,grove:0,bluff:[0,0],willows:[[-1,600,980],[-1,1130,1390],[1,40,420],[1,980,1390]],woods:function(){return 0}},
+  // Eagle Creek below the lake, from descriptions of these streams: trees that came down before anyone was here to see it, moss a foot deep on them, tea-dark water sliding under
+  bigwood:{
+  far:function(u){return 36*hump(u,180,150)-40*hump(u,480,170)+40*hump(u,740,110)-36*hump(u,980,160)+36*hump(u,1290,120)},
+  near:function(u){return 24*hump(u,180,150)-36*hump(u,480,170)+26*hump(u,740,120)-34*hump(u,980,170)+30*hump(u,1290,120)},
+  mid:function(u){return .50+.10*hump(u,180,140)-.14*hump(u,480,160)+.11*hump(u,730,110)-.15*hump(u,970,160)+.10*hump(u,1280,120)},
+  rocks:[[706,350,16],[730,376,11],[1180,330,14]],snags:[[330,262,14],[352,296,13],[372,326,12],[1074,250,12]],
+  pool:[960,280,150,60,.80],pool2:[500,270,120,54,.72],bars:[[1,960,150,.14],[-1,740,90,.12]],falls:[[716,320,430,.14]],
+  heap:[[330,250,1.02,250,22],[360,292,.20,150,12],[344,270,1.44,130,10],[384,322,-.30,120,9],[372,300,.62,110,8]],
+  big:[[620,-1,60,1.35,'sitka'],[1160,-1,58,1.4,'sitka'],[410,1,80,1.35,'sitka']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<600||u>1090?1:.04},wood:function(u,far,q){return q<.5?'sitka':q<.85?'whemlock':'cedar'}},
+  // the flat below, all red alder: gravel the river moves every winter, salmonberry over your head, two channels
+  alderbar:{
+  far:function(u){return -30*hump(u,190,160)+40*hump(u,480,130)-30*hump(u,800,200)+38*hump(u,1210,140)},
+  near:function(u){return -44*hump(u,190,160)+30*hump(u,480,140)+20*hump(u,830,220)-52*hump(u,1230,150)},
+  mid:function(u){return .50-.11*hump(u,190,150)+.11*hump(u,480,120)-.12*hump(u,820,210)+.06*hump(u,1230,130)},
+  isle:[640,390,130,26],turf:0,rocks:[[430,320,13],[1090,320,15],[1116,346,11]],snags:[[512,384,12]],
+  pool:[850,290,170,60,.74],bars:[[-1,480,110,.18],[1,1240,170,.24],[1,220,120,.16]],falls:[[442,290,420,.16]],
+  big:[[380,-1,58,1.25,'redalder'],[1050,-1,60,1.3,'redalder'],[1080,1,96,1.25,'redalder']],path:860,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<520||u>1100?.9:.03},wood:function(u,far,q){return q<.78?'redalder':'sitka'}},
+  // a short steep reach in the old hemlocks: green boulders, dark drops between them
+  mossdrops:{
+  far:function(u){return 34*hump(u,220,130)-26*hump(u,470,140)+42*hump(u,680,90)-34*hump(u,920,160)+40*hump(u,1220,120)},
+  near:function(u){return -36*hump(u,220,130)+16*hump(u,470,140)-32*hump(u,680,100)+16*hump(u,920,170)-38*hump(u,1220,120)},
+  mid:function(u){return .50-.10*hump(u,470,140)+.09*hump(u,670,90)-.13*hump(u,910,160)+.09*hump(u,1210,120)},
+  rocks:[[210,300,24],[238,332,15],[226,396,26],[640,310,24],[668,340,15],[656,400,26],[320,300,14],[1150,306,22],[1178,338,14],[1166,396,26],[780,410,15]],
+  pool:[910,296,160,62,.78],pool2:[470,300,100,54,.66],bars:[[1,880,130,.09]],falls:[[226,270,430,.06],[656,280,430,-.08],[1166,274,424,.08]],
+  giants:[[-1,200,40,56,'round'],[-1,640,40,60,'round'],[1,660,42,54,'round'],[-1,1160,44,60,'round'],[1,1190,46,54,'round'],[1,240,44,50,'round']],
+  big:[[420,-1,62,1.35,'whemlock'],[1010,-1,60,1.35,'cedar'],[420,1,82,1.35,'whemlock']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<590||u>1090?1:.04},wood:function(u,far,q){return q<.6?'whemlock':'cedar'}},
+  // and the last of it before the salt, from accounts of the island's streams: tide flats, sedge and rye grass, rockweed on the cobble, silver drift logs the storms left
+  tideflat:{
+  far:function(u){return -24*hump(u,210,190)+44*hump(u,520,150)-46*hump(u,860,230)+30*hump(u,1270,150)},
+  near:function(u){return 24*hump(u,210,200)-40*hump(u,540,170)-20*hump(u,860,230)+34*hump(u,1280,160)},
+  mid:function(u){return .50-.09*hump(u,210,180)+.10*hump(u,520,140)-.15*hump(u,850,230)+.10*hump(u,1260,150)},
+  rocks:[[420,330,11],[1130,340,13],[1156,362,9]],
+  pool:[840,290,220,66,.70],bars:[[1,860,230,.30],[-1,500,170,.24],[1,520,120,.12]],ponds:[[230,84,46,24],[1130,66,58,27]],
+  big:[],path:850,grove:0,bluff:[0,0],woods:function(){return 0}},
   // the Firehole at Muleshoe Bend, from accounts: it swings hard against a bluff the color of chalk, where the old lake bed is still sliding into it, with weed beds
   // through the middle and grass on your side. sand: [from u, to u] of the bluff
   muleshoe:{
