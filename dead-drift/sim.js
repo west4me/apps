@@ -134,7 +134,7 @@ var LATER={
   eagle:[{plan:'bend'},{plan:'isle'},{plan:'steps'},{plan:'narrows'}],
   firehole:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'narrows'},{plan:'bar',form:0}],
   thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}],
-  taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{plan:'steps'},{plan:'isle'}],
+  taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{lay:'windfall'},{lay:'almont'}],
   springcreek:[{lay:'willows',speed:30,flat:.5,rocks:[2,3]},{lay:'beaver',from:575,as:0},{plan:'steps'},{plan:'narrows'}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
@@ -321,6 +321,29 @@ var LAYS={
   giants:[[-1,60,64,92,'block'],[-1,236,44,54,'block'],[-1,420,70,72,'block'],[1,392,46,58,'block'],[1,250,72,74,'block'],[1,1130,50,66,'block'],[1,1320,60,84,'block']],
   big:[[508,-1,70,1.3,'spruce'],[150,-1,70,1.2,'spruce'],[330,1,92,1.35,'spruce'],[1225,1,72,1.3,'spruce'],[60,1,64,1.2,'lodgepole']],path:830,grove:0,bluff:[0,0],willows:[[-1,90,520],[1,60,600],[1,1030,1290]],
   woods:function(u,far){return far?1:u<560||u>1090?.8:.03},wood:function(u,far,q){return q<.66?'spruce':q<.84?'lodgepole':'aspen'}},
+  // below the canyon rapids the river flattens out through aspens, and wood stays where it falls: a big old fir, stripped and silver, down most of the way across,
+  // with smaller stuff lodged on it. The current pours under and around it into a long dark run along a cut bank
+  windfall:{
+  far:function(u){return 30*hump(u,250,160)-44*hump(u,760,240)+34*hump(u,1240,150)},
+  near:function(u){return -26*hump(u,170,150)+18*hump(u,430,170)-34*hump(u,860,210)+24*hump(u,1290,140)},
+  mid:function(u){return .50+.16*hump(u,400,140)-.18*hump(u,780,240)+.12*hump(u,1230,160)},
+  rocks:[[556,396,25],[582,414,12],[944,376,19],[1040,262,34],[1072,282,16],[1022,288,11],[1180,384,28],[1206,402,13],[1310,276,22],[150,398,21]],
+  snags:[[290,222,16],[314,254,15],[338,287,14],[362,320,13],[385,352,11]],
+  pool:[740,220,225,66,.64],bars:[[1,850,190,.15],[-1,1240,120,.12]],under:[560,930],
+  giants:[[-1,1100,64,60,'block'],[-1,60,58,64,'block'],[1,1200,54,52,'block'],[1,60,60,58,'block']],
+  big:[[470,-1,64,1.3,'aspen'],[1010,-1,56,1.25,'aspen'],[1160,-1,96,1.3,'spruce'],[380,1,66,1.25,'aspen']],path:830,grove:0,bluff:[0,0],willows:[[-1,930,1040],[1,1060,1390],[1,90,330]],
+  woods:function(u,far){return far?1:u<540||u>1080?.9:.04},wood:function(u,far,q){return q<.74?'aspen':q<.92?'spruce':'lodgepole'}},
+  // and last, Almont, where the East River comes in from your side and the two of them turn into the Gunnison. From a caption and accounts: a gravel point with cottonwoods between
+  // them, and one river running clear beside the other for a long way down. isle: the point, which goes on past the left edge of the picture. meets: 1, the water below it is two colors
+  almont:{
+  far:function(u){return -40*hump(u,140,300)+16*hump(u,640,180)-24*hump(u,980,220)+14*hump(u,1320,130)},
+  near:function(u){return 46*hump(u,120,280)-20*hump(u,560,160)+6*hump(u,860,200)-30*hump(u,1290,150)},
+  mid:function(u){return .50+.02*hump(u,700,300)},
+  isle:[60,312,350,58],meets:1,
+  rocks:[[548,232,21],[572,250,10],[664,398,15],[930,226,26],[956,248,12],[1010,390,22],[1034,408,11],[1150,296,24],[1290,238,18],[210,176,15],[260,440,18]],
+  pool:[720,300,200,58,.62],bars:[[1,800,190,.13],[-1,1230,150,.13]],giants:[[-1,1130,72,46,'round']],
+  big:[[470,-1,62,1.35,'cottonwood'],[1060,-1,60,1.25,'cottonwood'],[1150,1,64,1.3,'cottonwood'],[420,1,60,1.2,'cottonwood']],path:820,grove:0,bluff:[0,0],willows:[[-1,40,430],[-1,560,900],[1,60,520],[1,1020,1390]],
+  woods:function(u,far){return far?.8:u<520||u>1070?.8:.03},wood:function(u,far,q){return q<.72?'cottonwood':q<.88?'spruce':'aspen'}},
   // Spring Creek's canyon: a creek you could step across in places, coming down over one little ledge after another at the foot of a tall wall
   box:{
   far:function(u){return 24*hump(u,150,110)-20*hump(u,330,100)+30*hump(u,545,85)-32*hump(u,760,150)+34*hump(u,1010,95)-16*hump(u,1190,110)+22*hump(u,1370,90)},
