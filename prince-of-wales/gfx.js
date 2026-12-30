@@ -4,7 +4,7 @@ export const U = {
   uTime: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
-  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }
+  uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }
 };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
