@@ -1,14 +1,14 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=12';
-import { U, now } from './gfx.js?v=12';
-import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=12';
-import { homeTools, SMOKE } from './build.js?v=12';
-import { freshHome, HOME } from './home.js?v=12';
-import { AUTUMN, freshFall } from './fall.js?v=12';
-import { CROP, freshWinter, WINTER } from './winter.js?v=12';
-import { freshPlaces, PLACES } from './places.js?v=12';
-import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=12';
+import { CABIN, cabinAt, noise } from './world.js?v=13';
+import { U, now } from './gfx.js?v=13';
+import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=13';
+import { homeTools, SMOKE } from './build.js?v=13';
+import { freshHome, HOME } from './home.js?v=13';
+import { AUTUMN, freshFall } from './fall.js?v=13';
+import { CROP, freshWinter, WINTER } from './winter.js?v=13';
+import { freshPlaces, PLACES } from './places.js?v=13';
+import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=13';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 
