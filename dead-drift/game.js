@@ -247,14 +247,21 @@ function tilted(p){pitch=p;if(rest===null)rest=p;tiltOn=true}
 function stepClear(dt){var low=.1,want=.72; // every river starts under full glare on a tilting phone, clear water included, so the tilt always has something to do
   if(tiltOn){var d=pitch-rest;if(Math.abs(d)>180)d-=Math.sign(d)*360;var k=Math.abs(d);
     // how you usually hold it is the starting point; it follows you when you shift around, slowly enough to leave time for a good look
-    rest+=d*Math.min(1,dt/(k<5?2.5:22));want=S.clamp((k-4)/11,0,1);want=low+(1-low)*want*want*(3-2*want);if(want>.8&&!save.tips.tilt){save.tips.tilt=1;store()}}
+    rest+=d*Math.min(1,dt/(k<3?3:40));want=S.clamp((k-3)/8,0,1);want=low+(1-low)*want*want*(3-2*want);if(want>.8&&!save.tips.tilt){save.tips.tilt=1;store()}}
   clear+=(want-clear)*Math.min(1,dt*7)}
 function listen(){if(listening)return;listening=true;addEventListener('deviceorientation',onTilt)}
 function unlisten(){removeEventListener('deviceorientation',onTilt);listening=tiltOn=false;rest=null}
 // iPhones only let a page read tilt after a tap and a yes, and may ask again on another visit
 function askTilt(done){if(!ASK){listen();if(done)done(true);return}
   try{DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')listen();if(done)done(r==='granted')},function(){if(done)done(false)})}catch(e){if(done)done(false)}}
-function glasses(){if(!TILT||listening||save.glass==='off')return;if(ASK&&save.glass==='on'){askTilt();return}
+// It says no without asking when the tap is too long gone, and painting a river can take that long. Then the next tap asks again.
+var asking=false;
+function wear(){if(asking||listening)return;asking=true;var n=0;
+  function over(){asking=false;removeEventListener('touchend',go,true);removeEventListener('click',go,true)}
+  function go(){if(listening||save.glass!=='on'){over();return}
+    try{DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted'&&save.glass==='on')listen();over()},function(){if(++n>6)over()})}catch(e){over()}}
+  addEventListener('touchend',go,true);addEventListener('click',go,true);go()}
+function glasses(){if(!TILT||listening||save.glass==='off')return;if(ASK&&save.glass==='on'){wear();return}
   // Many phones just send it. Only bring up the question if this one doesn't, and never mid-cast.
   listen();var n=0;(function look(){setTimeout(function(){if(tiltOn||!ASK||!game||save.glass)return;if(st!=='ready'||ptr||turn||document.querySelector('dialog[open]')){if(++n<60)look();return}unlisten();$('dGlass').showModal()},900)})()}
 // Two sheets of sky glare that trade places as you tilt (only for phones that can't run water.js, which does its own), the color of the riverbed, and its cobble
@@ -286,11 +293,11 @@ function riverView(){if(!film)return still;if(!seen.c)seen.c=document.createElem
   if(c.width!==still.width||c.height!==still.height){c.width=still.width;c.height=still.height}
   var main=g,k=(1-clear)*.5,w=.5+.5*Math.sin(pitch*.16);g=c.getContext('2d');g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);g.drawImage(still,0,0);world(true);
   function lay(n,a){if(a<.02)return;g.globalAlpha=a;g.drawImage(film.L[n],0,0,S.U,S.V)}lay(2,.02+.16*clear);g.globalCompositeOperation='overlay';g.globalAlpha=.10+.80*clear;g.drawImage(film.bed,0,0,S.U,S.V);g.globalCompositeOperation='source-over';g.globalAlpha=.26*clear*(night()?.3:1);g.drawImage(film.bed,0,0,S.U,S.V);if(film.tone){g.globalAlpha=night()?.35:1-.14*clear;g.drawImage(film.tone,0,0)}if(gl===true){var gk=night()?.25:.55+.6*sun();lay(0,k*w*gk);lay(1,k*(1-w)*gk)}g.globalAlpha=1;sk.bake(g,view,1-clear);g=main;seen.sky=sk.bakeKey();seen.at=clear;seen.p=pitch;seen.run=still.run;seen.gl=gl;return c}
-function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha*(1-.6*quiet),ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:Math.max(f.up||0,(f.brew||0)*.6),clear:clear,lite:lite,night:sk.night,px:sc*cam.z})}
+function drawTrout(u,v,ang0,alpha,f,amp){var m=f.m;Tr.draw(g,u,v,f,{L:bodyLen(f),a:alpha*(1-.6*quiet),ang:ang0,ph:m.ph,amp:amp*(calm?.4:1),fl:m.fl,side:m.side,up:Math.max(f.up||0,(f.brew||0)*.6),clear:clear,lens:clear*(sk.night?.4:1),over:river.depth(u,v),lite:lite,night:sk.night,px:sc*cam.z})}
 // A trout turning on a nymph flashes its side. That's how you find the ones that never come up.
 function drawWink(f){if(!f.deep||f.state!=='lie'||f.wink>0||!f.m)return;var k=Math.sin(Math.min(1,-f.wink/.55)*3.1416),L=bodyLen(f);g.save();g.translate(f.m.x,f.m.y);g.rotate(f.m.a);g.globalAlpha=k*(sk.night?.3:.62);g.fillStyle='#f4ecd0';g.beginPath();g.ellipse(0,0,L*.3,L*.055+k*L*.03,0,0,7);g.fill();g.restore()}
 function drawFish(){fish.forEach(function(f){if(f.state==='caught'||f.state==='gone'||f.state==='down'||!f.m||fight&&fight.f===f)return;
-  var a=f.state==='lie'?.24+.34*clear:f.state==='look'?.66:f.state==='take'?.74:.55+.25*Math.max(f.up||0,(f.brew||0)*.6);if(f.state!=='lie')a+=(.97-a)*clear;drawTrout(f.m.x,f.m.y,f.m.a,a,f,f.state==='lie'?.6:1+.7*(f.brew||0));drawWink(f)});drawBolts()}
+  var a=f.state==='lie'?.24+.52*clear:f.state==='look'?.66:f.state==='take'?.74:.55+.25*Math.max(f.up||0,(f.brew||0)*.6);if(f.state!=='lie')a+=(.97-a)*clear;drawTrout(f.m.x,f.m.y,f.m.a,a,f,f.state==='lie'?.6:1+.7*(f.brew||0));drawWink(f)});drawBolts()}
 function drawBulges(){if(lite>1)return;fish.forEach(function(f){if(f.m&&!f.deep&&(f.state==='feed'||f.state==='look')&&f.brew>.15)bulge(f.m.x-bodyLen(f)*.36,f.m.y,bodyLen(f)*.42+3,f.brew*(1-(f.up||0))*(sk.night?.5:1))})}
 // The hooked fish, headed where it's running or toward the pull of the line. The line has it by the mouth, so it can never point its
 // tail straight at the rod: it runs quartering away, head held a little to one side, and the leader stays clear of its flank.
@@ -385,7 +392,7 @@ function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(
 function freshSeed(sea){var s,p,q=save.last||[];for(var i=0;i<30;i++){s=(Math.random()*1e9)|0;p=S.makePlan(s,sea,place&&place.id,S.makeSky(s,sea,place&&place.rainy,place&&place.dawn).kind);if(p.list[0][0]!==q[0]&&p.fly!==q[1])break}return s}
 function startDay(daily,id,sea0,o){
   o=o||{};
-  snd.init();snd.pause(false);news=[];
+  snd.init();snd.pause(false);news=[];if(ASK&&save.glass==='on')wear(); // before the painting starts, while the tap still counts
   var key=today(),sea=daily?S.seasonOf(new Date()):sea0;
   if(daily)id=S.riverOn(key);place=id?S.riverById(id):null; // no river: a challenge from when today's water was a made-up one
   var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],trip:[],goals:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};takeRod(o.duel?o.duel.rod:save.rod);

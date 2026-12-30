@@ -1441,8 +1441,13 @@ buttress(F,'pinkbox',150,W[0]-20,W[1]+20,function(u,v){var d=R.far(u)-v,g=N(u*.0
       for(k=0;k<6;k++){u=90+k*235+F()*40;v=k%4===3?R.near(u)+52+F()*24:R.far(u)-60-F()*Math.max(20,farD-120);if(lay.scree&&u>lay.scree[0]-50&&u<lay.scree[1]+50||Math.abs(u-lay.path)<80&&v>400)continue;var a=(F()-.5)*1.1+(F()<.5?3.14:0),l=130+F()*70,dx=Math.cos(a)*l*.5,dy=Math.sin(a)*l*.5,w=8+F()*4,e=get(['dead',id,k,R.seed,sn,pp.toFixed(2)].join(),function(){return root.Nature.log(l,w,a,R.seed%997+k*31,pp,{dry:1,snow:sn,wood:[176,166,152],bark:[42,36,33]})});put(c,e,u,v,1,pp,.36,5,5);
         for(q=-3;q<4;q++)keep(u+dx*q*.32,v+dy*q*.32,12)}
       W.forEach(function(w){[-1,1].forEach(function(s){var sd=s<0?R.far:R.near,u1=w[0]+w[3],e=sd(u1)+s*20;
-          c.fillStyle='rgba(6,24,26,.34)';c.beginPath();c.moveTo(w[0]-4,w[1]);c.lineTo(u1-4,e);c.lineTo(u1+26,e);c.lineTo(w[0]+24,w[1]);c.fill();
-          rail(w[0]-10,w[1]-s*4,u1-11,e+s*7,9,2,F);rail(w[0],w[1]-s*7,u1,e,12,3,F);
+          // whole trunks, butt end dug into the bank under the rocks, the other end down where the creek pours over
+          [[-9,-2,4.6,5,0],[2,2,6.6,11,1]].forEach(function(o){var x0=u1+o[0],y0=e-s*3,x1=w[0]+o[0]+2,y1=w[1]+s*o[1],an=Math.atan2(y1-y0,x1-x0),l=Math.hypot(x1-x0,y1-y0),z=o[2],n=R.seed%997+(u1|0)*3+s*7+o[4],
+              g=get(['weir',id,u1|0,s,o[4],sn,pp.toFixed(2)].join(),function(){return root.Nature.log(l,z,an,n,pp,{cut:1,snow:sn*.8,water:[52,58,44],wood:[186,158,124],bark:[74,56,42],moss:sn?0:.25})});
+            // the moving surface parts around the dry end and slides over the low one
+            var so=solid;solid=null;put(c,g,(x0+x1)/2,(y0+y1)/2,1,pp,.5,o[3]*.6,5);solid=so;if(!so)return;
+            var k=canvas(700,300),x=k.getContext('2d'),m=x.createLinearGradient(x0/2,y0/2,x1/2,y1/2),gw=g.s.width/pp,gh=g.s.height/pp;x.drawImage(g.s,((x0+x1)-gw)/4,((y0+y1)-gh)/4,gw/2,gh/2);
+            m.addColorStop(0,'#000');m.addColorStop(.5,'rgba(0,0,0,.94)');m.addColorStop(.74,'rgba(0,0,0,.5)');m.addColorStop(.95,'rgba(0,0,0,.2)');x.globalCompositeOperation='destination-in';x.fillStyle=m;x.fillRect(0,0,700,300);so.drawImage(k,0,0,S.U,S.V);free(k)});
           for(q=0;q<6;q++)shoreRock(u1-16+F()*44,sd(u1)+s*(F()*20-5),7+F()*9,mix([150,140,134],[196,150,132],F()),0)})});
       // where a flood took the dirt and left the roots
       if(lay.weirs)[[690,1.2,44],[724,1.75,52],[752,1.4,38]].forEach(function(o){rootwad(o[0],R.far(o[0])-2,o[1],o[2],F)});

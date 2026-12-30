@@ -41,12 +41,14 @@ function tail(g,L,ph,amp,add){var e=N-1,dx=X[e]-X[e-1],dy=Y[e]-Y[e-1]+L*amp*.03*
 function fin(g,L,i,sd,len,wide){var x=X[i]+NX[i]*sd*HW[i]*.7,y=Y[i]+NY[i]*sd*HW[i]*.7,tx=NY[i],ty=-NX[i];g.moveTo(x,y);g.quadraticCurveTo(x+NX[i]*sd*L*len,y+NY[i]*sd*L*len,x+NX[i]*sd*L*len+tx*L*len*.95,y+NY[i]*sd*L*len+ty*L*len*.95);g.quadraticCurveTo(x+tx*L*wide*1.3+NX[i]*sd*L*len*.3,y+ty*L*wide*1.3+NY[i]*sd*L*len*.3,x+tx*L*wide,y+ty*L*wide)}
 
 /* o: L drawn length, a how solid it looks, ang, ph and amp for the swim, fl and side for the flash, up 0-1 toward the surface,
-   clear (glasses), lite, night, px screen pixels per river unit */
-function draw(g,u,v,f,o){var L=o.L,c=coat(f),al=f.morph==='albino',a=al?Math.min(1,o.a*1.35):o.a,i,b=al?c.back:mix(c.back,[0,0,0],.35*o.clear),big=L*o.px>30;
+   clear (glasses), lens and over (how well the glasses are working and how deep the water is, so it stands out from the bottom), lite, night, px screen pixels per river unit */
+function draw(g,u,v,f,o){var L=o.L,c=coat(f),al=f.morph==='albino',a=al?Math.min(1,o.a*1.35):o.a,i,b=al?c.back:mix(c.back,[0,0,0],.35*o.clear),big=L*o.px>30,ln=al?0:o.lens||0,dp=S.smooth(.42,.78,o.over||0);
+  // through the glasses: a dark back and a hard shadow over pale stones, a lit back and a pale edge over dark water
+  if(ln)b=mix(mix(b,[14,16,10],.5*ln*(1-dp)),mix(c.back,c.side,.5),.8*ln*dp);
   bend(L,o.ph,o.amp);
   g.save();g.translate(u,v);
   if(!o.lite){ // its shadow on the streambed, soft at the edges, pulling away from the fish as it comes up
-    var h=1+.55*o.up;g.save();g.translate((2.6+L*.15)*h,(3+L*.17)*h);g.rotate(o.ang);var sa=o.a*(o.night?.1:.17)*(1-.25*o.up);g.fillStyle='rgba(2,14,20,'+sa.toFixed(3)+')';
+    var h=1+.55*o.up;g.save();g.translate((2.6+L*.15)*h,(3+L*.17)*h);g.rotate(o.ang);var sa=o.a*(o.night?.1:.17)*(1-.25*o.up)*(1+1.1*ln*(1-dp));g.fillStyle='rgba(2,14,20,'+sa.toFixed(3)+')';
     for(i=0;i<3;i++){var ad=L*(.024-.022*i);body(g,1,ad);tail(g,L,o.ph,o.amp,ad*.7);g.fill()}g.restore()}
   g.rotate(o.ang);
   // fins and tail, thinner than the body so the bottom shows through
@@ -54,8 +56,8 @@ function draw(g,u,v,f,o){var L=o.L,c=coat(f),al=f.morph==='albino',a=al?Math.min
   g.beginPath();tail(g,L,o.ph,o.amp,0);g.fill();
   // flanks, then a darker back laid down the middle
   g.fillStyle=rgba(mix(b,c.side,.16+.12*o.clear),a);body(g,1);g.fill();
-  g.strokeStyle='rgba(236,242,214,'+((.1+.24*o.clear)*Math.min(1,o.a*1.2)).toFixed(3)+')';g.lineWidth=.8+.4*o.clear;g.stroke();
-  var dk=al?mix(b,[196,150,80],.5):mix(b,[2,12,16],.45);g.fillStyle=rgba(dk,a*.45);body(g,.78);g.fill();body(g,.5);g.fill();
+  g.strokeStyle='rgba(236,242,214,'+((.1+.24*o.clear)*(1-.4*ln)*Math.min(1,o.a*1.2)).toFixed(3)+')';g.lineWidth=.8+.4*o.clear;g.stroke();
+  var dk=al?mix(b,[196,150,80],.5):mix(b,[2,12,16],.45);g.fillStyle=rgba(dk,a*.45*(1-.45*ln*dp));body(g,.78);g.fill();body(g,.5);g.fill();
   if(f.morph==='piebald'){g.save();body(g,1);g.clip();g.fillStyle='rgba(248,238,222,'+Math.min(1,a*1.3).toFixed(3)+')';for(i=1;i<6;i++){g.beginPath();g.ellipse(X[i*2],Y[i*2]+(i%2?1:-1)*L*.04,L*.065,L*.086,i,0,7);g.fill()}g.restore()}
   if(big&&c.spot&&!o.lite){var r=f.seed%997+3;g.fillStyle=rgba(c.spot,a*.5*(.4+.6*o.clear));g.beginPath();for(i=0;i<16;i++){r=(r*131+17)%997;var n=2+r%9,s=(r%200)/100-1,q=L*(.0065+(r%5)*.0012),x=X[n]+NX[n]*s*HW[n]*.72+L*.05*((r%31)/31-.5),y=Y[n]+NY[n]*s*HW[n]*.72;g.moveTo(x+q,y);g.arc(x,y,q,0,6.3)}g.fill()}
   // the flash: it rolls, and for a moment you see its bright side
