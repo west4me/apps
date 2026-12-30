@@ -92,7 +92,8 @@ var LANDS={
 var LATER={
   northfork:[{extras:['spring'],dens:1.5,wild:1,trees:[['sycamore',.42],['oak',.4],['poplar',.12],['cedar',.06]],bushes:[['alder',26],['fern',26]],litter:1.3},
     {extras:['shelf','hillside'],dens:1.4,trees:[['oak',.5],['cedar',.3],['sycamore',.2]],bushes:[['alder',12],['fern',18]],litter:1.2},
-    {extras:['thickets'],dens:.6,trees:[['sycamore',.8],['oak',.2]],bushes:[['willow',14],['alder',10]],flowers:.9,tuft:1.3,dry:.22},{}],
+    {extras:['garden'],dens:1.3,wild:1,trees:[['sycamore',.5],['oak',.4],['poplar',.1]],bushes:[['alder',18],['willow',12]],flowers:.5,litter:1.1},
+    {extras:['slab'],dens:1.25,trees:[['oak',.5],['sycamore',.28],['cedar',.22]],bushes:[['alder',14],['fern',20]],logs:0,flowers:.8,litter:1}],
   ausable:[{extras:['cedars','sweep'],wild:1,litter:1.5,reeds:.6,logs:0},
     {extras:['tangle','cedars'],dens:1.3,bushes:[['alder',30],['fern',26]],reeds:1.4,logs:0,flowers:.5},
     {extras:['mason'],dens:1.4,bushes:[['alder',10],['fern',12]],logs:0,flowers:1.2,litter:.4},
@@ -534,6 +535,28 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       clumps(F,90,8,8);if(sea==='summer')drifts(F,10,9,cardinal);
       function cardinal(x,y,F){dot(x+1.8,y+2,2.6,'rgba(12,26,12,.3)');dot(x,y,2.4,'#3f5a26');for(var q=0;q<5;q++){var a=F()*6.3,d=F()*2.6;dot(x+Math.cos(a)*d,y+Math.sin(a)*d,.9,q%2?'#c81f2c':'#ec4a44')}}},
     // $3 Bridge
+    // the island below Blair Bridge: floods stack gravel and whole trees against its head, and young sycamores come up in a stand behind that
+    garden:function(){var F=S.rng(R.seed^0x51ab),I=lay.isle,k,t,q;
+      for(k=0;k<34;k++){q=F();shoreRock(I[0]-I[2]*(1.0-q*q*.8),I[1]+S.isleBend(-.95+q*.6)+(F()-.5)*I[3]*1.4,3+F()*F()*8,[[190,180,160],[158,152,140],[206,198,178]][k%3],0)}
+      deadfall(I[0]-I[2]*.70,I[1]-6,.5,150,11,20);deadfall(I[0]-I[2]*.60,I[1]+16,2.6,104,8,22);rootwad(I[0]-I[2]*.90,I[1]+S.isleBend(-.95)+2,3.1,32,F);
+      EX.brush(I,F,8,['willow','alder']);giants(lay.giants,[[186,180,162],[158,154,140],[204,196,176]],F,.35,.2);
+      for(k=0;k<9;k++){t=-.30+k*.125;q=1-Math.pow(Math.abs(t-.15)*1.5,2);spots.push({u:I[0]+t*I[2],v:I[1]+S.isleBend(t)+(k%3-1)*15+(F()-.5)*8,r:20+q*13+F()*7,kind:'sycamore',k:k%5,f:k%2>0,x:.92+F()*.16,y:.92+F()*.16})}
+      for(k=0;k<90;k++){t=-.5+F()*1.3;tuft(I[0]+t*I[2]*.95,I[1]+S.isleBend(t)+(F()<.5?-1:1)*I[3]*(.62+F()*.2)*Math.sqrt(Math.max(.1,1-t*t)),F)}
+      clumps(F,110,8,8);drifts(F,26,5,function(x,y){dot(x+(F()-.5)*9,y+(F()-.5)*7,1+F()*.9,sea==='fall'?'#e2b93a':'#f0ead8')})},
+    slab:function(){var F=S.rng(R.seed^0x51ad),T=lay.road,A=lay.ferns,x0=T[0]-T[1],x1=T[0]+T[1],k,q,j,u,v,deep=62,at0=R.far(A[0]);crossing(T,'slab');
+      // what the last flood left against it
+      log(x0-15,268,1.50,120,10,1);log(x0-24,300,1.86,84,7,1);log(x0-12,392,1.42,70,6,1);
+      for(k=0;k<30;k++){q=k%2;u=(k%4<2?x0-10-F()*20:x1+10+F()*22);v=q?R.near(u)+2+F()*26:R.far(u)-3-F()*30;shoreRock(u,v,5+F()*9,mix(stone,[190,184,166],F()*.6),sn?0:.3)}
+      // the ledge that drips: low courses of limestone, dark where they're wet, with fern hanging off every crack
+      set(built(['ferns',R.seed,sn,sea],function(B,p){return B.strata(Math.min(p,1.6),R.seed%997+5,A[1]-A[0],deep,4,[196,190,170],{sn:sn,moss:.7,green:win?[112,108,70]:mix(G[0],G[1],.7),drop:9,line:function(x){return R.far(A[0]+x)-at0+Math.sin(x/37)*2.5}})}),A[0],at0+2-deep);
+      for(k=0;k<34;k++){u=A[0]+30+F()*(A[1]-A[0]-60);v=R.far(u);q=c.createLinearGradient(0,v-40,0,v+2);q.addColorStop(0,'rgba(20,30,24,0)');q.addColorStop(1,'rgba(20,30,24,.34)');c.fillStyle=q;c.fillRect(u,v-40,3+F()*9,42)}
+      c.fillStyle='rgba(3,26,34,.22)';for(q=0;q<3;q++){c.beginPath();c.moveTo(A[0]+20,R.far(A[0]+20));for(u=A[0]+20;u<=A[1]-20;u+=8)c.lineTo(u,R.far(u)+(8+q*9)*smooth(A[0]+10,A[0]+120,u)*(1-smooth(A[1]-120,A[1]-10,u))+Math.sin(u*.06+q)*2);c.lineTo(A[1]-20,R.far(A[1]-20));for(u=A[1]-20;u>=A[0]+20;u-=8)c.lineTo(u,R.far(u)+2);c.fill()}
+      var fern=win?[[104,84,48],[150,122,72],[184,158,104]]:sea==='fall'?[[56,80,32],[106,128,54],[164,164,84]]:[[36,74,30],[74,122,46],[128,166,78]];
+      for(j=0;j<4;j++)for(k=0;k<74;k++){u=A[0]+14+F()*(A[1]-A[0]-28);if(N(u*.021+j*7,j*3+2)<(win?.58:.5)||j>2&&F()<.35)continue;hang(c,u,R.far(u)-j*15+1+(F()-.5)*5,k)}
+      function hang(to,u,v,k){for(var i=0;i<9;i++){var a=1.57+(F()-.5)*1.5,l=5+F()*F()*13,x=u+(F()-.5)*15,y=v+(F()-.5)*4,ca=Math.cos(a),sa=Math.sin(a),t,dk=.7+F()*.45;to.strokeStyle='rgba(8,20,12,.26)';to.lineWidth=1.8;to.beginPath();to.moveTo(x+1.2,y+1.5);to.lineTo(x+ca*l+1.2,y+sa*l+1.5);to.stroke();
+          for(t=.2;t<=1.01;t+=2.1/l)for(var s=-1;s<2;s+=2){q=(1.2-t)*2.6;var px=x+ca*l*t-sa*s*q,py=y+sa*l*t+ca*s*q,z=.55+F()*.55;if(solid){solid.fillStyle='#000';solid.beginPath();solid.arc(px,py,z+.5,0,7);solid.fill()}to.fillStyle=css(mix([20,34,18],mix(fern[(i+k)%3],fern[1],.4*F()),dk*(.62+.38*t)));to.beginPath();to.ellipse(px,py,z*1.25,z*.85,a+s*.8,0,7);to.fill()}}}
+      for(u=A[0]+8;u<A[1];u+=24)for(q=12;q<deep;q+=20)keep(u,R.far(u)-q,15);
+      clumps(F,90,7,7);drifts(F,30,5,function(x,y){dot(x+(F()-.5)*9,y+(F()-.5)*7,1+F()*.9,sea==='fall'?'#e2b93a':'#c98ad0')})},
     steel:function(){crossing(lay.road,'truss')},
     // brush on an island, thickest down its middle
     brush:function(I,F,n,kinds){for(var k=0;k<n;k++){var t=-.70+F()*1.46,q=11+F()*13;spots.push({u:I[0]+t*I[2]*.9,v:I[1]+S.isleBend(t)+(F()-.5)*I[3]*1.1*Math.sqrt(Math.max(.1,1-t*t)),r:q,b:kinds[F()*F()*kinds.length|0],k:F()*5|0,f:F()<.5,x:.9+F()*.3,y:.9+F()*.25})}},
@@ -902,10 +925,10 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       for(k=0;k<n;k++){u=F()*S.U;sd=k%2?-1:1;if(N(u*.017+sd*20,6)<.40||sinter&&sd<0&&u>sinter[0]&&u<sinter[1]||stones.some(function(p){return p.r>28&&Math.abs(p.u-u)<p.r}))continue;v=(sd<0?R.far(u):R.near(u))+sd*(4+F()*4+barAt(u,sd));c.fillStyle='rgba(10,26,20,.22)';c.beginPath();c.ellipse(u+3,v-sd*4+3,9,5,0,0,7);c.fill();
         for(j=0;j<17;j++){var a=(sd<0?1.57:-1.57)+(F()-.5)*2.7,l=lo+F()*more;c.strokeStyle=css(cover>.4&&win?mix([176,150,98],[232,214,170],F()):mix(mix(G[0],lush,.35),mix(G[2],dry,.3),F()),.92);c.lineWidth=.7+F()*.5;c.beginPath();c.moveTo(u+(F()-.5)*7,v+(F()-.5)*4);c.quadraticCurveTo(u+Math.cos(a)*l*.6,v+Math.sin(a)*l*.35,u+Math.cos(a)*l+3,v+Math.sin(a)*l*.9);c.stroke()}}}
     // a crossing seen from above. What's over the water is lifted off, so trout and line go underneath. T: [u of its middle, half its width], make: which one (built.js)
-    function crossing(T,make){var k,q,x0=T[0],a=R.far(x0)-6,b=R.near(x0)+6,e=built([make,a|0,b|0,sn],function(B,p){return B[make](Math.min(p,2),11,S.V+30,T[1],a+15,b+15,sn)}),z=Math.min(pp,2),w=T[1]*2+120,L=x0-T[1]-34,o=canvas(w*z,(b-a+70)*z),g=o.getContext('2d');
+    function crossing(T,make){var low=make==='slab'?.42:1,k,q,x0=T[0],a=R.far(x0)-6,b=R.near(x0)+6,e=built([make,a|0,b|0,sn],function(B,p){return B[make](Math.min(p,2),11,S.V+30,T[1],a+15,b+15,sn)}),z=Math.min(pp,2),w=T[1]*2+120,L=x0-T[1]-34,o=canvas(w*z,(b-a+70)*z),g=o.getContext('2d');
         c.globalAlpha=.34;c.drawImage(e.sh,x0+e.x+5,-15+e.y+5,e.w,e.h);c.globalAlpha=1;c.drawImage(e.s,x0+e.x,-15+e.y,e.w,e.h);
         for(q=-10;q<S.V+20;q+=30)for(k=-(T[1]/62|0);k<=(T[1]/62|0);k++)keep(x0+k*62,q,40);
-        g.setTransform(z,0,0,z,-L*z,-(a-4)*z);g.save();g.beginPath();g.rect(L,a,w,b-a);g.clip();g.globalAlpha=.40;g.drawImage(e.sh,x0+e.x+24,-15+e.y+20,e.w,e.h);g.globalAlpha=1;g.drawImage(e.s,x0+e.x,-15+e.y,e.w,e.h);g.restore();
+        g.setTransform(z,0,0,z,-L*z,-(a-4)*z);g.save();g.beginPath();g.rect(L,a,w,b-a);g.clip();g.globalAlpha=.40;g.drawImage(e.sh,x0+e.x+24*low,-15+e.y+20*low,e.w,e.h);g.globalAlpha=1;g.drawImage(e.s,x0+e.x,-15+e.y,e.w,e.h);g.restore();
         over={c:o,u:L,v:a-4,w:w,h:b-a+70,u0:x0-T[1],u1:x0+T[1]}}
     // the same grass back from the water, waist deep and combed over by the wind
     function sward(F,n){if(cover>.9)return;for(var k=0;k<n;k++){var sd=F()<.6?-1:1,u=F()*S.U,v=sd<0?R.far(u)-16-barAt(u,-1)-F()*farD:R.near(u)+16+barAt(u,1)+F()*90,g=N(u*.02+31,v*.03+31);if(lay&&lay.lane&&sd>0&&v>lay.lane(u)-36||v<-14||F()>g*1.7||stones.some(function(p){return Math.hypot(p.u-u,p.v-v)<p.r+8}))continue;
