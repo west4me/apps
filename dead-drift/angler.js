@@ -196,10 +196,10 @@ function make(o){ // o.calm, o.lite()
   function shadowOf(g,p,w,a){strip(g,p.map(under),w,w,'rgba(4,20,28,'+a.toFixed(3)+')')}
   // Fly line, then a clear leader tapering down to tippet. cut is where the leader is tied on.
   function drawTackle(g,p,cut,hot){
-    var a=bend(p.slice(0,cut+1)),b=bend(p.slice(cut)),z=1/Math.sqrt(V.cam),w=(V.fight?1.55:2.35)*V.VS*z,c=hot?HOT:LINE,off=.2*w,A=V.night?.35:1;
+    var a=bend(p.slice(0,cut+1)),b=bend(p.slice(cut)),z=1/Math.sqrt(V.cam),w=1.5*V.VS*z,c=hot?HOT:LINE,off=.2*w,A=V.night?.35:1;
     shadowOf(g,a,w*.95,.27*A);shadowOf(g,b,w*.36,.2*A);
     strip(g,a,w*.86,w,c[1]);strip(g,a,w*.62,w*.74,c[0],-off*.7,-off*.7);strip(g,a,w*.18,w*.22,c[2],-off*1.2,-off*1.2);
-    strip(g,b,w*.5,w*.3,'rgba(20,48,56,.34)',off*.8,off*.8);strip(g,b,w*.46,w*.24,V.night?'rgba(214,230,255,.85)':'rgba(240,250,250,.78)');
+    strip(g,b,w*.62,w*.4,'rgba(20,48,56,.34)',off*.8,off*.8);strip(g,b,w*.56,w*.34,V.night?'rgba(214,230,255,.85)':'rgba(240,250,250,.78)');
     // the loop where line meets leader, and light running along the wet mono
     var k=p[cut];g.fillStyle=c[1];g.beginPath();g.arc(k.u,k.v,w*.62,0,7);g.fill();g.fillStyle=c[2];g.beginPath();g.arc(k.u-off,k.v-off,w*.32,0,7);g.fill();
     if(V.sun>.15||V.night){g.fillStyle='#fff';for(var i=3;i<b.length-1;i+=4){var q=b[i],r=b[i+1],an=Math.atan2(r.v-q.v,r.u-q.u),gl=Math.pow(Math.max(0,Math.sin(an*3+i*1.9+(calm?0:V.T*1.6))),10);if(gl<.12)continue;g.globalAlpha=gl*(V.night?.7:.95);g.beginPath();g.ellipse(q.u,q.v,w*.85,w*.3,an,0,7);g.fill()}g.globalAlpha=1}}
@@ -268,7 +268,7 @@ function make(o){ // o.calm, o.lite()
   // Stripped line, trailing in loose loops below him
   function drawCoil(g){if(P.coil<.06)return;var L=[],h=local([P.hl[0]-2,P.hl[1]-1]),n=46,i,t=calm||!V.wade?0:V.T,k=V.ms,wet=V.wade,end={u:V.ang.u+(wet?24:-20)*k,v:V.ang.v+(wet?15:12)*k};
     for(i=0;i<=n;i++){var f=i/n,a=f*12.6+Math.sin(t*.9+f*4)*.25,r=ease(f*3)*(6.4-f*2)*k,x=Math.min(1,f*2.4);L.push({u:lerp(h.u,end.u,x)+f*(wet?21:9)*k+Math.cos(a)*r*1.35,v:lerp(h.v,end.v,x)+Math.sin(a)*r*.8+Math.sin(t*1.5+f*7)*1.1})}
-    var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.6*V.VS,1.6*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.45*V.VS,1.45*V.VS,LINE[1]);strip(g,m,1*V.VS,1*V.VS,LINE[0],-.2,-.2);g.globalAlpha=1}
+    var m=L.slice(0,Math.max(4,Math.round(n*P.coil)));g.globalAlpha=Math.min(1,P.coil*2);strip(g,m,1.2*V.VS,1.2*V.VS,'rgba(4,20,28,.26)',1.6,1.9);strip(g,m,1.1*V.VS,1.1*V.VS,LINE[1]);strip(g,m,.75*V.VS,.75*V.VS,LINE[0],-.16,-.16);g.globalAlpha=1}
 
   /* ---- The net, held out low with the hoop just under the surface: a bent hoop of glued-up wood, a deep soft bag hanging from it, and the trout lying in the bag ----
      It's a real net's size against him, about 15 by 10 inches, so a good trout has to bend to fit and its tail hangs out over the end.
