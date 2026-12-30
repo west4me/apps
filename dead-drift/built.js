@@ -151,6 +151,22 @@ function road(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+34,G=half-15
     // the rail, on past both ends of the bridge
     if(y>y0-74&&y<y1+74){k=y/27;s=Math.abs(k-Math.round(k))*27;if(Math.abs(a-half+7)<3.4){z=Math.max(z,28);b=(a-half+7)/3.4;set(o,184,190,192,.72+.34*Math.cos(b*5.4)+(N(x,y*.1)-.5)*.12);if(Math.abs((y+400)%81-40)<.5)blend(o,90,92,92,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.05,4)+.12),x,y,N)}else if(s<2.4&&a>half-7&&a<half-1.5){z=Math.max(z,25);set(o,120,104,84,.9)}}
     return z},{top:29,fine:1.2})}
+/* A steel bridge of the old kind: a worn deck, a low curb, and a riveted truss standing up along each side whose latticed rail throws its shadow across the
+   planks. Laid out like road() */
+function truss(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+30,T=half-7,steel=[164,166,162];
+  return relief([-E,0,E*2,len],pp,function(x,y,o){var z=NONE,a=Math.abs(x),wet=y>y0&&y<y1,n=N(x*.05+4,y*.05+3),f=N(x*.8+5,y*.8+5),b,k,s;
+    if(!wet){b=T+4-(N(y*.05,3)-.5)*12-a;if(b<0&&a>T+9)return NONE;if(b>=0){k=hash(x/2.4|0,y/2.4|0,seed);z=6*smooth(0,14,b)+f*.6;set(o,168+k*20,154+k*18,130+k*16,.78+f*.24+(n-.5)*.2);blend(o,128,114,92,smooth(13,4,Math.abs(a-T*.44))*.28);o[3]=smooth(0,8,b+(f-.5)*8);if(sn)z+=snowOn(o,smooth(.4,.6,patchy(N,x,y*.4,.05)+smooth(12,30,Math.abs(a-T*.44))*.4),x,y,N)*.6}}
+    if(wet&&a<T+3){z=15+f*.2;set(o,132,127,118,.84+(f-.5)*.3+(n-.5)*.16);k=y/9;s=Math.abs(k-Math.round(k))*9;if(s<.5)blend(o,70,66,60,.4);blend(o,174,160,134,smooth(6,16,Math.abs(a-T*.44))*smooth(.4,.7,n+f*.2)*.4);blend(o,96,92,86,smooth(11,3,Math.abs(a-T*.44))*.3);
+      // the lattice, thrown down on the deck by the sun
+      s=x+T-9;if(s>0&&s<26){k=Math.min(Math.abs(((y+s*.9)/11)%1-.5),Math.abs(((y-s*.9+900)/11)%1-.5));if(k<.13||s>23.4||s<2)blend(o,34,38,42,.46)}
+      if(sn){s=smooth(.42,.62,patchy(N,x*1.5,y*.35,.05)+smooth(12,28,Math.abs(a-T*.44))*.3);z+=snowOn(o,s*.85,x,y,N)*.4}
+      if(a>T-9&&a<T-5){z=19;set(o,150,150,144,.86+f*.2)}}
+    // top chord, wide plates riveted down both edges, posts every panel, and the ends sloping down to the bank
+    b=Math.max(y0-14-y,y-y1-14);if(b<0&&Math.abs(a-T)<5.6){k=smooth(0,-46,b);z=20+k*24;s=(a-T)/5.6;set(o,steel[0],steel[1],steel[2],.82+(f-.5)*.16+n*.16);if(Math.abs(Math.abs(s)-.72)<.13&&Math.abs((y/3.6)%1-.5)<.22){z+=.6;blend(o,212,212,206,.5)}
+      s=(y-y0)/52;s=Math.abs(s-Math.round(s))*52;if(s<.8)blend(o,60,62,62,.7);else if(s<7)z+=.8;blend(o,138,84,50,smooth(.64,.80,N(x*.4,y*.06+8))*.55);if(sn)z+=snowOn(o,smooth(.28,.46,patchy(N,x,y,.07)+.14),x,y,N)}
+    else if(wet&&a>T+5&&a<T+13){s=(y-y0)/52;s=Math.abs(s-Math.round(s))*52;if(s<2.6){z=12;set(o,120,122,118,.8)}} // floor beams sticking out past it
+    if(!wet&&Math.abs(a-T-3)<3&&(y>y0-84&&y<y0-8||y<y1+84&&y>y1+8)){z=17;set(o,186,190,190,.74+.3*Math.cos((a-T-3)*1.4));if(sn)z+=snowOn(o,.8,x,y,N)}
+    return z},{top:44,fine:1.4})}
 /* A granite wall from above. It broke along straight joints, so it stands in buttresses, blocks and columns, each higher than the one in front. x 0 to len,
    and the rock ends at line(x) by the water. back(x): how much of its front is missing there, so it can start small and grow */
 function crag(pp,seed,len,deep,stone,o1){var N=noise(seed+3),line=o1.line,back=o1.back,lo=0,hi=0,q,A=[0,0,0,0],B=[0,0,0,0],D=[0,0,0,0];for(q=0;q<=len;q+=8){lo=Math.min(lo,line(q));hi=Math.max(hi,line(q))}
@@ -264,5 +280,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,outcrop:outcrop,sandbank:sandbank,seawall:seawall,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,truss:truss,trestle:trestle,road:road,crag:crag,outcrop:outcrop,sandbank:sandbank,seawall:seawall,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);

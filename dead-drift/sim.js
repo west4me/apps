@@ -123,7 +123,7 @@ var LATER={
   timber:[{plan:'bar',form:1},{plan:'bend',tame:0,cut:1},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
   rapidan:[{plan:'steps'},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
   slough:[{plan:'isle',turf:1},{plan:'bar',form:1},{plan:'narrows'},{plan:'bend',cut:1}],
-  madison:[{plan:'bend'},{plan:'narrows'},{plan:'bar',form:0},{plan:'isle'}],
+  madison:[{lay:'steel'},{lay:'bench',riffle:.9},{lay:'channels',riffle:1},{lay:'beartrap'}],
   platte:[{plan:'steps'},{plan:'isle'},{plan:'narrows'},{plan:'bend'}],
   kern:[{plan:'narrows'},{plan:'isle'},{plan:'bar',form:1},{plan:'bend',cut:1}],
   lane:[{plan:'bar',form:1},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
@@ -247,6 +247,47 @@ var LAYS={
   pool:[748,254,180,64,.56],bars:[[1,800,190,.13],[-1,1235,150,.13]],
   giants:[[-1,118,56,40,'round'],[1,1118,36,46,'round'],[-1,640,62,34,'round'],[-1,1006,40,50,'round'],[1,470,40,32,'round']],
   big:[[452,-1,64,1.25,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[-1,150,560],[-1,680,960],[1,40,430],[1,1010,1390]],woods:function(){return .25}},
+  // The Madison on down its valley, from photos and accounts. First, $3 Bridge: gray riveted steel over the quickest, rockiest water on the river, willow like a hedge across from you.
+  // road with truss: a steel bridge instead of a concrete one
+  steel:{
+  far:function(u){return 12*hump(u,360,170)-30*hump(u,740,190)+30*hump(u,1130,140)},
+  near:function(u){return -20*hump(u,420,150)+14*hump(u,800,200)-38*hump(u,1190,150)},
+  mid:function(u){return .50+.09*hump(u,420,170)-.12*hump(u,760,200)+.09*hump(u,1150,150)},
+  road:[128,64],truss:1,
+  rocks:[[322,246,22],[356,372,30],[402,300,17],[388,414,13],[470,232,27],[506,344,35],[534,378,14],[572,262,19],[622,338,16],[650,362,9],[902,226,24],[938,352,32],[966,380,13],[1010,278,27],[1064,394,19],[1096,228,16],[1140,330,34],[1174,356,14],[1238,250,22],[1290,364,27],[1342,274,18]],
+  pool:[742,250,150,60,.58],bars:[[1,800,170,.10]],
+  giants:[[1,300,40,50,'round'],[1,372,66,34,'round'],[1,1130,34,46,'round'],[1,1206,58,36,'block'],[-1,1010,30,34,'round'],[1,470,30,28,'round']],
+  big:[],path:812,grove:0,bluff:[0,0],willows:[[-1,250,900],[-1,900,1390],[-1,300,1380]],woods:function(){return 0}},
+  // then the open valley: a bench of gold grass, red willow in clumps, a long low island with a back channel behind it, and pale round cobble underfoot
+  bench:{
+  far:function(u){return -46*hump(u,430,250)+14*hump(u,820,170)-26*hump(u,1220,190)},
+  near:function(u){return 18*hump(u,300,200)-40*hump(u,860,230)+18*hump(u,1310,150)},
+  mid:function(u){return .58+.10*hump(u,380,260)-.12*hump(u,840,220)+.04*hump(u,1240,160)},
+  isle:[410,206,236,30],turf:1,
+  rocks:[[676,372,15],[704,396,9],[980,336,18],[1008,356,10],[1120,250,16],[1250,372,20],[1282,392,11],[560,402,13]],
+  pool:[806,254,170,62,.60],bars:[[1,850,250,.17],[-1,1180,150,.10]],under:[640,960],
+  big:[[1090,-1,70,1.2,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[1,60,190]],woods:function(){return 0}},
+  // below Varney, where it quits being one river: islands of cottonwood and willow, cobble bars, whole trees left by high water, and a cut bank. isle2: a second island
+  channels:{
+  far:function(u){return -44*hump(u,270,210)+26*hump(u,600,110)-44*hump(u,830,170)-20*hump(u,1190,190)},
+  near:function(u){return 34*hump(u,290,210)-22*hump(u,610,120)-10*hump(u,860,180)+34*hump(u,1200,190)},
+  mid:function(u){return .50+.15*hump(u,280,210)-.14*hump(u,820,190)-.15*hump(u,1190,190)},
+  isle:[262,280,206,52],isle2:[1196,322,178,46],
+  rocks:[[536,250,13],[560,372,16],[588,392,9],[930,352,17],[956,372,9],[664,388,12]],
+  pool:[770,240,170,62,.64],bars:[[1,800,190,.17],[-1,560,90,.14]],under:[690,960],
+  big:[[1040,-1,46,1.4,'cottonwood'],[560,-1,84,1.25,'cottonwood'],[1190,1,64,1.3,'cottonwood'],[430,1,58,1.3,'cottonwood']],path:812,grove:0,bluff:[0,0],willows:[[-1,40,520],[-1,960,1390],[1,30,520],[1,1060,1390]],
+  woods:function(u,far){return far?.75:u<540||u>1040?.8:0}},
+  // and last, Bear Trap Canyon: gray rock coming down in pieces to the edge of the river, boulders that caught a drift log, and one island of willow. talus: [from u, to u] of the broken rock
+  beartrap:{
+  far:function(u){return -14*hump(u,240,190)+34*hump(u,560,120)-38*hump(u,830,190)+30*hump(u,1200,160)},
+  near:function(u){return -26*hump(u,280,170)-14*hump(u,560,130)+10*hump(u,840,190)-30*hump(u,1230,150)},
+  mid:function(u){return .50+.05*hump(u,300,180)-.13*hump(u,830,200)+.08*hump(u,1180,160)},
+  isle:[1188,344,132,30],
+  rocks:[[250,250,24],[286,368,31],[318,390,13],[420,286,20],[486,346,40],[532,372,28],[566,398,33],[604,420,16],[560,240,18],[914,212,17],[956,356,21],[1000,246,25],[1024,270,11],[96,300,20]],
+  pool:[778,248,172,68,.66],bars:[[1,850,170,.10]],talus:[470,1460],
+  giants:[[-1,520,46,54,'block'],[-1,628,84,78,'block'],[-1,742,40,52,'block'],[-1,856,92,84,'block'],[-1,934,30,44,'block'],[-1,1060,70,72,'block'],[-1,1180,34,48,'block'],[-1,1290,86,82,'block'],[-1,1384,36,54,'block'],[1,330,44,40,'block'],[1,1120,50,46,'block'],[1,1180,30,28,'block']],
+  big:[[330,-1,64,1.3,'spruce'],[180,-1,84,1.25,'ponderosa'],[230,1,60,1.3,'juniper'],[1290,1,60,1.2,'ponderosa']],path:830,grove:0,bluff:[0,0],willows:[[-1,40,440],[1,60,280],[1,1190,1390]],
+  woods:function(u,far){return far?u<440?1:.16:0},wood:function(u,far,q){return q<.6?'spruce':q<.85?'ponderosa':'juniper'}},
   // the Taylor in its canyon, from photos: willows shoulder to shoulder, tall spruce, blocks of pink granite as big as trucks with one split in two out in the
   // current, and the track of an avalanche coming down to the water. chute: [u where it reaches the river, half width there, u at the top, half width there]
   chute:{
@@ -568,7 +609,7 @@ function makeRiver(seed,o,shapeOnly){
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
   if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0,lodge:q[3]||0})});
     (lay.snags||[]).forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:1,snag:1})}); // timber the current has to go around, drawn by scene.js
-    if(lay.isle){var is=lay.isle;for(i=-7;i<8;i++){var it0=i/7.6;R.rocks.push({u:is[0]+it0*is[2],v:is[1]+isleBend(it0),r:is[3]*Math.pow(1-it0*it0,.42)*(1-.22*it0),s:i+20,isle:1})}}}
+    [lay.isle,lay.isle2].forEach(function(is){if(is)for(i=-7;i<8;i++){var it0=i/7.6;R.rocks.push({u:is[0]+it0*is[2],v:is[1]+isleBend(it0),r:is[3]*Math.pow(1-it0*it0,.42)*(1-.22*it0),s:i+20,isle:1})}})}
   var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=o.creek?92:rk[1]>7?112:150,span=o.creek?96:o.far>150?115:190;
   while(!lay&&R.rocks.length<n&&tries++<200){
     var u=230+r()*820,rad=rr0[0]+r()*(rr0[1]-rr0[0]),v=R.far(u)+45+r()*(R.near(u)-R.far(u)-span),ok=true;
