@@ -143,8 +143,13 @@ function drawWater(){if(lite>1||!wat.ok())return false;var a=toW(0,0),b=toW(W,H)
   // a rise smooths the surface under it, which keeps its rings easy to see over foam
   rings.forEach(function(r){if(r.r<9||r.t>r.l)return;var q=4+r.r*Math.min(1,.35+r.t/r.l),y=g.createRadialGradient(r.u,r.v,q*.55,r.u,r.v,q*1.25),e=.5*Math.min(1,r.t*8)*(1-r.t/r.l)*(r.s||1);y.addColorStop(0,'rgba(8,38,48,'+e.toFixed(3)+')');y.addColorStop(1,'rgba(8,38,48,0)');g.fillStyle=y;g.beginPath();g.arc(r.u,r.v,q*1.25,0,7);g.fill()});return true}
 // Flecks of foam riding the current, so you can read its speed in the smooth water too
-function drawFlecks(){for(var b=0;b<2;b++){g.fillStyle=sk.night?'rgba(200,218,255,'+[.2,.38][b]+')':'rgba(250,252,250,'+[.34,.66][b]+')';g.beginPath();for(var i=0;i<foam.length;i+=place&&place.clean?8:3){var p=foam[i],e=Math.min(1,p.age*1.6,(p.life-p.age)*1.6);if((e<.5?0:1)!==b||e<.1)continue;
-    for(var k=0;k<1+i%4;k++){var r=(.55+(i*7+k*5)%5*.13)*VS,u=p.u+((i*13+k*31)%9-4)*.8*(k?1:0),v=p.v+((i*5+k*17)%7-3)*.55*(k?1:0);g.moveTo(u+r,v);g.arc(u,v,r,0,7)}}g.fill()}}
+// Each is a little raft of bubbles, big ones and small ones stuck together: thin skins you can see through, brighter round the rim. Painted once, then stamped.
+var rafts=null;
+function paintRafts(nt){rafts=[];rafts.nt=nt;var c0=nt?'200,218,255':'250,253,252',r=S.rng(4711);for(var n=0;n<6;n++){var c=document.createElement('canvas'),x=c.getContext('2d'),B=[],i,j,m=[1,2,3,5,7,10][n];c.width=c.height=64;
+    for(i=0;i<m;i++)for(j=0;j<30;j++){var q=3.2+r()*r()*8.5,o=B.length?B[r()*B.length|0]:null,a=r()*6.283,u=o?o.u+Math.cos(a)*(o.q+q)*.9:32,v=o?o.v+Math.sin(a)*(o.q+q)*.8:32;if(u<q+2||v<q+2||u>62-q||v>62-q||B.some(function(b){return Math.hypot(b.u-u,b.v-v)<(b.q+q)*.8}))continue;B.push({u:u,v:v,q:q});break}
+    B.forEach(function(b){var y=x.createRadialGradient(b.u,b.v,0,b.u,b.v,b.q);y.addColorStop(0,'rgba('+c0+',.26)');y.addColorStop(.62,'rgba('+c0+',.40)');y.addColorStop(.86,'rgba('+c0+',.95)');y.addColorStop(1,'rgba('+c0+',0)');x.fillStyle=y;x.beginPath();x.arc(b.u,b.v,b.q,0,7);x.fill();x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.arc(b.u-b.q*.34,b.v-b.q*.38,b.q*.2,0,7);x.fill()});
+    for(i=0;i<(sc*DPR*VS>3.2?1:2);i++){j=document.createElement('canvas');j.width=j.height=c.width/2;j.getContext('2d').drawImage(c,0,0,j.width,j.height);c=j}rafts.push(c)}} // shrunk by halves, so the skins stay soft at the size they're seen
+function drawFlecks(){if(!rafts||rafts.nt!==sk.night)paintRafts(sk.night);for(var i=0;i<foam.length;i+=place&&place.clean?8:3){var p=foam[i],e=S.clamp(Math.min(p.age,p.life-p.age)*1.6,0,1);if(e<.06)continue;var k=(5.4+(i*7)%5*.7)*VS;g.globalAlpha=e*(sk.night?.42:.72);g.drawImage(rafts[(i/3+i%7|0)%6],p.u-k/2,p.v-k/2,k,k)}g.globalAlpha=1}
 function drawFoam(){g.lineCap=g.lineJoin='round';var i,p,b;
   for(i=0;i<foam.length;i++)traceFoam(foam[i]);
   for(b=0;b<3;b++){

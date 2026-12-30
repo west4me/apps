@@ -48,8 +48,9 @@ function draw(g,u,v,f,o){var L=o.L,c=coat(f),al=f.morph==='albino',a=al?Math.min
   bend(L,o.ph,o.amp);
   g.save();g.translate(u,v);
   if(!o.lite){ // its shadow on the streambed, soft at the edges, pulling away from the fish as it comes up
-    var h=1+.55*o.up;g.save();g.translate((2.6+L*.15)*h,(3+L*.17)*h);g.rotate(o.ang);var sa=o.a*(o.night?.1:.17)*(1-.25*o.up)*(1+1.1*ln*(1-dp));g.fillStyle='rgba(2,14,20,'+sa.toFixed(3)+')';
-    for(i=0;i<3;i++){var ad=L*(.024-.022*i);body(g,1,ad);tail(g,L,o.ph,o.amp,ad*.7);g.fill()}g.restore()}
+    // It stays close under the fish and has no hard edge or fins, or it reads as a second fish. Rising pulls the two apart, and the shadow spreads and fades.
+    var far=(1.1+L*.05)*(1+1.1*o.up),sa=o.a*(o.night?.08:.13)*(1-.55*o.up)*(1+.8*ln*(1-dp)),sp=1+.7*o.up;g.save();g.translate(far*.85,far);g.rotate(o.ang);g.strokeStyle='rgba(2,14,20,'+sa.toFixed(3)+')';g.lineCap=g.lineJoin='round';
+    for(i=0;i<5;i++){var i1=Math.round((N-1)*(.94-.12*i)),k;g.lineWidth=L*(.085+.026*(4-i)*sp);g.beginPath();for(k=Math.round((N-1)*.12);k<=i1;k++)k===Math.round((N-1)*.12)?g.moveTo(X[k],Y[k]):g.lineTo(X[k],Y[k]);g.stroke()}g.restore()}
   g.rotate(o.ang);
   // fins and tail, thinner than the body so the bottom shows through
   g.fillStyle=rgba(mix(b,c.side,.12),a*.72);g.beginPath();fin(g,L,3,-1,.075,.05);fin(g,L,3,1,.075,.05);fin(g,L,7,-1,.05,.045);fin(g,L,7,1,.05,.045);g.fill();
@@ -119,16 +120,17 @@ function near(g,u,v,p,o){var L=o.L,q=Math.min(4,o.px),n=Math.ceil(L*1.25*q),m=Ma
 var LIVELY={caddis:1,ocaddis:1,hopper:1,sally:1,mouse:1};
 function style(f,bug,big){if(big)return'nose';if(bug==='mouse'||f.len<8.5)return'splash';return(LIVELY[bug]?.8:.18)>Math.random()?'splash':'sip'}
 var LIFE={sip:1.9,splash:1.5,nose:2.3},NOSE=1.15;
-//            rings, gap, how much of the radius, line width, ragged edge
-var WAVE={plain:[2,.16,1,2.2,0],sip:[3,.13,.85,1.7,0],splash:[3,.13,1.2,2.6,.1],nose:[4,.12,1.2,3,0]};
-// One ripple: a bright crest, lit from the top left, with a dark trough just inside it so it reads on pale water too
-function ripple(g,r,R,al,w,rough,j){var ph=r.n;w*=Math.min(1,.35+R/16);
-  function path(R0){g.beginPath();if(!rough){g.ellipse(r.u,r.v,R0,R0*.86,0,0,6.284);return}
-    for(var i=0;i<=48;i++){var a=i/48*6.2832,q=R0*(1+rough*(Math.sin(a*3+ph)*.3+Math.sin(a*5-ph)*.35+Math.sin(a*8+ph*2)*.4));g.lineTo(r.u+Math.cos(a)*q,r.v+Math.sin(a)*q*.86)}}
-  if(R>5&&!rough){g.strokeStyle='rgba(4,30,40,'+(al*.36).toFixed(3)+')';g.lineWidth=w*1.1;path(R-w*1.05);g.stroke()}
-  var c='rgba(255,255,255,'+Math.min(1,al*.98).toFixed(3)+')';if(R>5){var q=g.createLinearGradient(r.u-R*.6,r.v-R*.7,r.u+R*.6,r.v+R*.7);q.addColorStop(0,c);q.addColorStop(1,'rgba(255,255,255,'+(al*.55).toFixed(3)+')');c=q}
-  if(rough&&R>7)g.setLineDash([R*1.3,R*.3,R*.7,R*.22,R*1.05,R*.36]),g.lineDashOffset=(ph+j*1.7)*R;
-  g.strokeStyle=c;g.lineWidth=w;path(R);g.stroke();if(rough)g.setLineDash([])}
+//            rings, gap, how much of the radius, line width, how uneven
+var WAVE={plain:[2,.17,1,1.5,.018],sip:[3,.14,.85,1.25,.014],splash:[3,.13,1.2,1.7,.05],nose:[4,.13,1.2,1.9,.022]};
+// One ripple: a low swell, thick on the side toward the light and thinning to a hair on the far side, with a soft dark trough inside it. Never quite round,
+// and it fades out along part of its length, because the current is pulling it about.
+function ripple(g,r,R,al,w,rough,j){var ph=r.n+j*.6,N0=R<14?28:52,i,a,q,c,x,y;w*=Math.min(1,.4+R/18);
+  function loop(R0,ox,oy,back){for(i=0;i<=N0;i++){a=(back?N0-i:i)/N0*6.28319;q=R0*(1+rough*(Math.sin(a*2+ph)*.6+Math.sin(a*3-ph*1.7)*.4));x=r.u+ox+Math.cos(a)*q;y=r.v+oy+Math.sin(a)*q*.86;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath()}
+  function band(R0,th,col){if(R0<th)return;g.fillStyle=col;g.beginPath();loop(R0,0,0,0);loop(Math.max(.1,R0-th*.62),th*.3,th*.36,1);g.fill()}
+  if(R>4)band(R-w*.75,w*1.7,'rgba(4,30,40,'+(al*.26).toFixed(3)+')');
+  if(R>5){var f=Math.sin(ph*2.3)*.7-2.2,k=.3+.3*Math.min(1,rough*16);c=g.createLinearGradient(r.u+Math.cos(f)*R,r.v+Math.sin(f)*R,r.u-Math.cos(f)*R,r.v-Math.sin(f)*R);c.addColorStop(0,'rgba(255,255,255,'+Math.min(1,al).toFixed(3)+')');c.addColorStop(.55,'rgba(244,251,252,'+(al*.72).toFixed(3)+')');c.addColorStop(1,'rgba(232,246,250,'+(al*(1-k*1.35)).toFixed(3)+')')}
+  else c='rgba(255,255,255,'+(al*.8).toFixed(3)+')';
+  band(R,w,c)}
 function rings(g,list,o){g.lineCap=g.lineJoin='round';list.forEach(function(r){var W=WAVE[r.k]||WAVE.plain,life=r.l,j,t,al,n=o.lite()>1?Math.min(2,W[0]):W[0];
     if(r.k==='sip'&&r.t<.5){al=1-r.t/.5;g.fillStyle='rgba(3,24,32,'+(.5*al).toFixed(3)+')';g.beginPath();g.ellipse(r.u,r.v,3.4*o.k,2.4*o.k,0,0,7);g.fill()}
     if(r.k==='splash'&&r.t<.34)burst(g,r,r.t/.34,o);
@@ -138,25 +140,27 @@ function rings(g,list,o){g.lineCap=g.lineJoin='round';list.forEach(function(r){v
 function burst(g,r,t,o){var n=11,i,R=r.r*(.3+.62*Math.sqrt(t))*(o.calm?.7:1);g.fillStyle='rgba(255,255,255,'+(.85*(1-t)*r.s).toFixed(3)+')';g.beginPath();
   for(i=0;i<n;i++){var a=i/n*6.284+r.n,l=R*(.62+.38*Math.sin(i*2.4+r.n*3)),w=.17*(1-t*.5),b=R*(.12+.45*t);g.moveTo(r.u+Math.cos(a-w)*b,r.v+Math.sin(a-w)*b*.86);g.quadraticCurveTo(r.u+Math.cos(a)*l,r.v+Math.sin(a)*l*.86,r.u+Math.cos(a+.05)*l,r.v+Math.sin(a+.05)*l*.86);g.quadraticCurveTo(r.u+Math.cos(a)*l*.8,r.v+Math.sin(a)*l*.7,r.u+Math.cos(a+w)*b,r.v+Math.sin(a+w)*b*.86)}g.fill()}
 function hump(t,a,b){return t<=a||t>=b?0:Math.min(1,Math.sin((t-a)/(b-a)*PI)*1.5)}
-// Head, back, tail: the slow roll of a trout that knows it can take its time. Upstream is to the left (-u).
-function nose(g,r,t,o){var L=r.L,c=coat(r.f),dim=o.night,H=L*.38,w=L*.145,e=hump(t,-.06,.62),d=hump(t,.36,.86),q=hump(t,.6,1),x,y;
-  function col(k,a){return rgba(dim?[k[0]*.42+16,k[1]*.5+24,k[2]*.62+44]:k,a)}
-  g.save();g.translate(r.u0,r.v0);g.lineCap='round';
-  if(e>0){var up=o.calm?1:e,h=H*(.45+.55*up),W=w*(.6+.4*up),a=Math.min(1,e*1.6);x=-H*.16;
-    // water bulging around the head, and its shadow
-    g.fillStyle='rgba(2,20,28,'+(.34*a).toFixed(3)+')';g.beginPath();g.ellipse(x+h*.62,W*.45,h*.8,W*1.25,0,0,7);g.fill();
-    var q0=g.createLinearGradient(x,0,x+h*1.1,0);q0.addColorStop(0,col(mix(c.top,c.lip,.3),a));q0.addColorStop(.3,col(c.top,a));q0.addColorStop(.72,col(c.top,a));q0.addColorStop(1,col(c.top,0)); // it slides back under the water
-    g.fillStyle=q0;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+h*.02,-W*.62,x+h*.42,-W*.94,x+h,-W);g.quadraticCurveTo(x+h*1.16,0,x+h,W);g.bezierCurveTo(x+h*.42,W*.94,x+h*.02,W*.62,x,0);g.fill();
-    // pale lips, wet shine, eyes
-    g.strokeStyle=col(c.lip,a*.95);g.lineWidth=Math.max(.7,L*.02);g.beginPath();g.moveTo(x+h*.3,-W*.74);g.bezierCurveTo(x+h*.02,-W*.5,x+h*.02,W*.5,x+h*.3,W*.74);g.stroke();
-    g.strokeStyle='rgba(255,255,255,'+((dim?.45:.6)*a).toFixed(3)+')';g.lineWidth=Math.max(.6,W*.2);g.beginPath();g.moveTo(x+h*.3,-W*.22);g.lineTo(x+h*.8,-W*.32);g.stroke();
-    for(y=-1;y<2;y+=2){g.fillStyle=col(c.lip,a);g.beginPath();g.arc(x+h*.52,y*W*.72,L*.021,0,7);g.fill();g.fillStyle='rgba(6,8,8,'+a.toFixed(3)+')';g.beginPath();g.arc(x+h*.52,y*W*.74,L*.0135,0,7);g.fill()}
-    // the collar of water it pushes, open downstream
-    g.fillStyle='rgba(255,255,255,'+(.88*a).toFixed(3)+')';g.beginPath();
-    for(y=-1;y<2;y+=2){g.moveTo(x+h*.16,y*W*.72);g.quadraticCurveTo(x+h*.5,y*W*1.42,x+h*1.5,y*W*1.75);g.quadraticCurveTo(x+h*.75,y*W*1.18,x+h*.16,y*W*.72)}g.fill()}
-  if(d>0){x=L*(.36-(o.calm?0:.1*(t-.6)));g.fillStyle=col(c.top,d*.9);g.beginPath();g.ellipse(x,0,L*.15,L*.045*(.5+.5*d),0,0,7);g.fill();g.fillStyle=col(mix(c.top,[0,0,0],.4),d);g.beginPath();g.moveTo(x-L*.06,0);g.quadraticCurveTo(x+L*.02,-L*.12*d,x+L*.085,-L*.115*d);g.quadraticCurveTo(x+L*.05,-L*.04,x+L*.06,0);g.fill();
-    g.strokeStyle='rgba(255,255,255,'+(.8*d).toFixed(3)+')';g.lineWidth=Math.max(.8,L*.02);g.beginPath();g.moveTo(x+L*.19,-L*.075);g.quadraticCurveTo(x-L*.12,-L*.085,x-L*.17,0);g.quadraticCurveTo(x-L*.12,L*.085,x+L*.19,L*.075);g.stroke()}
-  if(q>0){x=L*.86;var lean=o.calm?0:Math.sin(t*26)*L*.02;g.fillStyle=col(mix(c.top,c.lip,.15),q*.92);g.beginPath();g.moveTo(x-L*.07,0);g.quadraticCurveTo(x+L*.02,-L*.04,x+L*.08,-L*.1*q+lean);g.quadraticCurveTo(x+L*.045,lean*.5,x+L*.08,L*.1*q+lean);g.quadraticCurveTo(x+L*.02,L*.04,x-L*.07,0);g.fill()}
+// Head, back, tail: the slow roll of a trout that knows it can take its time. It's the same fish you can see under the water, not another one laid over it:
+// whatever part of its own back is out of the water shows dry, and that patch slides from its nose to its tail as it goes over.
+function nose(g,r,t,o){var f=r.f,m=f.m;if(!m||f.state!=='feed'&&f.state!=='take'&&f.state!=='look')return;
+  var L=r.L,c=coat(f),dim=o.night,k=hump(t,-.08,1),p=S.lerp(.10,.92,S.smooth(.2,.92,t)),h=S.lerp(.18,.30,S.smooth(.1,.5,t)),amp=(1+.7*(f.brew||0))*(o.calm?.4:1),U=[],V=[],n=12,i,s,w,st,a,x,y,e=1-S.smooth(.24,.46,t);
+  function col(q,al){return rgba(dim?[q[0]*.42+16,q[1]*.5+24,q[2]*.62+44]:q,al)}
+  bend(L,m.ph,amp);g.save();g.translate(m.x,m.y);g.rotate(m.a);g.lineCap=g.lineJoin='round';
+  function spine(s){s=S.clamp(s,0,1)*(N-1);var i=Math.min(N-2,s|0),q=s-i;return[S.lerp(X[i],X[i+1],q),S.lerp(Y[i],Y[i+1],q),S.lerp(HW[i],HW[i+1],q),S.lerp(NX[i],NX[i+1],q),S.lerp(NY[i],NY[i+1],q)]}
+  function patch(grow){g.beginPath();var A=[],B=[];for(i=0;i<=n;i++){s=p-h+i/n*h*2;if(s<0)s=0;if(s>1)s=1;st=spine(s);w=Math.min(st[2]*S.lerp(.84,.98,e),L*.1)*Math.sqrt(Math.max(0,1-Math.pow((s-p)/h,2)))*k;if(s<=0)w=st[2]*k;w+=grow;A.push([st[0]+st[3]*w,st[1]+st[4]*w]);B.push([st[0]-st[3]*w,st[1]-st[4]*w])}
+    A=A.concat(B.reverse());g.moveTo((A[0][0]+A[A.length-1][0])/2,(A[0][1]+A[A.length-1][1])/2);for(i=0;i<A.length;i++){var q=A[(i+1)%A.length];g.quadraticCurveTo(A[i][0],A[i][1],(A[i][0]+q[0])/2,(A[i][1]+q[1])/2)}g.closePath()}
+  // water humped up around it, then the wet line where it comes through
+  g.fillStyle='rgba(210,234,238,'+(.16*k).toFixed(3)+')';patch(L*.05);g.fill();g.fillStyle='rgba(255,255,255,'+((dim?.2:.18+.4*e)*k).toFixed(3)+')';patch(L*.012);g.fill();
+  g.fillStyle=col(mix(mix(c.back,c.side,.34),c.top,.25+.75*e),k*(.62+.38*e));patch(0);g.fill();g.save();patch(0);g.clip();
+  st=spine(p);g.strokeStyle='rgba(255,255,255,'+((dim?.25:.42)*k).toFixed(3)+')';g.lineWidth=Math.max(.5,L*.016);g.beginPath();for(i=0;i<=6;i++){s=p-h*.6+i/6*h*1.2;st=spine(s);x=st[0]-st[3]*st[2]*.28;y=st[1]-st[4]*st[2]*.28;i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+  if(e>0)for(a=-1;a<2;a+=2){st=spine(.12);g.fillStyle='rgba(6,8,8,'+(e*k).toFixed(3)+')';g.beginPath();g.arc(st[0],st[1]+a*st[2]*.66,L*.012,0,7);g.fill()}g.restore();
+  // the mouth, open for just a moment as the bug goes in
+  if(t<.2){var mo=Math.sin(Math.min(1,t/.2)*PI);st=spine(0);g.fillStyle=col(c.lip,mo);g.beginPath();g.ellipse(st[0]+L*.014,st[1],L*.024*mo,L*.034,0,0,7);g.fill();g.fillStyle='rgba(20,12,10,'+mo.toFixed(3)+')';g.beginPath();g.ellipse(st[0]+L*.018,st[1],L*.013*mo,L*.021,0,0,7);g.fill()}
+  // the back fin as its middle comes over, and the top of the tail last of all
+  var d=hump(t,.34,.80);if(d>0){st=spine(.50);g.fillStyle=col(mix(c.top,[0,0,0],.35),d);g.beginPath();g.moveTo(st[0]-L*.045,st[1]);g.quadraticCurveTo(st[0]+L*.01,st[1]-L*.05*d,st[0]+L*.06,st[1]-L*.05*d);g.quadraticCurveTo(st[0]+L*.035,st[1]-L*.015,st[0]+L*.045,st[1]);g.fill()}
+  d=hump(t,.66,1);if(d>0){g.fillStyle=col(mix(c.top,c.lip,.12),d*.85);g.beginPath();tail(g,L,m.ph,amp,0);g.fill()}
+  // two threads of wake trailing off its shoulders
+  g.strokeStyle='rgba(255,255,255,'+(.4*k).toFixed(3)+')';g.lineWidth=Math.max(.45,L*.012);st=spine(p);for(a=-1;a<2;a+=2){g.beginPath();g.moveTo(st[0],st[1]+a*(st[2]+L*.012));g.quadraticCurveTo(st[0]+L*.16,st[1]+a*(st[2]+L*.035),st[0]+L*.34,st[1]+a*(st[2]+L*.075));g.stroke()}
   g.restore()}
 root.Trout={plate:plate,near:near,motion:motion,swing:swing,draw:draw,rings:rings,style:style,LIFE:LIFE};
 })(this);
