@@ -1,14 +1,14 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=13';
-import { U, now } from './gfx.js?v=13';
-import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=13';
-import { homeTools, SMOKE } from './build.js?v=13';
-import { freshHome, HOME } from './home.js?v=13';
-import { AUTUMN, freshFall } from './fall.js?v=13';
-import { CROP, freshWinter, WINTER } from './winter.js?v=13';
-import { freshPlaces, PLACES } from './places.js?v=13';
-import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=13';
+import { CABIN, cabinAt, noise } from './world.js?v=14';
+import { U, now } from './gfx.js?v=14';
+import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=14';
+import { homeTools, SMOKE } from './build.js?v=14';
+import { freshHome, HOME } from './home.js?v=14';
+import { AUTUMN, freshFall } from './fall.js?v=14';
+import { CROP, freshWinter, WINTER } from './winter.js?v=14';
+import { freshPlaces, PLACES } from './places.js?v=14';
+import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=14';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 
@@ -24,7 +24,7 @@ const NAMES = { cutthroat: 'cutthroat trout', dolly: 'Dolly Varden', pink: 'pink
 const PLANTS = {
   0: ['Lady fern', 'Lacy fronds in a loose ring. It likes damp shade along creeks and seeps. In May the curled fiddleheads are good boiled. Bracken looks similar and isn’t safe.'], 1: ['Deer fern', 'Tough evergreen fronds low to the ground. Deer eat it in winter when little else is green.'], 2: ['Blueberry', 'A knee-high to chest-high bush under open forest. Good from mid-July to late August.', 'blueberry'], 3: ['Salmonberry', 'Leaves in threes on canes, berries orange to red. The season ends in late August. In early spring the new shoots can be peeled and eaten.', 'salmonberry'], 4: ['Devil’s club', 'Huge leaves on crooked stems covered with spines that break off in your skin. Go around it.'], 5: ['Skunk cabbage', 'The biggest leaves on the island, in wet ground. Raw, it is full of crystals that burn your mouth.'], 6: ['Bunchberry', 'A low mat with four to six leaves and a tight bunch of red berries.'], 8: ['Cottongrass', 'White tufts over bog. A good warning that the ground ahead is wet.'], 9: ['Labrador tea', 'Leathery leaves, rusty wool beneath. Poisonous bog laurel and bog rosemary look much like it, so leave it be.'], 10: ['Beach ryegrass', 'Coarse blue-green grass along the top of the beach.'], 11: ['Cow parsnip', 'Tall, with wide white flower heads. The juice can blister your skin, and deadly hemlock looks similar.'], 12: ['Fireweed', 'Tall pink spikes on roadsides and clearings. The flowers open from the bottom up.'], 13: ['Red huckleberry', 'Bright red berries on green, squared twigs, often growing out of old stumps. Ripe into fall.', 'huckleberry'], 14: ['Yellow pond lily', 'Floating leaves over still, shallow water. Fish hold in the shade beneath.'], 15: ['Red elderberry', 'A tall bush with cone-shaped bunches of small red berries. Raw, it makes you sick. Leave these for the birds.']
 };
-const fresh = () => ({ v: 1, day: 1, hour: 9, warm: 74, food: 62, rest: 88, wet: 0, xp: {}, rounds: 5, carry: 0, splits: 5, kindling: 2, split: 0, fires: { stove: { fuel: 0, lit: 0, h: 0 }, ring: { fuel: 0, lit: 0, h: 0 }, tarp: { fuel: 0, lit: 0, h: 0 } }, pack: { beans: 4 }, fish: [], meals: [], kept: { trout: 0, dolly: 0, salmon: 0 }, best: {}, known: [], used: {}, cells: [], sky: 'broken', far: 0, ...freshHome(), ...freshFall(), ...freshWinter(), ...freshPlaces() }), FIRES = ['stove', 'ring', 'tarp'];
+const fresh = () => ({ v: 1, day: 1, hour: 9, warm: 74, food: 62, rest: 88, wet: 0, xp: {}, rounds: 5, carry: 0, splits: 5, kindling: 2, split: 0, fires: { stove: { fuel: 0, lit: 0, h: 0 }, ring: { fuel: 0, lit: 0, h: 0 }, tarp: { fuel: 0, lit: 0, h: 0 } }, pack: { beans: 4 }, fish: [], meals: [], kept: { trout: 0, dolly: 0, salmon: 0 }, best: {}, known: [], used: {}, cells: [], sky: 'drizzle', wetter: 1, far: 0, ...freshHome(), ...freshFall(), ...freshWinter(), ...freshPlaces() }), FIRES = ['stove', 'ring', 'tarp'];
 
 export class Camp {
   constructor(scene, W, land, bark, fx) {
@@ -34,7 +34,7 @@ export class Camp {
     this.ui(); this.stack();
   }
   // ---------- saving
-  load(s) { this.s = Object.assign(fresh(), s || {}); this.s.fires = Object.assign(fresh().fires, this.s.fires); this.s.dale = Object.assign(fresh().dale, this.s.dale); this.s.old = Object.assign(fresh().old, this.s.old); this.hunt = null; this.wh = undefined; this.stack(); this.near = null; this.bars(true); }
+  load(s) { this.s = Object.assign(fresh(), s || {}); if (s && !s.wetter) { this.s.sky = 'drizzle'; this.s.front = ''; } this.s.fires = Object.assign(fresh().fires, this.s.fires); this.s.dale = Object.assign(fresh().dale, this.s.dale); this.s.old = Object.assign(fresh().old, this.s.old); this.hunt = null; this.wh = undefined; this.stack(); this.near = null; this.bars(true); }
   data() { return this.s; }
   lv(k) { return level(this.s.xp[k] || 0); }
   gain(k, n) {
@@ -58,7 +58,7 @@ export class Camp {
     s.hour = c.hour; { const q = Math.floor(s.day * 24 + c.hour); if (this.hw !== undefined && q > this.hw) this.hours(Math.min(24, q - this.hw), Math.floor(this.hw % 24)); this.hw = q; } if (c.mode === 'walk' && s.ice >= 1.2 && s.ice < 10 && g.depth > .35 && this.t > this.crack && this.iced(p.x, p.z)) this.fallIn(g); else if (c.mode === 'walk' && s.ice >= 1.2 && s.ice < 10 && g.depth > .15 && this.iced(p.x, p.z)) this.wadeIce(g); const temp = airAt(s.cal, c.hour, s.sky, s.chill) - (raining ? 2 : 0) - now.v * (cover ? 5 : 2) - Math.max(0, p.y - 110) * .0036 * 3.28; this.temp = temp;
     // water: rain, wading and swimming soak you; fires and roofs dry you
     let heat = 0; for (const k of FIRES) { const F = s.fires[k]; if (F.lit) { F.fuel -= H / ((1 + this.lv('fire') * .008) * (k !== 'tarp' && this.done('shed') ? 1.25 : 1)); if (F.fuel <= 0) { F.fuel = 0; F.lit = 0; if (this.dist(k) < 20) c.tip('The fire has burned out.'); } if (k !== 'stove' && raining && R() < H * (.5 + now.v) && this.lv('fire') < 30) F.fuel -= .3; } F.h = damp(F.h, F.lit ? 1 : 0, F.lit ? .25 : .05, dt); const d = this.dist(k); if (c.mode === 'walk') heat = Math.max(heat, F.h * (k === 'stove' ? this.indoors ? clamp(1.25 - d * .11, .75, 1.1) : 0 : clamp(1.35 - d * .24, 0, 1))); }
-    this.heat = heat; if (raining && cover) s.wet += H * .75 * (temp < 33 ? .35 : 1) * cover * (s.gear.rain ? .35 : 1) * (1 + now.v * .8); if (s.smoke?.on) { s.smoke.h += H; if (s.smoke.h >= 14) { s.smoke.on = 0; if (this.dist('block') < 60) c.tip('The smoke has done its work. Take the strips down.', 4); } } const drip = raining && this.indoors ? this.holes : 0; if (drip && s.wet < .16 * drip) s.wet += H * .3 * drip; if (c.mode === 'walk' && g.depth > .3) { const top = g.depth > 1.1 ? 1 : g.depth * .42; if (s.wet < top) s.wet = Math.min(top, s.wet + dt * (g.depth > 1.1 ? .5 : .03)); } if (!raining || !cover) s.wet -= H * (.1 + heat * .95 * (this.indoors && this.done('rack') ? 2 : 1) + (c.day > .5 && now.c < .5 ? .15 : 0)); s.wet = clamp(s.wet, 0, 1);
+    this.heat = heat; if (raining && cover) s.wet += H * (now.w > .8 ? .75 : .25) * (temp < 33 ? .35 : 1) * cover * (s.gear.rain ? .35 : 1) * (1 + now.v * .8); if (s.smoke?.on) { s.smoke.h += H; if (s.smoke.h >= 14) { s.smoke.on = 0; if (this.dist('block') < 60) c.tip('The smoke has done its work. Take the strips down.', 4); } } const drip = raining && this.indoors ? this.holes : 0; if (drip && s.wet < .16 * drip) s.wet += H * .3 * drip; if (c.mode === 'walk' && g.depth > .3) { const top = g.depth > 1.1 ? 1 : g.depth * .42; if (s.wet < top) s.wet = Math.min(top, s.wet + dt * (g.depth > 1.1 ? .5 : .03)); } if (!raining || !cover) s.wet -= H * (.1 + heat * .95 * (this.indoors && this.done('rack') ? 2 : 1) + (c.day > .5 && now.c < .5 ? .15 : 0)); s.wet = clamp(s.wet, 0, 1);
     const work = c.mode === 'canoe' && c.v > .5 ? 7 : moving ? c.v > 3 ? 16 : 7 : 0, goal = clamp(74 + (temp - 54) * 1.7 - s.wet * (this.indoors ? 45 : s.gear.wool ? 48 : 68) + (s.gear.wool ? 9 : 0) - (raining && cover ? 8 : 0) + work + heat * 60 + (this.indoors ? 6 : 0) + (s.gear.flask && !this.indoors ? 5 : 0) + (c.mode === 'truck' && c.on ? 14 : 0) - (s.food < 5 ? 26 : s.food < 20 ? 8 : 0), 0, 100);
     s.warm += (goal - s.warm) * (1 - Math.exp(-H * (goal > s.warm ? .9 : .5))); s.food = Math.max(0, s.food - H * (3.7 + work * .12)); const ease = (1 - this.lv('way') * .004) * (s.load ? 1.8 : 1); s.rest = Math.max(0, s.rest - H * (3.1 + (work * .42 * ease))); if (s.warm < 1.5 && !this.job && !this.modal) this.collapse();
     if (s.warm < 26 && !this.shiver) { this.shiver = 1; c.tip(s.wet > .4 ? 'You’re soaked and shivering. Get to a fire and dry off.' : 'You’re getting cold. Find some heat.', 5); } if (s.warm > 40) this.shiver = 0; if (s.food < 15 && !this.hungry) { this.hungry = 1; c.tip('Your stomach is empty. Open the journal to eat something.', 5); } if (s.food > 30) this.hungry = 0; if (s.rest < 12 && !this.tired) { this.tired = 1; c.tip('You’re worn out. Time to sleep.', 5); } if (s.rest > 40) this.tired = 0;

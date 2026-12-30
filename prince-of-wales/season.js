@@ -16,9 +16,10 @@ export const tempAt = (c, h) => { const d = inYear(c); return along([[0, 53.5], 
 // how deep into winter it is: 0 through summer and early fall, 1 from December to mid-March
 export const coldOf = c => { const d = inYear(c); return sm(70, 110, d) * (1 - sm(208, 250, d)); };
 // clear winter skies bring cold air down off the mainland, and storms bring mild air in from the sea
-export const airAt = (c, h, sky, chill = 0) => tempAt(c, h) + coldOf(c) * (({ clear: -4.5, broken: -2, rain: 1.2, storm: 2.6 })[sky] || 0) + chill * (.35 + .65 * coldOf(c));
+export const airAt = (c, h, sky, chill = 0) => tempAt(c, h) + coldOf(c) * (({ clear: -4.5, broken: -2, drizzle: .7, rain: 1.2, storm: 2.6 })[sky] || 0) + chill * (.35 + .65 * coldOf(c));
 // what the sky does next. October is the wettest month, and June and July are the driest.
-export function skyNext(c, was, r = Math.random()) { const d = inYear(c), storm = was === 'storm' ? .4 : along([[0, .02], [31, .07], [61, .13], [107, .14], [153, .12], [212, .07], [273, .025], [320, .01], [365, .02]], d), wet = along([[0, .26], [31, .34], [61, .42], [92, .4], [153, .36], [243, .33], [304, .24], [365, .26]], d), dry = 1 - storm - wet; return r < storm ? 'storm' : r < storm + wet ? 'rain' : r < storm + wet + dry * .4 ? 'overcast' : r < storm + wet + dry * .75 ? 'broken' : 'clear'; }
+// This is a rainforest: some kind of rain falls a bit over half the time in August and about four fifths of the time in October, and much of it is drizzle.
+export function skyNext(c, was, r = Math.random()) { const d = inYear(c), storm = was === 'storm' ? .4 : along([[0, .02], [31, .07], [61, .13], [107, .14], [153, .12], [212, .07], [273, .025], [320, .01], [365, .02]], d), rain = along([[0, .27], [31, .34], [61, .42], [92, .4], [153, .36], [243, .33], [304, .24], [365, .27]], d), wet = rain + along([[0, .27], [31, .26], [61, .22], [153, .2], [243, .26], [304, .24], [365, .27]], d), dry = Math.max(0, 1 - storm - wet); return r < storm ? 'storm' : r < storm + rain ? 'rain' : r < storm + wet ? 'drizzle' : r < storm + wet + dry * .5 ? 'overcast' : r < storm + wet + dry * .85 ? 'broken' : 'clear'; }
 // fall colour: 0 in mid-August, 1 from the end of November, then back to 0 as the new leaves come out in May
 export const fallOf = c => { const d = inYear(c); return d <= 107 ? d / 107 : d < 236 ? 1 : 1 - sm(236, 292, d); };
 export const freshOf = c => { const d = inYear(c); return d > 180 ? sm(225, 245, d) * (1 - sm(318, 350, d)) : 0; };   // 1 while the leaves are new and bright

@@ -16,7 +16,7 @@ export class Solid {
   push(p, body, ease) {
     const X = p.x, Z = p.z, round = (x, z, r, most = 9) => { const a = p.x - x, b = p.z - z, d = Math.hypot(a, b); if (d >= r) return; const m = Math.min(most, r - d), k = d > 1e-4 ? m / d : 0; p.x += k ? a * k : m; p.z += b * k; };
     const box = (x, z, c, s, L, D) => { const i = p.x - x, j = p.z - z, u = c * i + s * j, v = -s * i + c * j, a = L - Math.abs(u), b = D - Math.abs(v); if (a <= 0 || b <= 0) return; const e = a < b ? (Math.sign(u) || 1) * a : 0, f = a < b ? 0 : (Math.sign(v) || 1) * b; p.x += c * e - s * f; p.z += s * e + c * f; };
-    const { W, forest, truck, canoe, camp } = this.o; for (const q of forest.solid) if (q[2] > .035) round(q[0], q[1], q[2] + body);
+    const { W, forest, truck, canoe, camp } = this.o; for (const q of forest.solid) if (q[2] > .018) round(q[0], q[1], q[2] + body);
     for (const q of this.low) {
       if (q.half) { const a = p.x - q.x, b = p.z - q.z, u = Math.max(-q.half, Math.min(q.half, a * q.dx + b * q.dz)), t = q.y + u * q.rise + q.r; if (t < p.y + STEP || t - q.r * 2 > p.y + 1.7) continue; const w = q.sway(u); round(q.x + q.dx * u - q.dz * w, q.z + q.dz * u + q.dx * w, q.r + body, ease); }
       else if (q.y + q.tall > p.y + STEP) round(q.x, q.z, q.r + body, ease);
