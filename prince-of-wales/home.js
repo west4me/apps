@@ -1,8 +1,8 @@
 // Making the cabin a home: the leaky roof, building, her journal and marks, and camping out. Added to the Camp class in camp.js.
-import { CABIN, cabinAt } from './world.js?v=7';
-import { U, now } from './gfx.js?v=7';
-import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=7';
-import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=7';
+import { CABIN, cabinAt } from './world.js?v=8';
+import { U, now } from './gfx.js?v=8';
+import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=8';
+import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=8';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], ladder = i => [HOLES[i][0], HOLES[i][1] < 0 ? -3.55 : 4.2];
 const PATCH = 4;                                                                  // boards for one hole
@@ -113,5 +113,5 @@ export const HOME = {
     for (const k in SIGNS) { const S = SIGNS[k], know = s.signs.includes(k), all = MARKS.filter(m => m.sign === k), got = all.filter(m => s.seen.includes(m.id)), e = el('div', 'note'), x = el('div'); x.append(el('b', '', know ? S[0] : S[1]), el('span', '', know ? `Found ${got.length} of ${all.length}. ${S[3]}` : `${all.length} on her map. Go and see what’s there.`)); for (const m of got) x.append(el('p', '', `“${m.note}”`)); e.append(pic(k), x); L.push(e); } L.push(el('p', '', `“${FIRST[1]}”`));
   },
   // what the island map should draw
-  marks() { const s = this.s; if (!this.on) return []; const a = s.book ? MARKS.map(m => { const know = s.signs.includes(m.sign), seen = s.seen.includes(m.id); return { x: m.x, z: m.z, sign: m.sign, know, seen, name: seen ? m.title : know ? SIGNS[m.sign][0] : `${SIGNS[m.sign][1]}. You don’t know what it means yet.` }; }) : []; if (s.tent) a.push({ x: s.tent.x, z: s.tent.z, tent: 1, name: 'Your camp' }); return a; }
+  marks() { const s = this.s; if (!this.on) return []; const a = s.book ? MARKS.map(m => { const know = s.signs.includes(m.sign), seen = s.seen.includes(m.id); return { x: m.x, z: m.z, sign: m.sign, know, seen, name: seen ? m.title : know ? SIGNS[m.sign][0] : `${SIGNS[m.sign][1]}. You don’t know what it means yet.` }; }) : []; if (s.tent) a.push({ x: s.tent.x, z: s.tent.z, tent: 1, name: 'Your camp' }); return a.concat(this.winterMarks()); }
 };

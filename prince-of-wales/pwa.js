@@ -1,5 +1,5 @@
 // Home Screen app: starts the offline helper (sw.js), saves the whole map to the phone, and moves a game between Safari and the app.
-import { V } from './world.js?v=7';
+import { V } from './world.js?v=8';
 const LAND = 'pow-data-' + V.split('=')[1], KEYS = ['camp', 'at', 'hour', 'sky'], MARK = 'POW1:';
 export const app = matchMedia('(display-mode: standalone)').matches || !!navigator.standalone;
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('./sw.js').catch(() => { });

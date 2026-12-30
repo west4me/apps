@@ -5,7 +5,7 @@ export const U = {
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) },
-  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }   // fall colour 0 to 1, snow line and sea level in metres, wind
+  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uIce: { value: 0 }, uPack: { value: 0 }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
 };
 const C = THREE.ShaderChunk;
 C.fog_pars_vertex = '#ifdef USE_FOG\nvarying vec3 vFogW;\n#endif';
@@ -61,7 +61,7 @@ export async function loadGround(v, an) {
   [U.uGC, U.uGN] = (await Promise.all([stack('tex/ground_c.webp' + v, true, an), stack('tex/ground_n.webp' + v, false, an)])).map(value => ({ value }));
   U.uSat.value = await tex('data/sat.webp' + v); U.uSat.value.wrapS = U.uSat.value.wrapT = THREE.ClampToEdgeWrapping; U.uNoise.value = makeNoise(); U.uWave.value = makeWaves();
 }
-const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime,uFall,uSnow,uTide;
+const GP = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;uniform sampler2D uSat,uNoise;uniform vec2 uOrg;uniform float uWet,uTime,uFall,uSnow,uTide,uFresh;
 vec3 G(vec2 p,float l){return texture(uGC,vec3(p,l)).rgb;}vec3 GN(vec2 p,float l){return texture(uGN,vec3(p,l)).rgb*2.-1.;}
 vec4 satAt(vec2 w){vec2 q=(w+uOrg-vec2(-69632.,-98304.))/vec2(139264.,196608.);return texture2D(uSat,vec2(q.x,1.-q.y));}
 `;
@@ -78,7 +78,7 @@ export function groundMat() {
       vec3 fl=mix(duff,moss,smoothstep(.32,.62,n1.b+.25*n3.r-.1));
       vec3 bogc=mix(vec3(.145,.12,.05),vec3(.08,.098,.036),smoothstep(.3,.7,n1.r))*(.6+n3.g*.7)+moss*.22;bogc=mix(bogc,vec3(.15,.05,.035)*(.6+n3.r*.7),smoothstep(.58,.72,n1.a)*.55);bogc=mix(bogc,vec3(.30,.235,.07)*(.6+n3.b*.6),smoothstep(.6,.8,n2.g)*.5);float pool=smoothstep(.735,.75,n1.b*.8+n3.r*.2)*vC.g*(1.-forest)*smoothstep(.985,.995,N0.y)*(1.-smoothstep(200.,500.,dist));bogc=mix(bogc,vec3(.05,.035,.018),smoothstep(.69,.735,n1.b*.8+n3.r*.2)*.7);
       vec3 open_=mix(vec3(.042,.062,.022),vec3(.066,.078,.032),n1.g)*(.35+1.1*n3.r)+moss*.16;
-      float fa=smoothstep(.1,.5,uFall);bogc=mix(bogc,mix(vec3(.24,.135,.035),vec3(.19,.065,.028),smoothstep(.45,.65,n1.g))*(.5+n3.r),fa*.72);open_=mix(open_,vec3(.115,.078,.034)*(.4+1.1*n3.g),fa*.6);
+      float fa=smoothstep(.1,.5,uFall);bogc=mix(bogc,mix(vec3(.24,.135,.035),vec3(.19,.065,.028),smoothstep(.45,.65,n1.g))*(.5+n3.r),fa*.72);bogc=mix(bogc,vec3(.075,.12,.026)*(.5+n3.g),uFresh*(1.-fa)*.4);open_=mix(open_,vec3(.06,.105,.022)*(.4+n3.g),uFresh*(1.-fa)*.45);open_=mix(open_,vec3(.115,.078,.034)*(.4+1.1*n3.g),fa*.6);
       bogc*=.72+.5*smoothstep(.35,.65,n3.g);vec3 col=mix(mix(open_,bogc,vC.g),fl,forest);
       vec3 rk=mix(G(w/4.,2.),G(vec2(w.x+w.y,vP.y)/6.,2.),steep*.8)*vec3(.36,.36,.35);
       vec3 heath=mix(mix(vec3(.10,.095,.04),vec3(.17,.075,.026),fa),rk,smoothstep(.45,.7,n1.r));col=mix(col,heath,smoothstep(.2,.55,vC.a));
@@ -91,10 +91,10 @@ export function groundMat() {
       float cano=smoothstep(.25,.6,vC.r)*smoothstep(500.,1100.,dist);float tuft=texture2D(uNoise,w/128.).a*.45+texture2D(uNoise,w.yx/210.+.3).a*.55;
       sc*=mix(vec3(1.),vec3(1.32,.95,.62),fa*(1.-smoothstep(.15,.4,vC.r))*max(vC.g,.35)*step(.9,vP.y));sc=mix(sc,sc*vec3(.8,.92,.85)*(.05+1.95*smoothstep(.25,.75,tuft)),cano*(1.-smoothstep(3000.,9000.,dist)));
       col=mix(mix(col,sc*(dot(col,vec3(.3,.6,.1))/max(lum,.01)),.4*(1.-forest)*(1.-steep))*mix(1.,clamp(lum/.07,.7,1.4),.35),sc,smoothstep(220.,1300.,dist)*.92);
-      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));float sno=smoothstep(uSnow-50.,uSnow+70.,vP.y+(n2.r-.5)*150.+(n1.g-.5)*40.)*(1.-.75*steep)*mix(1.,.55,forest);col=mix(col,vec3(.62,.66,.72)*(.88+.2*n3.g),sno*.94);gPool=pool*(1.-sno);col=mix(col,vec3(.012,.009,.005),pool);diffuseColor.rgb=col;
+      col*=1.-uWet*.35*(1.-smoothstep(200.,900.,dist));float sno=smoothstep(uSnow-50.,uSnow+70.,vP.y+(n2.r-.5)*150.+(n1.g-.5)*40.)*(1.-.6*steep)*mix(1.,.55+.35*smoothstep(uSnow+60.,uSnow+260.,vP.y),forest);sno*=1.-step(vP.y,uTide+.25)*step(-60.,vP.y)*step(vP.y,3.);col=mix(col,vec3(.62,.66,.72)*(.88+.2*n3.g),sno*.94);gPool=pool*(1.-sno);col=mix(col,vec3(.012,.009,.005),pool);diffuseColor.rgb=col;
       vec3 t=mix(mix(GN(u1,1.),GN(u1,0.),smoothstep(.32,.62,n1.b)),GN(w/.64,4.),sh);t=mix(t,GN(w/4.,2.),steep);
       vec2 cb=vec2(texture2D(uNoise,(w+vec2(5.,0.))/128.).a-texture2D(uNoise,w/128.).a,texture2D(uNoise,(w+vec2(0.,5.))/128.).a-texture2D(uNoise,w/128.).a)*cano*1.6;
-      gN=normalize(mix(N0+vec3(t.x,0.,-t.y)*near*.9-vec3(cb.x,0.,cb.y),vec3(0.,1.,0.),pool));`);
+      gN=normalize(mix(N0+vec3(t.x,0.,-t.y)*near*.9*(1.-.82*sno)-vec3(cb.x,0.,cb.y),vec3(0.,1.,0.),pool));`);
     s.fragmentShader = rep(s.fragmentShader, '#include <opaque_fragment>', `vec3 vd=normalize(vP-cameraPosition);outgoingLight+=gPool*mix(uFogC,uZen,.45)*(.03+.97*pow(1.-max(-vd.y,0.),5.));\n#include <opaque_fragment>`);
     s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
   }, 'ground');
@@ -116,7 +116,7 @@ export function stripMat() {
       }else if(k<2.5){col=mix(grav*vec3(.5,.46,.4),G(w/2.,1.)*.5,.4);float rut=exp(-pow((abs(lat)-.85)/.34,2.));vec3 gr=mix(G(w/2.,0.)*vec3(.36,.43,.28),vec3(.12,.12,.045)*(.5+n3.g),.5);col=mix(gr,col,clamp(rut*1.15+smoothstep(.55,.75,n1.r)*.5,0.,1.));a=smoothstep(2.6,1.7,abs(lat)+(n3.r-.5)*1.3);pud=smoothstep(.72,.78,n1.b+rut*.1)*rut;
       }else if(k<3.5){col=mix(G(w/2.,1.)*vec3(.62,.54,.46),grav*.4,.3*n1.r)*(.7+.5*n3.r);a*=smoothstep(.9,.45,abs(lat)+(n3.r-.5)*.5);
       }else{float pl=al/.15,id=floor(pl),f=fract(pl);col=G(vec2(lat*.35+id*.37,al*.9),5.)*vec3(.62,.58,.52)*(.75+.5*fract(sin(id*12.9)*43758.5));col*=mix(1.,smoothstep(0.,.1,f)*smoothstep(1.,.9,f),near)*.92;a=vA.w*step(abs(lat),.53);}
-      pud*=near*(.35+uWet);col=mix(col,vec3(.03,.028,.024),pud);col*=1.-uWet*.38;a*=1.-smoothstep(1300.,1700.,dist);if(a<.01)discard;diffuseColor=vec4(col,a);`);
+      pud*=near*(.35+uWet);col=mix(col,vec3(.03,.028,.024),pud);col*=1.-uWet*.38;a*=1.-smoothstep(1300.,1700.,dist);float sno=smoothstep(uSnow-50.,uSnow+70.,vP.y+(n1.g-.5)*40.)*(k>4.5?0.:1.);if(k<2.5){float rt=exp(-pow((abs(lat)-.92)/.34,2.));sno*=1.-(k<.5?.8:.55)*rt*(.6+.6*n3.r);}pud*=1.-sno;col=mix(col,vec3(.6,.64,.7)*(.84+.24*n3.g),sno*.93);if(a<.01)discard;diffuseColor=vec4(col,a);`);
     s.fragmentShader = rep(s.fragmentShader, '#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);');
     s.fragmentShader = rep(s.fragmentShader, '#include <opaque_fragment>', `vec3 vd=normalize(vP-cameraPosition);outgoingLight+=(pud*.6+uWet*.1)*mix(uFogC,uZen,.4)*pow(1.-max(-vd.y,0.),4.);\n#include <opaque_fragment>`);
     s.fragmentShader = rep(s.fragmentShader, '#include <fog_pars_fragment>', '#include <fog_pars_fragment>');
@@ -129,7 +129,7 @@ export function waterMat() {
   return new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
     vertexShader: 'attribute vec4 aW;varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform mat4 uReflM;uniform float uTide;void main(){float td=aW.y<.35?uTide:0.;vD=aW.w+td;vec4 p=modelMatrix*vec4(aW.x,aW.y+td,aW.z,1.);vP=p.xyz;vR=uReflM*p;vFogW=p.xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: FOG + SKY + WAVE + `varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform sampler2D uRefl;uniform float uReflY,uWet,uWind;uniform vec4 uBoat;uniform float uHull;uniform vec3 uAmb;
+    fragmentShader: FOG + SKY + WAVE + `varying float vD;varying vec3 vP,vFogW;varying vec4 vR;uniform sampler2D uRefl;uniform float uReflY,uWet,uWind;uniform vec4 uBoat;uniform float uHull,uIce,uPack;uniform vec3 uAmb;
     void main(){vec3 V=normalize(vFogW);float dist=length(vFogW);if(vD<-1.5)discard;if(uBoat.z>0.||uBoat.x!=0.){vec2 h=vP.xz-uBoat.xy;vec2 f=vec2(sin(uBoat.w),cos(uBoat.w));float lz=abs(dot(h,f))/2.38,lx=abs(dot(h,vec2(f.y,-f.x)));if(uHull>.5&&lz<1.&&lx<.41*pow(1.-pow(lz,2.5),.62))discard;}bool sea=vP.y<.6;float amp=(sea?.26:.11)*uWind/(1.+dist*.0011);vec2 g=waves(vP.xz,amp);
       vec2 b=vP.xz-uBoat.xy;float bl=length(b);if(bl<40.&&uBoat.z>.05){vec2 bd=normalize(b+1e-4),fw=vec2(sin(uBoat.w),cos(uBoat.w));float ast=-dot(b,fw),sd=abs(dot(b,vec2(fw.y,-fw.x)));float arm=exp(-pow((sd-ast*.34)/(.25+ast*.06),2.))*step(0.,ast)*exp(-ast*.09);float ring=sin(bl*5.-uTime*7.)*exp(-bl*.32);g+=bd*(ring*.10+arm*sin(ast*4.+uTime*3.)*.28)*min(uBoat.z,1.4);}
       if(uWet>.2&&dist<60.){vec2 c=vP.xz*2.5,ci=floor(c);float h=fract(sin(dot(ci,vec2(127.1,311.7)))*43758.5),t=fract(uTime*1.3+h);vec2 q=fract(c)-.5;float r=length(q);g+=q/(r+.01)*sin((r-t*.5)*40.)*smoothstep(.1,0.,abs(r-t*.5))*(1.-t)*.5*uWet;}
@@ -140,6 +140,7 @@ export function waterMat() {
       float d=max(vD,0.);vec3 body=(sea?vec3(.007,.03,.034):vec3(.022,.016,.007))*(uAmb+uSunCol*max(uSun.y,0.)*.35)*2.2;float vis=1.-exp(-d*(sea?.55:.95)/max(.25,c));
       float foam=sea?smoothstep(.32,.05,d+(texture2D(uNoise,vP.xz/6.+uTime*.01).r-.5)*.5+.08*sin(uTime*.7+vP.x*.05))*.55*smoothstep(-.2,.02,vD):0.;
       float A=mix(vis,1.,F);A=mix(A,1.,smoothstep(400.,1500.,dist));vec3 col=mix(body*vis,rc,F)/max(A,.02);col=mix(col,(uAmb+uSunCol*.4)*.6,foam);A=max(A,foam);A*=smoothstep(-.25,.0,vD+.04);
+      if(!sea&&uIce>0.){vec4 i1=texture2D(uNoise,vP.xz/64.),i2=texture2D(uNoise,vP.xz/9.);float k=smoothstep(.0,.12,uIce*1.5-.32*min(max(vD,0.)*.3,1.)-i1.r*.5+.02*i2.g);float cr=smoothstep(.018,.0,abs(i1.b-.5+.05*(i2.r-.5)))*.5,sn=smoothstep(.62-uPack*.62,.8-uPack*.45,i1.g*.6+i2.b*.4)*min(1.,uPack*2.);vec3 L=uAmb+uSunCol*max(uSun.y,0.)*.35;vec3 ic=mix(mix(vec3(.10,.125,.13),vec3(.2,.235,.25),i2.g)+cr*.12,vec3(.6,.64,.7),sn);vec3 icl=mix(ic*L*1.35,rc,F*(1.-sn)*.55);col=mix(col,icl,k);A=mix(A,1.,k*smoothstep(-.12,.02,vD+.04));}
       gl_FragColor=vec4(mix(col,fogCol(V),fogAmt(vFogW)),A);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
