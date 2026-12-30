@@ -1,6 +1,6 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=4';
+import { patch, U } from './gfx.js?v=5';
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -65,7 +65,8 @@ function split() { const h = new Heap(); h.put(new THREE.CylinderGeometry(.155, 
 
 // ---- things in your hands. Units are metres from the eye: x right, y up, -z ahead
 const SLEEVE = [.045, .07, .055], SKIN = [.36, .2, .13], ASH = [.36, .24, .12], STEEL = [.3, .31, .32];
-function arm(h, x, y, z, fx, fy, fz) { const a = new THREE.Vector3(x, y, z), b = new THREE.Vector3(fx, fy, fz), d = b.clone().sub(a), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), 'YXZ'), c = a.clone().add(b).multiplyScalar(.5); h.put(new THREE.CapsuleGeometry(.038, L - .06, 4, 10), SLEEVE, c.x, c.y, c.z, e.x, e.y, e.z); h.put(new THREE.SphereGeometry(.041, 12, 10).scale(1, 1.15, .85), SKIN, x, y, z); }
+export function arm(h, x, y, z, fx, fy, fz) { const a = new THREE.Vector3(x, y, z), b = new THREE.Vector3(fx, fy, fz), d = b.clone().sub(a), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), 'YXZ'), c = a.clone().add(b).multiplyScalar(.5); h.put(new THREE.CapsuleGeometry(.038, L - .06, 4, 10), SLEEVE, c.x, c.y, c.z, e.x, e.y, e.z); h.put(new THREE.SphereGeometry(.041, 12, 10).scale(1, 1.15, .85), SKIN, x, y, z); }
+export const wrap = m => h => { const g = new THREE.Group(), q = h.mesh(m.flat); q.castShadow = false; q.frustumCulled = false; g.add(q); g.visible = false; g.traverse(o => o.layers.set(1)); return g; };
 export function buildTools(m) {
   const T = {}, add = (k, h) => { const g = new THREE.Group(), q = h.mesh(m.flat); q.castShadow = false; q.frustumCulled = false; g.add(q); g.visible = false; g.traverse(o => o.layers.set(1)); return T[k] = g; };
   { const h = new Heap(); h.put(new THREE.CylinderGeometry(.016, .019, .78, 8), ASH, 0, .39, 0); h.box(.035, .1, .06, STEEL, 0, .74, .02); h.box(.018, .13, .11, STEEL, 0, .74, -.07); h.box(.006, .15, .03, [.55, .56, .57], 0, .74, -.135); arm(h, .0, .1, .01, .13, -.17, .16); arm(h, -.01, .3, .02, -.17, .02, .2); add('axe', h); }
