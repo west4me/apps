@@ -584,7 +584,7 @@ function stepFight(dt){
   if(end==='cover')return lose(z.cover.log?'It got under the log':'It wrapped you around the boulder','When it heads for cover, '+(touchy?'swipe':'drag')+' the other way to turn it.');
   if(end==='land')return land();
   var tf=$('tfill');tf.style.width=Math.min(100,z.T*100)+'%';tf.className=z.T>.8?'hot':z.T>.62?'warm':'';
-  var teach=learning()||z.cover&&!save.tips.cover||z.show&&z.show===z.kind&&z.mt>0,lb=teach?todo(z):B.word(z);if(fightSay&&(fightSay.t-=dt)<=0)fightSay=null;if(z.run>0||z.warn>0&&z.kind==='run')fightSay=null; // a run can break you off, so it never waits behind another message
+  var teach=learning()||z.cover&&!save.tips.cover||z.show&&z.show===z.kind&&z.mt>0,lb=teach?todo(z):B.word(z,mainDown);if(fightSay&&(fightSay.t-=dt)<=0)fightSay=null;if(z.run>0||z.warn>0&&z.kind==='run')fightSay=null; // a run can break you off, so it never waits behind another message
   if(fightSay&&!z.cover)lb=fightSay.txt;
   var hot=z.cover||teach&&/!$/.test(lb)&&!fightSay;
   if($('tlabel').textContent!==lb){$('tlabel').textContent=lb;if(teach)say(lb)}$('tension').classList.toggle('run',!!hot)}
