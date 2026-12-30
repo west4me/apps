@@ -1,12 +1,12 @@
 // Old places to find, sketch and report, the neighbors in the towns, their small jobs, and the buildings you can visit. Added to the Camp class in camp.js.
 // The history in OLD and VISIT comes from published sources, listed in the README. The people are invented, and so is every old place's spot.
 import * as THREE from './three.module.min.js';
-import { patch, U, now } from './gfx.js?v=15';
-import { spotAt, spotOut, SPOTS2 } from './spots.js?v=15';
-import { build, poleShape, stick } from './relics.js?v=15';
-import { arm, Heap, wrap } from './cabin.js?v=15';
-import { buildPerson } from './people.js?v=15';
-import { FINDS } from './shore.js?v=15';
+import { patch, U, now } from './gfx.js?v=16';
+import { spotAt, spotOut, SPOTS2 } from './spots.js?v=16';
+import { build, poleShape, stick } from './relics.js?v=16';
+import { arm, Heap, wrap } from './cabin.js?v=16';
+import { buildPerson } from './people.js?v=16';
+import { FINDS } from './shore.js?v=16';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 export const freshPlaces = () => ({ old: { lead: [], got: [], told: [], at: {}, seen: [], met: [], said: [] }, work: null, worked: {}, jobs: 0 });
 
@@ -122,7 +122,7 @@ export const PLACES = {
     const s = this.s, O = s.old, W = WHO[id], f = this.folk[id]; this.c.inp(); this.fx.hit(300, .15, .2); if (!O.met.includes(id)) { O.met.push(id); this.c.save(); return this.card(W.name, W.hi, [['Good to meet you', () => this.meet(id)]]); }
     const b = [], J = s.work && JOBS.find(j => j.id === s.work.id), say = W.say.find(q => !O.said.includes(q[0])), rep = id === 'ranger' && O.got.filter(k => !O.told.includes(k)); if (rep?.length) b.push([`Show ${W.name} your drawing${rep.length > 1 ? 's' : ''}`, () => this.report(rep[0])]); if (J && (J.to || J.who) === id && this.ready2(J)) b.push([J.to ? 'Hand it over' : 'I brought what you asked for', () => this.finish(J, W)]); else if (J && J.who === id) b.push(['About that job', () => this.card(W.name, `“${J.ask}”`, [['I’m on it', () => this.meet(id)], ['I can’t do it after all', () => { s.work = null; this.c.save(); this.meet(id); }]])]);
     if (!J) { const j = JOBS.find(q => q.who === id && (s.worked[q.id] === undefined || s.day - s.worked[q.id] >= 6)); if (j) b.push(['Need a hand with anything?', () => this.card(W.name, `“${j.ask}”`, [['Sure', () => { s.work = { id: j.id, day: s.day }; this.fx.hit(180, .4, .2); this.c.save(); this.c.tip(j.to ? 'It’s in the truck. The job is written in your journal, under Notes.' : 'The job is written in your journal, under Notes.', 5); }], ['Not today', () => this.meet(id)]])]); }
-    if (say) b.push([say[1], () => { O.said.push(say[0]); if (say[2]) this.gain(say[2], 20); for (const k of say[4] || []) this.lead(k); this.card(W.name, `“${say[3]}”`, [['Thanks', () => { if (say[4]) this.c.tip(say[4].some(k => !SEEK.includes(k)) ? 'Marked on your map.' : 'Written down in your journal, under Finds.', 4); this.meet(id); }]]); this.c.save(); }]); b.push([`See you, ${W.name}`, () => { f.wave = this.t; }]); this.card(W.name, W.ask, b);
+    this.sawTrade(id, b); if (say) b.push([say[1], () => { O.said.push(say[0]); if (say[2]) this.gain(say[2], 20); for (const k of say[4] || []) this.lead(k); this.card(W.name, `“${say[3]}”`, [['Thanks', () => { if (say[4]) this.c.tip(say[4].some(k => !SEEK.includes(k)) ? 'Marked on your map.' : 'Written down in your journal, under Finds.', 4); this.meet(id); }]]); this.c.save(); }]); b.push([`See you, ${W.name}`, () => { f.wave = this.t; }]); this.card(W.name, W.ask, b);
   },
   lead(k) { const O = this.s.old; if (!O.lead.includes(k)) O.lead.push(k); },
   report(id) { const s = this.s, O = s.old; O.told.push(id); this.gain('past', 110); const n = O.told.length, left = Object.keys(OLD).find(k => !O.lead.includes(k)); if (left) this.lead(left); const done = n === Object.keys(OLD).length; this.card(OLD[id][0], `“${OLD[id][3]}”`, [[n === 1 ? 'I had no idea' : 'Good to know', () => { this.c.save(); if (done) return this.card('Nora', '“That’s all of them, and every one is still sitting where you found it. Do you know how rare that is? Come by any time. There’s always more to talk about.”', [['Thanks, Nora']]); if (left) this.c.tip('Nora gave you another lead. It’s in your journal, under Finds.', 5); this.meet('ranger'); }]]); },

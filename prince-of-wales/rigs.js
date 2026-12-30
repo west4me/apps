@@ -1,6 +1,6 @@
 // The pickup, the canoe and the person paddling it: shapes, handling and motion.
 import * as THREE from './three.module.min.js';
-import { patch } from './gfx.js?v=15';
+import { patch } from './gfx.js?v=16';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), S = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const std = (color, roughness, metalness = 0, { key, ...o } = {}) => patch(new THREE.MeshStandardMaterial({ color, roughness, metalness, envMapIntensity: .75, ...o }), null, 'std' + (key || '')); 
 const add = (g, geo, m, x = 0, y = 0, z = 0, cast = true) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.castShadow = cast; q.receiveShadow = true; g.add(q); return q; };
@@ -14,7 +14,7 @@ function quadMesh(list) { const p = [], i = []; for (const q of list) { const b 
 
 export class Truck {
   constructor(scene) {
-    this.x = this.z = this.y = 0; this.yaw = 0; this.v = this.vl = this.vy = 0; this.pitch = this.roll = this.pv = this.rv = 0; this.steer = 0; this.rpm = 0; this.spin = 0; this.door = 0; this.lights = false; this.braking = 0; this.WB = 3.35; this.TR = .82; this.R = .39; this.susp = [0, 0, 0, 0]; this.slip = 0; this.bump = 0;
+    this.x = this.z = this.y = 0; this.yaw = 0; this.v = this.vl = this.vy = 0; this.pitch = this.roll = this.pv = this.rv = 0; this.steer = 0; this.rpm = 0; this.spin = 0; this.door = 0; this.lights = false; this.braking = 0; this.WB = 3.35; this.TR = .82; this.R = .39; this.susp = [0, 0, 0, 0]; this.slip = 0; this.bump = 0; this.load = 0;
     const G = this.o = new THREE.Group(), B = this.body = new THREE.Group(); G.add(B); scene.add(G); G.rotation.order = 'YXZ';
     const red = std(0x5e1713, .5, .05), cream = std(0xb9ab8c, .5, .05), black = std(0x141414, .8), chrome = std(0xb5b8ba, .25, .9), glass = std(0x0c1214, .06, .3), rubber = std(0x17171a, .95), steel = std(0x74777a, .45, .7), inside = std(0x2a2320, .9); this.paint = red;
     const f = 1.72, r = -1.63, a = .5, y0 = .5;   // axle positions along z, wheel arch radius
@@ -56,7 +56,7 @@ export class Truck {
     const grip = road === 0 ? .95 : road === 1 ? .68 : road === 2 ? .58 : .5, roll = road === 0 ? .12 : road === 1 ? .3 : road === 2 ? .5 : 1.3;
     const pt = Math.atan2((hs[0] + hs[1] - hs[2] - hs[3]) / 2, this.WB), rt = Math.atan2((hs[1] + hs[3] - hs[0] - hs[2]) / 2, this.TR * 2), air = this.y - (hs[0] + hs[1] + hs[2] + hs[3]) / 4 > .25;
     const v = this.v, sp = Math.abs(v); let a = 0; this.braking = 0;
-    if (gas > 0 && v > -.5) a = gas * Math.min(4.6, 78 / Math.max(sp, 4)); else if (gas < 0 && v < .5) a = gas * (sp > 6 ? 0 : 2.6); else if (gas) { a = -Math.sign(v) * 8.5 * grip; this.braking = 1; }
+    if (gas > 0 && v > -.5) a = gas * Math.min(4.6, 78 / Math.max(sp, 4)) * (1 - .22 * this.load); else if (gas < 0 && v < .5) a = gas * (sp > 6 ? 0 : 2.6); else if (gas) { a = -Math.sign(v) * 8.5 * grip; this.braking = 1; }
     if (hand) { a = -Math.sign(v) * Math.min(5.5 * grip, sp / dt); this.braking = 1; } if (air) a = 0; a = clamp(a, -9.8 * grip, 9.8 * grip * Math.cos(pt));
     const drag = (roll + sp * .02 + sp * sp * .0021 + deep * 5 * Math.min(1, sp)) * Math.sign(v); a -= sp > .15 ? drag : 0; const hill = -9.81 * Math.sin(pt); if (!(sp < .15 && !gas && Math.abs(hill) < 6)) a += hill; else this.v = 0; this.v += a * dt; if (!gas && Math.abs(this.v) < .12 && Math.abs(hill) < 6) this.v = 0; if (deep > .9) this.v *= Math.exp(-3 * dt);
     const mx = .56 / (1 + sp * sp * .006); this.steer = damp(this.steer, turn * mx, turn ? 4.2 : 6.5, dt); let yr = this.v * Math.tan(this.steer) / this.WB; const lim = 9.81 * grip * (hand ? .55 : 1) / Math.max(sp, 2.5); this.slip = Math.max(0, Math.abs(yr) - lim); const y2 = clamp(yr, -lim, lim); this.vl = damp(this.vl, (yr - y2) * 3.2 + (hand ? yr * 1.6 : 0), 3, dt); if (!air) this.yaw += (y2 + (hand ? yr * .25 : 0)) * dt;
@@ -69,7 +69,7 @@ export class Truck {
   }
   rest(W) { for (let i = 0; i < 50; i++) this.step(.02, W, 0, 0, true, []); this.v = this.vl = this.vy = 0; }
   draw(org, t, dt) {
-    const o = this.o; o.position.set(this.x - org.x, this.y, this.z - org.z); o.rotation.set(-this.pitch, this.yaw, 0); this.body.rotation.set(0, 0, this.roll); this.body.position.y = Math.sin(t * 46) * .0016 * (this.on ? 1 : 0);
+    const o = this.o; o.position.set(this.x - org.x, this.y, this.z - org.z); o.rotation.set(-this.pitch, this.yaw, 0); this.body.rotation.set(0, 0, this.roll); this.body.position.y = Math.sin(t * 46) * .0016 * (this.on ? 1 : 0) - .075 * this.load; this.body.rotation.x = -.018 * this.load;
     if (this.hs) this.wh.forEach((w, i) => { const rel = this.hs[i] - (this.y + w.z * Math.tan(this.pitch) + w.x * Math.tan(this.roll)); w.w.position.y = this.R + clamp(rel, -.16, .13) + w.x * Math.tan(this.roll); w.h.rotation.x = this.spin; w.w.rotation.y = w.z > 0 ? this.steer : 0; });
     this.wheelS.rotation.set(-.45, 0, this.steer * 7); this.doorO.visible = this.door > .01; this.doorO.rotation.y = this.door * 1.15; this.lamp.emissiveIntensity = this.lights ? 4 : .05; this.tail.emissiveIntensity = this.braking && this.on ? 3 : this.lights ? .8 : .05; this.beam.intensity = this.lights ? 160 : 0; o.updateMatrixWorld(true);
   }

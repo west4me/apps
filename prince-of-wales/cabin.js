@@ -1,8 +1,8 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=15';
-import { CABIN } from './world.js?v=15';
-import { SPOTS2 } from './spots.js?v=15'; const WH = SPOTS2[0];   // no snow under its roof
+import { patch, U } from './gfx.js?v=16';
+import { CABIN } from './world.js?v=16';
+import { SPOTS2 } from './spots.js?v=16'; const WH = SPOTS2[0];   // no snow under its roof
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -63,9 +63,9 @@ export function buildCabin(bark) {
   const fl = (n, w, h) => { const g = new THREE.Group(); g.mat = flameMat(); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), g.mat); q.rotation.y = i / n * Math.PI; q.renderOrder = 5; g.add(q); } g.visible = false; G.add(g); return g; }; G.flame = fl(4, .8, 1); G.flame.position.set(-3.7, .06, 6.2);
   // firewood: rounds waiting by the block, split wood stacked under the eave, chips where you have been working
   const inst = (g, mt, n) => { const q = new THREE.InstancedMesh(g, mt, n); q.count = 0; q.castShadow = q.receiveShadow = true; q.frustumCulled = false; G.add(q); return q; };
-  const rh = new Heap().put(new THREE.CylinderGeometry(.16, .17, .4, 10, 1, true), [.13, .1, .075]).put(new THREE.CircleGeometry(.162, 10), [.3, .2, .1], 0, .2, 0, -Math.PI / 2).put(new THREE.CircleGeometry(.17, 10), [.3, .2, .1], 0, -.2, 0, Math.PI / 2); G.roundGeo = rh.mesh(m.flat).geometry; G.splitGeo = split(); G.rounds = inst(G.roundGeo, m.flat, 14); G.splits = inst(G.splitGeo, m.flat, 60); const chip = new Heap().box(.07, .012, .035, [.3, .2, .095]).mesh(m.flat).geometry; G.chips = inst(chip, m.flat, 90); G.chips.castShadow = false;
+  const rh = new Heap().put(new THREE.CylinderGeometry(.16, .17, .4, 10, 1, true), [.13, .1, .075]).put(new THREE.CircleGeometry(.162, 10), [.3, .2, .1], 0, .2, 0, -Math.PI / 2).put(new THREE.CircleGeometry(.17, 10), [.3, .2, .1], 0, -.2, 0, Math.PI / 2); G.roundGeo = rh.mesh(m.flat).geometry; G.splitGeo = split(); G.rounds = inst(G.roundGeo, m.flat, 14); G.splits = inst(G.splitGeo, m.flat, 120); const chip = new Heap().box(.07, .012, .035, [.3, .2, .095]).mesh(m.flat).geometry; G.chips = inst(chip, m.flat, 90); G.chips.castShadow = false;
   const e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s1 = new THREE.Vector3(1, 1, 1), mm = M4(), set = (I2, i, x, y, z, a, b, c) => I2.setMatrixAt(i, mm.compose(p.set(x, y, z), q.setFromEuler(e.set(a, b, c)), s1));
-  for (let i = 0; i < 14; i++) set(G.rounds, i, 5.4 + (i % 4) * .36 - (i > 7 ? .1 : 0), .19 + (i / 8 | 0) * .4, 2.7 + (i % 8 / 4 | 0) * .37 + rnd() * .04, 0, rnd() * 6, 0); for (let i = 0; i < 60; i++) set(G.splits, i, 3.35 + (rnd() - .5) * .05, .16 + (i / 12 | 0) * .115, -1.62 + (i % 12) * .26 + (i / 12 % 2 | 0) * .1, 0, 0, Math.PI / 2 + (i % 2 ? 1 : 0) * Math.PI); for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, d = .35 + Math.pow(rnd(), 1.5) * 1.3; set(G.chips, i, 4.6 + Math.cos(a) * d, .015 + rnd() * .02, 3.6 + Math.sin(a) * d, rnd() * .5, rnd() * 6, rnd() * .5); }
+  for (let i = 0; i < 14; i++) set(G.rounds, i, 5.4 + (i % 4) * .36 - (i > 7 ? .1 : 0), .19 + (i / 8 | 0) * .4, 2.7 + (i % 8 / 4 | 0) * .37 + rnd() * .04, 0, rnd() * 6, 0); for (let i = 0; i < 120; i++) set(G.splits, i, 3.35 + (i > 59 ? .43 : 0) + (rnd() - .5) * .05, .16 + (i % 60 / 12 | 0) * .115, -1.62 + (i % 12) * .26 + (i / 12 % 2 | 0) * .1, 0, 0, Math.PI / 2 + (i % 2 ? 1 : 0) * Math.PI); for (let i = 0; i < 90; i++) { const a = rnd() * 6.283, d = .35 + Math.pow(rnd(), 1.5) * 1.3; set(G.chips, i, 4.6 + Math.cos(a) * d, .015 + rnd() * .02, 3.6 + Math.sin(a) * d, rnd() * .5, rnd() * 6, rnd() * .5); }
   G.traverse(o => { if (o.isMesh) o.layers.set(o === inn ? 1 : 0); }); return G;
 }
 // half of a round, flat face toward +x
