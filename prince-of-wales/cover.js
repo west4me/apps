@@ -1,7 +1,8 @@
 // The small stuff underfoot, in 3D: grass blades, moss, twigs and cones, loose stones. It only exists in a ring around you and shrinks away at the edge.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=9';
-import { cabinAt, VEG } from './world.js?v=9';
+import { patch, U } from './gfx.js?v=10';
+import { spotAt, SPOTS2 } from './spots.js?v=10';
+import { cabinAt, VEG } from './world.js?v=10';
 const TAU = 6.28318, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 let s = 7; const rnd = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * rnd();
 class Geo {
@@ -35,7 +36,7 @@ export class Cover {
   // the same noise picture the ground shader uses, so moss grows on the mossy parts
   noise(x, z, c) { const d = U.uNoise.value.image.data, n = 256, u = ((x * n) % n + n) % n - .5, v = ((z * n) % n + n) % n - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, g = (p, q) => d[(((q + n) % n) * n + (p + n) % n) * 4 + c]; return ((g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b) / 255; }
   cell(i, j) {
-    const c = this.cs, a = hash(i, j, 1), b = hash(i, j, 2), e = hash(i, j, 3), x = (i + a) * c, z = (j + b) * c, W = this.W; if (!W.ready(x, z)) return null; const g = W.ground(x, z, true, this.g ||= {}); if (g.rd < .1 || g.td < .15 || g.sd < .25 || g.wd < .2) return 0; const [u, w] = cabinAt(x, z); if (Math.abs(u) < 3.4 && w > -3 && w < 3.6) return 0;
+    const c = this.cs, a = hash(i, j, 1), b = hash(i, j, 2), e = hash(i, j, 3), x = (i + a) * c, z = (j + b) * c, W = this.W; if (!W.ready(x, z)) return null; const g = W.ground(x, z, true, this.g ||= {}); if (g.rd < .1 || g.td < .15 || g.sd < .25 || g.wd < .2) return 0; const [u, w] = cabinAt(x, z); if (Math.abs(u) < 3.4 && w > -3 && w < 3.6) return 0; for (const s of SPOTS2) if (s.pad && Math.abs(x - s.x) < 12) { const [p, q] = spotAt(s, x, z), H = s.id === 'whale' ? 6.8 : s.old ? 0 : 3.9; if (Math.abs(p) < H && Math.abs(q) < H) return 0; }
     const n1 = [0, 1, 2].map(k => this.noise(x / 64, z / 64, k)), n3 = this.noise(x / 8, z / 8, 0), can = W.canopy(x, z), v = W.veg(x, z), o = W.open(x, z, this.o ||= []), yard = Math.hypot(u, w - 3) < 5.5, sea = g.lvl < 1, sl = Math.abs(W.ground(x + .6, z, true, this.g2 ||= {}).h - g.h) + Math.abs(W.ground(x, z + .6, true, this.g2).h - g.h), out = (k, s, r, t, q) => [k, x, W.ground(x, z, true, this.g).h - .015, z, e * TAU, s, r, t, q];
     if (sl > .9) return 0; if (g.rd < 1.5 || Math.min(g.sd, g.wd) < 1.6 || sea && g.sd < 7 && g.h < 1.6) return a < .55 ? out(STONES, .7 + b * .9, .62, .61, .6) : 0;
     const forest = can > 5 || yard, k = .75 + .5 * n1[0], mo = n1[2] + .25 * n3 - .1; if (forest) { if (!yard && mo > .33) return out(MOSS, .8 + b * .6, .13 * k, .155 * k, .032 * k); return a < .3 ? out(LITTER, .8 + b * .5, 1, 1, 1) : 0; }

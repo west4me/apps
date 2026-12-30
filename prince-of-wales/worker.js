@@ -1,5 +1,6 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=9';
+import { spotsIn } from './spots.js?v=10';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=10';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -97,6 +98,7 @@ const MIX = {
 const OLD = [0, 1, 2, 3, 4, 5, 9, 10, 11];
 async function trees({ x, z, size, gap, far }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], n = Math.round(size / gap), g = {}, r = rng(x, z, far ? 7 : 1);
+  const SP = spotsIn(x, z, n * gap, 32);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const a = r(), b = r(), c = r(), d = r(), e = r(), px = x + (i + a) * gap, pz = z + (j + b) * gap, can = W.canopy(px, pz), v = W.veg(px, pz); let h, p;
     if (can > 8) { p = far ? .96 : .62 + Math.min(.33, can * .012); h = can * (.62 + .66 * c * c + .1 * d); }
@@ -114,7 +116,7 @@ async function trees({ x, z, size, gap, far }) {
     if (g.sd < 22 && g.h < 12 && g.lvl < 1 && k !== 9 && d > .35) k = 1;                 // salt spray favours spruce along the beach
     if (h < 14 && k < 3) k = k === 0 ? 6 : k === 1 ? 7 : 8; if (k === 11 && h < 7) k = 6; if (k === 5) h = Math.min(h, 11); if (k === 10) h = Math.min(h, 5); if (k === 9) h = Math.min(h, 24);
     { const [u, w] = cabinAt(px, pz), d = Math.hypot(u, w); if (d < 9 || Math.abs(u) < 7 && w > 0 && w < 30) continue; }          // the cabin's clearing and its view of the lake
-    let bad = false; const t = W.tile(px, pz); if (t && t.houses.length) for (const q of t.houses) if (Math.hypot(q.x - px, q.z - pz) < q.l * .5 + 4) { bad = true; break; } if (bad) continue;
+    let bad = SP.some(s => (s.x - px) ** 2 + (s.z - pz) ** 2 < s.clear * s.clear); const t = W.tile(px, pz); if (t && t.houses.length) for (const q of t.houses) if (Math.hypot(q.x - px, q.z - pz) < q.l * .5 + 4) { bad = true; break; } if (bad) continue;
     if (far && h < 6) continue; out.push(px - x, g.h - .15, pz - z, h, k, c * 6.28, .82 + e * .36 / p * .55);
   }
   return { t: new Float32Array(out) };
@@ -132,9 +134,9 @@ const UNDER = {
 UNDER[E.SR] = UNDER[E.RA];
 const BEACH = [[10, 60, .5, .5], [11, 7, .8, .6], [12, 4, .6, .5], [3, 6, .7, .6]], ROADSIDE = [[3, 20, .6, .7], [12, 6, .6, .6], [11, 9, .7, .6], [10, 12, .25, .25], [15, 6, 1, .8], [0, 8, .4, .3], [2, 8, .5, .5]], ALPINE = [[9, 34, .1, .12], [7, 26, .1, .14], [12, 2, .3, .2]];
 async function plants({ x, z, size, dens }) {
-  await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, 3), n = size * size * dens * 1.7;
+  await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, 3), n = size * size * dens * 1.7, SP = spotsIn(x, z, size, 24);
   for (let q = 0; q < n; q++) {
-    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; { const [u, w] = cabinAt(px, pz); if (Math.abs(u) < 5.6 && w > -3.6 && w < 7.6 || Math.abs(u) < 1.1 && w > 0 && w < 22) continue; } let k = -1, s;
+    const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; if (SP.some(s => (s.x - px) ** 2 + (s.z - pz) ** 2 < s.low * s.low)) continue; { const [u, w] = cabinAt(px, pz); if (Math.abs(u) < 5.6 && w > -3.6 && w < 7.6 || Math.abs(u) < 1.1 && w > 0 && w < 22) continue; } let k = -1, s;
     const bank = Math.min(g.sd, g.wd), sea = g.lvl < 1;
     if (g.sd < -1 && !sea && g.sd > -34) {                                      // lilies in still, shallow bays of lakes
       const dep = g.lvl - g.h; if (dep > .25 && dep < 2.4 && noise(px * .025, pz * .025 + 9) > (v === E.AHB ? .25 : .7) && a < .16) out.push(px - x, g.lvl, pz - z, .55 + b * .75, 14, c * 6.28, .85 + b * .25); continue; }

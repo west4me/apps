@@ -1,8 +1,8 @@
 // Making the cabin a home: the leaky roof, building, her journal and marks, and camping out. Added to the Camp class in camp.js.
-import { CABIN, cabinAt } from './world.js?v=9';
-import { U, now } from './gfx.js?v=9';
-import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=9';
-import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=9';
+import { CABIN, cabinAt } from './world.js?v=10';
+import { U, now } from './gfx.js?v=10';
+import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=10';
+import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=10';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], ladder = i => [HOLES[i][0], HOLES[i][1] < 0 ? -3.55 : 4.2];
 const PATCH = 4;                                                                  // boards for one hole
@@ -18,7 +18,7 @@ export const HOME = {
   tentIn(x, z) { const t = this.s.tent; if (!t || Math.abs(x - t.x) > 4 || Math.abs(z - t.z) > 4) return false; const a = x - t.x, b = z - t.z, c = Math.cos(t.yaw), s = Math.sin(t.yaw), u = a * c - b * s, w = a * s + b * c; return Math.abs(u) < TARP.half && w > TARP.back && w < TARP.front + .25; },
   // walking out over the water
   onDock(x, z) { const n = this.s.built.dock; if (!n) return false; const [u, w] = cabinAt(x, z); return Math.abs(u - DOCK.u) < DOCK.half + .1 && w > DOCK.a + 3 && w < DOCK.a + (DOCK.b - DOCK.a) * n / PROJECTS.dock[1] + .3; },
-  deck(x, z, g) { const n = this.on && this.s.built.dock; if (!n || Math.abs(x - CABIN.x) > 30 || Math.abs(z - CABIN.z) > 30) return g; const [u, w] = cabinAt(x, z), y = CABIN.y + DOCK.y; if (Math.abs(u - DOCK.u) > DOCK.half + .05 || w < DOCK.a || w > DOCK.a + (DOCK.b - DOCK.a) * n / PROJECTS.dock[1] || g.y > y) return g; g.y = y; g.depth = 0; g.planks = 1; return g; },
+  deck(x, z, g) { g = this.floor2(x, z, g); const n = this.on && this.s.built.dock; if (!n || Math.abs(x - CABIN.x) > 30 || Math.abs(z - CABIN.z) > 30) return g; const [u, w] = cabinAt(x, z), y = CABIN.y + DOCK.y; if (Math.abs(u - DOCK.u) > DOCK.half + .05 || w < DOCK.a || w > DOCK.a + (DOCK.b - DOCK.a) * n / PROJECTS.dock[1] || g.y > y) return g; g.y = y; g.depth = 0; g.planks = 1; return g; },
   fend(c) { const n = this.on && this.s.built.dock; if (!n || !c.out) return; const [u, w] = cabinAt(c.x, c.z), e = u - DOCK.u, W = DOCK.half + .75, end = DOCK.a + (DOCK.b - DOCK.a) * n / PROJECTS.dock[1] + .6; if (Math.abs(e) > W || w < DOCK.a - 2 || w > end) return; if (end - w < W - Math.abs(e)) [c.x, c.z] = out(u, end); else [c.x, c.z] = out(DOCK.u + Math.sign(e || 1) * W, w); c.v *= .9; },
   nearMark(sign, r) { const p = this.c.p; return MARKS.some(m => m.sign === sign && this.s.seen.includes(m.id) && Math.hypot(m.x - p.x, m.z - p.z) < r); },
   // what a project still needs, or nothing if you can work on it now
@@ -113,5 +113,5 @@ export const HOME = {
     for (const k in SIGNS) { const S = SIGNS[k], know = s.signs.includes(k), all = MARKS.filter(m => m.sign === k), got = all.filter(m => s.seen.includes(m.id)), e = el('div', 'note'), x = el('div'); x.append(el('b', '', know ? S[0] : S[1]), el('span', '', know ? `Found ${got.length} of ${all.length}. ${S[3]}` : `${all.length} on her map. Go and see what’s there.`)); for (const m of got) x.append(el('p', '', `“${m.note}”`)); e.append(pic(k), x); L.push(e); } L.push(el('p', '', `“${FIRST[1]}”`));
   },
   // what the island map should draw
-  marks() { const s = this.s; if (!this.on) return []; const a = s.book ? MARKS.map(m => { const know = s.signs.includes(m.sign), seen = s.seen.includes(m.id); return { x: m.x, z: m.z, sign: m.sign, know, seen, name: seen ? m.title : know ? SIGNS[m.sign][0] : `${SIGNS[m.sign][1]}. You don’t know what it means yet.` }; }) : []; if (s.tent) a.push({ x: s.tent.x, z: s.tent.z, tent: 1, name: 'Your camp' }); return a.concat(this.winterMarks()); }
+  marks() { const s = this.s; if (!this.on) return this.placeMarks().filter(m => m.pin === '#f3f1e8'); const a = s.book ? MARKS.map(m => { const know = s.signs.includes(m.sign), seen = s.seen.includes(m.id); return { x: m.x, z: m.z, sign: m.sign, know, seen, name: seen ? m.title : know ? SIGNS[m.sign][0] : `${SIGNS[m.sign][1]}. You don’t know what it means yet.` }; }) : []; if (s.tent) a.push({ x: s.tent.x, z: s.tent.z, tent: 1, name: 'Your camp' }); return a.concat(this.winterMarks(), this.placeMarks()); }
 };

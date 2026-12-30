@@ -1,8 +1,8 @@
 // Lets the game open and play without signal once it has been opened with signal.
 // CODE and DATA are the ?v= numbers used across the game. When you bump one there, bump it here too.
-const CODE = '9', DATA = '2';
+const CODE = '10', DATA = '2';
 const SHELL = 'pow-code-' + CODE, LAND = 'pow-data-' + DATA;      // pwa.js uses the LAND name as well
-const code = ['main', 'world', 'worker', 'gfx', 'forest', 'cover', 'land', 'rigs', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
+const code = ['main', 'world', 'worker', 'gfx', 'forest', 'cover', 'land', 'spots', 'relics', 'places', 'rigs', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
   .concat('./', 'three.module.min.js', 'manifest.json', 'icon-180.png', 'icon-192.png');
 const data = ['data/meta.json.gz', 'data/over.bin', 'data/animals.bin', 'data/sat.webp', ...['trees', 'plants', 'bark'].map(n => `tex/${n}.webp`)]
   .concat([15, 16, 17, 18, 19, 20].flatMap(i => [17, 18, 19, 20, 21, 22].map(j => `data/t/${i}_${j}.bin`)))

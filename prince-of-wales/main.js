@@ -1,19 +1,19 @@
 // Prince of Wales Island: input, the player, cameras and the main loop.
 import * as THREE from './three.module.min.js';
-import { World, gunzip, V as VER } from './world.js?v=9';
-import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=9';
-import { Forest } from './forest.js?v=9';
-import { Cover } from './cover.js?v=9';
-import { Land } from './land.js?v=9';
-import { Truck, Canoe } from './rigs.js?v=9';
-import { IslandMap } from './map.js?v=9';
-import { Wildlife } from './wildlife.js?v=9';
-import { Camp } from './camp.js?v=9';
-import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=9';
-import { CABIN } from './world.js?v=9';
-import { flakes, Prints } from './snow.js?v=9';
-import * as snd from './sound.js?v=9';
-import { app, keeper, copyGame, pasteGame } from './pwa.js?v=9';
+import { World, gunzip, V as VER } from './world.js?v=10';
+import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=10';
+import { Forest } from './forest.js?v=10';
+import { Cover } from './cover.js?v=10';
+import { Land } from './land.js?v=10';
+import { Truck, Canoe } from './rigs.js?v=10';
+import { IslandMap } from './map.js?v=10';
+import { Wildlife } from './wildlife.js?v=10';
+import { Camp } from './camp.js?v=10';
+import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=10';
+import { CABIN } from './world.js?v=10';
+import { flakes, Prints } from './snow.js?v=10';
+import * as snd from './sound.js?v=10';
+import { app, keeper, copyGame, pasteGame } from './pwa.js?v=10';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ease = t => t * t * (3 - 2 * t), P = new URLSearchParams(location.search);
 const save = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('pow.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pow.' + k, JSON.stringify(v)); } catch { } } };
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -44,7 +44,7 @@ const doorAt = () => { const s = Math.sin(truck.yaw), c = Math.cos(truck.yaw); r
 function shoreBy() { for (let d = 2; d < 16; d += 2) for (const a of [0, .4, -.4, .9, -.9, 1.6, -1.6, 2.4, -2.4, 3.1]) { const y = me.yaw + a, x = me.x - Math.sin(y) * d, z = me.z - Math.cos(y) * d, g = W.stand(x, z); if (g.water > -1e8 && g.depth > .35 && (g.sd < -2.5 || (g.wd < -2.2))) { let n = 0; for (const [i, j] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (W.stand(x + i, z + j).depth > .3) n++; if (n >= 3) return [x, z, y]; } } return null; }
 let spot = null, spotT = 0;
 function choices(dt) {
-  if (move) return setActs([]); if (camp.lock) return setActs(camp.acts([])); if (mode === 'truck') return setActs(Math.abs(truck.v) < 1.2 ? [{ t: 'Get out', fn: leave }] : []); if (mode === 'canoe') return setActs(camp.acts(Math.abs(canoe.v) < 1.6 ? [{ t: canoe.aground || W.stand(canoe.x, canoe.z).depth < .8 ? 'Step ashore' : 'Get out', fn: leave }] : []));
+  if (move) return setActs([]); if (camp.lock) return setActs(camp.acts([])); if (mode === 'truck') return setActs(Math.abs(truck.v) < 1.2 ? [{ t: 'Get out', fn: leave }, ...(camp.on ? [{ t: 'Drive somewhere', fn: () => camp.townCard() }] : [])] : []); if (mode === 'canoe') return setActs(camp.acts(Math.abs(canoe.v) < 1.6 ? [{ t: canoe.aground || W.stand(canoe.x, canoe.z).depth < .8 ? 'Step ashore' : 'Get out', fn: leave }] : []));
   const a = [], [dx, dz] = doorAt(); if (Math.hypot(dx - me.x, dz - me.z) < 3 || Math.hypot(truck.x - me.x, truck.z - me.z) < 3.4) a.push({ t: 'Get in the truck', fn: () => board('truck') }); if (canoe.out && Math.hypot(canoe.x - me.x, canoe.z - me.z) < 4.2) a.push({ t: 'Get in the canoe', fn: () => board('canoe') });
   if ((spotT -= dt) < 0) { spotT = .4; spot = !canoe.out || Math.hypot(canoe.x - me.x, canoe.z - me.z) > 25 ? shoreBy() : null; } const lake = (x, z) => U.uIce.value > .4 && W.stand(x, z).lvl > 1; if (a.at(-1)?.t === 'Get in the canoe' && lake(canoe.x, canoe.z)) { a.pop(); if (camp.on) camp.hint('The canoe is frozen in. It will keep until the thaw.'); } if (spot && lake(spot[0], spot[1])) spot = null; if (spot && !me.swim) a.push({ t: 'Put the canoe in', fn: launch }); setActs(camp.acts(a));
 }
@@ -138,7 +138,7 @@ function step(dt) {
   parts(dt); truck.rack.visible = !canoe.out && !truck.inside.visible; canoe.o.visible = canoe.out; truck.draw(org, T, dt); if (canoe.out) canoe.draw(org, T, mode === 'canoe' && !chase, (mode === 'canoe' || move?.m === 'canoe') && !camp?.f); U.uHull.value = canoe.out ? 1 : 0; U.uBoat.value.set(canoe.x - org.x, canoe.z - org.z, canoe.out ? Math.abs(canoe.v) + (mode === 'canoe' ? .12 : 0) : 0, canoe.yaw);
 }
 function render(dt) {
-  U.uEyeY.value = cam.position.y; const p = who(), d = sun.userData.dir, st = Q.sr * 2 / Q.shadow * 4, fx = cam.position.x + -Math.sin(e2.setFromQuaternion(cam.quaternion).y) * Q.sr * .45, fz = cam.position.z - Math.cos(e2.y) * Q.sr * .45; sun.target.position.set(Math.round(fx / st) * st, Math.round(cam.position.y / st) * st - 2, Math.round(fz / st) * st); sun.position.copy(sun.target.position).addScaledVector(d, 210); sun.target.updateMatrixWorld(); rain.visible = now.w > .5 && flake < .6; fall.visible = now.w > .4 && flake > .3;
+  U.uEyeY.value = cam.position.y; const p = who(), d = sun.userData.dir, st = Q.sr * 2 / Q.shadow * 4, fx = cam.position.x + -Math.sin(e2.setFromQuaternion(cam.quaternion).y) * Q.sr * .45, fz = cam.position.z - Math.cos(e2.y) * Q.sr * .45; sun.target.position.set(Math.round(fx / st) * st, Math.round(cam.position.y / st) * st - 2, Math.round(fz / st) * st); sun.position.copy(sun.target.position).addScaledVector(d, 210); sun.target.updateMatrixWorld(); rain.visible = now.w > .5 && flake < .6 && !(mode === 'walk' && camp.roofed(me.x, me.z)); fall.visible = now.w > .4 && flake > .3;
   if (Math.abs(hour - envH) > .25 || envW !== weather + Math.round(now.c * 4)) { envH = hour; envW = weather + Math.round(now.c * 4); pmrem ||= new THREE.PMREMGenerator(R); const s = new THREE.Scene(), m = sky(); m.scale.setScalar(5); s.add(m); const g = new THREE.Mesh(new THREE.CircleGeometry(4.5, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.05, .06, .035).multiplyScalar(light.day + .05), fog: false })); g.position.y = -.25; s.add(g); const old = env; env = pmrem.fromScene(s, 0, .1, 20); scene.environment = env.texture; old?.dispose(); }
   scene.environmentIntensity = .85; R.info.reset(); reflect(dt); R.render(scene, cam);
 }
@@ -148,7 +148,7 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; l
 const v0 = [0, 0, 0];
 async function boot() {
   const base = new URL('./', import.meta.url).href; meta = JSON.parse(new TextDecoder().decode(await gunzip(base + 'data/meta.json.gz' + VER))); W = new World(base); keeper($('bKeep'), base, meta.tiles);  W.have = new Set(meta.tiles); px = Math.min(devicePixelRatio || 1, Q.px); if (P.has('px')) px = +P.get('px');
-  const an = Math.min(8, R.capabilities.getMaxAnisotropy()), [leaf, plants, bark] = await Promise.all([tex('tex/trees.webp?v=2', true, an), tex('tex/plants.webp?v=2', true, an), tex('tex/bark.webp?v=2', true, an), loadGround('?v=2', Math.min(an, 4))]); forest = new Forest(R, scene, { leaf, plants, bark }, Q); truck = new Truck(scene); canoe = new Canoe(scene); land = new Land(scene, base, meta.tiles, Q, forest, W); await land.up; cover = new Cover(scene, W, Q); wild = new Wildlife(scene, W, land, forest, { splash, puff, call: snd.call, thump: d => d < 45 && snd.hit(110, .35 / (1 + d / 8), .12), whoosh: d => snd.hit(500, .25 / (1 + d / 8), .35) }); camp = new Camp(scene, W, land, bark, { splash, puff, hit: snd.hit, call: snd.call, chime: snd.chime, ring: (...a) => wild.ring(...a), wild: () => wild, solid: () => [...(forest.solid || []), ...land.lying(me.x, me.z)] }); wild.fresh = 1; wild.load(base).catch(e => console.error(e)); map = new IslandMap(meta, base, travel); map.marks = () => camp.marks(); chase = save.get('chase', true); help(); $('hour').value = hour; $('hourOut').textContent = clock(hour); $('sky').value = weather; $('season').value = cal; Object.assign(now, WEATHER[weather]); size();
+  const an = Math.min(8, R.capabilities.getMaxAnisotropy()), [leaf, plants, bark] = await Promise.all([tex('tex/trees.webp?v=2', true, an), tex('tex/plants.webp?v=2', true, an), tex('tex/bark.webp?v=2', true, an), loadGround('?v=2', Math.min(an, 4))]); forest = new Forest(R, scene, { leaf, plants, bark }, Q); truck = new Truck(scene); canoe = new Canoe(scene); land = new Land(scene, base, meta.tiles, Q, forest, W); await land.up; cover = new Cover(scene, W, Q); wild = new Wildlife(scene, W, land, forest, { splash, puff, call: snd.call, thump: d => d < 45 && snd.hit(110, .35 / (1 + d / 8), .12), whoosh: d => snd.hit(500, .25 / (1 + d / 8), .35) }); camp = new Camp(scene, W, land, bark, { splash, puff, hit: snd.hit, call: snd.call, chime: snd.chime, ring: (...a) => wild.ring(...a), wild: () => wild, truck: () => truck, gl: () => R, travel, solid: () => [...(forest.solid || []), ...land.lying(me.x, me.z)] }); wild.fresh = 1; wild.load(base).catch(e => console.error(e)); map = new IslandMap(meta, base, travel); map.marks = () => camp.marks(); chase = save.get('chase', true); help(); $('hour').value = hour; $('hourOut').textContent = clock(hour); $('sky').value = weather; $('season').value = cal; Object.assign(now, WEATHER[weather]); size();
   const at = P.get('at')?.split(',').map(Number), s = at || [4329, -17090]; await W.need(s[0] - 300, s[1] - 300, s[0] + 300, s[1] + 300); const r = at ? s : roadNear(...s); await putTruck(...r); me.x = truck.x + Math.cos(truck.yaw) * 3.6 - Math.sin(truck.yaw) * 4; me.z = truck.z - Math.sin(truck.yaw) * 3.6 - Math.cos(truck.yaw) * 4; me.y = W.stand(me.x, me.z).y; me.yaw = Math.atan2(me.x - truck.x, me.z - truck.z) + .35; await settle(me.x, me.z); v0[0] = truck.x; v0[1] = truck.y; v0[2] = truck.z; requestAnimationFrame(loop); $('fade').style.opacity = 0; $('status').textContent = 'Built from USGS, Alaska DOT and Forest Service maps of the real island.'; $('start').disabled = false; const old = save.get('at'), oc = save.get('camp'); if (old) $('resume').hidden = false; $('cabin').disabled = false; if (oc) $('cabin').textContent = `Back to the cabin, ${dateOf(oc.s.cal || 0).long}`; const au = save.get('auto', 0); if (au) { save.set('auto', 0); if (au === 2 && oc) $('cabin').click(); else if (old) $('resume').click(); }
 }
 // ---------- living at the cabin
