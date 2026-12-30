@@ -1,8 +1,8 @@
 // The small stuff underfoot, in 3D: grass blades, moss, twigs and cones, loose stones. It only exists in a ring around you and shrinks away at the edge.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=10';
-import { spotAt, SPOTS2 } from './spots.js?v=10';
-import { cabinAt, VEG } from './world.js?v=10';
+import { patch, U } from './gfx.js?v=11';
+import { spotAt, SPOTS2 } from './spots.js?v=11';
+import { cabinAt, VEG } from './world.js?v=11';
 const TAU = 6.28318, hash = (a, b, c) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 1274126177); h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 let s = 7; const rnd = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return (s >>> 0) / 4294967296; }, R = (a, b) => a + (b - a) * rnd();
 class Geo {

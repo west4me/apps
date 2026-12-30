@@ -1,8 +1,8 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=10';
-import { CABIN } from './world.js?v=10';
-import { SPOTS2 } from './spots.js?v=10'; const WH = SPOTS2[0];   // no snow under its roof
+import { patch, U } from './gfx.js?v=11';
+import { CABIN } from './world.js?v=11';
+import { SPOTS2 } from './spots.js?v=11'; const WH = SPOTS2[0];   // no snow under its roof
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -71,7 +71,7 @@ export function buildCabin(bark) {
 function split() { const h = new Heap(); h.put(new THREE.CylinderGeometry(.155, .165, .4, 6, 1, true, Math.PI, Math.PI), [.12, .092, .068]); h.box(.012, .4, .31, [.31, .2, .095], 0, 0, 0); for (const y of [-.2, .2]) h.put(new THREE.CircleGeometry(.158, 6, 0, Math.PI), [.3, .195, .09], 0, y, 0, y > 0 ? -Math.PI / 2 : Math.PI / 2, y > 0 ? Math.PI / 2 : Math.PI / 2, 0); return h.mesh(null).geometry; }
 
 // ---- things in your hands. Units are metres from the eye: x right, y up, -z ahead
-const SLEEVE = [.045, .07, .055], SKIN = [.36, .2, .13], ASH = [.36, .24, .12], STEEL = [.3, .31, .32];
+const SLEEVE = [.068, .078, .058], SKIN = [.36, .2, .13], ASH = [.36, .24, .12], STEEL = [.3, .31, .32];
 export function arm(h, x, y, z, fx, fy, fz) { const a = new THREE.Vector3(x, y, z), b = new THREE.Vector3(fx, fy, fz), d = b.clone().sub(a), L = d.length(), e = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()), 'YXZ'), c = a.clone().add(b).multiplyScalar(.5); h.put(new THREE.CapsuleGeometry(.038, L - .06, 4, 10), SLEEVE, c.x, c.y, c.z, e.x, e.y, e.z); h.put(new THREE.SphereGeometry(.041, 12, 10).scale(1, 1.15, .85), SKIN, x, y, z); }
 export const wrap = m => h => { const g = new THREE.Group(), q = h.mesh(m.flat); q.castShadow = false; q.frustumCulled = false; g.add(q); g.visible = false; g.traverse(o => o.layers.set(1)); return g; };
 export function buildTools(m) {
