@@ -32,12 +32,13 @@ export function call(k, g, late = 0, pan = 0) {
     case 'huff': n(420, 0, .3, 1.6, 'bandpass', .8, 'pink'); n(380, .5, .34, 1.4, 'bandpass', .8, 'pink'); break;
     case 'splash': n(900, 0, .7, 1.2, 'bandpass', .5, 'pink'); n(2600, .05, .5, .35, 'highpass', .5); break;
     case 'slap': n(240, 0, .16, 3, 'lowpass', .7, 'pink'); n(1200, .02, .5, 1, 'bandpass', .5); break;
+    case 'bleat': for (let i = 0; i < 3; i++) rasp(330, i * .34, .26, .55, 290, 1500); break;
     case 'plip': n(1000, 0, .3, .8, 'bandpass', .7, 'pink'); break;
   } out = keep;
 }
 export function chime() { if (!A || !on) return; [392, 523, 659].forEach((f, i) => { tone(f, i * .13, .9, .05); tone(f * 2, i * .13, .5, .012); }); }
 export function tick(s, dt) {
-  if (!A || !on) return; set(N.wind.g.gain, .10 + s.high * .16 + s.gray * .06); set(N.wind.l.frequency, 280 + s.high * 300); set(N.brook.g.gain, s.brook * .5); set(N.lap.g.gain, s.lap * (.09 + .05 * Math.sin(s.t * .8))); set(N.rain.g.gain, s.rain * (s.cab ? .05 : .10)); set(N.rush.g.gain, Math.min(.22, s.hull * .07)); set(N.tire.g.gain, s.drive ? Math.min(.5, s.speed * (s.road === 0 ? .011 : .024)) : 0, .06); set(N.tire.l.frequency, s.road === 0 ? 900 : 420);
+  if (!A || !on) return; { const b = (s.blow || 0) * (.75 + .25 * Math.sin(s.t * .53) + .2 * Math.sin(s.t * 1.31 + 1)) * (s.cab ? .5 : 1); set(N.wind.g.gain, .10 + s.high * .16 + s.gray * .06 + b * .3); set(N.wind.l.frequency, 280 + s.high * 300 + b * 420); } set(N.brook.g.gain, s.brook * .5); set(N.lap.g.gain, s.lap * (.09 + .05 * Math.sin(s.t * .8))); set(N.rain.g.gain, s.rain * (s.cab ? .05 : .10)); set(N.rush.g.gain, Math.min(.22, s.hull * .07)); set(N.tire.g.gain, s.drive ? Math.min(.5, s.speed * (s.road === 0 ? .011 : .024)) : 0, .06); set(N.tire.l.frequency, s.road === 0 ? 900 : 420);
   set(N.eng.g.gain, s.drive ? (s.cab ? .10 : .13) * (.6 + s.gas * .6) : 0, .08); if (s.drive) { const f = 26 + s.rpm * 92; for (const [o, m] of N.eng.o) set(o.frequency, f * m, .05); set(N.eng.l.frequency, 160 + s.rpm * 620 + s.gas * 350, .06); }
   bird -= dt; if (bird < 0) { bird = 6 + Math.random() * 14; if (s.day > .4 && s.rain < .5 && s.forest > .3) { const r = Math.random(); if (r < .6) { const f = 2300 + Math.random() * 1800; tone(f, 0, 1.4, .02, 55); if (r < .3) tone(f * .8, 2.4, 1.4, .016, 55); } else if (r < .8) for (let i = 0; i < 3; i++) tone(620, i * .42, .16, .03, 28, 430); else for (let i = 0; i < 9; i++) tone(5200 + Math.random() * 1600, i * .09, .07, .012, 0, 4300 + Math.random() * 1500); } }
 }

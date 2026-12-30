@@ -1,8 +1,8 @@
 // The island's animals: what lives here, where it can be met, and how it behaves.
 // Habitats follow Alaska Fish and Game species notes; the season is mid-August, so pink salmon are running and bears are at the creeks.
 import * as THREE from './three.module.min.js';
-import { gunzip, VEG as E, V as VER } from './world.js?v=5';
-import { patch } from './gfx.js?v=5';
+import { gunzip, VEG as E, V as VER } from './world.js?v=6';
+import { patch } from './gfx.js?v=6';
 const TAU = Math.PI * 2, R = Math.random, rr = (a, b) => a + (b - a) * R(), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const turn = (a, b, m) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return a + clamp(d, -m, m); }, face = (e, x, z) => Math.atan2(x - e.x, z - e.z);
 // Four-legged animals. walk/run in m/s, see = distance at which they notice a person, flee = distance at which they leave
@@ -53,8 +53,8 @@ export class Wildlife {
     for (let q = 0; q < (fresh ? 46 : 5); q++) {
       const a = R() * TAU, far = R() < .4, d = rr(near, far ? 330 : 170), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (!W.ready(x, z)) continue; const g = { ...this.at(x, z) }, v = W.veg(x, z), can = W.canopy(x, z), sea = g.lvl < 1, wet = g.sd < -1, p = R(), n = s => this.count(s), rate = fresh ? 1 : .35, dry = !wet && g.wd > 1 && g.rd > 1.5;
       const flat = dry && Math.abs(this.at(x + 3, z).h - g.h) < 2.2 && Math.abs(this.at(x, z + 3).h - g.h) < 2.2;
-      if (flat && n('deer') < 5 && p < .5 * rate * dawn && ((can < 5 && v !== E.BR && v !== E.AHB) || v === E.WH || v === E.SH || g.rd < 14)) { const k = R() < .5 ? 1 : R() < .7 ? 2 : 3; for (let i = 0; i < k; i++) this.add('deer', x + rr(-7, 7) * !!i, z + rr(-7, 7) * !!i, { mesh: i === 1 && R() < .7 ? 'doe' : R() < .3 ? 'buck' : 'doe', size: i === 2 ? .62 : rr(.94, 1.06) }); continue; }
-      if (!wet && g.wd < 9 && g.wd > .3 && g.sr?.hw > 1.1 && g.h < 140 && n('bear') < 2 && d > 45 && p < .55 * rate) { this.add('bear', x, z, { creek: 1 }); continue; }
+      if (flat && n('deer') < 5 && p < .5 * rate * dawn && ((can < 5 && v !== E.BR && v !== E.AHB) || v === E.WH || v === E.SH || g.rd < 14)) { const k = R() < .5 ? 1 : R() < .7 ? 2 : 3; for (let i = 0; i < k; i++) this.add('deer', x + rr(-7, 7) * !!i, z + rr(-7, 7) * !!i, { mesh: i === 1 && R() < .7 ? 'doe' : R() < (P.cal > 70 ? .5 : .36) ? 'buck' : 'doe', size: i === 2 ? .62 : rr(.94, 1.06) }); continue; }
+      if (!wet && g.wd < 9 && g.wd > .3 && g.sr?.hw > 1.1 && g.h < 140 && n('bear') < (P.cal > 75 ? 1 : 2) && d > 45 && p < .55 * rate * (1 - sm(30, 90, P.cal || 0) * .85)) { this.add('bear', x, z, { creek: 1 }); continue; }
       if (flat && n('bear') < 1 && d > 70 && p < .06 * rate && (v === E.MS || v === E.TS || v === E.DC || v === E.WHB || g.rd < 18)) { this.add('bear', x, z); continue; }
       if (flat && n('wolf') < 1 && d > 120 && p > .985 && !this.wolfed) { this.wolfed = 1; const k = R() < .5 ? 1 : 2; for (let i = 0; i < k; i++) this.add('wolf', x + i * 5, z + i * 4); continue; }
       if (flat && n('marten') < 1 && can > 9 && d < 120 && p > .94) { this.add('marten', x, z); continue; }
@@ -73,7 +73,7 @@ export class Wildlife {
     // small things only matter close by
     for (let q = 0; q < (fresh ? 30 : 6); q++) {
       const a = R() * TAU, d = rr(fresh ? 1.5 : 5, 34), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (!W.ready(x, z)) continue; const g = this.at(x, z);
-      if (g.wd < -.8 && g.sd > 0 && g.sr.hw > 1 && g.h < 140 && this.count('pink') < 14) { const s = g.sr.hw, k = 5, L = Math.hypot(g.sx, g.sz), up = this.at(x + g.sx / L * 6, z + g.sz / L * 6).h > this.at(x - g.sx / L * 6, z - g.sz / L * 6).h ? 1 : -1, ya = Math.atan2(this.sxz(x, z).sx * up, this.g.sz * up); for (let i = 0; i < k; i++) this.add('pink', x + rr(-1, 1) * s * .5, z + rr(-1, 1) * s * .5, { yaw: ya, home: ya, kind: g.wy > 25 && this.seed(g.sr) < .12 ? 'sockeye' : 'pink' }); }
+      if (g.wd < -.8 && g.sd > 0 && g.sr.hw > 1 && g.h < 140 && this.count('pink') < 14 && R() > sm(18, 40, P.cal || 0)) { const s = g.sr.hw, k = 5, L = Math.hypot(g.sx, g.sz), up = this.at(x + g.sx / L * 6, z + g.sz / L * 6).h > this.at(x - g.sx / L * 6, z - g.sz / L * 6).h ? 1 : -1, ya = Math.atan2(this.sxz(x, z).sx * up, this.g.sz * up); for (let i = 0; i < k; i++) this.add('pink', x + rr(-1, 1) * s * .5, z + rr(-1, 1) * s * .5, { yaw: ya, home: ya, kind: g.wy > 25 && this.seed(g.sr) < .12 ? 'sockeye' : 'pink' }); }
       else if (d < 12 && W.canopy(x, z) > 7 && g.wd > 1 && g.rd > 1 && this.count('slug') < 3 && R() < .2) this.add('slug', x, z);
     }
   }
@@ -88,7 +88,7 @@ export class Wildlife {
   update(dt, P, org) {
     if (!this.up) return; this.P = P; this.org = org; this.t += dt; dt = Math.min(dt, .05);
     if ((this.think -= dt) < 0) { this.think = .8; const f = this.fresh; this.fresh = 0; this.spawn(P, f); }
-    for (const e of this.list) { e.t += dt; e.near = Math.hypot(e.x - P.x, e.z - P.z); const far = e.sp === 'humpback' || e.sp === 'orca' ? 900 : e.sp === 'pink' || e.sp === 'slug' ? 48 : 430; if (e.near > far) { this.drop(e); continue; } (LEGS[e.sp] ? this.legs : this[e.sp] || this.fly).call(this, e, dt, P); if (e.dead) continue; const m = e.m; if (m) { m.position.set(e.x - org.x, e.y, e.z - org.z); m.rotation.set(e.pitch, e.yaw, e.roll); m.scale.setScalar(e.size); m.castShadow = e.near < 45; m.visible = !e.hide; } if (e.fish && m) { const h = e.carry || [0, 0, 0]; e.fish.visible = !e.hide; v.set(...h); m.updateMatrixWorld(); (m.b[e.grip || 'head'] || m).localToWorld(v); e.fish.position.copy(v); e.fish.rotation.set(Math.sin(this.t * 11) * .15 * (e.flop || 0), e.yaw + (e.side ?? 1.5), 0); } }
+    for (const e of this.list) { e.t += dt; e.near = Math.hypot(e.x - P.x, e.z - P.z); const far = e.sp === 'humpback' || e.sp === 'orca' ? 900 : e.sp === 'pink' || e.sp === 'slug' ? 48 : 430; if (e.near > far && !e.keep) { this.drop(e); continue; } (LEGS[e.sp] ? this.legs : this[e.sp] || this.fly).call(this, e, dt, P); if (e.dead) continue; const m = e.m; if (m) { m.position.set(e.x - org.x, e.y, e.z - org.z); m.rotation.set(e.pitch, e.yaw, e.roll); m.scale.setScalar(e.size); m.castShadow = e.near < 45; m.visible = !e.hide; } if (e.fish && m) { const h = e.carry || [0, 0, 0]; e.fish.visible = !e.hide; v.set(...h); m.updateMatrixWorld(); (m.b[e.grip || 'head'] || m).localToWorld(v); e.fish.position.copy(v); e.fish.rotation.set(Math.sin(this.t * 11) * .15 * (e.flop || 0), e.yaw + (e.side ?? 1.5), 0); } }
     this.list = this.list.filter(e => !e.dead);
     if ((this.jump -= dt) < 0) { this.jump = rr(5, 16); this.leap(P); } if (this.lp) this.leaping(dt);
     for (const r of this.rings) { r.t += dt; const k = r.t / r.d, m = r.m; m.visible = k < 1; if (k < 1) { m.position.set(r.x - org.x, r.y, r.z - org.z); m.scale.setScalar(r.s * (.15 + .85 * Math.sqrt(k))); m.material.uniforms.a.value = .34 * (1 - k) * Math.min(1, k * 12) * (.25 + .75 * P.day); m.material.uniforms.w.value = .05 + .1 * (1 - k); } }
@@ -96,14 +96,14 @@ export class Wildlife {
   ok(x, z, e) { if (!this.W.ready(x, z, 2)) return false; const g = this.at(x, z); return g.sd > 1 && (g.wd > -.2 || e.creek || g.sr?.hw < 1.4) && Math.abs(g.h - e.y) < 3.4; }
   // deer, bear, wolf, marten, otter
   legs(e, dt, P) {
-    const S = LEGS[e.sp], m = this.wear(e, e.mesh ||= S.meshes[R() * S.meshes.length | 0]), b = m.b, noisy = P.v > 2.6 ? 1.35 : P.v < .3 ? .7 : 1, see = S.see * noisy * (P.mode === 'truck' ? .8 : 1), flee = S.flee * noisy * (P.mode === 'truck' ? .6 : 1); let want = 0, neck = 0, head = 0, look = 0, crouch = 0, hop = 0, tail = 0;
-    if (e.st === 'new') { e.y = this.at(e.x, e.z).h; e.size *= e.sp === 'bear' ? 1.04 : 1; this.set(e, 'feed'); e.dur = rr(3, 9); }
+    const S = LEGS[e.sp], m = this.wear(e, e.mesh ||= S.meshes[R() * S.meshes.length | 0]), b = m.b, scent = (e.sp === 'deer' || e.sp === 'bear') && P.mode === 'walk' ? 1 + .3 * (e.x - P.x) / (e.near + 1) : 1, noisy = (P.v > 2.6 ? 1.35 : P.v < .3 ? .7 : 1) * scent * (P.quiet || 1), see = S.see * noisy * (P.mode === 'truck' ? .8 : 1), flee = S.flee * noisy * (P.mode === 'truck' ? .6 : 1); let want = 0, neck = 0, head = 0, look = 0, crouch = 0, hop = 0, tail = 0; if (e.st === 'fall') return this.fall(e, dt, S);
+    if (e.st === 'new') { e.y = this.at(e.x, e.z).h; e.size *= e.sp === 'bear' ? 1.04 : 1; this.set(e, 'feed'); e.dur = rr(3, 9); if (e.lure) { this.set(e, 'go'); [e.tx, e.tz] = e.lure; e.yaw = face(e, e.tx, e.tz); } }
     const spook = () => { this.set(e, 'crouch'); e.run = Math.atan2(e.x - P.x, e.z - P.z) + rr(-.5, .5); if (e.sp === 'deer') this.call('snort', e); if (e.sp === 'bear') this.call('huff', e); };
     switch (e.st) {
       case 'feed': // head down, small steps between mouthfuls
         neck = S.head + .10 * Math.sin(this.t * 1.7 + e.ph); head = .35 + .06 * Math.sin(this.t * 7 + e.ph) * (Math.sin(this.t * .9 + e.ph) > 0); if (e.creek && e.t > e.dur * .5) { this.set(e, 'tocreek'); break; }
         if (e.t > e.dur) { this.set(e, 'go'); e.dur = rr(3, 8); for (let i = 0; i < 8; i++) { const a = e.yaw + rr(-1.4, 1.4) * (1 + i * .3), d = rr(4, 13); e.tx = e.x + Math.sin(a) * d; e.tz = e.z + Math.cos(a) * d; if (this.ok(e.tx, e.tz, e)) break; } } if (e.near < see) { this.set(e, 'alert'); e.dur = rr(1.6, 3.4); } break;
-      case 'go': { const d = Math.hypot(e.tx - e.x, e.tz - e.z); want = S.walk; neck = S.head * .28; e.yaw = turn(e.yaw, face(e, e.tx, e.tz), 1.6 * dt); if (d < .7 || e.t > e.dur * 2) { this.set(e, 'feed'); e.dur = rr(4, 12); } if (e.near < see) { this.set(e, 'alert'); e.dur = rr(1.6, 3.4); } break; }
+      case 'go': { const d = Math.hypot(e.tx - e.x, e.tz - e.z); want = S.walk; neck = S.head * .28; e.yaw = turn(e.yaw, face(e, e.tx, e.tz), 1.6 * dt); if (e.lure) { e.dur = 99; if (d < 24) { e.lure = 0; this.set(e, 'alert'); e.dur = rr(6, 11); break; } } else if (d < .7 || e.t > e.dur * 2) { this.set(e, 'feed'); e.dur = rr(4, 12); } if (e.near < see * (e.lure ? .55 : 1)) { this.set(e, 'alert'); e.dur = rr(1.6, 3.4); } break; }
       case 'alert': // freeze, head up, ears on you; then either settle or go
         neck = -.12; head = -.05; look = 1; tail = Math.sin(this.t * 9) > .7 ? .5 : 0; if (e.near < flee || (e.near < flee * 1.6 && P.v > 4)) { spook(); break; } if (e.t > e.dur + (e.near < see * .8 ? 4 : 0)) { if (e.near < see * .7 && R() < .6) { this.set(e, 'go'); const a = Math.atan2(e.x - P.x, e.z - P.z); e.tx = e.x + Math.sin(a) * 14; e.tz = e.z + Math.cos(a) * 14; e.dur = 9; e.near = 99; } else { this.set(e, 'feed'); e.dur = rr(5, 10); e.calm = 1; } } break;
       case 'crouch': // gather the legs under before the first leap
@@ -130,6 +130,11 @@ export class Wildlife {
     if (run > .5 && Math.floor(old / TAU) !== Math.floor(e.ph / TAU)) { this.fx.thump(e.near); if (e.near < 60) this.fx.puff(e.x, e.y + .05, e.z, 0, .25, 0, .1, .22, 0, .7); }
     const lift = S.stot ? Math.max(0, Math.sin(e.ph * .5 * 2 + 1.2)) * .42 * run : Math.max(0, bob) * .14; e.lift = damp(e.lift || 0, lift + hop, 30, dt); b.body.position.y = b.body.userData.p.y + e.lift - crouch * S.legs * .28 + Math.abs(Math.sin(e.ph)) * .012 * (1 - run); b.body.rotation.x = -bob * .16 + (S.lope ? Math.sin(e.ph) * .16 * clamp(e.v, 0, 1) : 0);
     e.nk = damp(e.nk || 0, neck, e.st === 'alert' || e.st === 'crouch' ? 11 : 3.2, dt); e.hd = damp(e.hd || 0, head, 5, dt); let lk = 0; if (look) { lk = clamp(((face(e, P.x, P.z) - e.yaw + Math.PI * 3) % TAU) - Math.PI, -1.35, 1.35); if (Math.abs(lk) > 1.3 && e.st === 'alert') e.yaw = turn(e.yaw, face(e, P.x, P.z), .8 * dt); } e.lk = damp(e.lk || 0, lk, 7, dt); b.neck.rotation.set(e.nk, e.lk * .5, 0); b.head.rotation.set(e.hd - e.nk * .25, e.lk * .5, 0); if (b.tail) { e.tl = damp(e.tl || 0, tail, 10, dt); b.tail.rotation.x = -e.tl; b.tail.rotation.z = Math.sin(this.t * 2.2 + e.seed * 9) * .12; }
+  }
+  // hit cleanly: a flinch, the legs go, and it settles on its side
+  fall(e, dt, S) {
+    const m = this.wear(e, e.mesh), b = m.b, t = e.t, a = sm(0, .16, t), k = sm(.2, .95, t), g = this.at(e.x, e.z).h, set = .05 * Math.exp(-Math.max(0, t - .95) * 5) * Math.sin(Math.max(0, t - .95) * 16); e.v = damp(e.v, 0, 6, dt); e.pitch = damp(e.pitch, 0, 5, dt); e.roll = e.side * (1.46 * k + set); e.y = g - .1 * a * (1 - k) + .15 * k * e.size; b.body.position.y = b.body.userData.p.y - .12 * a * (1 - k); b.body.rotation.x = 0; b.neck.rotation.set(-.25 * a * (1 - k) + .5 * k, 0, 0); b.head.rotation.set(.1 * k, 0, 0); for (const [u, l, f] of [['fuL', 'flL', 1], ['fuR', 'flR', 1], ['huL', 'hlL', -1], ['huR', 'hlR', -1]]) { b[u].rotation.x = f * (.5 * a - .75 * k); b[l].rotation.x = f * (-.6 * a + .5 * k); }
+    if (t > .8 && !e.k) { e.k = 1; this.fx.thump(e.near); for (let i = 0; i < 9; i++) this.fx.puff(e.x + rr(-.6, .6), g + .08, e.z + rr(-.6, .6), rr(-.8, .8), rr(.2, .7), rr(-.8, .8), .1, .22, .1, 1); }
   }
   // birds in trees and in the air
   fly(e, dt, P) {
@@ -201,7 +206,9 @@ export class Wildlife {
   }
   slug(e, dt) { const m = this.wear(e, 'slug'); if (e.st === 'new') { this.set(e, 'go'); e.size = rr(.8, 1.35); } e.yaw += Math.sin(this.t * .1 + e.ph) * .05 * dt; e.x += Math.sin(e.yaw) * .003 * dt; e.z += Math.cos(e.yaw) * .003 * dt; e.y = this.at(e.x, e.z).h - .002; m.scale.z = 1 + .04 * Math.sin(this.t * 1.2); m.b.head.rotation.y = Math.sin(this.t * .4 + e.ph) * .4; }
   // pinks jump in the bays as they wait to run up the creeks
-  leap(P) { if (this.lp) return; for (let i = 0; i < 14; i++) { const a = R() * TAU, d = rr(14, 95), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (!this.W.ready(x, z)) continue; const g = this.at(x, z); if (g.sd < -3 && g.lvl < 1 && g.sd > -70) { this.lp = { x, z, y: g.lvl, yaw: R() * TAU, t: 0, m: this.body('pink'), n: 0 }; this.ring(x, g.lvl, z, .8, 1); return; } } }
+  // a shot: everything nearby leaves in a hurry
+  scare(x, z, r) { for (const e of this.list) { const d = Math.hypot(e.x - x, e.z - z); if (d > r || e.st === 'fall') continue; if (LEGS[e.sp] && !['crouch', 'flee'].includes(e.st)) { this.set(e, 'crouch'); e.t = -.02 - R() * .25; e.run = Math.atan2(e.x - x, e.z - z) + rr(-.4, .4); e.lure = 0; } else if (e.st === 'perch') e.dur = Math.min(e.dur ?? 0, e.t + R() * .8); } }
+  leap(P) { if (this.lp || P.cal > 34) return; for (let i = 0; i < 14; i++) { const a = R() * TAU, d = rr(14, 95), x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d; if (!this.W.ready(x, z)) continue; const g = this.at(x, z); if (g.sd < -3 && g.lvl < 1 && g.sd > -70) { this.lp = { x, z, y: g.lvl, yaw: R() * TAU, t: 0, m: this.body('pink'), n: 0 }; this.ring(x, g.lvl, z, .8, 1); return; } } }
   leaping(dt) { const l = this.lp, m = l.m; l.t += dt; const k = (l.t - .45) / .75, x = l.x + Math.sin(l.yaw) * 1.6 * clamp(k, 0, 1), z = l.z + Math.cos(l.yaw) * 1.6 * clamp(k, 0, 1); m.visible = k > 0 && k < 1; m.scale.setScalar(1.1); m.position.set(x - this.org.x, l.y - .15 + 3 * k * (1 - k) * .95, z - this.org.z); m.rotation.set(-1.1 + 2.2 * k, l.yaw, .9 * k); m.b.tail.rotation.y = Math.sin(l.t * 30) * .5; m.b.mid.rotation.y = Math.sin(l.t * 30) * .25; if (k > 0 && !l.n) { l.n = 1; this.fx.splash(x, l.y, z, 8, .8); } if (k >= 1) { this.fx.splash(x, l.y, z, 20, 1.2); this.ring(x, l.y, z, 2.6, 2.6); this.ring(x, l.y, z, 1.5, 1.8); this.call('plip', { x, y: l.y, z }, 1.6); this.shed(m); this.lp = null; } }
 }
 const v = new THREE.Vector3();

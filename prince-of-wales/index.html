@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="View of Prince of Wales Island"></canvas>
@@ -47,6 +47,7 @@
   <p id="tip" role="status"></p>
   <div id="gains" aria-live="polite"></div>
   <p id="level" role="status"></p>
+  <div id="scope" hidden aria-hidden="true"></div>
   <div id="meter" hidden><span></span><i><u></u><b></b></i></div>
   <div id="stick" aria-hidden="true"><i></i></div>
   <div id="pedals" aria-hidden="true"><button id="pBrake">Brake</button><button id="pGas">Gas</button></div>
@@ -73,7 +74,9 @@
     <div class="free"><label for="hour">Time of day <output id="hourOut"></output></label>
     <input id="hour" type="range" min="0" max="24" step="0.1">
     <label for="sky">Weather</label>
-    <select id="sky"><option value="clear">Clear</option><option value="broken">Broken clouds</option><option value="overcast">Overcast</option><option value="rain">Rain</option></select></div>
+    <select id="sky"><option value="clear">Clear</option><option value="broken">Broken clouds</option><option value="overcast">Overcast</option><option value="rain">Rain</option><option value="storm">Storm</option></select>
+    <label for="season">Time of year</label>
+    <select id="season"><option value="0">Mid-August</option><option value="31">Mid-September</option><option value="61">Mid-October</option><option value="92">Mid-November</option></select></div>
     <label for="qual">Picture quality</label>
     <select id="qual"><option value="">Automatic</option><option value="lo">Phone</option><option value="mid">Balanced</option><option value="hi">Best</option></select>
     <button id="bSound">Sound: on</button>
@@ -82,10 +85,10 @@
     <div class="pair"><button id="bCopy">Copy my game</button><button id="bPaste">Paste a game</button></div>
     <button id="bAnew">Start the cabin over</button>
     <dl id="keys"></dl>
-    <p class="src">Land shape and water: USGS. Roads: Alaska DOT and US Forest Service. Trails: US Forest Service. Tree heights: Meta and WRI. Land cover: ESA WorldCover 2021. Forest and plant types: US Forest Service vegetation map of Prince of Wales. Which plants and animals live here: iNaturalist sightings and Alaska Department of Fish and Game. Color: Copernicus Sentinel-2. Buildings: Overture Maps, © OpenStreetMap contributors.</p>
+    <p class="src">Land shape and water: USGS. Roads: Alaska DOT and US Forest Service. Trails: US Forest Service. Tree heights: Meta and WRI. Land cover: ESA WorldCover 2021. Forest and plant types: US Forest Service vegetation map of Prince of Wales. Which plants and animals live here: iNaturalist sightings and Alaska Department of Fish and Game. Tides: worked out from NOAA averages at Craig, not a tide table. Color: Copernicus Sentinel-2. Buildings: Overture Maps, © OpenStreetMap contributors.</p>
     <button id="menuClose" class="main">Back to the island</button>
   </div>
 </section>
-<script type="module" src="main.js?v=5"></script>
+<script type="module" src="main.js?v=6"></script>
 </body>
 </html>

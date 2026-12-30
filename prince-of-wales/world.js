@@ -66,7 +66,7 @@ class Segs {
 const mk = () => ({ d: 1e9, y: 0, r: null, s: 0, t: 0, dx: 0, dz: 0 });
 
 export class World {
-  constructor(base) { this.base = base; this.tiles = new Map(); this.wait = new Map(); this.have = null; this.over = null; this.R = mk(); this.S = mk(); this.Q = mk(); this.g = {}; }
+  constructor(base) { this.base = base; this.tiles = new Map(); this.wait = new Map(); this.have = null; this.over = null; this.R = mk(); this.S = mk(); this.Q = mk(); this.g = {}; this.tide = 0; }     // tide: how far the sea stands above or below its mapped level
   async overview() {
     const w = NX * 64 + 1, h = NY * 64 + 1, b = await gunzip(this.base + 'data/over.bin' + V);
     this.over = { w, h, z: un16(b, 0, w, h), c: new Uint8Array(b, w * h * 2, w * h) };
@@ -132,6 +132,7 @@ export class World {
       if (sd < 0) h = lvl - Math.min(lvl < .4 ? 40 : 14, .12 - sd * (.16 + .1 * noise(x * .02, z * .02)));
       else if (sd < 12) h = lvl + .08 + sd * .05 + Math.max(0, h - lvl) * ss(0, 12, sd);
     }
+    if (lvl < .4) g.lvl = lvl + this.tide;
     const t = this.tile(x, z); g.rd = g.wd = g.td = 1e9; if (!t) { g.h = h; return g; }
     const lx = x - t.x, lz = z - t.z, S = t.streams.near(lx, lz, this.S), R = t.roads.near(lx, lz, this.R);
     if (fine) {
