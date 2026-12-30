@@ -119,10 +119,11 @@ var LATER={
   northfork:[{lay:'spring'},{lay:'shelf'},{lay:'garden'},{lay:'slab'}],
   ausable:[{lay:'sweeper',tame:0},{lay:'tangle',tame:0},{lay:'mason',tame:0,riffle:.7},{lay:'highbank',tame:0}],
   battenkill:[{plan:'bar',form:1},{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
-  henrysfork:[{plan:'bar',form:0},{plan:'isle',tame:0,turf:1},{plan:'bend',tame:0},{plan:'narrows',tame:0}],
+  henrysfork:[{lay:'lavabox',way:'pocket',tame:0,flat:.1,weeds:0,speed:58,far:132,riffle:.9,rocks:[8,10]},{lay:'stock',tame:0,far:150},{lay:'sodflats',tame:0,far:120},
+    {lay:'cardiac',way:'pocket',tame:0,flat:0,weeds:0,speed:62,far:150,near:480,riffle:1,rocks:[8,10]}],
   timber:[{plan:'bar',form:1},{plan:'bend',tame:0,cut:1},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
   rapidan:[{plan:'steps'},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
-  slough:[{plan:'isle',turf:1},{plan:'bar',form:1},{plan:'narrows'},{plan:'bend',cut:1}],
+  slough:[{lay:'peatbank'},{lay:'between',way:'steps',flat:0,speed:54,far:158,near:466,rocks:[8,10]},{lay:'secondmeadow'},{lay:'erratics'}],
   madison:[{lay:'steel'},{lay:'bench',riffle:.9},{lay:'channels',riffle:1},{lay:'beartrap'}],
   platte:[{lay:'whaleback'},{lay:'dream',far:176,near:452,flat:.35,speed:40,rocks:[2,3]},{lay:'piers'},{lay:'deckers',flat:.2,riffle:.4}],
   kern:[{plan:'narrows'},{plan:'isle'},{plan:'bar',form:1},{plan:'bend',cut:1}],
@@ -569,6 +570,77 @@ var LAYS={
     [1,200,66,104],[1,46,58,72],[1,352,58,46],[1,1200,68,112],[1,1352,58,84],[1,1072,62,44]],
   big:[[1010,1,92,1.4,'ponderosa'],[336,-1,112,1.35,'ponderosa'],[1392,-1,120,1.3,'spruce'],[690,-1,128,1.2,'spruce']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?.95:u>560&&u<960?.12:.8},wood:function(u,far,q){return far&&(u<360||u>1180)?(q<.75?'spruce':'ponderosa'):q<.86?'ponderosa':'spruce'}},
+  // the Henrys Fork before it reaches the Ranch, in Box Canyon, from accounts: fast water over lava, boulders everywhere, deep slots between them, a low wall of
+  // dark rock with lichen on it across from you and timber over the top of that. rim: [from u, to u] of the wall
+  lavabox:{
+  far:function(u){return 26*hump(u,160,150)-24*hump(u,440,150)+30*hump(u,640,110)-28*hump(u,860,170)+26*hump(u,1200,150)},
+  near:function(u){return -28*hump(u,190,150)+12*hump(u,470,160)-22*hump(u,860,200)-18*hump(u,1240,150)},
+  mid:function(u){return .50+.10*hump(u,430,140)-.14*hump(u,830,190)+.12*hump(u,1180,160)},
+  rocks:[[150,268,26],[190,356,18],[318,236,22],[352,410,30],[392,436,14],[470,322,34],[506,346,16],[556,222,18],[598,398,24],[640,418,11],[980,232,24],[1012,254,12],[1020,376,33],[1062,398,15],[1130,292,20],[1216,400,26],[1290,250,30],[1330,276,13],[930,440,14]],
+  pool:[790,248,180,70,.66],bars:[[1,820,150,.09]],rim:[-40,1460],rapid:[260,560],giants:[[1,1120,44,40,'block'],[1,330,48,46,'block'],[1,70,56,42,'block']],
+  big:[[1210,1,66,1.3,'lodgepole'],[420,1,76,1.25,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[1,470,620],[1,1230,1390]],
+  woods:function(){return 0}},
+  // the Ranch again, from a photo: the wooden bridge they trailed cattle over, sedge gone orange along both banks and nothing taller than a fence post for a mile.
+  // plank: [u, half width], rails: 1
+  stock:{
+  far:function(u){return 34*hump(u,250,170)-46*hump(u,800,290)+40*hump(u,1330,150)},
+  near:function(u){return -44*hump(u,250,150)+16*hump(u,760,300)-18*hump(u,1330,150)},
+  mid:function(u){return .50-.12*hump(u,820,320)+.10*hump(u,1290,170)},
+  rocks:[],pool:[800,236,260,78,.46],bars:[],plank:[246,25],rails:1,under:[560,1060],
+  big:[],path:800,grove:0,bluff:[0,0],willows:[],woods:function(){return 0}},
+  // and lower on the Ranch where it spreads out, from a photo: acres of knee-deep water over weed, a green point, little islands of sod and an edge that turns back into ponds
+  sodflats:{
+  far:function(u){return -20*hump(u,120,170)+66*hump(u,520,120)-34*hump(u,820,200)+20*hump(u,1300,170)},
+  near:function(u){return 8*hump(u,300,260)-34*hump(u,560,150)+14*hump(u,900,220)},
+  mid:function(u){return .46+.12*hump(u,520,150)-.08*hump(u,860,240)},
+  isle:[1090,236,150,20],isle2:[262,318,112,17],turf:1,rocks:[],pool:[760,274,220,84,.44],bars:[],under:[620,900],ponds:[[960,58,82,17],[1236,84,60,13],[180,52,96,15]],
+  big:[],path:800,grove:0,bluff:[0,0],willows:[],woods:function(){return 0}},
+  // then it leaves the flat country in a hurry. Cardiac Canyon, below the falls, from a photo: one long white rapid, a slide of black lava rock on one side and firs
+  // so thick on the other that you can't see the ground
+  cardiac:{
+  far:function(u){return 22*hump(u,140,140)-30*hump(u,420,140)+36*hump(u,650,110)-30*hump(u,870,160)+34*hump(u,1220,150)},
+  near:function(u){return -24*hump(u,320,170)+20*hump(u,860,190)-34*hump(u,1190,160)},
+  mid:function(u){return .50+.08*hump(u,430,150)-.15*hump(u,850,180)+.10*hump(u,1210,150)},
+  rocks:[[120,300,30],[158,326,14],[256,232,26],[296,392,34],[336,414,16],[420,296,30],[452,322,15],[520,228,22],[566,384,30],[604,404,14],[1000,250,26],[1032,272,12],[1040,392,30],[1130,302,24],[1160,322,11],[1260,380,28],[1330,262,24]],
+  pool:[790,268,170,66,.68],bars:[[1,850,150,.12]],rapid:[60,600],talus:[-200,560],falls:[[500,232,330,.12]],
+  giants:[[-1,470,44,48,'block'],[-1,180,40,40,'block'],[-1,320,70,56,'block'],[1,1150,42,44,'block'],[1,420,44,42,'block']],
+  big:[[980,-1,60,1.3,'spruce'],[1240,1,60,1.35,'spruce'],[360,1,84,1.3,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[-1,600,740],[1,560,650],[1,1000,1100]],
+  woods:function(u,far){return 0}},
+  // Slough Creek's first meadow, from photos: glassy water against a tall bank of dark peat with the grass hanging over it, spruce in a solid wall behind, mud and
+  // cobble on your side
+  peatbank:{
+  far:function(u){return -24*hump(u,240,190)+34*hump(u,520,140)-46*hump(u,840,230)+44*hump(u,1270,150)},
+  near:function(u){return 26*hump(u,260,210)-42*hump(u,840,250)+22*hump(u,1300,150)},
+  mid:function(u){return .50+.14*hump(u,240,200)-.19*hump(u,820,280)+.10*hump(u,1270,150)},
+  rocks:[[480,372,14],[504,390,9],[1130,300,15]],
+  pool:[800,236,230,66,.54],bars:[[1,850,240,.24],[-1,230,150,.12]],peat:[430,1180],
+  big:[[400,1,84,1.25,'spruce']],path:830,grove:0,bluff:[0,0],willows:[[1,60,330],[1,1150,1390]],woods:function(){return 0}},
+  // between the meadows it drops through short canyons, from an account: pocket water, gray boulders, lodgepoles down across the corners
+  between:{
+  far:function(u){return 30*hump(u,190,130)-30*hump(u,400,130)+50*hump(u,600,100)-34*hump(u,820,160)+44*hump(u,1080,110)-20*hump(u,1290,130)},
+  near:function(u){return -30*hump(u,200,130)+20*hump(u,400,140)-40*hump(u,600,110)+18*hump(u,830,170)-40*hump(u,1090,120)+16*hump(u,1300,120)},
+  mid:function(u){return .50+.10*hump(u,400,130)-.14*hump(u,800,180)+.12*hump(u,1080,120)-.08*hump(u,1290,120)},
+  rocks:[[196,262,30],[232,290,14],[204,372,26],[330,330,22],[430,220,20],[560,268,33],[590,300,16],[574,352,28],[610,380,14],[1040,292,31],[1078,262,17],[1066,366,28],[1100,392,13],[1190,310,22],[1312,250,26],[1290,392,22]],
+  pool:[800,246,160,62,.70],bars:[[1,820,120,.12]],falls:[[204,250,390,.10],[574,246,390,-.12],[1056,264,396,.10]],
+  giants:[[-1,600,46,66,'round'],[-1,1090,56,72,'round'],[-1,210,54,60,'round'],[-1,960,34,40,'round'],[-1,480,30,36,'round'],[1,590,50,62,'round'],[1,1080,54,60,'round'],[1,180,50,56,'round'],[1,1370,50,58,'round']],
+  big:[[390,-1,64,1.25,'spruce'],[1230,-1,60,1.2,'lodgepole'],[420,1,76,1.25,'spruce']],path:820,grove:0,bluff:[0,0],willows:[[-1,680,800],[1,650,720],[1,930,1000]],
+  woods:function(){return 0}},
+  // the second meadow, from photos: miles of willow with the creek wandering through it, low cut banks of brown dirt on the outsides and pale bars on the insides
+  secondmeadow:{
+  far:function(u){return 50*hump(u,150,140)-60*hump(u,440,150)+60*hump(u,730,130)-66*hump(u,1010,170)+40*hump(u,1360,120)},
+  near:function(u){return 44*hump(u,150,140)-52*hump(u,440,150)+44*hump(u,730,140)-52*hump(u,1010,170)+30*hump(u,1360,120)},
+  mid:function(u){return .50+.14*hump(u,150,130)-.17*hump(u,440,140)+.17*hump(u,720,130)-.18*hump(u,1000,170)},
+  rocks:[],pool:[720,420,150,52,.60],pool2:[470,190,120,46,.56],bars:[[-1,720,140,.22],[1,1010,150,.18],[1,440,120,.18]],under:[320,560],
+  big:[],path:860,grove:0,bluff:[0,0],willows:[[-1,20,330],[-1,900,1390],[1,560,650],[1,1130,1390],[1,20,330]],woods:function(){return 0}},
+  // the lower meadow by the campground road, from accounts: big, slow and deep, sage and gold grass, and boulders the ice carried in and set down, each with a tree beside it
+  erratics:{
+  far:function(u){return 20*hump(u,170,210)-30*hump(u,640,330)+34*hump(u,1260,180)},
+  near:function(u){return -26*hump(u,240,200)+18*hump(u,700,330)-30*hump(u,1290,160)},
+  mid:function(u){return .48-.10*hump(u,680,360)+.10*hump(u,1260,180)},
+  rocks:[[402,330,40],[446,356,17],[1090,392,22]],
+  pool:[720,266,280,78,.50],bars:[[1,260,150,.18],[1,1290,140,.16]],
+  boulders:[[-1,560,66,46],[-1,1000,84,54],[-1,250,60,34],[1,480,58,44],[1,1130,62,40],[-1,820,120,24]],
+  big:[],path:800,grove:0,bluff:[0,0],willows:[[-1,1130,1260]],woods:function(){return 0}},
   // the South Platte lower in Cheesman Canyon, from photos: slabs of pink granite the size of a house sliding straight into the river, smooth enough to sit on, a white
   // ledge at the head of the hole and a tongue of orange sand on the inside. slabs: [side, u, how far back its middle is, radius], like giants but flat and worn
   whaleback:{
