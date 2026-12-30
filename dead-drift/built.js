@@ -151,6 +151,21 @@ function road(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+34,G=half-15
     // the rail, on past both ends of the bridge
     if(y>y0-74&&y<y1+74){k=y/27;s=Math.abs(k-Math.round(k))*27;if(Math.abs(a-half+7)<3.4){z=Math.max(z,28);b=(a-half+7)/3.4;set(o,184,190,192,.72+.34*Math.cos(b*5.4)+(N(x,y*.1)-.5)*.12);if(Math.abs((y+400)%81-40)<.5)blend(o,90,92,92,.8);if(sn)z+=snowOn(o,smooth(.3,.5,N(y*.05,4)+.12),x,y,N)}else if(s<2.4&&a>half-7&&a<half-1.5){z=Math.max(z,25);set(o,120,104,84,.9)}}
     return z},{top:29,fine:1.2})}
+/* A low-water crossing, the Ozark kind: one long slab of concrete about a foot off the river, no rail, a row of curb blocks along each side to keep a wheel on it,
+   and the noses of its piers poking out upstream. Floods go over the top of it, so it's stained and patched, and bare where the tires run */
+function slab(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+34,G=half-4;
+  return relief([-E,0,E*2,len],pp,function(x,y,o){var z=NONE,a=Math.abs(x),wet=y>y0&&y<y1,n=N(x*.05+4,y*.05+3),f=N(x*.9+5,y*.9+5),g=N(x*.022+9,y*.03+2),b,k,s;
+    if(!wet){b=E-6-(N(y*.05,3)-.5)*20-a;if(b<0)return NONE;k=hash(x/2.6|0,y/2.6|0,seed);z=9*smooth(0,24,b);set(o,172+k*30,160+k*28,132+k*24,.62+f*.42);o[3]=smooth(0,8,b+(f-.5)*8);if(sn)z+=snowOn(o,.9,x,y,N)*1.4}
+    if(wet){k=(y-y0)/60;s=Math.abs(k-Math.floor(k)-.5)*60;if(x<0&&s<8.5&&a<half+15-s*s*.19){z=7+f*.3;set(o,122,120,104,.7+n*.3)}
+      b=half+(N(y*.09,7)-.5)*2.6+(N(y*.6,9)>.74?-2:0);
+      if(a<b){z=12.5+f*.25-smooth(b-3,b,a)*1.5;set(o,186,180,162,.76+n*.24+(f-.5)*.24);
+        blend(o,122,116,94,smooth(.50,.72,g*.75+n*.25)*.5);blend(o,92,104,66,smooth(half-20,half-2,a)*smooth(.42,.66,n)*.6); // silt left by high water, algae along the edge
+        blend(o,212,206,190,smooth(12,3,Math.abs(a-half*.46))*.45); // where the tires run
+        s=Math.abs(k-Math.round(k))*60;if(s<.8)blend(o,72,68,58,.8);s=Math.abs(N(x*.045+31,y*.03+11)-.5);if(s<.006&&N(x*.02,y*.02+60)>.45)blend(o,62,58,50,.65);
+        if(sn){s=smooth(.42,.6,patchy(N,x,y,.05)+.20-smooth(12,3,Math.abs(a-half*.46))*.4);z+=snowOn(o,s,x,y,N)*.5}
+        k=(y-y0+14)/36;s=(k-Math.floor(k))*36;if(a>half-11&&a<half-3.5&&s<24-hash(Math.floor(k),x>0?1:0,seed)*5&&hash(Math.floor(k),x>0?3:2,seed)>.08){z=18.5+f*.4;set(o,198,192,174,.82+n*.2);blend(o,120,112,88,smooth(.55,.8,N(x*.3,y*.12+8))*.5);if(sn)z+=snowOn(o,.9,x,y,N)}}
+    }else if(a<G){z=11+f*.25;set(o,138,134,126,.82+(f-.5)*.3+(n-.5)*.14);blend(o,176,164,140,smooth(G-16,G,a+(n-.5)*14)*.8);if(sn)z+=snowOn(o,smooth(.42,.6,patchy(N,x,y,.05)+.12),x,y,N)*.4}
+    return z},{top:20,fine:1.2})}
 /* A steel bridge of the old kind: a worn deck, a low curb, and a riveted truss standing up along each side whose latticed rail throws its shadow across the
    planks. Laid out like road() */
 function truss(pp,seed,len,half,y0,y1,sn){var N=noise(seed+3),E=half+30,T=half-7,steel=[164,166,162];
@@ -280,5 +295,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,truss:truss,trestle:trestle,road:road,crag:crag,outcrop:outcrop,sandbank:sandbank,seawall:seawall,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,truss:truss,trestle:trestle,road:road,slab:slab,crag:crag,outcrop:outcrop,sandbank:sandbank,seawall:seawall,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);

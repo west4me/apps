@@ -116,7 +116,7 @@ function stretch(o,run){if(!o)return o;var q={},k,L=LATER[o.id],x=run?L&&L[(run-
    as: the number its shape is drawn from, when that isn't its place in the list (the beaver meadow used to come first).
    tame:0 where nothing's built along the far bank, turf: grass on the island, not gravel, cut: the outside of the bend is undercut */
 var LATER={
-  northfork:[{lay:'spring'},{lay:'shelf'},{plan:'isle'},{plan:'bar',form:1}],
+  northfork:[{lay:'spring'},{lay:'shelf'},{lay:'garden'},{lay:'slab'}],
   ausable:[{lay:'sweeper',tame:0},{lay:'tangle',tame:0},{lay:'mason',tame:0,riffle:.7},{lay:'highbank',tame:0}],
   battenkill:[{plan:'bar',form:1},{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
   henrysfork:[{plan:'bar',form:0},{plan:'isle',tame:0,turf:1},{plan:'bend',tame:0},{plan:'narrows',tame:0}],
@@ -545,6 +545,28 @@ var LAYS={
   pool:[772,286,150,88,.66],bars:[[1,1240,180,.18]],falls:[[628,150,470,.0]],shelf:[130,622,.42],
   big:[[1080,-1,30,1.3,'sycamore'],[430,1,64,1.15,'oak']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?1:u<470||u>1330?1:.04}},
+  // below Blair Bridge: fast blue water breaking on the gravel head of an island with a stand of young sycamores on it (from a photo somewhere on this river). Where the two sides
+  // come back together there's a long seam, then the rock garden the guides talk about, limestone blocks with a pocket behind each
+  garden:{
+  far:function(u){return -58*hump(u,300,220)+26*hump(u,760,190)-26*hump(u,1120,200)},
+  near:function(u){return 46*hump(u,280,220)-26*hump(u,640,150)-6*hump(u,900,150)+34*hump(u,1230,170)},
+  mid:function(u){return .50+.15*hump(u,300,210)-.12*hump(u,720,190)+.06*hump(u,1160,170)},
+  isle:[292,286,172,50],falls:[[112,248,322,0]],
+  rocks:[[884,226,14],[900,244,24],[922,262,12],[934,292,28],[952,318,13],[968,378,22],[984,398,30],[1008,416,14],[1120,218,20],[1138,236,11],[1146,286,30],[1168,310,17],[1186,330,10],[1206,388,26],[1228,408,16],[1310,262,22],[1328,280,12],[1300,420,18],[566,410,14],[590,424,8]],
+  pool:[706,262,170,66,.62],bars:[[-1,760,180,.17],[1,640,140,.12]],giants:[[-1,1036,34,42,'slab'],[-1,1118,48,34,'slab'],[1,1150,42,38,'slab']],
+  big:[[470,-1,40,1.3,'sycamore'],[1296,-1,46,1.25,'sycamore'],[1010,1,66,1.1,'sycamore']],path:790,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u>600&&u<930?.7:1:u<430||u>1060?1:.04}},
+  // and last, Patrick Bridge, from written accounts: a low slab of concrete a foot off the river, white water shooting out from under it into a green hole, and across from you a
+  // limestone ledge that drips all year, hung with maidenhair fern (from a photo a few miles upstream). slab: 1, the road crosses on that and not on a real bridge. ferns: [from u, to u] of the ledge
+  slab:{
+  far:function(u){return 22*hump(u,170,170)-30*smooth(420,560,u)*(1-smooth(1110,1260,u))+44*hump(u,1340,130)},
+  near:function(u){return -30*hump(u,160,170)+20*hump(u,480,170)-60*hump(u,1000,230)+10*hump(u,1340,120)},
+  mid:function(u){return .50-.17*hump(u,760,330)+.04*hump(u,1300,150)},
+  road:[152,56],slab:1,ferns:[548,1166],falls:[[222,196,232,0],[222,254,292,0],[222,314,352,0],[222,374,412,0]],
+  rocks:[[330,392,20],[356,410,10],[476,206,17],[960,356,15],[1146,250,24],[1176,268,11],[1262,352,17]],
+  pool:[690,226,210,66,.68],bars:[[1,1000,220,.21],[-1,1345,120,.17]],
+  big:[[404,-1,60,1.3,'sycamore'],[1164,-1,30,1.2,'sycamore'],[1300,1,60,1.2,'sycamore'],[330,1,66,1.2,'sycamore']],path:830,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?1:u<520&&u>250||u>1210?1:.05}},
   pool:{
   far:function(u){return 128*hump(u,150,190)-6*hump(u,740,220)+22*hump(u,1290,130)},
   near:function(u){return 14*hump(u,330,170)-84*hump(u,1240,170)},
