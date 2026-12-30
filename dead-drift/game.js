@@ -155,7 +155,7 @@ function drawFoam(){g.lineCap=g.lineJoin='round';var i,p,b;
       g.stroke()}}
   drawRockWater()}
 // Water piles up in a soft crescent on the front of each boulder
-function drawRockWater(){var t=calm?0:T;river.rocks.forEach(function(o){if(o.isle)return;river.flow(o.u-o.r-16,o.v,F);var push=S.clamp(F.u/60,.2,1.1),R=o.r*1.1+1,i,n=14,w=1.15,th=(2.2+o.r*.1)*(.7+.4*push);
+function drawRockWater(){var t=calm?0:T;river.rocks.forEach(function(o){if(o.isle||o.snag)return;river.flow(o.u-o.r-16,o.v,F);var push=S.clamp(F.u/60,.2,1.1),R=o.r*1.1+1,i,n=14,w=1.15,th=(2.2+o.r*.1)*(.7+.4*push);
   g.fillStyle='rgba(255,255,255,'+(.34*push).toFixed(3)+')';g.beginPath();
   for(i=0;i<=n;i++){var x=i/n*2-1,a=Math.PI+x*w,r=R+Math.pow(1-x*x,.8)*(th+Math.sin(t*2.2+i*1.3+o.s)*.9);i?g.lineTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97):g.moveTo(o.u+Math.cos(a)*r*1.04,o.v+Math.sin(a)*r*.97)}
   for(i=n;i>=0;i--){a=Math.PI+(i/n*2-1)*w;g.lineTo(o.u+Math.cos(a)*(R-.5)*1.04,o.v+Math.sin(a)*(R-.5)*.97)}g.fill()})}

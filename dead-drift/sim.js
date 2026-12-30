@@ -117,7 +117,7 @@ function stretch(o,run){if(!o)return o;var q={},k,L=LATER[o.id],x=run?L&&L[(run-
    tame:0 where nothing's built along the far bank, turf: grass on the island, not gravel, cut: the outside of the bend is undercut */
 var LATER={
   northfork:[{lay:'spring'},{lay:'shelf'},{plan:'isle'},{plan:'bar',form:1}],
-  ausable:[{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0},{plan:'bar',form:0,tame:0}],
+  ausable:[{lay:'sweeper',tame:0},{lay:'tangle',tame:0},{lay:'mason',tame:0,riffle:.7},{lay:'highbank',tame:0}],
   battenkill:[{plan:'bar',form:1},{plan:'bend',tame:0},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
   henrysfork:[{plan:'bar',form:0},{plan:'isle',tame:0,turf:1},{plan:'bend',tame:0},{plan:'narrows',tame:0}],
   timber:[{plan:'bar',form:1},{plan:'bend',tame:0,cut:1},{plan:'isle',tame:0,turf:1},{plan:'narrows',tame:0}],
@@ -370,6 +370,46 @@ var LAYS={
   pool:[850,236,210,70,.56],bars:[[1,930,170,.12]],lean:[[742,-1,1.05],[1000,-1,.8],[1180,-1,1.2],[448,1,-.7],[1080,1,-.8]],
   big:[[838,-1,46,1.3,'spruce'],[1240,-1,44,1.3,'cedar'],[470,1,50,1.25,'spruce'],[1120,1,48,1.25,'birch']],path:800,grove:0,bluff:[0,0],
   woods:function(u,far){return far?1:u<600||u>1010?1:.04}},
+  // The Au Sable below that, from photos of its water and written accounts of the South Branch. First: the river shoves in against the cedars on the far side, and one
+  // big one has gone over, still green, with the current running under it and slack water behind. sweep: [u, side, angle, length, dead?], snags: [u, v, radius]
+  sweeper:{
+  far:function(u){return 46*hump(u,270,190)+26*hump(u,560,90)-64*hump(u,830,190)+58*hump(u,1270,160)},
+  near:function(u){return -20*hump(u,250,190)-70*hump(u,860,210)+22*hump(u,1300,150)},
+  mid:function(u){return .50+.13*hump(u,250,200)-.17*hump(u,800,230)+.12*hump(u,1270,160)},
+  rocks:[],snags:[[610,214,15],[634,236,14],[658,256,12]],
+  pool:[826,226,190,72,.60],bars:[[1,880,190,.13],[-1,260,150,.08]],lean:[[1010,-1,.8],[1190,-1,1.1],[1120,1,-.8]],sweep:[[588,-1,.76,236,0],[372,1,-.62,150,1]],
+  big:[[742,-1,50,1.2,'cedar'],[1090,-1,46,1.35,'cedar'],[450,-1,58,1.3,'spruce'],[330,1,62,1.25,'cedar']],path:820,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?1:u<540||u>1040?1:.04},wood:function(u,far,q){return q<.58?'cedar':q<.80?'spruce':q<.93?'birch':'maple'}},
+  // then a little island of grass, and just below it a heap of old cedar logs lying on the bottom. sunk: [u, v, angle, length, width]
+  tangle:{
+  far:function(u){return -34*hump(u,350,200)+30*hump(u,640,110)-30*hump(u,870,170)+40*hump(u,1230,140)},
+  near:function(u){return 24*hump(u,370,200)-16*hump(u,650,130)-34*hump(u,880,190)+28*hump(u,1290,150)},
+  mid:function(u){return .50+.15*hump(u,380,190)-.06*hump(u,660,130)-.11*hump(u,880,190)+.10*hump(u,1240,150)},
+  isle:[352,296,150,33],turf:1,rocks:[],
+  pool:[806,274,190,72,.54],bars:[[1,900,150,.10]],lean:[[1030,-1,1],[1210,-1,.9]],
+  sunk:[[596,282,.24,150,13],[640,322,-.30,168,15],[566,330,.62,120,10],[688,286,.92,112,11],[612,356,-.05,126,10],[716,334,-.72,104,9],[660,300,1.62,92,8]],
+  big:[[560,-1,50,1.2,'cedar'],[1130,-1,44,1.3,'spruce'],[1180,1,54,1.25,'birch']],path:820,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u>640&&u<1000?.55:1:u<330||u>1050?.8:.04},wood:function(u,far,q){return q<.5?'birch':q<.75?'cedar':q<.9?'spruce':'maple'}},
+  // the Mason Tract: a big meadow coming down to the river where a fishing camp used to be, quick shallow water beside it, and what's left of the camp's seawall.
+  // seawall: [from u, to u] of the mortared stone along the far bank
+  mason:{
+  far:function(u){return 44*hump(u,330,230)-40*hump(u,850,220)+30*hump(u,1300,130)},
+  near:function(u){return -52*hump(u,360,220)+6*hump(u,840,200)-24*hump(u,1260,140)},
+  mid:function(u){return .50+.05*hump(u,350,220)-.14*hump(u,840,250)+.08*hump(u,1280,150)},
+  rocks:[[1052,344,9],[1070,358,6]],
+  pool:[840,246,200,70,.60],bars:[[1,330,210,.17]],seawall:[770,1010],lean:[[1240,-1,1.1]],
+  big:[[1130,-1,52,1.35,'ponderosa'],[470,-1,96,1.2,'birch'],[1150,1,60,1.2,'spruce']],path:830,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u<230||u>1090?1:.03:u<470||u>1060?.8:.02},wood:function(u,far,q){return q<.4?'jackpine':q<.62?'ponderosa':q<.85?'birch':'spruce'}},
+  // and into the pines: the river necks down past a logjam and drops into a hole at the foot of a high sand bank it's still eating. sand: [from u, to u] of the bank
+  highbank:{
+  far:function(u){return -20*hump(u,170,160)+66*hump(u,520,120)-44*hump(u,850,210)+44*hump(u,1310,140)},
+  near:function(u){return 14*hump(u,190,170)-62*hump(u,500,130)-22*hump(u,870,180)+20*hump(u,1300,150)},
+  mid:function(u){return .50+.04*hump(u,500,140)-.16*hump(u,840,220)+.10*hump(u,1290,150)},
+  rocks:[],snags:[[566,404,15],[592,392,14],[620,396,12]],
+  pool:[800,246,185,72,.68],bars:[[1,890,160,.12]],sand:[660,1470],lean:[],
+  heap:[[548,430,-.50,158,15],[576,420,-.12,138,13],[602,424,-.86,130,12],[536,418,.10,120,10],[624,412,-.36,110,9],[590,396,.42,84,7]],
+  big:[[470,-1,54,1.35,'ponderosa'],[300,-1,62,1.2,'jackpine'],[500,1,66,1.3,'ponderosa'],[1150,1,56,1.3,'jackpine']],path:820,grove:0,bluff:[0,0],
+  woods:function(u,far){return far?u<640?1:0:u<660||u>1040?1:.04},wood:function(u,far,q){return q<.52?'jackpine':q<.86?'ponderosa':'birch'}},
   // Slough Creek, from photos: one long lazy bend across a wide-open meadow, gravel built up on the inside, and on the outside a cut bank that's coming down in chunks.
   // old: [u, which way it curves, half length] of the bends it has left behind
   lamar:{
@@ -527,6 +567,7 @@ function makeRiver(seed,o,shapeOnly){
   var c0=.3+r()*.26,cw=.08+r()*.08;
   R.mid=function(u){return c0+cw*Math.sin(u/260+p[4])};      // where the fast tongue runs, 0 far to 1 near
   if(lay){R.mid=lay.mid;lay.rocks.forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:r()*1000|0,lodge:q[3]||0})});
+    (lay.snags||[]).forEach(function(q){R.rocks.push({u:q[0],v:q[1],r:q[2],s:1,snag:1})}); // timber the current has to go around, drawn by scene.js
     if(lay.isle){var is=lay.isle;for(i=-7;i<8;i++){var it0=i/7.6;R.rocks.push({u:is[0]+it0*is[2],v:is[1]+isleBend(it0),r:is[3]*Math.pow(1-it0*it0,.42)*(1-.22*it0),s:i+20,isle:1})}}}
   var rk=o.rocks||[4,6],rr0=o.rockR||[15,37],n=rk[0]+Math.floor(r()*(rk[1]-rk[0]+1)),tries=0,gap=o.creek?92:rk[1]>7?112:150,span=o.creek?96:o.far>150?115:190;
   while(!lay&&R.rocks.length<n&&tries++<200){

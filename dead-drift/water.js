@@ -72,7 +72,7 @@ function noiseTile(){var r=S.rng(4242),n=TILE,A=new Float32Array(n*n),B=new Floa
 /* What the current does everywhere on this river, as two small pictures the shader can look things up in */
 function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4),F={u:0,v:0},x,y,i,k,u,v,W=280,H=120,Q=new Float32Array(W*H),Z=new Float32Array(W*H),X=new Float32Array(W*H),Y=new Float32Array(W*H),P=new Float32Array(W*H);
   function inside(u,v){return R.bank?Math.max(R.bank(u,v),R.creek(u)-v):Math.min(v-R.far(u),R.near(u)-v)}
-  var rocks=R.rocks.filter(function(o){return !o.isle||o.s===13}).map(function(o){R.flow(o.u-o.r-16,o.v,F);if(R.loop)R.flow(o.u,o.v-o.r-14,F);var s=Math.hypot(F.u,F.v)||1;return{u:o.u,v:o.v,r:o.r*1.1,c:F.u/s,s:F.v/s,push:S.clamp(s/58,.25,1.15)}});
+  var rocks=R.rocks.filter(function(o){return !o.snag&&(!o.isle||o.s===13)}).map(function(o){R.flow(o.u-o.r-16,o.v,F);if(R.loop)R.flow(o.u,o.v-o.r-14,F);var s=Math.hypot(F.u,F.v)||1;return{u:o.u,v:o.v,r:o.r*1.1,c:F.u/s,s:F.v/s,push:S.clamp(s/58,.25,1.15)}});
   for(y=0;y<H;y++)for(x=0;x<W;x++){k=y*W+x;R.flow((x+.5)*5,(y+.5)*5,F);X[k]=F.u;Y[k]=F.v;P[k]=Math.hypot(F.u,F.v)}
   // a rapid: waves that stand in one place across the current, breaking here and there along their tops. rapid: [from u, to u]
   var rap=R.lay&&R.lay.rapid,RN=rap&&root.Fish.noise(R.seed%997+3);function rapid(u,v){var t=S.clamp((v-R.far(u))/(R.near(u)-R.far(u)),0,1),w=RN(u*.012+5,v*.02+5)*60,a=RN((u+w)*.052,v*.017+9),b=RN((u-w*.6)*.11+30,v*.036+3),m=RN(u*.017+60,v*.028+2);

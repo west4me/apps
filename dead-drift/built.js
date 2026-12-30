@@ -183,6 +183,27 @@ function outcrop(pp,seed,len,deep,stone,o1){var N=noise(seed+3),A=[0,0,0,0,0],B=
     if(o1.sn)z+=snowOn(o,smooth(.42,.56,patchy(N,x,y,.05)*.8+(A[0]-.4)*.2+.03),x,y,N)*1.4;
     else{k=smooth(.58,.68,N(x*.05+50,y*.06+6)*.85+f*.15)*smooth(3.4,1,A[3]);if(k>0){z-=k;blend(o,o1.green[0]*(.8+f*.4),o1.green[1]*(.8+f*.4),o1.green[2]*(.8+f*.4),k*.85)}}
     return Math.max(.4,z)},{top:16,fine:1.3})}
+/* What's left of a seawall: river stones set in cement, seen from on top, cracked into lengths that have tipped toward the water. line(x): the bank */
+function seawall(pp,seed,len,o1){var N=noise(seed+3),lo=1e9,hi=-1e9,q;for(q=0;q<=len;q+=6){lo=Math.min(lo,o1.line(q));hi=Math.max(hi,o1.line(q))}
+  var J=[0],x0=0;while(x0<len){x0+=24+hash(J.length,4,seed)*52;J.push(x0)}
+  return relief([-4,lo-14,len+8,hi-lo+34],pp,function(x,y,o){var i=0;while(i<J.length-2&&J[i+1]<x)i++;var a=J[i],b=Math.min(J[i+1],len),h1=hash(i,1,seed),h2=hash(i,2,seed);if(h1>.80&&i)return NONE; // that length is gone
+    var mid=(a+b)/2,s=(o1.line(b)-o1.line(a))/Math.max(1,b-a)+(h2-.5)*.10,d=y-(o1.line(mid)+(x-mid)*s)+(h2-.5)*4,n=N(x*.12+4,y*.12+9),f=N(x*.6+5,y*.6+5),e=Math.min(x-a-1.2,b-x-1.2,d+6.5,7-d)-(N(x*.25+i*9,y*.25)-.5)*3.2;if(e<0)return NONE;
+    var z=7+smooth(0,1.6,e)*1.4+(h1-.4)*3-d*(h2-.3)*.28,g=6.4,gx=Math.floor(x/g),gy=Math.floor(d/g),d1=99,id=0,k,j;for(j=gy-1;j<gy+2;j++)for(k=gx-1;k<gx+2;k++){var c=Math.hypot((k+.2+hash(k,j,seed)*.6)*g-x,(j+.2+hash(j,k,seed)*.6)*g-d);if(c<d1){d1=c;id=hash(k,j,seed+2)}}
+    set(o,190,184,168,.80+n*.22+(f-.5)*.2);if(d1<2.5+id*.8){z+=Math.sqrt(1-Math.pow(d1/(2.5+id*.8),2))*1.5;set(o,146+id*38,138+id*30,126+id*24,.82+(f-.5)*.24)}
+    if(o1.sn)z+=snowOn(o,smooth(.40,.56,patchy(N,x,y,.05)*.8+.1),x,y,N)*1.2;else blend(o,70,88,38,smooth(.52,.68,N(x*.06+30,y*.09+3)*.8+f*.2)*.7);
+    return z},{top:12,fine:1.8})}
+/* A steep bank of loose sand, seen from above. x along the river, y from the top of the picture down to line(x)+deep, the water. It fades into the grass at x 0,
+   with a dark lip of sod where it broke off, thin beds of coarser stuff, and runnels straight down where the rain has been */
+function sandbank(pp,seed,len,deep,o1){var N=noise(seed+3);
+  return relief([0,0,len,deep+30],pp,function(x,y,o){var foot=deep+o1.line(x),n=N(x*.03+9,y*.03+3),m=N(x*.11+4,y*.09+8),f=N(x*.55+5,y*.55+5),up=foot-y,top=foot*1.5*Math.pow(smooth(8,330,x),.8)*(.86+N(x*.021+3,7)*.3)+(N(x*.09,4)-.5)*16+(N(x*.3,14)-.5)*5; // how far up the bare sand goes
+    var e=top-up;if(up<-2-m*3||e<-3)return NONE;
+    if(e<4&&up>4){set(o,58,44,28,.8+f*.4);o[3]=smooth(-3,0,e);return 16} // the lip, and the dark under it
+    var run=N(x*.10+(n-.5)*3,y*.013+30),r2=N(x*.31+(m-.5)*2,y*.03+60),bed=Math.abs(((up*.9+(N(x*.008,3)-.5)*40)/24)%1-.5),t=up/Math.max(40,top),z=2+t*13+(run-.5)*2.6*smooth(0,60,up)+(r2-.5)*.7+(f-.5)*.14+(m-.5)*.7;
+    set(o,216,186,136,.90+run*.12+(f-.5)*.09+(n-.5)*.16);blend(o,176,132,82,smooth(.62,.78,n)*.4+smooth(.10,.03,bed)*.22);blend(o,238,216,174,smooth(.55,.75,run)*.35);
+    blend(o,120,92,54,smooth(16,0,up+(m-.5)*12)*.6); // damp at the foot
+    blend(o,74,54,32,smooth(22,3,e)*(.35+m*.5));if(f>.84&&m>.60&&up<60){z+=.7;blend(o,150,136,112,.6)}
+    if(o1.sn)z+=snowOn(o,smooth(.50,.74,patchy(N,x,y,.03)*.55+(1-run)*.30+smooth(50,6,up)*.18)*.8,x,y,N)*1.2;else{var k=smooth(.64,.80,N(x*.03+50,y*.04+6)*.7+m*.2+f*.12)*smooth(14,40,up);if(k>0){z+=k*f*1.2;blend(o,o1.green[0]*(.8+f*.5),o1.green[1]*(.8+f*.5),o1.green[2]*(.8+f*.5),k*.8)}}
+    o[3]=smooth(-3,2,up+m*3);return Math.max(.4,z)},{top:16,fine:1.3})}
 /* A farm footbridge: two stringers, planks laid across, a curb along each side. x 0 is its middle, y runs across the creek */
 function plank(pp,seed,len,half,sn){var N=noise(seed+3);
   return relief([-half-5,-2,half*2+10,len+4],pp,function(x,y,o){var z=NONE,i=Math.floor(y/9.4),f=y/9.4-i,e=half+(hash(i,7,seed)-.5)*4,a=Math.abs(x);if(y<0||y>len)return NONE;
@@ -243,5 +264,5 @@ function drift(pp,seed,w,h){var N=noise(seed+3);
   return relief([-w*1.5,-h*1.6,w*3,h*3.2],pp,function(x,y,o){var m=1-Math.hypot(x/w,y/h)+(N(x*.035+5,y*.06+5)-.5)*.95+(N(x*.14+2,y*.2+8)-.5)*.3;if(m<-.10)return NONE;if(m<.02){set(o,62,66,48,1);o[3]=smooth(-.10,.02,m)*.5;return 0}
     var cup=N(x*.22+3,y*.34+3),dirt=N(x*.07+20,y*.1+20);set(o,238,244,249,.97+cup*.05);blend(o,170,158,140,smooth(.5,.75,dirt)*.26+smooth(.2,.02,m)*.3);o[3]=smooth(.02,.07,m);return smooth(0,.5,m)*3.6+cup*.8},{top:6,fine:1.2})}
 
-root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,outcrop:outcrop,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
+root.Built={relief:relief,cabin:cabin,dock:dock,boat:boat,sugarhouse:sugarhouse,bridge:bridge,plank:plank,trestle:trestle,road:road,crag:crag,outcrop:outcrop,sandbank:sandbank,seawall:seawall,abutment:abutment,bale:bale,table:table,flags:flags,post:post,strata:strata,drift:drift,smooth:smooth,hash:hash};
 })(this);
