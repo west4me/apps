@@ -1,6 +1,6 @@
 // Dale, the neighbor: an invented person, a retired troller who knew the great-aunt. Shapes, movement and words; the rules are in fall.js.
 import * as THREE from './three.module.min.js';
-import { Heap } from './cabin.js?v=7';
+import { Heap } from './cabin.js?v=8';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const SKIN = [.34, .19, .125], WOOL = [.085, .086, .086], PANT = [.05, .062, .075], BOOT = [.085, .06, .035], CAP = [.05, .11, .15], HAIR = [.42, .41, .39];
 export function buildDale(mats) {
@@ -34,9 +34,16 @@ export const TALK = [
   { id: 'storm', from: 25, ask: 'How bad do the storms get?', skill: 'way', say: 'October’s the wettest month we’ve got. When the wind swings southeast and your ears pop, go home. Then go down to the beach after. That’s how you get the glass ones.' },
   { id: 'rut', from: 45, ask: 'Where are the bucks?', skill: 'hunt', say: 'High up till the weather pushes them down. Come November they’re thinking about one thing, and they’ll walk right in to a call. Get the wind in your face and sit still longer than you want to.' },
   { id: 'aunt2', from: 40, ask: 'Did she ever say why she stayed?', say: 'I asked her that once, on the porch, right there. She said it was the first place that didn’t want anything from her. Then she handed me a net to hold.' },
-  { id: 'winter', from: 70, ask: 'What do I need for winter?', skill: 'wood', say: 'Twice the wood you think. Get it split and under a roof before the snow gets down this far. And stay out of the high country once it’s white. Nobody’s coming quick if you slip.' }
+  { id: 'winter', from: 70, ask: 'What do I need for winter?', skill: 'wood', say: 'Twice the wood you think. Get it split and under a roof before the snow gets down this far. And stay out of the high country once it’s white. Nobody’s coming quick if you slip.' },
+  { id: 'marten', from: 92, to: 184, ask: 'How did she run her trapline?', skill: 'trap', say: 'Marten like the big timber, and they like to follow a creek. She’d hang a box about chest high with a bit of fish in the back, and check it every couple of days so the mice didn’t get there first. A dozen in a winter was plenty. She never took them all.' },
+  { id: 'ice', from: 115, to: 215, ask: 'Can you walk on the lake?', skill: 'way', say: 'Some winters. Some winters you’d drown. Chop a hole and look at it. Four inches, clear and hard, and stay off the ends where the creeks come in. I don’t care how the last fella’s tracks look.' },
+  { id: 'fur', from: 110, to: 200, ask: 'What do you do with the furs?', say: 'I take them to town and get them sealed, which is the law, and then a buyer has them. Marten’s worth the walk. Ermine’s mostly pretty.' },
+  { id: 'steel', from: 200, to: 285, ask: 'Anything in the creeks in spring?', skill: 'fishing', say: 'Steelhead, April and into May. Fish of a lifetime, and you hook one for every day you spend cold. Let them go. There were never that many.' },
+  { id: 'fern', from: 240, to: 292, ask: 'What’s good to eat this time of year?', skill: 'forage', say: 'Fiddleheads off the lady fern, while they’re still curled tight. Rub the brown off and boil them. Spruce tips too, when they’re bright. After a winter of beans you’ll think you’re at a restaurant.' },
+  { id: 'red', from: 300, to: 350, ask: 'When do the sockeye come?', skill: 'fishing', say: 'End of June, and best in July, in the creeks that have a lake at the top. That’s how you tell a sockeye creek. They want a lake for the little ones.' }
 ];
 export const TRADES = [
   { give: '3 tins of beans', for: 'buoy', n: 1, food: ['beans', 3] }, { give: '4 cups of coffee', for: 'smoked', n: 4, food: ['coffee', 4] }, { give: '6 cedar boards', for: 'rope', n: 2, boards: 6 },
-  { give: 'A set of rain gear', for: 'smoked', n: 8, gear: 'rain', note: '“They’re patched, but they’ll shed water. That’s all you want from them.” You’ll get wet much more slowly now.' }, { give: 'A wool jacket', for: 'buoy', n: 3, gear: 'wool', note: '“Halibut jacket. Mine shrank, or I didn’t.” It keeps you warm, even when it’s damp.' }, { give: '5 tins of beans', for: 'jerky', n: 5, food: ['beans', 5] }
+  { give: 'A set of rain gear', for: 'smoked', n: 8, gear: 'rain', note: '“They’re patched, but they’ll shed water. That’s all you want from them.” You’ll get wet much more slowly now.' }, { give: 'A wool jacket', for: 'buoy', n: 3, gear: 'wool', note: '“Halibut jacket. Mine shrank, or I didn’t.” It keeps you warm, even when it’s damp.' }, { give: '5 tins of beans', for: 'jerky', n: 5, food: ['beans', 5] },
+  { give: 'A pair of snowshoes', for: 'marten', n: 2, gear: 'shoes', note: '“Yellow-cedar frames. She made these, and lent them to me, and I never gave them back. So.” Deep snow will hardly slow you now.' }, { give: '8 tins of beans and coffee', for: 'marten', n: 1, food: ['beans', 8], food2: ['coffee', 4] }, { give: '4 tins of beans', for: 'mink', n: 1, food: ['beans', 4] }, { give: '2 cups of coffee', for: 'weasel', n: 1, food: ['coffee', 2] }
 ];

@@ -1,6 +1,7 @@
 // The great-aunt's cabin and the things you hold: shapes only. Living there is in camp.js.
 import * as THREE from './three.module.min.js';
-import { patch, U } from './gfx.js?v=7';
+import { patch, U } from './gfx.js?v=8';
+import { CABIN } from './world.js?v=8';
 const rnd = (s => () => (s = Math.imul(s, 1664525) + 1013904223 | 0, (s >>> 0) / 4294967296))(77), M4 = () => new THREE.Matrix4();
 // gathers many small shapes into one mesh
 export class Heap {
@@ -13,7 +14,12 @@ export class Heap {
   log(r, L, col, x, y, z, along = 'x') { return this.put(new THREE.CylinderGeometry(r, r * 1.04, L, 9), col, x, y, z, along === 'z' ? Math.PI / 2 : 0, 0, along === 'x' ? Math.PI / 2 : 0, along === 'y' ? 1 : 2); }
   mesh(mat) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; }
 }
-export const mats = bark => ({ bark: patch(new THREE.MeshLambertMaterial({ map: bark, vertexColors: true }), null, 'cbark'), flat: patch(new THREE.MeshLambertMaterial({ vertexColors: true }), null, 'cflat') });
+// snow settles on anything facing up, except under the cabin roof and on what you hold
+const white = s => {
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp,vSn;').replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=vec4(transformed,1.);vec3 n=objectNormal;\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;n=mat3(instanceMatrix)*n;\n#endif\nvSp=(modelMatrix*q).xyz;vSn=mat3(modelMatrix)*n;}');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp,vSn;uniform float uPack;uniform vec4 uCab;uniform sampler2D uNoise;').replace('#include <color_fragment>', `#include <color_fragment>\nif(uPack>.01){vec2 q=vSp.xz-uCab.xy;q=vec2(q.x*uCab.z-q.y*uCab.w,q.x*uCab.w+q.y*uCab.z);float n=texture2D(uNoise,vSp.xz*.7+vSp.y).r,h=vSp.y-${CABIN.y.toFixed(2)}-3.5+abs(q.y)*.4545,k=smoothstep(.25,.6,normalize(vSn).y+(n-.5)*.35)*smoothstep(1.4,2.2,distance(vSp,cameraPosition));if(abs(q.x)<3.35&&q.y>-2.85&&q.y<3.5&&h<0.)k=0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.66,.72)*(.85+.25*n),k*smoothstep(.55-uPack*.6,.8-uPack*.6,n+.12));}`);
+};
+export const mats = bark => ({ bark: patch(new THREE.MeshLambertMaterial({ map: bark, vertexColors: true }), white, 'cbark'), flat: patch(new THREE.MeshLambertMaterial({ vertexColors: true }), white, 'cflat') });
 const tone = (c, v = .18) => { const k = 1 - v / 2 + rnd() * v; return c.map(x => x * k); };
 export const flameMat = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uTime: U.uTime, a: { value: 0 } }, vertexShader: 'varying vec2 q;uniform float uTime,a;void main(){q=uv;vec3 p=position;p.y*=.35+.65*a;p.x+=sin(uTime*7.+p.z*9.+p.y*8.)*.05*q.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 q;uniform float uTime,a;float h(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}void main(){vec2 p=q-vec2(.5,0.);float w=n(vec2(q.x*5.,q.y*4.-uTime*2.6))*.6+n(vec2(q.x*11.,q.y*9.-uTime*4.3))*.4;float b=(1.-smoothstep(.1,.5,abs(p.x)*(1.+q.y*1.5)))*(1.-q.y);float f=smoothstep(.18,.62,b+w*.55-.3*q.y);vec3 c=mix(vec3(1.,.22,.03),vec3(1.,.78,.3),f*(1.-q.y*.7));gl_FragColor=vec4(c*f*a*1.6,1.);\n#include <colorspace_fragment>\n}' });
 
@@ -83,7 +89,7 @@ export function buildTools(m) {
 }
 // ---- fish: one body shape, painted for each species
 const PAINT = {
-  cutthroat: { back: '#4a4a24', side: '#a8955a', belly: '#d8cfae', spot: '#17140d', n: 150, slash: 1 }, dolly: { back: '#3d4a45', side: '#8a9488', belly: '#dcd9cd', spot: '#e3a99a', n: 90 }, pink: { back: '#3f5a55', side: '#a9b3b0', belly: '#e6e6e0', spot: '#1b2422', n: 60, high: 1 }, coho: { back: '#34504f', side: '#b3bab9', belly: '#e9e9e5', spot: '#1b2422', n: 40, high: 1 }
+  cutthroat: { back: '#4a4a24', side: '#a8955a', belly: '#d8cfae', spot: '#17140d', n: 150, slash: 1 }, dolly: { back: '#3d4a45', side: '#8a9488', belly: '#dcd9cd', spot: '#e3a99a', n: 90 }, pink: { back: '#3f5a55', side: '#a9b3b0', belly: '#e6e6e0', spot: '#1b2422', n: 60, high: 1 }, coho: { back: '#34504f', side: '#b3bab9', belly: '#e9e9e5', spot: '#1b2422', n: 40, high: 1 }, sockeye: { back: '#2f5a63', side: '#b7bfc0', belly: '#ecece8', spot: '#2f5a63', n: 4, high: 1 }, steelhead: { back: '#43544f', side: '#b9b4b0', belly: '#e6e5e0', spot: '#1a201e', n: 170 }
 };
 export class FishMesh {
   constructor() {
