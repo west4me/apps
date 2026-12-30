@@ -135,7 +135,8 @@ var LATER={
   firehole:[{plan:'bend',cut:1},{plan:'isle',turf:1},{plan:'narrows'},{plan:'bar',form:0}],
   thorofare:[{plan:'narrows'},{plan:'bar',form:1},{plan:'isle',turf:0},{plan:'bend',cut:1}],
   taylor:[{lay:'hole',way:'smooth',riffle:.25,flat:.45,speed:46,deep:[6,8],big:[18,24]},{lay:'crag'},{lay:'windfall'},{lay:'almont'}],
-  springcreek:[{lay:'willows',speed:30,flat:.5,rocks:[2,3]},{lay:'beaver',from:575,as:0},{plan:'steps'},{plan:'narrows'}]};
+  springcreek:[{lay:'willows',speed:30,flat:.5,rocks:[2,3]},{lay:'beaver',from:575,as:0},{lay:'bends',speed:36,flat:.25,rocks:[2,3]},
+    {lay:'shade',way:'steps',speed:46,far:212,near:392,water:[118,110,82],tone:[[0,[186,166,126],.12],[.30,[134,124,92],.32],[.55,[92,96,70],.54],[.78,[50,68,54],.74],[1,[20,38,36],.92]],max:11}]};
 // A river as it is in one season
 function inSeason(o,sea){if(!o||!o.by||!o.by[sea])return o;var q={},k;for(k in o)q[k]=o[k];for(k in o.by[sea])q[k]=o.by[sea][k];return q}
 /* One old trout per river, on the first run unless run says another. It moves between the lies in at from day to day. They were picked by simulating thousands of casts: hard, but
@@ -376,6 +377,25 @@ var LAYS={
   pool:[826,276,150,46,.62],bars:[[1,846,150,.14],[-1,1240,110,.12]],dam:[470,26],falls:[[538,274,362,.06],[542,362,452,-.08]],
   big:[[1010,-1,58,1.25,'lodgepole'],[664,-1,132,1.1,'lodgepole'],[1180,1,60,1.1,'spruce']],path:800,grove:0,bluff:[0,0],willows:[[-1,520,980],[-1,1060,1390],[1,500,600],[1,1000,1390],[1,20,420],[-1,20,440]],
   woods:function(u,far){return far?u>1090?1:u<120?.8:.1:u<60||u>1300?.6:0},wood:function(u,far,q){return q<.5?'lodgepole':q<.82?'spruce':'aspen'}},
+  // the big meadow, miles of it: the creek winding back and forth in grass with hardly a willow, one old bend it has cut off and left, and the dark timber along the foot of the hill
+  bends:{
+  far:function(u){return -62*hump(u,170,120)+84*hump(u,480,118)-92*hump(u,800,150)+72*hump(u,1130,112)-40*hump(u,1370,90)},
+  near:function(u){return -44*hump(u,170,120)+62*hump(u,472,125)-70*hump(u,812,150)+58*hump(u,1124,120)-26*hump(u,1370,90)},
+  mid:function(u){return .50-.16*hump(u,180,110)+.17*hump(u,480,105)-.19*hump(u,800,150)+.17*hump(u,1130,105)},
+  rocks:[[626,306,9],[642,322,6],[978,300,10],[320,330,8],[996,316,6]],
+  pool:[800,234,138,48,.78],pool2:[490,430,120,44,.66],bars:[[1,812,150,.15],[-1,478,105,.10],[-1,1130,95,.12]],under:[690,930],old:[[482,1,118]],
+  big:[[1010,-1,120,1.05,'lodgepole'],[1290,1,60,1.0,'lodgepole']],path:812,grove:0,bluff:[0,0],willows:[[-1,890,1010],[1,1000,1090],[1,180,290]],
+  woods:function(){return 0},wood:function(u,far,q){return q<.6?'lodgepole':'spruce'}},
+  // back in the canyon where it's tightest, from a photo and accounts: big spruces leaning over the creek from both sides, a gray wall with rust down it standing in
+  // the deepest hole, and white water between one hole and the next. rib: [from u, to u] of the wall where it meets the creek
+  shade:{
+  far:function(u){return 20*hump(u,130,110)-24*hump(u,330,100)+30*hump(u,540,80)-14*hump(u,790,190)+34*hump(u,1060,90)-22*hump(u,1240,100)},
+  near:function(u){return 14*hump(u,130,120)-26*hump(u,335,100)+18*hump(u,545,95)-34*hump(u,790,150)+16*hump(u,1060,100)-26*hump(u,1240,100)},
+  mid:function(u){return .50+.12*hump(u,330,100)-.19*hump(u,800,170)+.13*hump(u,1060,100)-.10*hump(u,1240,100)},
+  rocks:[[232,262,18],[222,336,14],[420,240,16],[410,322,19],[440,344,9],[584,270,20],[574,366,17],[600,292,9],[606,350,8],[952,322,17],[976,338,8],[1096,268,15],[1088,346,18],[1112,360,8],[1296,236,16],[1288,318,14]],
+  pool:[786,234,150,46,.74],bars:[[1,794,118,.09]],falls:[[236,226,370,-.10],[424,204,344,.12],[590,254,384,-.12],[1094,262,382,.10],[1292,212,340,-.10]],
+  rib:[672,948],giants:[[-1,640,18,34,'block'],[-1,968,16,30,'block'],[-1,1010,46,40,'block'],[1,470,22,30,'block'],[1,1170,18,32,'block'],[-1,250,30,38,'block']],
+  big:[],path:800,grove:0,canyon:1,bluff:[0,0],willows:[[1,600,680],[-1,1130,1230],[1,900,980]],woods:function(){return 0},wood:function(u,far,q){return q<.84?'spruce':q<.93?'lodgepole':'aspen'}},
   // the Firehole, from photos: grass right down to dark water, dead lodgepoles standing in the meadow, then a white shelf of sinter with a blue spring on top
   // and its hot water running orange into the river. spring: [u, v, radius], vent: [u, v] of the geyser beside it
   geysers:{
