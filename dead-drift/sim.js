@@ -122,13 +122,13 @@ var LATER={
   henrysfork:[{lay:'lavabox',way:'pocket',tame:0,flat:.1,weeds:0,speed:58,far:132,riffle:.9,rocks:[8,10]},{lay:'stock',tame:0,far:150},{lay:'sodflats',tame:0,far:120},
     {lay:'cardiac',way:'pocket',tame:0,flat:0,weeds:0,speed:62,far:150,near:480,riffle:1,rocks:[8,10]}],
   timber:[{lay:'lunkers',tame:0},{lay:'parsnip',tame:0},{lay:'countyroad',tame:0},{lay:'boxelder',tame:0}],
-  rapidan:[{plan:'steps'},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
+  rapidan:[{lay:'mossfalls'},{lay:'logbridge'},{lay:'strainer'},{lay:'oldplace',speed:40}],
   slough:[{lay:'peatbank'},{lay:'between',way:'steps',flat:0,speed:54,far:158,near:466,rocks:[8,10]},{lay:'secondmeadow'},{lay:'erratics'}],
   madison:[{lay:'steel'},{lay:'bench',riffle:.9},{lay:'channels',riffle:1},{lay:'beartrap'}],
   platte:[{lay:'whaleback'},{lay:'dream',far:176,near:452,flat:.35,speed:40,rocks:[2,3]},{lay:'piers'},{lay:'deckers',flat:.2,riffle:.4}],
   kern:[{plan:'narrows'},{plan:'isle'},{plan:'bar',form:1},{plan:'bend',cut:1}],
-  lane:[{plan:'bar',form:1},{plan:'bend'},{plan:'isle'},{plan:'narrows'}],
-  crane:[{plan:'bar',form:0},{plan:'isle'},{plan:'bend'},{plan:'narrows'}],
+  lane:[{lay:'pineybluff'},{lay:'chunkrock',speed:36},{lay:'vida'},{lay:'cedarbar'}],
+  crane:[{lay:'sycamores'},{lay:'cranebluff'},{lay:'ballpark'},{lay:'spit'}],
   black:[{plan:'steps'},{plan:'bar',form:1},{plan:'isle',turf:1},{plan:'narrows'}],
   willow:[{plan:'narrows'},{plan:'bend'},{plan:'steps'},{plan:'isle'}],
   herman:[{plan:'steps'},{plan:'bend'},{plan:'narrows'},{plan:'isle',turf:1}],
@@ -675,6 +675,109 @@ var LAYS={
   pool:[860,232,170,46,.70],pool2:[430,240,100,40,.56],bars:[[1,900,130,.12]],falls:[[604,290,400,.24]],
   giants:[[-1,300,44,34,'block'],[-1,1130,50,38,'block'],[-1,720,40,30,'block'],[1,540,40,30,'block']],
   big:[],path:810,grove:0,bluff:[0,0],willows:[],woods:function(){return 0}},
+  // the Rapidan a little way down, from photos: water folding over boulders furred with moss, a dead log wedged across the drop, slabs of pale rock leaning in from both sides
+  mossfalls:{
+  far:function(u){return 28*hump(u,150,140)-30*hump(u,380,130)+52*hump(u,590,100)-36*hump(u,820,170)+44*hump(u,1110,110)-18*hump(u,1320,110)},
+  near:function(u){return -34*hump(u,160,130)+14*hump(u,390,130)-58*hump(u,590,105)+10*hump(u,810,180)-50*hump(u,1120,120)+10*hump(u,1330,110)},
+  mid:function(u){return .50+.10*hump(u,380,130)-.13*hump(u,800,190)+.10*hump(u,1110,120)},
+  rocks:[[180,290,30],[212,322,16],[196,384,34],[330,300,18],[556,290,34],[600,322,22],[566,366,32],[612,398,18],[640,352,13],[1080,300,30],[1116,334,20],[1086,384,28],[1240,330,24],[1262,358,13],[960,420,15]],
+  pool:[800,284,168,72,.70],bars:[[1,810,150,.10]],falls:[[592,274,408,.08],[204,256,410,-.10],[1100,266,408,.06]],
+  giants:[[-1,540,48,78,'slab'],[1,560,54,84,'slab'],[-1,1130,50,66,'block'],[1,1150,50,72,'slab'],[-1,190,52,64,'slab'],[1,250,48,54,'block'],[-1,940,40,48,'slab'],[-1,350,70,50,'block']],
+  jam:[[576,.30,150,11,46]],
+  big:[[700,-1,62,1.2,'hemlock'],[1010,1,74,1.25,'poplar'],[420,1,72,1.25,'poplar']],path:800,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u>640&&u<970?.05:1}},
+  // at the old summer camp, from a photo and the park's history: a footbridge with log rails between two shelves of rock, laurel and rhododendron right to the water
+  logbridge:{
+  far:function(u){return 34*hump(u,230,110)-26*hump(u,480,140)+20*hump(u,700,100)-32*hump(u,900,170)+36*hump(u,1240,130)},
+  near:function(u){return -44*hump(u,230,120)+16*hump(u,500,150)-20*hump(u,700,110)+10*hump(u,900,180)-36*hump(u,1240,130)},
+  mid:function(u){return .50-.10*hump(u,470,150)+.06*hump(u,690,100)-.12*hump(u,880,180)+.10*hump(u,1230,140)},
+  rocks:[[360,290,26],[390,322,15],[376,396,30],[640,310,22],[668,338,28],[650,392,20],[694,370,13],[1090,300,20],[1180,340,30],[1212,316,17],[1196,392,24],[110,340,24]],
+  pool:[880,284,170,66,.66],pool2:[500,280,100,54,.56],bars:[[1,880,150,.10]],falls:[[664,266,410,-.10],[1194,268,400,.08]],plank:[232,24],rails:1,
+  giants:[[-1,150,30,60,'slab'],[1,158,34,54,'slab'],[-1,322,34,56,'slab'],[-1,1210,46,60,'block'],[1,1230,44,52,'slab'],[1,640,44,46,'block']],
+  big:[[440,-1,70,1.3,'hemlock'],[60,1,70,1.25,'hemlock'],[1060,-1,60,1.25,'poplar'],[1060,1,76,1.2,'hemlock']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u>690&&u<1010?.05:1},wood:function(u,far,q){return q<.6?'hemlock':q<.85?'poplar':'oak'}},
+  // below that, from a photo: a flood's worth of broken trees stacked against the bank, gray boulders pushed up in heaps, the river finding two ways through
+  strainer:{
+  far:function(u){return -20*hump(u,170,150)+44*hump(u,520,120)-32*hump(u,800,170)+36*hump(u,1180,130)},
+  near:function(u){return 16*hump(u,180,160)-44*hump(u,520,130)+12*hump(u,820,180)-36*hump(u,1190,130)},
+  mid:function(u){return .50+.10*hump(u,180,150)-.06*hump(u,520,130)-.13*hump(u,800,180)+.10*hump(u,1190,140)},
+  isle:[1130,320,100,24],turf:0,
+  rocks:[[250,290,22],[276,316,13],[300,392,28],[330,414,15],[440,300,24],[470,330,16],[640,292,18],[980,300,20],[1010,276,13],[1290,300,24],[1310,380,22]],snags:[[540,404,16],[570,390,15],[602,396,13]],
+  pool:[780,276,170,68,.66],bars:[[1,850,150,.16]],falls:[[462,276,390,.12]],
+  heap:[[522,430,-.48,190,14],[548,418,-.12,164,12],[580,428,-.84,150,11],[508,418,.12,140,10],[602,412,-.30,124,8],[566,392,.40,104,7],[620,424,.22,96,6],[540,396,-.62,110,6]],
+  giants:[[-1,470,44,56,'block'],[-1,250,40,46,'block'],[1,330,50,46,'block'],[-1,1240,44,52,'block'],[1,1290,48,50,'block']],
+  big:[[680,-1,60,1.3,'poplar'],[1040,-1,66,1.25,'poplar'],[1160,1,70,1.2,'oak']],path:830,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u>650&&u<1000?.05:1},wood:function(u,far,q){return q<.6?'poplar':q<.85?'oak':'hemlock'}},
+  // and lower, where families farmed before the park, from accounts: tall poplars grown up through their fields, a field wall still running down to the river, one long quiet pool
+  oldplace:{
+  far:function(u){return 24*hump(u,190,170)-34*hump(u,760,300)+34*hump(u,1270,140)},
+  near:function(u){return -26*hump(u,210,160)+12*hump(u,740,290)-36*hump(u,1270,140)},
+  mid:function(u){return .50+.10*hump(u,200,160)-.13*hump(u,740,320)+.10*hump(u,1260,150)},
+  rocks:[[270,300,24],[300,328,14],[286,392,26],[380,350,16],[1130,310,22],[1160,336,13],[1240,350,26],[1262,300,18],[1220,410,16]],
+  pool:[730,276,250,76,.68],bars:[[1,820,200,.13]],falls:[[288,268,412,-.10],[1238,272,396,.10]],wallrun:[1040],
+  giants:[[-1,240,40,52,'slab'],[1,1260,44,50,'block'],[1,250,46,44,'block']],
+  big:[[520,-1,70,1.4,'poplar'],[900,-1,66,1.35,'poplar'],[420,1,80,1.35,'poplar'],[1130,1,80,1.3,'poplar']],path:820,grove:0,bluff:[0,0],woods:function(u,far){return far?.85:u>560&&u<1010?.05:.85},wood:function(u,far,q){return q<.82?'poplar':q<.94?'birch':'oak'}},
+  // Crane Creek in the woods by town, from photos: a quick chute along a cut bank of brown dirt all hung with sycamore roots, and a bank of pinkish gravel to kneel on
+  sycamores:{
+  far:function(u){return 40*hump(u,180,140)-40*hump(u,470,150)+40*hump(u,690,90)-52*hump(u,930,170)+44*hump(u,1270,130)},
+  near:function(u){return 34*hump(u,180,140)-34*hump(u,470,150)+20*hump(u,690,100)-60*hump(u,930,180)+36*hump(u,1270,130)},
+  mid:function(u){return .50+.12*hump(u,180,130)-.12*hump(u,460,140)+.11*hump(u,680,90)-.17*hump(u,910,170)+.12*hump(u,1260,120)},
+  rocks:[[640,330,11],[664,350,9],[1130,340,12]],snags:[[1040,232,11]],
+  pool:[880,240,170,44,.70],pool2:[460,262,90,38,.54],bars:[[1,910,190,.26],[-1,200,110,.16]],peat:[740,1120],falls:[[670,312,414,-.20]],
+  big:[[760,-1,54,1.35,'sycamore'],[1000,-1,52,1.3,'sycamore'],[400,1,70,1.25,'sycamore']],path:830,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<600||u>1090?.9:.03},wood:function(u,far,q){return q<.6?'sycamore':q<.85?'oak':'maple'}},
+  // under the bluff, from an account of a winter day: the creek bed drops away and turns dark blue against a wall of gray limestone, icicles on it, oaks and silver maples leaning in
+  cranebluff:{
+  far:function(u){return -44*hump(u,210,150)+48*hump(u,480,130)-46*hump(u,860,210)+34*hump(u,1300,130)},
+  near:function(u){return -50*hump(u,210,150)+34*hump(u,480,130)-46*hump(u,860,210)+28*hump(u,1300,130)},
+  mid:function(u){return .50-.12*hump(u,210,140)+.12*hump(u,480,120)-.17*hump(u,850,220)+.12*hump(u,1290,120)},
+  rocks:[[520,320,12],[544,344,9],[1120,300,14],[1144,322,9]],
+  pool:[850,242,210,46,.78],bars:[[1,870,170,.15],[-1,480,90,.12]],bluff:[620,1470],falls:[[532,306,404,.20]],
+  big:[[330,-1,60,1.25,'oak'],[420,1,74,1.2,'maple'],[1180,1,72,1.25,'oak']],path:820,grove:0,woods:function(u,far){return far?u<600?1:0:u<560||u>1080?.8:.03},wood:function(u,far,q){return q<.5?'oak':q<.8?'maple':'cedar'}},
+  // through town, from accounts: the park comes right down to it, mown grass and big shade trees on your side, a few deeper holes at the bends, brush on the other
+  ballpark:{
+  far:function(u){return 36*hump(u,210,160)-42*hump(u,560,160)+36*hump(u,820,100)-40*hump(u,1050,150)+36*hump(u,1340,110)},
+  near:function(u){return 30*hump(u,210,160)-40*hump(u,560,170)+22*hump(u,820,110)-46*hump(u,1050,150)+28*hump(u,1340,110)},
+  mid:function(u){return .50+.11*hump(u,210,150)-.15*hump(u,560,160)+.11*hump(u,810,100)-.14*hump(u,1040,150)},
+  rocks:[[790,320,11],[812,342,9],[330,340,12]],
+  pool:[590,248,150,44,.68],pool2:[1000,256,110,40,.56],bars:[[1,560,120,.10]],falls:[[806,304,404,-.18]],
+  big:[[330,1,104,1.5,'oak'],[1150,1,96,1.5,'sycamore'],[700,1,122,1.35,'oak'],[470,-1,60,1.25,'sycamore']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?.9:0},wood:function(u,far,q){return q<.5?'sycamore':q<.85?'oak':'cedar'}},
+  // above Wire Road, from an account and photos: a spit of gravel with a run down each side, a downed oak for them to dive under, cress in the slack
+  spit:{
+  far:function(u){return -30*hump(u,180,150)+40*hump(u,430,110)-46*hump(u,800,230)+36*hump(u,1240,140)},
+  near:function(u){return -36*hump(u,180,150)+32*hump(u,430,120)+10*hump(u,760,230)-40*hump(u,1240,140)},
+  mid:function(u){return .50-.11*hump(u,180,140)+.11*hump(u,430,110)-.10*hump(u,800,240)-.06*hump(u,1240,130)},
+  isle:[640,326,126,19],turf:0,rocks:[[400,330,12],[424,354,9],[1000,320,11],[1140,300,13]],snags:[[980,232,12],[1000,250,11]],
+  pool:[850,262,150,50,.70],bars:[[-1,430,80,.10]],falls:[[414,306,410,.18]],
+  big:[[320,-1,60,1.25,'oak'],[1180,-1,56,1.25,'sycamore'],[1160,1,72,1.25,'oak']],path:840,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<600||u>1060?.9:.03},wood:function(u,far,q){return q<.45?'sycamore':q<.8?'oak':'cedar'}},
+  // Little Piney Creek under its bluff, from descriptions of it: tall gray dolomite with cedars on the ledges, the creek dark and deep along the foot, white gravel across from it
+  pineybluff:{
+  far:function(u){return 34*hump(u,170,150)-40*hump(u,820,280)+34*hump(u,1330,130)},
+  near:function(u){return 24*hump(u,170,150)-66*hump(u,840,270)+26*hump(u,1330,130)},
+  mid:function(u){return .50+.12*hump(u,170,150)-.18*hump(u,820,300)+.12*hump(u,1320,120)},
+  rocks:[[420,310,16],[446,336,10],[1160,290,14]],
+  pool:[790,210,250,56,.74],bars:[[1,850,260,.28]],bluff:[470,1470],
+  big:[[330,1,70,1.3,'sycamore'],[260,-1,60,1.25,'oak']],path:830,grove:0,woods:function(u,far){return far?u<450?1:0:u<480||u>1180?.9:.02},wood:function(u,far,q){return q<.45?'sycamore':q<.85?'oak':'cedar'}},
+  // where the banks have let go, from an angler's report: raw dirt, whole trees down in the water with trout stacked under them, blue-green runs over chunk rock
+  chunkrock:{
+  far:function(u){return -36*hump(u,200,150)+46*hump(u,480,120)-46*hump(u,820,200)+46*hump(u,1220,140)},
+  near:function(u){return -40*hump(u,200,150)+34*hump(u,480,130)-46*hump(u,820,210)+36*hump(u,1220,140)},
+  mid:function(u){return .50-.12*hump(u,200,140)+.12*hump(u,480,120)-.16*hump(u,810,210)+.13*hump(u,1210,130)},
+  rocks:[[450,290,16],[476,314,12],[500,340,18],[526,318,10],[1120,290,15],[1150,316,20],[1176,290,11]],snags:[[640,232,13],[660,254,12],[1004,214,13]],
+  pool:[830,218,180,54,.72],bars:[[1,860,190,.18]],peat:[590,1090],falls:[[482,262,370,.16]],
+  big:[[330,-1,60,1.3,'sycamore'],[1190,-1,58,1.25,'oak'],[400,1,72,1.25,'oak']],path:820,grove:0,bluff:[0,0],woods:function(u,far){return far?1:u<560||u>1070?.9:.02},wood:function(u,far,q){return q<.5?'sycamore':q<.9?'oak':'poplar'}},
+  // down at Vida Slab, a concrete ford you drive across when the creek lets you: a scoured hole below it and a gravel bar where people pull off
+  vida:{
+  far:function(u){return 10*hump(u,200,180)-40*hump(u,520,170)+34*hump(u,820,120)-30*hump(u,1080,160)+20*hump(u,1340,110)},
+  near:function(u){return -12*hump(u,200,180)+30*hump(u,500,170)-46*hump(u,840,160)+20*hump(u,1090,160)-16*hump(u,1340,110)},
+  mid:function(u){return .50-.12*hump(u,520,170)+.12*hump(u,810,120)-.12*hump(u,1080,160)},
+  rocks:[[780,300,13],[804,324,10],[1230,320,15]],
+  pool:[520,268,190,64,.74],pool2:[1040,250,120,46,.56],bars:[[1,860,170,.22]],road:[210,42],falls:[[792,268,376,-.18]],
+  big:[[420,-1,64,1.3,'sycamore'],[1240,-1,58,1.25,'sycamore'],[400,1,96,1.3,'sycamore']],path:840,grove:0,bluff:[0,0],woods:function(u,far){return u<290?0:far?.95:u<560||u>1090?.8:.02},wood:function(u,far,q){return q<.55?'sycamore':q<.9?'oak':'cedar'}},
+  // and the long riffle bends below, from descriptions: gravel bars swapping sides, cedars and a few pines on the dry side, a trickle of spring water greening up one bank
+  cedarbar:{
+  far:function(u){return 46*hump(u,150,130)-50*hump(u,420,150)+52*hump(u,690,110)-56*hump(u,940,160)+46*hump(u,1260,130)},
+  near:function(u){return 36*hump(u,150,130)-56*hump(u,420,150)+40*hump(u,690,120)-60*hump(u,940,170)+36*hump(u,1260,130)},
+  mid:function(u){return .50+.13*hump(u,150,120)-.15*hump(u,420,140)+.14*hump(u,690,110)-.17*hump(u,930,160)+.13*hump(u,1250,120)},
+  rocks:[[560,300,13],[584,324,9],[1110,300,14]],
+  pool:[910,210,160,50,.70],pool2:[440,220,100,42,.58],bars:[[1,940,160,.24],[-1,700,110,.20],[1,420,120,.18]],seep:[1150,60],falls:[[572,276,384,.16]],
+  big:[[300,-1,60,1.25,'sycamore'],[1140,1,72,1.25,'oak']],path:850,grove:0,bluff:[0,0],woods:function(u,far){return far?u>1060&&u<1230?.2:.95:u<580||u>1110?.8:.02},wood:function(u,far,q){return q<.42?'cedar':q<.62?'pine':q<.85?'oak':'sycamore'}},
   // the Firehole at Muleshoe Bend, from accounts: it swings hard against a bluff the color of chalk, where the old lake bed is still sliding into it, with weed beds
   // through the middle and grass on your side. sand: [from u, to u] of the bluff
   muleshoe:{
