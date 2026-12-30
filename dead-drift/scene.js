@@ -195,9 +195,26 @@ function setDown(c,e,u,v,sh,k){k=k||1;var x=u+e.x*k,y=v+e.y*k,w=e.w*k,h=e.h*k;c.
 // Worn ground with no hard edge, so things sit in the grass and not on it
 function wornGround(c,N,x,y,a,b,col,al){var w=Math.ceil(a*2.6),h=Math.ceil(b*2.6),k=canvas(w,h),g=k.getContext('2d'),im=g.createImageData(w,h),d=im.data;for(var j=0;j<h;j++)for(var i=0;i<w;i++){var u=x+i-w/2,v=y+j-h/2,n=N(u*.045+5,v*.06+5)*.6+N(u*.17+2,v*.2+8)*.4,m=smooth(.05,.6,1-Math.hypot((i-w/2)/a,(j-h/2)/b)+(n-.5)*1.3),q=(j*w+i)*4,l=.86+N(u*.4+9,v*.4+9)*.28;d[q]=col[0]*l;d[q+1]=col[1]*l;d[q+2]=col[2]*l;d[q+3]=255*al*m*smooth(0,.2,1-Math.max(Math.abs(i/w-.5),Math.abs(j/h-.5))*2)}
   g.putImageData(im,0,0);c.drawImage(k,x-w/2,y-h/2);free(k)}
-// A footpath: beaten earth down the middle, grass closing in from ragged sides. P: points a few units apart, w: how wide
-function footpath(c,N,P,w,col,r){var n=P.length,k,q;c.lineCap='round';[[1.25,.20,-.28],[1,.45,-.12],[.8,.6,0],[.45,.5,.14]].forEach(function(L,z){for(k=0;k<n;k++){q=P[k];var a=N(q[0]*.09+z*7,q[1]*.09+3),b=N(q[0]*.05+40,q[1]*.05+z*5),m=L[2]+(a-.5)*.2,t=m<0?mix(col,[44,36,22],-m*1.4):mix(col,[250,240,214],m);c.fillStyle=css(t,L[1]);c.beginPath();c.ellipse(q[0]+(b-.5)*w*.3,q[1]+(a-.5)*w*.3,w*.5*L[0]*(.72+b*.55),w*.5*L[0]*(.72+a*.55),0,0,7);c.fill()}});
-  for(k=0;k<n*1.6;k++){q=P[r()*n|0];var s=.25+r()*r()*.8,x=q[0]+(r()-.5)*w*.95,y=q[1]+(r()-.5)*w*.95;c.fillStyle=r()<.5?css(mix(col,[255,250,232],.4),.8):css(mix(col,[40,34,24],.45),.7);c.beginPath();c.arc(x,y,s,0,7);c.fill()}}
+// A footpath, worn into the ground a pixel at a time: packed dirt that pinches and widens, bare patches breaking up into the grass on both sides, a little shade under
+// the edge the sun comes over. P: [u, v, how worn (1 if left out)], points a few units apart, w: how wide. Roads (anything wide) are packed to the edges
+function footpath(c,N,P,w,col,r){var snowy=Math.min(col[0],col[1],col[2])>196;var n=P.length,k,q,i,j,K=1.5,hw=w*.5,pad=w>26?hw*1.25+8:w*1.3+3,x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,wide=w>26;P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
+  x0=Math.max(-20,x0-pad);y0=Math.max(-20,y0-pad);x1=Math.min(S.U+20,x1+pad);y1=Math.min(S.V+20,y1+pad);var W=Math.ceil((x1-x0)*K),H=Math.ceil((y1-y0)*K);if(W<2||H<2)return;
+  var D=new Float32Array(W*H).fill(1e6),A=new Float32Array(W*H),t=canvas(W,H),g=t.getContext('2d'),im=g.createImageData(W,H),d=im.data;
+  // how far each spot is from the middle of the path, and how worn the path is there. Points go no further apart than a third of its width
+  for(k=0;k<n-1;k++){var a=P[k],b=P[k+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,wa=a[2]===undefined?1:a[2],wb=b[2]===undefined?1:b[2],
+      ia=Math.max(0,(Math.min(a[0],b[0])-pad-x0)*K|0),ib=Math.min(W-1,(Math.max(a[0],b[0])+pad-x0)*K|0),ja=Math.max(0,(Math.min(a[1],b[1])-pad-y0)*K|0),jb=Math.min(H-1,(Math.max(a[1],b[1])+pad-y0)*K|0);
+    for(j=ja;j<=jb;j++)for(i=ia;i<=ib;i++){var x=i/K+x0-a[0],y=j/K+y0-a[1],m=S.clamp((x*dx+y*dy)/l2,0,1),e=Math.hypot(x-dx*m,y-dy*m);q=j*W+i;if(e<D[q]){D[q]=e;A[q]=wa+(wb-wa)*m}}}
+  function worn(u,v,e,al){var big=N(u*.021+3,v*.021+8),mid=N(u*.07+30,v*.07+4),fine=N(u*.34+9,v*.34+60),h=wide?hw*(1+(mid-.5)*.12):hw*(.34+big*.62)*(.45+.55*al);return (h-e)/(wide?6:hw*.5)+(mid-.5)*(wide?.8:1.6)+(fine-.5)*(wide||snowy?.7:1.15)}
+  for(j=0;j<H;j++)for(i=0;i<W;i++){q=j*W+i;if(D[q]>pad)continue;var u=i/K+x0,v=j/K+y0,al=A[q],z=worn(u,v,D[q],al),o=q*4,f=N(u*.8+5,v*.8+5),s=N(u*.05+70,v*.05+12);
+    var core=smooth(-.15,.75,z),scuff=wide?0:smooth(-2.4,.2,z)*.34*smooth(.40,.62,N(u*.21+80,v*.21+3)),lit=.95+(f-.5)*(snowy?.05:.24)+(s-.5)*(snowy?.06:.24)+(wide||snowy?0:.13*smooth(.4,1.8,z));
+    // the lip throws its shade inward from the upper left, and the far lip catches the sun
+    if(!wide&&i>2&&j>2&&core>.02){var p=q-3*W-3,z2=D[p]>pad?-3:worn(u-2,v-2,D[p],A[p]);lit-=S.clamp((z-z2)*.10,-.05,.13)}
+    d[o]=S.clamp(col[0]*lit,0,255);d[o+1]=S.clamp(col[1]*lit,0,255);d[o+2]=S.clamp(col[2]*lit*.985,0,255);d[o+3]=255*Math.max(core*.93,scuff)*smooth(0,.55,al)}
+  g.putImageData(im,0,0);c.drawImage(t,x0,y0,W/K,H/K);free(t);
+  // what's left lying on it: grit, and a few stones too set in to kick loose
+  // in snow it's a line of boot prints, going and coming
+  if(snowy&&!wide){for(k=2,q=0;k<n-1;k++){var p0=P[k-1],p1=P[k];q+=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]);if(q<7||(p1[2]===undefined?1:p1[2])<.3)continue;q=0;var an=Math.atan2(p1[1]-p0[1],p1[0]-p0[0]),sd=k%2?-1:1;for(j=0;j<2;j++){var off=sd*2.6+(j?3.4:-3.2)+(r()-.5)*2,xx=p1[0]-Math.sin(an)*off,yy=p1[1]+Math.cos(an)*off;c.save();c.translate(xx,yy);c.rotate(an+(r()-.5)*.4);c.fillStyle='rgba(86,112,146,.42)';c.beginPath();c.ellipse(0,0,3.3,1.45,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.ellipse(.7,.9,3,1.1,0,0,3.14);c.fill();c.restore()}}return}
+  for(k=0;k<n*(wide?1.6:.9);k++){q=P[r()*n|0];if((q[2]===undefined?1:q[2])<.6)continue;var rad=.25+r()*r()*(r()<.12?2.2:.8),xx=q[0]+(r()-.5)*w*(wide?.95:.7),yy=q[1]+(r()-.5)*w*(wide?.95:.7);c.fillStyle='rgba(50,40,26,.35)';c.beginPath();c.arc(xx+.5,yy+.6,rad*1.1,0,7);c.fill();c.fillStyle=css(mix(col,r()<.6?[236,228,208]:[90,78,60],.45),.9);c.beginPath();c.ellipse(xx,yy,rad*1.2,rad*.9,r()*3,0,7);c.fill()}}
 
 /* ---------- The whole still picture ---------- */
 function edgePath(c,fn,off,side,wob){c.beginPath();var end=side<0?-200:S.V+200;c.moveTo(-20,end);for(var u=-20;u<=S.U+20;u+=6)c.lineTo(u,fn(u)+off*side+(wob?Math.sin(u/17+off)*wob+Math.sin(u/7.3+off*2)*wob*.45+Math.sin(u/41+off)*wob*.8:0));c.lineTo(S.U+20,end);c.closePath()}
@@ -356,7 +373,15 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     function quad(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
     return{
     // the footpath the angler came down
-    way:function(){var P=[],q,x=lay.path,side=lay.grove?-1:1,from=lay.lane?lay.lane(x)-33:S.V+16;if(lay.lane)side*=.35;for(q=0;q<=70;q++){pt=q/70;P.push([S.lerp(x+105*side,x,pt)+Math.sin(pt*5)*16*side,S.lerp(from,R.near(x)+9+barAt(x,1)*.5,pt)])}track(P,15,cover>.9?SN[0]:mix(G[0],[176,150,108],.75));for(q=0;q<5;q++)keep(P[q*14][0],P[q*14][1],24)},
+    way:function(){var P=[],q,x=lay.path,side=lay.grove?-1:1,from=lay.lane?lay.lane(x)-33:S.V+16,F=S.rng(R.seed^0x7a11),to=R.near(x)+6+barAt(x,1)*.35,sg=F()*6,col=cover>.9?mix(SN[0],SN[1],.5):mix(G[0],[172,144,102],.84);if(lay.lane)side*=.35;
+      function wob(t){return (Math.sin(t*4.2+sg)*11+Math.sin(t*9.7+sg*2)*4.5+(N(t*7+sg,3)-.5)*12)*Math.sin(t*3.1416)*(lay.lane?.5:1)}
+      for(q=0;q<=90;q++){pt=q/90;P.push([S.lerp(x+92*side,x,Math.pow(pt,1.25))+wob(pt),S.lerp(from,to,pt),1-smooth(.86,1,pt)*.75])}
+      // near the water people go their own ways, up or down, and it's hardly worn
+      [-1,1].forEach(function(s){var a=P[s*side<0?66:73],B=[],l=70+F()*40;for(q=0;q<=40;q++){pt=q/40;var u=a[0]+s*l*pt,v=S.lerp(a[1],R.near(u)+12+barAt(u,1)*.5,Math.pow(pt,.8));B.push([u,v+(N(pt*5+s*9,sg)-.5)*8,(.62-.40*pt)])}track(B,13,col)});
+      if(cover<.9&&!barAt(x,1))dirt(x,to+3,34,12,col,.4);track(P,23,col);
+      // grass leans in over it from both sides
+      if(cover<.9)for(q=0;q<150;q++){var i=F()*84|0,p=P[i],o=P[i+1];if(N(p[0]*.045+(q%2)*20,p[1]*.045+6)<.54)continue;var an=Math.atan2(o[1]-p[1],o[0]-p[0])+1.571,s=q%2?-1:1,e=(6+F()*8)*s;tuft(p[0]+Math.cos(an)*e,p[1]+Math.sin(an)*e,F,.4+F()*.35)}
+      for(q=0;q<5;q++)keep(P[q*18][0],P[q*18][1],24)},
     // jammed drift logs, the stumps of the first cutting, lily pads on the lake and the gravel trail down to the creek
     rainforest:function(){var k,u,v,a;
       var jam=lake?1010:300+r()*620;for(k=0;k<4;k++){u=jam+(k-1.5)*30+r()*14;if(R.rocks.some(function(o){return Math.hypot(o.u-u-26,o.v-R.far(u)-22)<o.r+30}))continue;log(u,R.far(u)+2+r()*12,[.5,2.5,.12,1.1][k]+r()*.3,[104,84,92,66][k],[8,5.6,5,4.4][k])}
@@ -752,7 +777,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       dipper=R.rocks.map(function(o){return{u:o.u,v:o.v,r:o.r}})},
     // the meadow above: grass to the edge of the water, a path along it worn by everybody who ever fished here, and the timber stopping in a line at the foot of the hill
     bends:function(){var F=S.rng(R.seed^0x51b3),k,q,u,v,P=[];undercut(lay.under[0],lay.under[1],F);
-      for(k=-10;k<=S.U+10;k+=2)P.push([k,565+9*Math.sin(k*.0046+.6)+4*Math.sin(k*.017)+(N(k*.03,4)-.5)*7]);track(P,5,mix(soil,G[2],.35));
+      if(cover<.9){for(k=-10;k<=S.U+10;k+=2)P.push([k,565+9*Math.sin(k*.0046+.6)+4*Math.sin(k*.017)+(N(k*.03,4)-.5)*7]);track(P,12,mix(G[0],[172,144,102],.7))}
       for(k=0;k<420;k++){var sd=k%2?-1:1;u=F()*S.U;if(N(u*.012+sd*7,4)<.40||sd>0&&Math.abs(u-lay.path)<90)continue;tuft(u,(sd<0?R.far(u):R.near(u))-sd*(F()*F()*12-4),F)}
       clumps(F,330,10,11);sward(F,1300);thicket(lay.willows,F);
       // the timber, thick and dark, its front edge ragged and a few young ones out ahead of it
@@ -960,7 +985,7 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
     cress:function(){for(var k=0;k<58;k++){var u=r()*S.U,up=r()<.62;if(N(u*.014+3,up?2:8)<.47)continue;for(var q=0;q<9;q++)cressAt(u+(r()-.5)*34,up?R.far(u)+r()*11:R.near(u)-r()*8)}}};
     // grass in clumps along both edges, leaning out so the tips trail in the current. lo and more: how long the blades are
     // a few blades of long grass
-    function tuft(x,y,F){for(var j=0;j<6;j++){var a=(F()-.5)*2.2,l=7+F()*9,u=x+(F()-.5)*7,v=y+(F()-.5)*4;c.strokeStyle=css(win?mix([176,150,98],[222,204,160],F()):mix(mix(lush,G[0],.4),mix(G[2],[214,212,130],.3),F()),.9);c.lineWidth=.6+F()*.6;c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+Math.cos(a)*l*.5,v+Math.sin(a)*l*.4-1,u+Math.cos(a)*l,v+Math.sin(a)*l*.8);c.stroke()}}
+    function tuft(x,y,F,k){for(var j=0;j<6;j++){var a=(F()-.5)*2.2,l=(7+F()*9)*(k||1),u=x+(F()-.5)*7,v=y+(F()-.5)*4;c.strokeStyle=css(win?mix([176,150,98],[222,204,160],F()):mix(mix(lush,G[0],.4),mix(G[2],[214,212,130],.3),F()),.9);c.lineWidth=.6+F()*.6;c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+Math.cos(a)*l*.5,v+Math.sin(a)*l*.4-1,u+Math.cos(a)*l,v+Math.sin(a)*l*.8);c.stroke()}}
     /* A whole tree lying out over the water, roots at u, v. Cedar throws flat ferny sprays off both sides of the trunk. dead: what's left has gone rust brown */
     function fallen(u,v,an,len,dead,F){var B=[],P=[],i,j,k,ca=Math.cos(an),sa=Math.sin(an),n=dead?17:25,pal=dead?[[70,48,34],[118,80,54],[164,120,82]]:win?[[34,46,30],[70,82,46],[118,124,76]]:[[22,44,28],[48,80,42],[104,128,70]];
       rootwad(u-ca*4,v-sa*4,an+3.14,34,F);log(u+ca*len*.48,v+sa*len*.48,an,len,dead?9:11,0);props[props.length-1].fol=dead?2:1;
@@ -1025,7 +1050,9 @@ function paint(c,a){var A=a.look; // c is already in river coordinates
       // bunchgrass and a few flowers along the lip
       for(k=0;k<230;k++){u=a+20+F()*(b-a-40);var ty=R.far(u)+4-F()*F()*52,bl=cover>.9?SN[2]:mix(mix(lush,G[0],F()*.7),[222,220,140],F()*.45);if(cover<.9&&!win&&!fallTime()&&k%9===0){c.fillStyle=land.fc[k%5];c.beginPath();c.arc(u,ty,1.5,0,7);c.fill();continue}c.strokeStyle=css(bl,.9);c.lineWidth=.9;c.beginPath();for(q=0;q<6;q++){var le=(F()-.5)*9;c.moveTo(u+(F()-.5)*3,ty);c.quadraticCurveTo(u+le*.3,ty-4,u+le,ty-4-F()*5)}c.stroke()}
       function fallTime(){return sea==='fall'}
-      for(q=0;q<6;q++){u=a+70+(q+F()*.7)*(b-a-140)/6;var x=u,y=R.far(u)+20+F()*9,rx=9+F()*9,ry=6+F()*4,s=F()*9;c.fillStyle='rgba(4,20,20,.3)';blob(x+3,y+4,rx+2,ry+2,s);turf(function(){blobPath(x,y,rx,ry,s)},x,y,rx,ry)}}
+      for(var lumps=clamp((b-a-60)/75|0,1,6),q=0;q<lumps;q++){u=a+50+(q+.2+F()*.6)*(b-a-100)/lumps;var x=u,y=R.far(u)+17+F()*7,rx=7+F()*7,ry=4.5+F()*3,s=F()*9;c.fillStyle='rgba(4,20,20,.3)';blob(x+3,y+4,rx+2,ry+2,s);turf(function(){blobPath(x,y,rx,ry,s)},x,y,rx,ry);
+        // a lump of bank that slid in with its grass still growing: shaggy all over, hanging off the edges
+        for(var z=0;z<16;z++){var za=F()*6.3,zr=Math.sqrt(F());tuft(x+Math.cos(za)*rx*zr,y+Math.sin(za)*ry*zr-1,F,.35+F()*.25)}}}
     function ledge(u0,y0,len){var h=S.hash('ledge'+Math.round(u0)+R.seed),n=2+h%2;dirt(u0+len/2,y0+4,len*.55,20,mix(soil,[60,52,36],.4),.55);
       set(built(['ledge',Math.round(u0),R.seed,sea],function(B,p){return B.strata(p,h,len,n*8.5,n,mix(stone,[190,184,166],.4),{sn:sn,moss:.85,green:win?[112,108,70]:mix(G[0],G[1],.7),drop:6,line:function(x){return Math.sin(x/len*5+u0)*5}})}),u0,y0-n*6);for(var k=0;k<len/26;k++)keep(u0+k*26+10,y0,9)}
     // a split rail or pole: round, tapered, silvered by weather, up off the ground by h
