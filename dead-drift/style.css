@@ -130,7 +130,7 @@ kbd{font:600 13px/1 "Hanken Grotesk",system-ui,sans-serif;color:var(--pale);bord
 .sec{margin:18px 0 8px}.sec:first-child{margin-top:0}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 28px}
 .cat{display:grid;grid-template-columns:112px 1fr auto;gap:12px;align-items:center;padding:5px 0;border-top:1px solid var(--ln);line-height:1.25;font-weight:600}
-.cat .tr{width:112px;height:auto;aspect-ratio:112/52;object-fit:cover;display:block;border-radius:var(--r)}.cat small{display:block}.cat>b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
+.cat .tr{width:112px;height:auto;aspect-ratio:112/52;object-fit:contain;display:block;border-radius:var(--r)}.cat small{display:block}.cat>b{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.cat em{font-style:normal}
 #dSnap{width:min(900px,calc(var(--w) - 24px),calc((var(--h) - 112px)*1.5));background:var(--paper);color:var(--ink)}.short dialog#dSnap:not(#dInstall){width:min(900px,calc(var(--w) - 24px),calc((var(--h) - 88px)*1.5))}.print{padding:10px 10px 0}
 .label{display:flex;align-items:center;gap:12px;padding:8px 0 8px 4px}.label h2{color:var(--ink);font-size:22px;line-height:1.15}.label p{color:#4c5d64;font-size:15px;line-height:1.3}#dSnap .x{color:var(--ink)}#dSnap .x:hover{background:#d3dbde}
 .none{padding:24px 0;color:var(--mu);max-width:44ch}
@@ -296,7 +296,7 @@ body #dRack,body #dRiver,body #dLog{width:min(1040px,calc(var(--w) - 24px));heig
 .tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));grid-template-rows:repeat(var(--r,2),minmax(0,1fr));gap:12px;--tx:92px}
 .tiles.rivers{--tx:140px}.tiles.lg{--tx:112px}
 .tile{min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:var(--r);overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) var(--tx);text-align:left;background:var(--mid);color:var(--pale);line-height:1.3;font-weight:450}
-.tile .pic{position:relative;display:block;min-height:0;overflow:hidden;background:var(--midh)}.tile .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile .pic{position:relative;display:block;min-height:0;overflow:hidden;background:var(--midh)}.tile .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.tile .pic .tr{object-fit:contain}
 .tile .tx{display:block;min-height:0;overflow:hidden;padding:9px 13px 0}.tile b,.tile small{display:block}.tile b{font-size:17px;font-weight:650;letter-spacing:-.005em;line-height:1.25;margin-bottom:2px}.tile small{font-size:14.5px;color:var(--mu)}
 #home button.tile:hover,dialog:not(#dInstall) button.tile:hover{background:var(--midh)}
 dialog button.tile[aria-pressed=true],dialog button.tile[aria-current=true]{box-shadow:0 0 0 3px var(--set)}
@@ -316,6 +316,7 @@ dialog:not(#dInstall) .pg button:disabled{background:none;opacity:.45}
 .tiles.turn{animation:turn .3s}
 @keyframes turn{0%{opacity:.2;translate:calc(var(--d)*22px) 0;animation-timing-function:ease-out}20%{opacity:.4;translate:calc(var(--d)*26px) 0;animation-timing-function:cubic-bezier(.2,.7,.3,1)}72%{opacity:1;translate:calc(var(--d)*-3px) 0;animation-timing-function:ease-in-out}100%{translate:0 0}}
 @media (max-width:899px){body:not(.short) #dRack,body:not(.short) #dRiver,body:not(.short) #dLog{height:min(860px,calc(var(--h) - 24px))}body:not(.short) .df{padding:0 14px;gap:10px}}
+@media (max-width:560px){body:not(.short) #dLog .df{flex-wrap:wrap;gap:2px 10px;padding-bottom:8px}body:not(.short) #dLog .df p{flex:1 0 100%;padding-top:8px}}
 @media (max-height:600px){body:not(.short) .tiles.rivers .nt{display:none}body:not(.short) .tiles.rivers{--tx:86px}body:not(.short) .tile b,body:not(.short) .tile small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body:not(.short) .tiles.lg{--tx:92px}body:not(.short) .gtop .patch{width:72px}body:not(.short) .goals li{padding:5px 0}}
 /* on a phone the pager moves up beside the X, and the tiles get the whole window */
 body.short #dRack,body.short #dRiver,body.short #dLog{width:min(900px,calc(var(--w) - 12px - var(--l) - var(--rr)));height:calc(var(--h) - 12px);max-height:none}

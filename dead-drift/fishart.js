@@ -61,6 +61,8 @@ function paint(w0,sp,seed,morph,len,skin){
   if(skin)return draw(w0,sp,seed,morph,len,true);
   if(w0<560){var big=draw(Math.round(w0*1.6),sp,seed,morph,len),c=document.createElement('canvas'),q;c.width=w0;c.height=Math.round(w0*.4);q=c.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(big,0,0,c.width,c.height);big.width=big.height=0;return c}
   return draw(w0,sp,seed,morph,len)}
+// Where a piebald has lost its pigment, x and y as shares of its length. trout.js asks too, so it's the same fish under the water as in the net
+function pied(N,x,y){var a=N(x*9+20,y*13+30),b=N(x*21+7,y*27+11),c=N(x*60+3,y*70+40),q=N(x*9+a*1.4+3,y*12+b*1.2+9)*.62+b*.24+c*.14;return smooth(.478,.500,q)}
 function draw(w,sp,seed,morph,len,flat){
   var o=SP[sp],kind=sp,tiger=sp==='tiger';sp=o.like||sp;len=len||12;
   var h=Math.round(w*.4),cv=document.createElement('canvas');cv.width=w;cv.height=flat?h*2:h;var g=cv.getContext('2d'),r=S.rng(seed^0x9e37),N=noiseMaker(seed+11),TL=w*.955,X0=w*.022,CY=h*.505,
@@ -71,7 +73,7 @@ function draw(w,sp,seed,morph,len,flat){
   function mid(t){return .004-.0075*Math.sin(t*3.3)}
   function px(t){return X0+t*TL}function py(y){return CY+y*TL}
   function top(t){return mid(t)-T(t)}function bot(t){return mid(t)+B(t)}
-  function bare(x,y){if(!pie)return 0;var a=N(x*9+20,y*13+30),b=N(x*21+7,y*27+11),c=N(x*60+3,y*70+40),q=N(x*9+a*1.4+3,y*12+b*1.2+9)*.62+b*.24+c*.14;return smooth(.478,.500,q)} // where a piebald has lost its pigment
+  function bare(x,y){return pie?pied(N,x,y):0}
   // lay color c with coverage a over what's there
   function over(i,c0,c1,c2,a){if(a<=0)return;var A=d[i+3]/255,n=a+A*(1-a);d[i]=(c0*a+d[i]*A*(1-a))/n;d[i+1]=(c1*a+d[i+1]*A*(1-a))/n;d[i+2]=(c2*a+d[i+2]*A*(1-a))/n;d[i+3]=n*255}
 
@@ -294,7 +296,7 @@ var CURL=.13,TIP=-.045; // how it hangs, on the landing screen and in the logboo
 /* For the logbook. at: the id of a river to show it on (views/, set behind the picture by trout()); a ! in front means it's not caught yet, so only its shape shows */
 var TALL=.56;
 function plated(w,sp,seed,morph,len,at){if(!at)return paint(w,sp,seed,morph,len);
-  var p=paint(Math.max(620,w),sp,seed,morph,len),c=document.createElement('canvas'),g,h=Math.round(w*TALL);c.width=w;c.height=h;g=c.getContext('2d');g.translate(w*.445,h*.50);g.rotate(TIP);bent(g,p,w*.86,CURL,1,.05);
+  var p=paint(Math.max(620,w),sp,seed,morph,len),c=document.createElement('canvas'),g,h=Math.round(w*TALL);c.width=w;c.height=h;g=c.getContext('2d');g.translate(w*.431,h*.50);g.rotate(TIP);bent(g,p,w*.86,CURL,1,.05);
   if(at.charAt(0)==='!'){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';g.fillStyle='rgba(8,24,30,.88)';g.fillRect(0,0,w,h)}p.width=p.height=0;return c}
 function keep(k,u){if(!cache[k]){cache[k]=u;order.push(k);if(order.length>90)delete cache[order.shift()]}return cache[k]}
 function url(w,sp,seed,morph,len,at){var k=[w,sp,seed,morph||'',len,at||''].join();return cache[k]||keep(k,plated(w,sp,seed,morph,len,at).toDataURL())}
@@ -317,5 +319,5 @@ function paintNext(){var a=todo.shift();while(a&&!document.querySelector('[data-
   startPainter();if(cache[k]||!painter){show(url.apply(0,a));return}
   onDone=function(b){show(b?keep(k,URL.createObjectURL(b)):url.apply(0,a))};painter.postMessage(a)}
 function low(sp){return SP[sp].low||SP[sp].name.toLowerCase()}
-root.Fish={shape:shape,shine:function(sp){var o=SP[sp];return o.sil!==undefined?o.sil:SIL[o.like||sp]},skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,bent:bent,CURL:CURL,TIP:TIP,SP:SP,noise:noiseMaker};
+root.Fish={pied:function(seed){var N=noiseMaker(seed+11);return function(x,y){return pied(N,x,y)}},shape:shape,shine:function(sp){var o=SP[sp];return o.sil!==undefined?o.sil:SIL[o.like||sp]},skin:skin,girth:girth,low:low,paint:paint,plated:plated,trout:trout,bent:bent,CURL:CURL,TIP:TIP,SP:SP,noise:noiseMaker};
 })(this);
