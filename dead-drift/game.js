@@ -37,7 +37,7 @@ var LOOK={
 
 /* ---------- View ---------- */
 function layout(later){
-  DPR=Math.min(window.devicePixelRatio||1,lite>1?1.25:2);W=innerWidth;H=innerHeight;
+  W=innerWidth;H=innerHeight;DPR=Math.min(window.devicePixelRatio||1,lite>1?1.25:2,Math.max(1,Math.sqrt(8.6e6/(W*H)))); // a very wide screen gets 4K's worth of pixels at most
   // An upright phone gets the "turn your phone" screen. Only if its rotation is locked do we turn the stage ourselves:
   // doing it for everyone made the picture spin twice when the phone rotated too.
   var up=phone()&&H>W;if(!up&&save.sideways&&phone()){save.sideways=0;store()}
@@ -397,13 +397,37 @@ function openRun(seed,sea,fishSeed){stWas='ready';readyAt=-9;season=sea;way=S.wa
 function openPlace(sea){place=S.stretch(S.riverById(place.id),game.run);openRun(S.hash(place.id+':'+(place.as===undefined?game.run:place.as)),sea,S.hash(game.seed+':'+place.id+':'+game.run))}
 // A new day at random, but never one that opens on the same bug or with the same fly as the last one
 function freshSeed(sea){var s,p,q=save.last||[];for(var i=0;i<30;i++){s=(Math.random()*1e9)|0;p=S.makePlan(s,sea,place&&place.id,S.makeSky(s,sea,place&&place.rainy,place&&place.dawn).kind);if(p.list[0][0]!==q[0]&&p.fly!==q[1])break}return s}
-function startDay(daily,id,sea0,o){
+// Painting a river holds everything up for a second or more. This puts the loading picture up first, lets it get on screen, and only then does the work
+var busy=0;
+function load(say,o,sea,work){if(busy)return;busy=1;var el=$('load'),im=el.querySelector('.lb'),went=0,run=function(){if(went)return;went=1;setTimeout(function(){try{work();last=0;draw(0)}finally{loaded()}},70)};
+  document.body.classList.remove('boot');$('loadT').textContent=say;if(o)im.src='thumbs/'+o.id+'-'+scn(sea)+'.webp?v=20';else im.removeAttribute('src');el.className=sea==='night'?'nt':'';el.hidden=false;aim=null;mainDown=false;
+  if(o&&im.decode)im.decode().then(run,run);setTimeout(run,o?260:0)}
+/* When a computer's graphics restart (a driver hiccup, or waking from sleep) every picture the game has painted comes back blank, the river included.
+   So look now and then. If it's gone, remember the day, load the page fresh and pick up on the same water at the same time. */
+var eye=null,blank=0,lookT=0,born=Date.now(),PAST='ddgpu';
+function gone(){if(!still||!still.width)return false;var c=still.getContext('2d');if(c.isContextLost&&c.isContextLost())return true;
+  if(!eye){eye=document.createElement('canvas');eye.width=eye.height=1;eye=eye.getContext('2d',{willReadFrequently:true})}
+  eye.clearRect(0,0,1,1);eye.drawImage(still,still.width>>1,still.height>>1,8,8,0,0,1,1);return eye.getImageData(0,0,1,1).data[3]<40}
+function lookAtRiver(){if(busy||document.hidden)return;if(!gone()){blank=0;return}if(++blank<2){setTimeout(lookAtRiver,350);return}
+  try{var n=+sessionStorage[PAST]||0;if(n&&Date.now()-born<15000)return; // it would only go round and round
+    sessionStorage[PAST]=n+1;if(game&&st!=='over'&&st!=='home')sessionStorage.ddback=JSON.stringify({game:game,id:place?place.id:'',sea:season,fly:fly,nymph:nymph,drop:drop,rod:rod.id,lost:!!fight})}catch(e){return}
+  store();location.reload()}
+['contextlost','webglcontextlost'].forEach(function(n){addEventListener(n,function(){blank=0;setTimeout(lookAtRiver,300)},true)});
+function comeBack(){var b=null;try{b=JSON.parse(sessionStorage.ddback||'null');delete sessionStorage.ddback}catch(e){}if(!b||!b.game)return false;
+  game=b.game;news=[];place=b.id?S.riverById(b.id):null;takeRod(b.rod);if(place)openPlace(b.sea);else openRun(game.seed,b.sea);fly=b.fly;nymph=b.nymph;drop=b.drop;reach=0;st='ready';
+  $('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');ui();coach('Your computer’s graphics restarted. Same river, same time.'+(b.lost?' That fish got away, though.':''),8);addEventListener('pointerdown',function(){snd.init();snd.pause(false)},{once:true});return true}
+function theRiver(p){return p?(/ (Creek|Gulch|Spring)$/.test(p.name)?'':'the ')+p.name:'the river'}
+function loaded(){var el=$('load');busy=0;requestAnimationFrame(function(){requestAnimationFrame(function(){if(busy)return;document.body.classList.remove('boot');el.className='out';setTimeout(function(){if(!busy)el.hidden=true},480)})})}
+function startDay(daily,id,sea0,o){snd.init();snd.pause(false);if(ASK&&save.glass==='on')wear();goFull(); // while the tap still counts
+  if(daily)id=S.riverOn(today());var p=id?S.riverById(id):null;
+  load('Walking down to '+theRiver(p),p,daily?S.seasonOf(new Date()):sea0,function(){openDay(daily,id,sea0,o)})}
+function openDay(daily,id,sea0,o){
   o=o||{};
-  snd.init();snd.pause(false);news=[];if(ASK&&save.glass==='on')wear(); // before the painting starts, while the tap still counts
+  news=[];
   var key=today(),sea=daily?S.seasonOf(new Date()):sea0;
   if(daily)id=S.riverOn(key);place=id?S.riverById(id):null; // no river: a challenge from when today's water was a made-up one
   var day=daily?S.hash('drift'+key):o.seed!==undefined?o.seed:freshSeed(sea);game={daily:daily,key:key,seed:day,run:0,t:0,caught:[],trip:[],goals:[],casts:0,done:{},from:place?place.id:'t',sea:sea,duel:o.duel||null};takeRod(o.duel?o.duel.rod:save.rod);
-  goFull();if(place)openPlace(sea);else openRun(game.seed,sea);fly=plan.fly;nymph='';save.last=[plan.list[0][0],fly];reach=0;st='ready';$('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');
+  if(place)openPlace(sea);else openRun(game.seed,sea);fly=plan.fly;nymph='';save.last=[plan.list[0][0],fly];reach=0;st='ready';$('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');
   save.days++;store();if(!save.tips.drag)hint=5.5;ui();cv.focus({preventScroll:true});var on=place?(daily?'Today’s water: ':'')+place.name+'. ':'';
   if(!save.tips.cast)coach(touchy?'Press the water just upstream of some rings. Slide the target into place, then let go to cast.':'Press the water just upstream of some rings. Let go to cast.',30);
   else if(night())coach('It’s dark. Listen for them, and watch for rings.',6);
@@ -412,9 +436,11 @@ function startDay(daily,id,sea0,o){
   else coach(on+S.BUGS[bugId()].name+' on the water.'+(sky.kind==='gray'?' Gray skies today, so they’re feeling bold.':''),5);
   glasses();
 }
-function nextRun(){if(!game||st==='fight'||st==='land')return;game.run++;game.t=Math.min(DAY-20,game.t+14);if(place)openPlace(season);else openRun(S.hash(game.seed+':'+game.run),season);st='ready';reach=0;ui();coach('New run. Give it a minute and see who’s rising.',5)}
+function nextRun(){if(!game||st==='fight'||st==='land')return;load('Walking to the next run',place,season,newRun)}
+function newRun(){game.run++;game.t=Math.min(DAY-20,game.t+14);if(place)openPlace(season);else openRun(S.hash(game.seed+':'+game.run),season);st='ready';reach=0;ui();coach('New run. Give it a minute and see who’s rising.',5)}
 // Drive to another river without ending the day. Costs time, and today's-water scoring stops where you left it.
-function travel(id){if(!game||st==='fight'||st==='land')return;if(game.daily){keepDaily();game.daily=false}
+function travel(id){if(!game||st==='fight'||st==='land')return;var p=S.riverById(id);load('Heading to '+theRiver(p),p,season,function(){arrive(id)})}
+function arrive(id){if(game.daily){keepDaily();game.daily=false}
   place=S.riverById(id);game.run=0;game.t=Math.min(DAY-20,game.t+28);openPlace(season);st='ready';reach=0;ui();if(!wayTip())coach(place.name+', '+clock()+'. '+S.BUGS[bugId()].name+' on the water.',5)}
 // How this kind of water has to be fished, said the first time you fish it
 function wayTip(on){return!!way.tip&&tipOnce('way-'+place.way,(on||'')+way.tip,10)}
@@ -1026,7 +1052,7 @@ $('seas').addEventListener('change',fillRivers);
 document.querySelectorAll('[data-close]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
 document.querySelectorAll('dialog').forEach(function(d){
   d.addEventListener('close',function(){last=0;touches={};ptr=aim=null;mainDown=false;if(st==='ready')readyAt=T; // and the tap that closed it isn't a cast
-    if(d.id==='dEnd'){var nn=nightNext;nightNext=null;goHome();if(nn)startDay(false,nn.id,'night');else freshen();return}
+    if(d.id==='dEnd'){var nn=nightNext;nightNext=null;if(nn){snd.pause(true);startDay(false,nn.id,'night')}else load('Packing up',S.riverById('northfork'),S.seasonOf(new Date()),function(){goHome();freshen()});return}
     freshen();
     if(game)cv.focus({preventScroll:true})})});
 // Only the X, a Done or Not now button, or Esc closes a window. A click beside it does nothing, because a tab can resize the window under the mouse
@@ -1112,7 +1138,7 @@ var cloud=null;
 function drawClouds(){if(lite)return;if(!cloud){cloud=document.createElement('canvas');cloud.width=160;cloud.height=100;var c=cloud.getContext('2d'),q=S.rng(4),i;for(i=0;i<26;i++){var x=40+q()*80,y=32+q()*36,rr=12+q()*20,gr=c.createRadialGradient(x,y,0,x,y,rr);gr.addColorStop(0,'rgba(8,24,40,.16)');gr.addColorStop(1,'rgba(8,24,40,0)');c.fillStyle=gr;c.fillRect(0,0,160,100)}}
   var t=calm?20:T,n=air.cloud<.6?2:4;for(var i=0;i<n;i++){var u=((t*(9+i%2*3)+i*[0,980,470,1500][i]/Math.max(1,i))%2300)-600;g.globalAlpha=.35+.55*air.cloud;g.drawImage(cloud,u,[-90,120,40,-150][i],620,390)}g.globalAlpha=1}
 function draw(dt){if(landing&&landing.up){shore.draw(g,W,H,DPR);return}
-  var rv=riverView();g.setTransform(cam.z,0,0,cam.z,cam.x*DPR,cam.y*DPR);g.drawImage(rv,0,0);world();fx.under(g,clear,sk.night);
+  var rv=riverView();g.setTransform(1,0,0,1,0,0);g.fillStyle='#17414d';g.fillRect(0,0,cv.width,cv.height);g.setTransform(cam.z,0,0,cam.z,cam.x*DPR,cam.y*DPR);g.drawImage(rv,0,0);world();fx.under(g,clear,sk.night);
   shake();if(iph&&!$('tick').hidden)tickOff();
   var home=st==='home',ink=sk.night;drawFish();var gl=drawWater();if(!gl){if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1}sk.surface(g,VS,gl);drawBulges();if(!ink)drawRings();drawBugs();if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g,lite);if(!gl)sk.fog(g);
   function people(){drawFroth();if(fight){if(fight.cover)drawCover(fight.cover);if(!fight.air&&fight.f.m&&!(landing&&landing.inside))drawHooked(fight)}
@@ -1182,14 +1208,14 @@ function step(dt){
   var b=bugId();if(b!==lastBug){if(lastBug&&game.t>1)coach(b==='mouse'?'Tie on the mouse. Let it swing, and don’t mend.':'Check your fly box. The hatch is changing.',b==='mouse'?8:5);lastBug=b}
   if(game.t>=DAY&&st!=='fight'&&st!=='land')endDay()}
 function frame(now){
-  requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+  requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(busy)return;
   if(turn){stepTurn(dt);return}
   if(document.querySelector('dialog[open]'))return;
   if(landing&&landing.up){acc=0;stepLanding(dt);if(landing&&landing.up){shake();shore.draw(g,W,H,DPR);return}}
   stepCam(dt);acc+=dt*slow;while(acc>=1/60){step(1/60);acc-=1/60;if(document.querySelector('dialog[open]')){acc=0;break}}
   stepBar(dt);
   if(game){var c=clock();if($('clock').textContent!==c){$('clock').textContent=c;$('day').style.transform='scaleX('+(1-Math.min(1,game.t/DAY)).toFixed(3)+')'}}
-  watchSpeed(dt);draw(dt)}
+  watchSpeed(dt);draw(dt);if((lookT+=dt)>2){lookT=0;lookAtRiver()}}
 var rz=0;function relayout(){aim=ptr=null;touches={};layout();clearTimeout(rz);rz=setTimeout(function(){scrollTo(0,0);layout()},250)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
 document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden||turn||!game)});
@@ -1197,11 +1223,12 @@ if(standalone)root.classList.add('app');
 if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(cv.width!==Math.round(W*DPR)||(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H))relayout()});
 addEventListener('pageshow',function(){[60,500,1200].forEach(function(t){setTimeout(function(){if(side90?innerHeight!==W||innerWidth!==H:innerWidth!==W||innerHeight!==H)relayout()},t)})});
 $('hFly').innerHTML=A.fly('adams');
-layout();homeWater();homeNote();draw(0);if(duel)$('dDuel').showModal();else if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
+try{lite=Math.min(2,Math.max(lite,(+sessionStorage[PAST]||0)-1))}catch(e){}
+layout();if(!comeBack())homeWater();homeNote();draw(0);loaded();if(duel)$('dDuel').showModal();else if(phone()&&!standalone&&save.noInstall!==2)openInstall();requestAnimationFrame(frame);
 // Tie the flies while nobody's waiting, so the box opens at once
 (function warm(L){if(!L.length){if(!LACE)setTimeout(lace,200);return}setTimeout(function(){var k=L.shift();A.fly(k[0],k[1]);warm(L)},140)})(S.FLIES.concat(S.NYMPHS).map(function(f){return[f.id]}).concat(Object.keys(S.BUGS).map(function(k){return[k,true]})));
 if(document.fonts)document.fonts.load('700 16px "Hanken Grotesk"');
-if(/[?&]debug\b/.test(location.search))window.__dd={morning:morning,steam:steam,get way(){return way},get msg(){return msg},get film(){return film},get scenery(){return scenery},get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing&&landing.up){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){startDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
+if(/[?&]debug\b/.test(location.search))window.__dd={morning:morning,steam:steam,get way(){return way},get msg(){return msg},get film(){return film},get scenery(){return scenery},get bugs(){return bugs},fx:fx,get bolts(){return bolts},get lost(){return lost},lose:lose,land:land,refuse:refuse,spook:spook,bed:bed,hand:setHand,walk:walk,get aim(){return aim},get held(){return mainDown},get landing(){return landing},shore:shore,frame:function(dt){if(landing&&landing.up){stepLanding(dt);if(landing&&landing.up){shore.draw(g,W,H,DPR);return}}stepCam(dt);step(dt);draw(dt)},hook:function(o){var f=o.id!==undefined?fish.filter(function(q){return q.id===o.id})[0]:fish[0];for(var k in o)f[k]=o[k];line=line||S.makeLine(tip,{u:f.x,v:f.y},0,Math.random);st='drift';f.state='take';f.tt=0;strike();return fight},bug:bugId,get plan(){return plan},camstep:stepCam,at:function(x){game.t=x*DAY;stepSky(0)},weather:function(k){var n=sky.now;sky.now=function(){return k}},cam:cam,get level(){return level},get bold(){return bold},get air(){return air},steer:steer,away:awayDir,get slow(){return slow},night:function(id){startDay(false,id,'night')},duel:duelLink,save:save,get s(){return{st:st,fish:fish,river:river,ang:ang,line:line,fight:fight,game:game,season:season}},toS:toS,step:step,cast:doCast,rise:rise,start:function(id,sea){snd.init();openDay(false,id,sea)},reach:function(r){reach=r;ui()},rod:takeRod,rack:openRack,fly:function(f){fly=f;ui()},nymph:function(n,d){nymph=n;if(d!==undefined)drop=d;ui()},get rig(){return{on:rig(),dip:dip,snag:snag,sunk:line?sunk():0,tick:T-tickAt}},box:openBox,strike:strike,mend:doMend,hold:function(h){mainDown=h},open:openRun,draw:draw,ui:ui,snd:snd,wild:wild,get hint(){return hint},tilt:tilted,get clear(){return clear},get listening(){return listening},
   look:function(sea,w){return tint(LOOK[sea],w)},
   // for make-thumbs.py: the scenery alone, cropped the way the game frames it
   thumb:function(id,sea){var o=S.stretch(S.riverById(id),0),R=S.makeRiver(S.hash(id+':0'),o),w=o.creek?540:620,h=w*222/320,k=960/w,c=document.createElement('canvas'),x;c.width=960;c.height=666;x=c.getContext('2d');if(o.pic)k=960/(w=o.pic[2]);x.setTransform(k,0,0,k,-(o.pic?o.pic[0]:o.creek?500:440)*k,-(o.pic?o.pic[1]:o.creek?o.far-190:Math.max(0,o.far-185))*k);window.Steam.still(x,window.Scene.paint(x,{all:1,river:R,look:tint(LOOK[sea],o.water),season:sea,place:o,pp:k}).vents);return c.toDataURL('image/png')}};

@@ -361,3 +361,39 @@ body:not(.short) .rack .tile .nt{white-space:normal}body:not(.short) .rack .tile
 .short #dBack .two{gap:12px 24px}.short .two button{margin-top:8px;min-height:46px}.short #dBack .fine{margin-top:6px;font-size:14px}
 .short.slim #dBack .db{padding-bottom:8px}.short.slim #dBack p{font-size:14px;line-height:1.3}.short.slim #dBack .fine{font-size:13px;margin-top:4px}.short.slim #dBack h3{font-size:16px;margin:0}.short.slim .two button{min-height:44px}.short.slim .ksay{margin-top:2px;min-height:40px}.short.slim .ksay button{min-height:40px}
 .none+.none{padding-top:0;margin-top:-8px}.tiles:has(>.none){display:block}
+
+/* While a river is being painted: its picture out of focus, and a trout coming up for a fly. The page is too busy to run any script then, so everything here
+   moves by transform and opacity alone, which browsers keep going by themselves. Wait, take, settle: 2.6 seconds, the same three beats as everything else. */
+#load{position:fixed;inset:0;z-index:6;overflow:hidden;background:#16404c;color:var(--pale);opacity:1}
+#load.out{opacity:0;transition:opacity .45s ease-out;pointer-events:none}
+.lb{position:absolute;left:-8%;top:-8%;width:116%;height:116%;object-fit:cover;filter:blur(16px) brightness(.62) saturate(.9);animation:ldrift 9s ease-in-out infinite alternate}
+.nt .lb{filter:blur(16px) brightness(.26) saturate(.7)}
+.lb:not([src]){display:none}
+.lp{position:absolute;left:50%;top:44%;width:0;height:0}
+.lp>*{position:absolute;will-change:transform,opacity}
+.lf,.ls{left:-61px;top:-58px;width:312px;height:116px;overflow:hidden;animation:lrise 2.6s linear infinite}
+.lf b,.ls b{display:block;height:1392px;background:url(load-trout.webp?v=1) 0 0/312px 1392px;will-change:transform;animation:lswim .78s steps(12) infinite}
+.ls{animation-name:lshade}.ls b{filter:brightness(0) blur(3px)}
+.ll{left:-110px;top:-94px;width:220px;height:188px;opacity:0;background:radial-gradient(closest-side,rgba(226,240,232,.24),rgba(226,240,232,.10) 45%,rgba(226,240,232,0));animation:llight 2.6s linear infinite}
+.lr{left:-100px;top:-86px;width:200px;height:172px;opacity:0;fill:#f2faf9;animation:lring 2.6s linear infinite}
+.lr+.lr{rotate:9deg;animation-name:lring2}.lr+.lr+.lr{rotate:-14deg;animation-name:lring3}
+.lm{left:-20px;top:-17px;width:48px;height:32px;animation:lfly 2.6s linear infinite}
+#loadT{position:absolute;left:0;right:0;top:calc(44% + 104px);padding:0 20px;text-align:center;font-weight:600;font-size:18px;text-shadow:0 1px 3px rgba(4,20,26,.7)}
+@keyframes ldrift{to{transform:translateX(3%)}}
+@keyframes lswim{to{transform:translateY(-1392px)}}
+@keyframes lrise{0%{opacity:0;transform:translate(74px,20px) scale(.74)}16%{opacity:.5;transform:translate(54px,14px) scale(.78);animation-timing-function:ease-in-out}30%{opacity:.62;transform:translate(60px,15px) scale(.79);animation-timing-function:cubic-bezier(.5,0,.3,1)}
+  44%{opacity:1;transform:none}52%{opacity:1;transform:translate(-5px,0);animation-timing-function:ease-in-out}76%{opacity:.5;transform:translate(34px,14px) scale(.8) rotate(-7deg)}94%,100%{opacity:0;transform:translate(74px,22px) scale(.74)}}
+@keyframes lshade{0%{opacity:0;transform:translate(84px,38px) scale(.72)}16%{opacity:.22;transform:translate(66px,34px) scale(.75);animation-timing-function:ease-in-out}30%{opacity:.24;transform:translate(72px,35px) scale(.76);animation-timing-function:cubic-bezier(.5,0,.3,1)}
+  44%{opacity:.16;transform:translate(28px,50px) scale(.9)}52%{opacity:.16;transform:translate(23px,50px) scale(.9);animation-timing-function:ease-in-out}76%{opacity:.22;transform:translate(46px,35px) scale(.77) rotate(-7deg)}94%,100%{opacity:0;transform:translate(84px,38px) scale(.72)}}
+@keyframes lfly{0%{opacity:0;transform:translate(-128px,-16px) rotate(-8deg)}12%{opacity:1}24%{transform:translate(-62px,-3px) rotate(5deg)}42%{opacity:1;transform:translate(-22px,0) rotate(-3deg)}45%,100%{opacity:0;transform:translate(-14px,1px) scale(.6)}}
+@keyframes llight{0%,42%{opacity:0;transform:scale(.3)}48%{opacity:1;transform:scale(.62)}78%,100%{opacity:0;transform:scale(1.25)}}
+@keyframes lring{0%,42.5%{opacity:0;transform:scale(.05)}45%{opacity:.95}92%,100%{opacity:0;transform:translateX(26px) scale(1.12)}42.6%{animation-timing-function:cubic-bezier(.2,.7,.5,1)}}
+@keyframes lring2{0%,47%{opacity:0;transform:scale(.05)}50%{opacity:.75}96%,100%{opacity:0;transform:translateX(22px) scale(.88)}}
+@keyframes lring3{0%,53%{opacity:0;transform:scale(.05)}56%{opacity:.5}100%{opacity:0;transform:translateX(18px) scale(.62)}}
+/* the first time, it plays out on the water beside the title, and the buttons come up when they work */
+.boot #load .lp{left:72%}.boot #loadT{left:44%}
+.boot #home{z-index:7;pointer-events:none;background:none}.boot #home>:not(.mast),.boot #hFly{visibility:hidden}
+@media (min-width:1200px) and (min-height:700px){.lp{scale:1.5}#loadT{top:calc(44% + 150px);font-size:20px}}
+@media (max-width:760px),(orientation:portrait){.boot #load .lp,.lp{left:50%;top:32%;scale:.86}.boot #loadT,#loadT{left:0;top:calc(32% + 92px)}}
+@media (max-height:480px){.boot #load .lp,.lp{scale:.74}.boot #load .lp{left:77%}.boot #loadT{left:54%}#loadT{top:calc(44% + 78px);font-size:16px}}
+@media (prefers-reduced-motion:reduce){.lm{transform:translate(-22px,0)}.lr{opacity:.35;transform:scale(.4)}.lr+.lr{opacity:.2;transform:scale(.7)}.ls{opacity:.16;transform:translate(24px,40px)}}
