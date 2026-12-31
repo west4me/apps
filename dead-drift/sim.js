@@ -1275,7 +1275,9 @@ function makeRiver(seed,o,shapeOnly){
 /* ---------- Trout ---------- */
 var SPECIES=['brown','rainbow','brook','cutthroat'];
 /* About one trout in 45 has lost some or all of its color */
-function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.007?'albino':x<.022?'piebald':''}
+function morphOf(seed){var x=hash('odd'+seed)/4294967296;return x<.0008?'albino':x<.0028?'piebald':''}
+// and never two of them on the same water
+function oneOdd(L,f){return L.some(function(q){return q.morph})?'':morphOf(f.seed)}
 // nobody holds on top of a log weir
 function onWeir(R,u,v){return !!(R.lay&&R.lay.weirs)&&R.lay.weirs.some(function(w){var b=v<w[1]?w[1]-R.far(u):R.near(u)-w[1],d=u-w[0]-w[3]*Math.abs(v-w[1])/Math.max(20,b);return d>-24&&d<30})}
 function makeFish(R,seed,o,lg){
@@ -1304,7 +1306,7 @@ function makeFish(R,seed,o,lg){
     out.push({id:out.length,u:c[i].u,v:c[i].v,x:c[i].u,y:c[i].v,len:len,sp:sp,seed:(r()*1e6)|0,
       need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),tol:(len<10.5?24:len<14?20:len<18?17:15)+(o.tol||0),
       state:'feed',t:0,down:0,refusals:0,ph:r()*6});
-    out[out.length-1].morph=morphOf(out[out.length-1].seed);
+    var nw=out.pop();nw.morph=oneOdd(out,nw);out.push(nw);
   }
   // A few more trout that only show themselves in the thick of a hatch
   out.extra=[];
@@ -1325,7 +1327,7 @@ function makeDeep(R,seed,o,others,lg){
     if(all.concat(out,at).some(function(q){return Math.abs(q.u-p.u)<62&&Math.abs(q.v-p.v)<38}))continue;
     var sp='brown',x=r(),sum=0,m,len;if(o.mix){for(m in o.mix){sum+=o.mix[m];sp=m;if(x<sum)break}}else sp=SPECIES[Math.floor(x*4)];
     len=lo+(hi-lo)*(.25+.85*r());if(sp==='brook')len=Math.min(len,13.5);if(sp==='tiger')len=Math.min(len,16);len=Math.round(len*4)/4;
-    var sd=(r()*1e6)|0;out.push({id:300+out.length,deep:1,u:p.u,v:p.v,x:p.u,y:p.v,len:len,sp:sp,seed:sd,morph:morphOf(sd),need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),
+    var sd=(r()*1e6)|0;out.push({id:300+out.length,deep:1,u:p.u,v:p.v,x:p.u,y:p.v,len:len,sp:sp,seed:sd,morph:oneOdd(all.concat(out),{seed:sd}),need:clamp((len<10.5?.3:len<14?.5:len<18?.65:.9)+(o.fussy||0),.2,.95),
       tol:(len<10.5?24:len<14?20:len<18?17:15)+(o.tol||0),state:'lie',t:0,down:0,refusals:0,ph:r()*6})}
   return out}
 /* Water depth in feet, for the dropper */
