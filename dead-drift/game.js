@@ -939,7 +939,7 @@ function goalPage(){var b=goalBook(),s=Q.seasonIn(b.k),L=Q.list(b,today()),n=Q.f
 // One tile: a picture and a few lines under it. Every trout here is painted by the same hand as the one on the catch screen (fishart.js)
 var TW=440,WHENS={dawn:'Early morning',noon:'Midday',dusk:'Last light',gray:'Clouds or rain',peak:'Thick hatch',night:'Summer nights'}; // when a legend feeds, for a phone's small tiles
 function tile(cls,pic,b,lines){return'<div class="tile '+cls+'"><span class="pic">'+pic+'</span><span class="tx"><b>'+b+'</b>'+lines.filter(Boolean).map(function(t){return t.charAt(0)==='<'?t:'<small>'+t+'</small>'}).join('')+'</span></div>'}
-var KINDS=Object.keys(window.Wild.LAND).concat(Object.keys(window.Wild.SWIM),Object.keys(window.Wild.AIR)).filter(function(k,i,a){return window.Wild.name(k)&&a.indexOf(k)===i}).length;
+var KINDS=Object.keys(window.Wild.LAND).concat(Object.keys(window.Wild.SWIM),Object.keys(window.Wild.AIR)).filter(function(k,i,a){return window.Wild.name(k)&&a.indexOf(k)===i&&!(window.Wild.AIR[k]||{}).see}).length;
 function kind(c){return inch(c.len)+' inch '+(c.m==='albino'?'albino ':c.m?'piebald ':'')+P.low(c.sp)}
 function fillLog(){var tab=LOGTAB,L=[],none='',note='';document.querySelector('#tabs input[value='+tab+']').checked=true;var body=$('logBody'),grid=tab!=='goals';
   if(!grid){body.innerHTML=goalPage();$('dLog').querySelector('.pg').hidden=true;$('logNote').textContent='';return}
@@ -1114,7 +1114,7 @@ function drawClouds(){if(lite)return;if(!cloud){cloud=document.createElement('ca
 function draw(dt){if(landing&&landing.up){shore.draw(g,W,H,DPR);return}
   var rv=riverView();g.setTransform(cam.z,0,0,cam.z,cam.x*DPR,cam.y*DPR);g.drawImage(rv,0,0);world();fx.under(g,clear,sk.night);
   shake();if(iph&&!$('tick').hidden)tickOff();
-  var home=st==='home',ink=sk.night;drawFish();var gl=drawWater();if(!gl){if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1}sk.surface(g,VS,gl);drawBulges();if(!ink)drawRings();drawBugs();if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g);if(!gl)sk.fog(g);
+  var home=st==='home',ink=sk.night;drawFish();var gl=drawWater();if(!gl){if(ink)g.globalAlpha=.5;drawFoam();g.globalAlpha=1}sk.surface(g,VS,gl);drawBulges();if(!ink)drawRings();drawBugs();if(!ink)drawClouds();wild.scale(grow());wild.drawLow(g,lite);if(!gl)sk.fog(g);
   function people(){drawFroth();if(fight){if(fight.cover)drawCover(fight.cover);if(!fight.air&&fight.f.m&&!(landing&&landing.inside))drawHooked(fight)}
     var fr=landing&&landing.go||leaving;if(fr)drawFree(fr);if(!home){drawAngler(dt*slow);drawAim()}}
   function dark(){var p=toS(ang.u,ang.v);sk.light(g,cv.width,cv.height,p.x*DPR,p.y*DPR,DPR)}

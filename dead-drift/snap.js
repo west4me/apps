@@ -270,7 +270,7 @@ function paint(o,cut){
     if(o.clock){c.font='700 25px ui-monospace,Menlo,Consolas,monospace';c.textAlign='right';c.shadowColor='rgba(255,96,20,.8)';c.shadowBlur=7;c.fillStyle='#ffb35c';c.fillText(o.clock,W-26,H-24);c.shadowBlur=0}}
 }
 // Salmon are only ever seen from above, holding in the current, so they're the game's own (wildlife.js) and not a photograph
-function fromAbove(id){var k=canvas(640,190),q=k.getContext('2d'),A=root.Wild.SWIM[id],z=640/A.len/1.18;q.translate(350,95);q.scale(z,z);root.Wild._draw.swimmer(q,A,{t:.13,look:0,lx:-.5,ly:-.8,male:true});return k}
+function fromAbove(id){var k=canvas(640,190),q=k.getContext('2d'),A=root.Wild.SWIM[id],z=640/A.in/1.18;root.Wild.still(q,id,350,95,z);return k}
 // The same blur for a single layer of numbers
 function spread(a,w,h,R,times){var z=new Float32Array(Math.max(w,h)),d=1/(2*R+1),i,j,s,q;for(var p=0;p<times;p++){for(i=0;i<h;i++){q=i*w;s=a[q]*(R+1);for(j=1;j<=R;j++)s+=a[q+Math.min(w-1,j)];for(j=0;j<w;j++){z[j]=s*d;s+=a[q+Math.min(w-1,j+R+1)]-a[q+Math.max(0,j-R)]}for(j=0;j<w;j++)a[q+j]=z[j]}
   for(i=0;i<w;i++){s=a[i]*(R+1);for(j=1;j<=R;j++)s+=a[i+Math.min(h-1,j)*w];for(j=0;j<h;j++){z[j]=s*d;s+=a[i+Math.min(h-1,j+R+1)*w]-a[i+Math.max(0,j-R)*w]}for(j=0;j<h;j++)a[i+j*w]=z[j]}}}
@@ -301,7 +301,7 @@ function img(id,e){var o=sighting(id,e),k=id+'|'+[o.p,o.s,o.t,o.c,o.r,o.n,o.k,o.
   return'<img class="snap"'+(cache[k]?'':' data-snap="'+k+'"')+' src="'+(cache[k]||BLANK)+'" width="'+W+'" height="'+H+'" alt="'+root.Wild.name(id)+(o.at?', '+o.at:'')+'">'}
 function start(){if(painter!==null)return;painter=false;
   try{if(!root.OffscreenCanvas||!root.Worker||!root.createImageBitmap||!OffscreenCanvas.prototype.convertToBlob||!new OffscreenCanvas(1,1).getContext('2d'))return;
-    var files=['sim','fishart','nature','scene','sky','wildlife','snap'].map(function(n){return document.querySelector('script[src^="'+n+'.js"]').src});
+    var files=['sim','fishart','nature','scene','sky','beast','bodies','wildlife','snap'].map(function(n){return document.querySelector('script[src^="'+n+'.js"]').src});
     var code='self.window=self;self.document={createElement:function(){return new OffscreenCanvas(1,1)}};importScripts.apply(self,'+JSON.stringify(files)+');onmessage=function(e){var a=e.data;(a[1]?fetch(a[1]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(createImageBitmap):Promise.resolve()).then(function(m){return Snap.paint(a[0],m).convertToBlob({type:"image/jpeg",quality:.88})}).then(function(b){postMessage(b)},function(){postMessage(null)})}';
     painter=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
     painter.onmessage=function(e){var f=waiting;waiting=null;if(f)f(e.data)};
