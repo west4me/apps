@@ -91,10 +91,19 @@ def lady():                                          # twice-divided frond: litt
     c = Cell(); P = line(.01, 12, .96); c.stem(P, .010, .004, (96, 120, 52))
     for i in range(44): t = .12 + .86 * i / 44; e = 1 if i % 2 else -1; c.put(FERN[i % 3], .5, t * .96, .44 * math.sin(min(1, .22 + t * 1.05) * 2.75) * (1 - .1 * t) + .03, e * (72 - 20 * t), .88 + .2 * R.random(), 1.15)
     return c
-def club():                                          # devil's club: seven toothed lobes round the stem
-    c = Cell()
-    for a, h in ((150, .3), (-150, .3), (104, .4), (-104, .4), (54, .46), (-54, .46), (0, .5)): c.put(NET, .5 - math.sin(math.radians(a)) * .03, .46 - math.cos(math.radians(a)) * .03, h, a, .96 + .1 * R.random(), 1.05)
-    return c
+CLUB = [(0, .60, .27), (41, .55, .25), (-41, .55, .25), (84, .43, .22), (-84, .43, .22), (134, .25, .15), (-134, .25, .15)]   # devil's club lobes: angle, length, width
+def club():                                          # shaped like a maple leaf: seven pointed, toothed lobes with real gaps between, veins running to each tip. Surface from the scanned leaf.
+    c = Cell(); n = S * 2; ox, oy = .5, .33; M = Image.new('L', (n, n)); d = ImageDraw.Draw(M); V = Image.new('L', (n, n)); v = ImageDraw.Draw(V); D = Image.new('L', (n, n)); k = ImageDraw.Draw(D)
+    for a, L, W in CLUB:
+        A = math.radians(a); at = lambda t, w: ((ox + math.sin(A) * L * t + math.cos(A) * w) * n, (1 - oy - math.cos(A) * L * t + math.sin(A) * w) * n); E = lambda t: W * .5 * (.55 + .45 * min(1, t / .5) if t < .5 else ((1 - t) / .5) ** .82)
+        side = lambda e: [at(t / 60, e * E(t / 60) * (1 + (.17 if t % 4 == 0 else .04 if t % 4 == 1 else -.05)) + (e * .006 if t % 12 == 0 else 0)) for t in range(0, 61)]; d.polygon(side(-1) + side(1)[::-1], fill=255)
+        v.line([at(0, 0), at(.97, 0)], fill=210, width=int(n * .006))
+        for i in range(1, 9):
+            t = .08 + i * .1
+            for e in (-1, 1): v.line([at(t, 0), at(min(.99, t + .11), e * E(min(.95, t + .11)) * .92)], fill=130, width=int(n * .0028)); k.line([at(t + .05, e * .004), at(min(.99, t + .155), e * E(min(.95, t + .155)) * .9)], fill=110, width=int(n * .012))
+    q = BIG[0]; w, h = q.size; p = q.crop((int(w * .3), int(h * .35), int(w * .7), int(h * .75))).convert('RGB').resize((n // 2, n // 2), Image.LANCZOS); T = Image.new('RGB', (n, n)); [T.paste(p if (i + j) % 2 else p.transpose(Image.FLIP_LEFT_RIGHT), (i * n // 2, j * n // 2)) for i in range(2) for j in range(2)]
+    t = np.asarray(T).astype(float); t = t.mean((0, 1)) + (t - t.mean((0, 1))) * .55; vv = np.asarray(V.filter(ImageFilter.GaussianBlur(1.6))).astype(float)[..., None] / 255; dd = np.asarray(D.filter(ImageFilter.GaussianBlur(5))).astype(float)[..., None] / 255; y, x = np.mgrid[0:n, 0:n] / n; r = np.hypot(x - ox, 1 - y - oy)[..., None]
+    t = t * (.84 + .34 * r) * (1 - .42 * dd) * (1 + .5 * vv) + vv * [26, 30, 6]; im = Image.fromarray(np.clip(t, 0, 255).astype('uint8')).convert('RGBA'); im.putalpha(M.filter(ImageFilter.GaussianBlur(.8))); c.im = im; return c
 def frond():
     c = Cell(); c.put(FERN[1], .25, .01, .97, 0, 1, 1.5); c.put(FERN[0], .75, .01, .97, 0, 1, 1.5); return c
 def trio():                                          # salmonberry: one leaf of three parts
@@ -106,7 +115,7 @@ def cabbage():
 C = [twiglet(FIR, 15, .30, 58, (74, 54, 36)), twiglet(FIR, 19, .25, 46, (84, 62, 42)), drawnlet(2), spray(BIG, 13, 5, .155, (110, 98, 80)),
      trio(), sprig(OVAL, 5, .34, 52, (128, 92, 60), b=.04, w=1.12), sprig(LONG, 4, .46, 56, (112, 104, 74), b=.02, w=.9), frond(),
      lady(), club(), cabbage(), sprig(OVAL, 8, .25, 52, (104, 124, 62), b=.03), drawn(7), drawnlet(3), drawnlet(4), drawnlet(5)]
-berry(C[4], (170, 66, 28)); berry(C[5], (58, 70, 120)); berry(C[6], (120, 20, 14)); berry(C[11], (128, 24, 17))
+berry(C[4], (170, 66, 28)); berry(C[5], (58, 70, 120)); berry(C[6], (120, 20, 14)); berry(C[11], (128, 24, 17)); berry(C[9], (128, 22, 14))
 # average colors to match: the drawn cells they replace, so near and far trees agree
 GOAL = {0: (.075, .119, .028), 1: (.062, .101, .033), 3: (.090, .150, .030), 4: (.104, .16, .025), 5: (.115, .16, .03), 6: (.096, .155, .03), 7: (.055, .115, .02), 8: (.083, .15, .023), 9: (.093, .173, .03), 10: (.097, .19, .027), 11: (.115, .175, .045)}
 out = np.zeros((S * 4, S * 4, 4), 'uint8')

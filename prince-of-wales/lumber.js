@@ -1,7 +1,7 @@
 // Cutting wood, the shapes: the saw, the maul, trees part cut, stumps, rounds, split wood and sawdust. The rules are in timber.js.
 import * as THREE from './three.module.min.js';
-import { arm, Heap, wrap } from './cabin.js?v=19';
-import { patch } from './gfx.js?v=19';
+import { arm, Heap, wrap } from './cabin.js?v=20';
+import { patch } from './gfx.js?v=20';
 export const GRIP = [[-.02, .1, -.045], [0, .005, .29]];
 const UP = new THREE.Vector3(0, 1, 0), V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const RL = .42;                                    // how long a round is: about 16 inches, to fit the stove

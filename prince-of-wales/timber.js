@@ -1,11 +1,11 @@
 // Cutting firewood: the saw and its upkeep, felling, limbing, bucking, splitting and hauling. The shapes are in lumber.js.
 // Cuts follow OSHA's logging guide: a notch a quarter to a third of the way in, on the side the tree should fall to, then a back cut a little higher that leaves a hinge about a tenth as thick as the trunk.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt } from './world.js?v=19';
-import { SPOTS } from './cabin.js?v=19';
-import { KINDS } from './forest.js?v=19';
-import { now } from './gfx.js?v=19';
-import { GRIP, Lumber, RL } from './lumber.js?v=19';
+import { CABIN, cabinAt } from './world.js?v=20';
+import { SPOTS } from './cabin.js?v=20';
+import { KINDS } from './forest.js?v=20';
+import { now } from './gfx.js?v=20';
+import { GRIP, Lumber, RL } from './lumber.js?v=20';
 const R = Math.random, clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const SMALL = .065, BED = 20, CELL = 6, LIFT = .21, HAUL = 320, CAN = 10;      // thinnest round worth keeping; the truck bed in cells of six pieces; thickest round you can lift; how near the cabin to haul from; tanks in a full can
 const pieces = r => clamp(Math.round(r * r / .0064), 2, 12), pounds = r => Math.round(Math.PI * r * r * RL * 850 * 2.205 / 5) * 5, name = k => KINDS[k].name.replace('standing ', ''), an = t => (/^[aeiou]/.test(t) ? 'an ' : 'a ') + t;

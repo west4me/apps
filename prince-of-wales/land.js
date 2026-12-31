@@ -1,14 +1,14 @@
 // Streams the island in around the player: ground squares (finer up close), roads, water, forest, houses.
 import * as THREE from './three.module.min.js';
-import { patch, houseMat, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=19';
-import { lean } from './forest.js?v=19';
+import { patch, houseMat, groundMat, stripMat, waterMat, streamMat } from './gfx.js?v=20';
+import { lean } from './forest.js?v=20';
 export class Land {
   constructor(scene, base, tiles, q, forest, world) {
     this.scene = scene; this.q = q; this.forest = forest; this.world = world; this.org = { x: 0, z: 0 }; this.id = 0; this.cb = new Map(); this.busy = []; this.queue = []; this.sets = {}; this.err = null;
     this.gm = groundMat(); this.rm = stripMat(); this.wm = waterMat(); this.sm = streamMat(); this.bm = patch(new THREE.MeshLambertMaterial({ color: 0x5d5a54, flatShading: true }));
     const n = q.cells, ix = [], e = n + 1; for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) { const a = j * e + k; ix.push(a, a + e, a + 1, a + 1, a + e, a + e + 1); }
     for (let s = 0; s < 4; s++) for (let k = 0; k < n; k++) { const b = e * e + s * e + k, a = s === 0 ? k : s === 1 ? n * e + k : s === 2 ? k * e : k * e + n, d = s < 2 ? 1 : e; if (s === 0 || s === 3) ix.push(a, a + d, b, a + d, b + 1, b); else ix.push(a, b, a + d, a + d, b, b + 1); } this.ix = new THREE.BufferAttribute(new Uint16Array(ix), 1);
-    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=19', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
+    this.ws = []; this.up = Promise.all(Array.from({ length: q.workers }, () => new Promise((ok, no) => { const w = new Worker(new URL('./worker.js?v=20', import.meta.url), { type: 'module' }); w.n = 0; w.onerror = e => no(new Error('Scenery worker failed: ' + (e.message || 'unknown'))); w.onmessage = ({ data: d }) => { if ('up' in d) return d.up ? ok() : no(new Error(d.err)); w.n--; const j = this.cb.get(d.id); this.cb.delete(d.id); if (d.err && (j.n = (j.n || 0) + 1) < 5) { console.warn('Retrying:', d.err); setTimeout(() => { this.queue.push(j); this.pump(); }, 900 * j.n); } else { if (d.err) this.err = 'Part of the island would not load.'; j?.done(d.o); } this.pump(); }; w.postMessage({ type: 'init', base, tiles }); this.ws.push(w); })));
     this.nodes = new Map(); this.trees = new Map(); this.far = new Map(); this.ribs = new Map(); this.plants = new Map(); this.thick = new Map(); this.homes = new Map(); this.last = [1e9, 1e9];
   }
   pump() { if (this.queue.length > 1) this.queue.sort((a, b) => a.pri - b.pri); for (const w of this.ws) while (w.n < 2 && this.queue.length) { const j = this.queue.shift(); if (j.dead?.()) continue; j.msg.id = ++this.id; this.cb.set(j.msg.id, j); w.n++; w.postMessage(j.msg); } }
