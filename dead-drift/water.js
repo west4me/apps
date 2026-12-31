@@ -103,7 +103,7 @@ function survey(R,solid){var m=GW*GH,A=new Uint8Array(m*4),B=new Uint8Array(m*4)
   return{A:A,B:B}}
 
 function make(){
-  var cv=null,gl=null,un={},tex={},data=null,noise=null,bankC=null,dead=false,river=null,lake=-200;
+  var cv=null,gl=null,un={},tex={},data=null,noise=null,bankC=null,dead=false,river=null,lake=-200,tell=null;
   function shader(k,src){var s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);return s}
   function build(){var p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,VERT));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,FRAG));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return false;gl.useProgram(p);
     var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);var a=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
@@ -114,8 +114,9 @@ function make(){
   function put(i,w,h,d){gl.activeTexture(gl.TEXTURE0+i);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,d)}
   function upload(){if(!gl||gl.isContextLost())return;if(data){put(0,GW,GH,data.A);put(1,GW,GH,data.B)}if(bankC){gl.activeTexture(gl.TEXTURE3);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bankC)}}
   try{cv=document.createElement('canvas');gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,depth:false,failIfMajorPerformanceCaveat:true});if(gl&&!build())gl=null}catch(e){gl=null}
-  if(gl){cv.addEventListener('webglcontextlost',function(e){e.preventDefault();dead=true});cv.addEventListener('webglcontextrestored',function(){dead=!build()})}
+  if(gl){cv.addEventListener('webglcontextlost',function(e){e.preventDefault();dead=true;if(tell)tell()});cv.addEventListener('webglcontextrestored',function(){dead=!build()})}
   return{
+    onlost:function(f){tell=f},
     ok:function(){return!!gl&&!dead&&!!data},
     /* Call whenever the scenery is repainted. solid: what stands above the water (scene.js). pic: the painted river, and where river (0,0) sits in it and its scale, in pixels */
     reset:function(R,solid,shoreU,pic,x0,y0,k,tall){if(!gl)return;if(river!==R){river=R;data=survey(R,solid)}

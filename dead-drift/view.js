@@ -9,12 +9,13 @@ function free(c){c.width=c.height=0}
 var FW=1050,FH=450,MW=350,MH=150; // the ground seen from above, and where on it is water
 
 /* ---------- What's there ---------- */
-// e: river, scenery, still (the overhead picture) and where the river lies on it (ox, oy, sc, tall), at {u,v}, id, place, season, water, W, H, day, cloud, snow, night
-function plan(e){var R=e.river,L=R.lay||{},z=e.scenery,f=canvas(FW,FH),g=f.getContext('2d',{willReadFrequently:true}),wet=new Uint8Array(MW*MH),far=[],i,j,k=e.sc;
-  g.imageSmoothingQuality='high';if(e.tall)g.setTransform(0,FH/S.V/k,FW/S.U/k,0,-e.oy*FW/S.U/k,-e.ox*FH/S.V/k);else g.setTransform(FW/S.U/k,0,0,FH/S.V/k,-e.ox*FW/S.U/k,-e.oy*FH/S.V/k);g.drawImage(e.still,0,0);
+// The overhead picture, shrunk on the graphics card first so only the small copy has to be read back from it
+function floor(still,ox,oy,k,tall){var f=canvas(FW,FH),g=f.getContext('2d'),d;g.imageSmoothingQuality='high';if(tall)g.setTransform(0,FH/S.V/k,FW/S.U/k,0,-oy*FW/S.U/k,-ox*FH/S.V/k);else g.setTransform(FW/S.U/k,0,0,FH/S.V/k,-ox*FW/S.U/k,-oy*FH/S.V/k);g.drawImage(still,0,0);d=g.getImageData(0,0,FW,FH).data;free(f);return d}
+// e: river, scenery, floor (from above, or left out), still (the overhead picture) and where the river lies on it (ox, oy, sc, tall), at {u,v}, id, place, season, water, W, H, day, cloud, snow, night
+function plan(e){var R=e.river,L=R.lay||{},z=e.scenery,wet=new Uint8Array(MW*MH),far=[],i,j;
   for(j=0;j<MH;j++)for(i=0;i<MW;i++)wet[j*MW+i]=R.depth((i+.5)*S.U/MW,(j+.5)*S.V/MH)>.004?1:0;
   for(i=0;i<=70;i++)far.push(R.far?R.far(i*20):0);
-  return{floor:g.getImageData(0,0,FW,FH).data,wet:wet,far:far,at:{u:e.at.u,v:e.at.v},id:e.id,season:e.season,water:e.water,w:e.W,h:e.H,day:e.day,cloud:e.cloud||0,snow:e.snow||0,night:!!e.night,seed:R.seed,
+  return{floor:e.floor||floor(e.still,e.ox,e.oy,e.sc,e.tall),wet:wet,far:far,at:{u:e.at.u,v:e.at.v},id:e.id,season:e.season,water:e.water,w:e.W,h:e.H,day:e.day,cloud:e.cloud||0,snow:e.snow||0,night:!!e.night,seed:R.seed,
     rocks:R.rocks.filter(function(o){return!o.isle&&!o.lodge&&!o.snag}).map(function(o){return{u:o.u,v:o.v,r:o.r,s:o.s}}),trees:z.trees||[],bushes:z.bushes||[],stones:z.stones||[],cliff:z.cliff||L.ferns||null,ferns:!!L.ferns,slab:!!L.slab,props:z.props||[],
     bridge:L.bridge||null,trestle:L.trestle||null,plank:L.plank||null,road:L.road||null,truss:!!L.truss,talus:!!L.talus,canyon:!!L.canyon,crag:!!(L.wall||L.talus),sand:!!L.sand,beds:e.place&&C.land(e.place).beds||null,isle:!!L.isle}}
 
@@ -268,5 +269,5 @@ var n1=N(u*.055+3,v*.16+3)-.5,n2=N(u*.17+30,v*.62+9)-.5,n3=N(u*.5+7,v*1.7+40)-.5
     // the near water is in the picture's own shade, so the fish in front of it stands out
     g=c.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'rgba(4,24,30,0)');g.addColorStop(1,'rgba(4,24,30,.30)');c.fillStyle=g;c.fillRect(0,H*.62,W,H*.38)}
   }
-root.View={plan:plan,paint:paint,treePicture:treePicture};
+root.View={plan:plan,floor:floor,paint:paint,treePicture:treePicture};
 })(typeof self!=='undefined'?self:this);

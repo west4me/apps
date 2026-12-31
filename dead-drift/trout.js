@@ -99,6 +99,8 @@ function plate(f,img){
   x.putImageData(im,0,0);
   // eyes, just showing at the edges of the head
   [-1,1].forEach(function(s){var t=.082,W=(sp.top(t)-sp.bot(t))/2*wide(t),ex=t/.884*PW,ey=PH/2+s*W*.86/HALF*PH/2;x.fillStyle=al?'#f0b0a0':'#a8894a';x.beginPath();x.ellipse(ex,ey,8,4.6,0,0,7);x.fill();x.fillStyle=al?'#c02a30':'#0a0c0a';x.beginPath();x.ellipse(ex,ey+s*.6,5,3.6,0,0,7);x.fill()});
+  // that canvas lives with the processor, and drawing from it would send it to the graphics card again for every slice of every frame. This copy goes over once
+  var b=document.createElement('canvas');b.width=PW;b.height=PH;b.getContext('2d').drawImage(c,0,0);c.width=c.height=0;c=b;
   return{c:c,fin:sum.map(function(q){return q/Math.max(1,n)})}}
 var pad=null;
 // o: as in draw, and deep 0-1 (how far down it is), water its color

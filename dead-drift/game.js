@@ -27,7 +27,7 @@ var plan=S.makePlan(1,S.seasonOf(new Date())),st='home',ang={u:760,v:496},tip={u
 var touchy=matchMedia('(pointer:coarse)').matches;document.body.classList.toggle('touch',touchy);
 var cam={z:1,x:0,y:0,fx:0,fy:0},slow=1,spray=[],foamy=[],air={cloud:.2,rain:0},sky=null,level=0,bold=0,wasPeak=false,wasRain=false;
 var way=S.waterOf(null); // what this water asks for (WATERS in sim.js)
-var lite=0,mainDown=false,spawnT=0,fxr=S.rng(99),keyAim=null,passed={};
+var lite=0,weak=weakCard(),mainDown=false,spawnT=0,fxr=S.rng(99),keyAim=null,passed={};
 
 var LOOK={
   winter:{deep:[17,58,71],mid:[42,95,107],lite:[108,151,158],bank:'#e8eef3',bank2:'#cfdbe5',shade:'rgba(70,105,140,.34)',bar:'#8d959b',bar2:'#747d84',rock:'#5f6a72',rockTop:'#f4f8fb',con:['#1f4440','#2b5a50','#e8f1f4'],dec:null,tuft:'#a8946a'},
@@ -36,8 +36,10 @@ var LOOK={
   fall:{deep:[21,62,76],mid:[52,101,110],lite:[132,162,152],bank:'#b7974e',bank2:'#a3843f',shade:'rgba(60,42,18,.36)',bar:'#a09c90',bar2:'#868277',rock:'#666b6c',rockTop:'#8a908e',con:['#274a3b','#345f4a','#457558'],dec:['#d8702a','#e39a2f','#bf4329'],tuft:'#8a6a2c'}};
 
 /* ---------- View ---------- */
+// A computer whose graphics have restarted on this game before gets a smaller picture from then on
+function weakCard(){try{if(+sessionStorage.ddgpu&&!localStorage.ddweak)localStorage.ddweak=1;return !!localStorage.ddweak}catch(e){return false}}
 function layout(later){
-  W=innerWidth;H=innerHeight;DPR=Math.min(window.devicePixelRatio||1,lite>1?1.25:2,Math.max(1,Math.sqrt(8.6e6/(W*H)))); // a very wide screen gets 4K's worth of pixels at most
+  W=innerWidth;H=innerHeight;DPR=Math.min(window.devicePixelRatio||1,lite>1?1.25:2,Math.max(1,Math.sqrt((weak?3.7e6:5.5e6)/(W*H)))); // a very big screen gets a picture a little smaller than itself. Every layer of the river is this size, so it's most of what the graphics card has to do
   // An upright phone gets the "turn your phone" screen. Only if its rotation is locked do we turn the stage ourselves:
   // doing it for everyone made the picture spin twice when the phone rotated too.
   var up=phone()&&H>W;if(!up&&save.sideways&&phone()){save.sideways=0;store()}
@@ -91,9 +93,11 @@ function toW(x,y){x=(x-cam.x)/cam.z;y=(y-cam.y)/cam.z;return tall?{u:(y-oy)/sc,v
 var wat=window.Water.make();
 var scenery={logs:[]};
 var runs=0;
-function paintStill(){if(!still)still=document.createElement('canvas');still.run=++runs;still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world(true);g=main;
+var floor=null; // the river as the landing sees it, read back while the loading picture is up and never in the middle of a fight
+function paintStill(){if(!still){still=document.createElement('canvas');still.addEventListener('contextlost',doubt)}still.run=++runs;still.width=cv.width;still.height=cv.height;var main=g,c=still.getContext('2d');g=c;world(true);g=main;
   scenery=window.Scene.paint(c,{river:river,look:look,season:scn(season),place:place,pp:sc*DPR});
-  wat.reset(river,scenery.solid,river.loop?0:scenery.wall,still,ox*DPR,oy*DPR,sc*DPR,tall);}
+  wat.reset(river,scenery.solid,river.loop?0:scenery.wall,still,ox*DPR,oy*DPR,sc*DPR,tall);
+  floor=null;if(game)try{floor=window.View.floor(still,ox*DPR,oy*DPR,sc*DPR,tall)}catch(e){}}
 function mix(a,b,t){return[0,1,2].map(function(i){return Math.round(a[i]+(b[i]-a[i])*t)})}
 
 /* ---------- Light, weather and the hatch ---------- */
@@ -405,17 +409,25 @@ function load(say,o,sea,work){if(busy)return;busy=1;var el=$('load'),im=el.query
 /* When a computer's graphics restart (a driver hiccup, or waking from sleep) every picture the game has painted comes back blank, the river included.
    So look now and then. If it's gone, remember the day, load the page fresh and pick up on the same water at the same time. */
 var eye=null,blank=0,lookT=0,born=Date.now(),PAST='ddgpu';
-function gone(){if(!still||!still.width)return false;var c=still.getContext('2d');if(c.isContextLost&&c.isContextLost())return true;
-  if(!eye){eye=document.createElement('canvas');eye.width=eye.height=1;eye=eye.getContext('2d',{willReadFrequently:true})}
-  eye.clearRect(0,0,1,1);eye.drawImage(still,still.width>>1,still.height>>1,8,8,0,0,1,1);return eye.getImageData(0,0,1,1).data[3]<40}
-function lookAtRiver(){if(busy||document.hidden)return;if(!gone()){blank=0;return}if(++blank<2){setTimeout(lookAtRiver,350);return}
+// Looking means copying from the graphics card, which makes it stop and wait. So only a small piece is copied, and only when something looks wrong or once in a long while
+function gone(then){if(!still||!still.width)return then(false);var c=still.getContext('2d');if(c.isContextLost&&c.isContextLost())return then(true);if(!window.createImageBitmap)return then(false);
+  createImageBitmap(still,still.width>>1,still.height>>1,8,8).then(function(b){
+    if(!eye){eye=document.createElement('canvas');eye.width=eye.height=1;eye=eye.getContext('2d',{willReadFrequently:true})}
+    eye.clearRect(0,0,1,1);eye.drawImage(b,0,0,1,1);b.close();then(eye.getImageData(0,0,1,1).data[3]<40)},function(){then(false)})}
+function doubt(){blank=0;setTimeout(lookAtRiver,300)}
+wat.onlost(doubt);
+function lookAtRiver(){if(!busy&&!document.hidden)gone(function(bad){if(busy)return;if(!bad)blank=0;else if(++blank<2)setTimeout(lookAtRiver,350);else startOver()})}
+function startOver(){
   try{var n=+sessionStorage[PAST]||0;if(n&&Date.now()-born<15000)return; // it would only go round and round
-    sessionStorage[PAST]=n+1;if(game&&st!=='over'&&st!=='home')sessionStorage.ddback=JSON.stringify({game:game,id:place?place.id:'',sea:season,fly:fly,nymph:nymph,drop:drop,rod:rod.id,lost:!!fight})}catch(e){return}
+    sessionStorage[PAST]=n+1;localStorage.ddweak=1;var z=st==='fight'&&fight;if(game&&st!=='over'&&st!=='home')sessionStorage.ddback=JSON.stringify({game:game,id:place?place.id:'',sea:season,fly:fly,nymph:nymph,drop:drop,rod:rod.id,at:ang.u,on:z?{seed:z.f.seed,u:z.u,v:z.v,stam:z.stam,t:z.t}:null,got:st==='land'})}catch(e){return}
   store();location.reload()}
-['contextlost','webglcontextlost'].forEach(function(n){addEventListener(n,function(){blank=0;setTimeout(lookAtRiver,300)},true)});
+['contextlost','webglcontextlost'].forEach(function(n){addEventListener(n,doubt,true)});document.addEventListener('visibilitychange',function(){if(!document.hidden)doubt()});
+// The trout that was on is still on, as tired as it was, and it waits for your first pull
+function hookAgain(k){var f=fish.filter(function(q){return q.seed===k.seed})[0];if(!f)return false;f.x=k.u;f.y=k.v;f.m=null;f.state='take';line=S.makeLine(tip,{u:k.u,v:k.v},0,Math.random);st='drift';strike();if(!fight)return false;fight.stam=k.stam;fight.t=k.t;fight.wait=1;slow=1;return true}
 function comeBack(){var b=null;try{b=JSON.parse(sessionStorage.ddback||'null');delete sessionStorage.ddback}catch(e){}if(!b||!b.game)return false;
-  game=b.game;news=[];place=b.id?S.riverById(b.id):null;takeRod(b.rod);if(place)openPlace(b.sea);else openRun(game.seed,b.sea);fly=b.fly;nymph=b.nymph;drop=b.drop;reach=0;st='ready';
-  $('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');ui();coach('Your computer’s graphics restarted. Same river, same time.'+(b.lost?' That fish got away, though.':''),8);addEventListener('pointerdown',function(){snd.init();snd.pause(false)},{once:true});return true}
+  game=b.game;news=[];place=b.id?S.riverById(b.id):null;takeRod(b.rod);if(place)openPlace(b.sea);else openRun(game.seed,b.sea);fly=b.fly;nymph=b.nymph;drop=b.drop;reach=0;st='ready';if(b.at){ang.u=b.at;ang.v=wadeAt(ang.u)}
+  fish.forEach(function(f){if(game.caught.some(function(c){return c.seed===f.seed}))f.state='caught'});var c=b.got&&game.caught[game.caught.length-1],on=false;
+  $('home').hidden=true;$('hud').hidden=false;document.body.classList.remove('home');ui();if(b.on)on=hookAgain(b.on);if(!on)coach(c?'Your '+inch(c.len)+' inch '+P.low(c.sp)+' is safe in the logbook. The picture had to be painted again.':'The picture had to be painted again. Same river, same time.',7);addEventListener('pointerdown',function(){snd.init();snd.pause(false)},{once:true});return true}
 function theRiver(p){return p?(/ (Creek|Gulch|Spring)$/.test(p.name)?'':'the ')+p.name:'the river'}
 function loaded(){var el=$('load');busy=0;requestAnimationFrame(function(){requestAnimationFrame(function(){if(busy)return;document.body.classList.remove('boot');el.className='out';setTimeout(function(){if(!busy)el.hidden=true},480)})})}
 function startDay(daily,id,sea0,o){snd.init();snd.pause(false);if(ASK&&save.glass==='on')wear();goFull(); // while the tap still counts
@@ -608,7 +620,7 @@ var fightFx={
   thump:function(z,th){if(th>.5&&!z.th){z.th=1;buzz(28);if(mainDown){jolt=Math.max(jolt,1.2+z.size);ring(z.u,z.v,10+z.f.len*.4,.5)}}else if(th<.2)z.th=0},
   thrash:function(z,dt){z.bz-=dt;if(z.bz>0)return;z.bz=.13+Math.random()*.1;var L=bodyLen(z.f);if(LACE&&!lite)froth(z.u,z.v,1,L*.34);throwDrops(z.u,z.v,lite?3:8,L*.3,L*.9);ring(z.u,z.v,12+z.f.len*.6,.7);if(Math.random()<.5){snd.splash(panOf(z.u,z.v),z.f.len*.9);buzz(22)}}};
 function stepFight(dt){
-  var z=fight,f=z.f;tip=S.rodTip(ang,{u:z.u,v:z.v});if(z.air){z.t+=dt;stepJump(dt);return}
+  var z=fight,f=z.f;tip=S.rodTip(ang,{u:z.u,v:z.v});if(z.wait){if(!mainDown){$('tlabel').textContent='Still on! Hold to pull';return}z.wait=0}if(z.air){z.t+=dt;stepJump(dt);return}
   var end=B.step(z,{rod:rod,river:river,ang:ang,hold:mainDown,net:NET,taught:save.tips.cover,findCover:function(z){return f.legend||f.len>=(place?place.big[0]*.74:13)?coverFor(z):null},fx:fightFx},dt);
   var running=z.run>0;if(z.air)return;
   if(Math.random()<dt*(running?7:2)){ring(z.u,z.v,14+f.len*.5,.7);if(Math.random()<.45)snd.splash(panOf(z.u,z.v),f.len*(running?1:.55))}
@@ -623,7 +635,7 @@ function stepFight(dt){
   if($('tlabel').textContent!==lb){$('tlabel').textContent=lb;if(teach)say(lb)}$('tension').classList.toggle('run',!!hot)}
 function makeSkin(z){if(!LACE)setTimeout(lace,420);var f=z.f;setTimeout(function(){if(fight===z)air3.ready(z,bodyLen(f)*1.3*sc*2.2*DPR)},900);z.art=window.Landing.portrait(f,900);z.shot=window.Landing.portrait(f,Math.min(1500,Math.max(900,W*.66*DPR)),true);try{z.view=window.Landing.view(viewPlan())}catch(e){z.view=null}}
 // Where he's standing right now, and everything there is to see from it, for the landing (view.js)
-function viewPlan(){var k=Math.min(1500/W,DPR,Math.sqrt(1.05e6/(W*H)));return window.View.plan({river:river,scenery:scenery,still:still,ox:ox*DPR,oy:oy*DPR,sc:sc*DPR,tall:tall,at:ang,id:place?place.scene||place.id:'',season:scn(season),water:place&&place.water||look.mid,W:Math.round(W*k),H:Math.round(H*k),day:game?game.t/DAY:.45,cloud:air.cloud,snow:air.snow,night:night()})}
+function viewPlan(){var k=Math.min(1500/W,DPR,Math.sqrt(1.05e6/(W*H)));return window.View.plan({river:river,scenery:scenery,still:still,floor:floor,ox:ox*DPR,oy:oy*DPR,sc:sc*DPR,tall:tall,at:ang,id:place?place.scene||place.id:'',season:scn(season),water:place&&place.water||look.mid,W:Math.round(W*k),H:Math.round(H*k),day:game?game.t/DAY:.45,cloud:air.cloud,snow:air.snow,night:night()})}
 function grow(){return 1+(VS-1)*.5}
 function bodyLen(f){return S.drawn(f.len)*grow()}
 // Whitewater: froth that spreads and drifts off with the current, and drops thrown up and out
@@ -1208,14 +1220,15 @@ function step(dt){
   var b=bugId();if(b!==lastBug){if(lastBug&&game.t>1)coach(b==='mouse'?'Tie on the mouse. Let it swing, and don’t mend.':'Check your fly box. The hatch is changing.',b==='mouse'?8:5);lastBug=b}
   if(game.t>=DAY&&st!=='fight'&&st!=='land')endDay()}
 function frame(now){
-  requestAnimationFrame(frame);var dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(busy)return;
+  requestAnimationFrame(frame);if(last&&now-last<9.5&&now>last)return; // a 120 or 144 Hz screen gets every other frame. The river doesn't need more, and it's half the work
+  var dt=last?Math.min(.1,(now-last)/1000):0;last=now;if(busy)return;
   if(turn){stepTurn(dt);return}
   if(document.querySelector('dialog[open]'))return;
   if(landing&&landing.up){acc=0;stepLanding(dt);if(landing&&landing.up){shake();shore.draw(g,W,H,DPR);return}}
   stepCam(dt);acc+=dt*slow;while(acc>=1/60){step(1/60);acc-=1/60;if(document.querySelector('dialog[open]')){acc=0;break}}
   stepBar(dt);
   if(game){var c=clock();if($('clock').textContent!==c){$('clock').textContent=c;$('day').style.transform='scaleX('+(1-Math.min(1,game.t/DAY)).toFixed(3)+')'}}
-  watchSpeed(dt);draw(dt);if((lookT+=dt)>2){lookT=0;lookAtRiver()}}
+  watchSpeed(dt);draw(dt);if((lookT+=dt)>30){lookT=0;lookAtRiver()}}
 var rz=0;function relayout(){aim=ptr=null;touches={};layout();clearTimeout(rz);rz=setTimeout(function(){scrollTo(0,0);layout()},250)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
 document.addEventListener('visibilitychange',function(){last=0;mainDown=false;snd.pause(document.hidden||turn||!game)});
