@@ -1,6 +1,6 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { spotsIn } from './spots.js?v=17';
-import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=17';
+import { spotsIn } from './spots.js?v=18';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=18';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -123,16 +123,17 @@ async function trees({ x, z, size, gap, far }) {
 }
 // What grows underneath. Kinds: 0 wood and lady fern, 1 deer and sword fern, 2 blueberry, 3 salmonberry, 4 devil's club, 5 skunk cabbage,
 // 6 bunchberry mat, 7 bog sedge, 8 cottongrass, 9 Labrador tea and heath, 10 beach ryegrass, 11 cow parsnip, 12 fireweed, 13 red huckleberry and salal,
-// 14 pond lily, 15 elderberry, 16 rock, 17 log, 18 stump. Lists are [kind, share, smallest, extra height].
+// 14 pond lily, 15 elderberry, 16 rock, 17 log, 18 stump, 9.5 bog blueberry (a number under 16, because 16 and up are solid things).
+// Anything with a showy flower is rare on purpose: this is green country. Lists are [kind, share, smallest, extra height].
 const OLDF = [[2, 30, .75, .95], [6, 18, .32, .3], [1, 12, .45, .4], [0, 14, .55, .5], [13, 10, .8, .9], [5, 5, .5, .6], [4, 8, 1.1, .9]], FEW = [[6, 22, .32, .25], [0, 16, .4, .45], [1, 14, .4, .35], [2, 14, .6, .7]], SIDE = [[3, 34, 1.15, 1.1], [2, 22, .85, .9], [4, 12, 1.1, .9], [0, 22, .6, .5], [13, 6, .8, .7], [15, 4, 1.3, .8]];
 const UNDER = {
-  [E.WH]: OLDF, [E.SH]: OLDF, [E.SS]: [[4, 20, 1, 1], [3, 16, .9, .8], [0, 16, .5, .5], [6, 16, .3, .28], [2, 12, .6, .7], [5, 5, .5, .5], [15, 3, 1.2, .8]], [E.CE]: [[2, 22, .5, .7], [13, 20, .45, .6], [6, 20, .3, .28], [1, 14, .32, .3], [5, 12, .5, .6], [9, 3, .35, .3]],
-  [E.MC]: [[2, 20, .45, .6], [6, 18, .3, .25], [5, 14, .45, .6], [9, 14, .35, .3], [13, 10, .4, .5], [1, 9, .3, .25], [7, 9, .22, .25]], [E.MH]: [[2, 26, .4, .5], [9, 20, .22, .2], [6, 12, .28, .2], [1, 8, .3, .2]], [E.DC]: [[7, 62, .24, .26], [9, 17, .25, .28], [8, 9, .28, .25], [6, 5, .25, .1], [5, 2, .3, .3]],
-  [E.MS]: [[3, 24, .8, .8], [2, 24, .6, .7], [15, 4, 1, 1], [0, 10, .4, .5], [12, 4, .6, .6], [13, 6, .5, .6], [6, 8, .3, .2]], [E.RA]: [[3, 34, .9, .9], [0, 24, .5, .5], [15, 6, 1.1, 1], [4, 8, 1, .8], [11, 4, .8, .5], [5, 6, .5, .5]], [E.AS]: [[0, 34, .5, .5], [3, 22, .7, .7], [11, 10, .7, .5], [4, 6, .8, .6]],
-  [E.TS]: [[3, 28, .8, .8], [2, 24, .5, .7], [0, 12, .4, .5], [15, 3, 1, .9], [12, 8, .6, .5], [11, 5, .7, .5]], [E.LS]: [[9, 40, .16, .22], [7, 34, .14, .2], [8, 5, .2, .2]], [E.WHB]: [[7, 56, .3, .4], [8, 14, .3, .3], [12, 3, .5, .4]]
+  [E.WH]: OLDF, [E.SH]: OLDF, [E.SS]: [[4, 20, 1, 1], [3, 16, .9, .8], [0, 16, .5, .5], [6, 16, .3, .28], [2, 12, .6, .7], [5, 5, .5, .5], [15, 3, 1.2, .8]], [E.CE]: [[2, 22, .5, .7], [13, 20, .45, .6], [6, 20, .3, .28], [1, 14, .32, .3], [5, 12, .5, .6], [9, 3, .35, .3], [9.5, 5, .3, .25]],
+  [E.MC]: [[2, 14, .45, .6], [9.5, 9, .3, .25], [6, 18, .3, .25], [5, 14, .45, .6], [9, 14, .35, .3], [13, 10, .4, .5], [1, 9, .3, .25], [7, 9, .22, .25]], [E.MH]: [[2, 26, .4, .5], [9, 15, .22, .2], [9.5, 6, .24, .2], [6, 12, .28, .2], [1, 8, .3, .2]], [E.DC]: [[7, 64, .24, .26], [9, 15, .25, .28], [9.5, 9, .28, .28], [8, .8, .28, .25], [6, 5, .25, .1], [5, 2, .3, .3]],
+  [E.MS]: [[3, 24, .8, .8], [2, 24, .6, .7], [15, 4, 1, 1], [0, 14, .4, .5], [12, .4, .6, .6], [13, 6, .5, .6], [6, 8, .3, .2]], [E.RA]: [[3, 34, .9, .9], [0, 24, .5, .5], [15, 6, 1.1, 1], [4, 9, 1, .8], [11, .7, .8, .5], [5, 6, .5, .5]], [E.AS]: [[0, 34, .5, .5], [3, 28, .7, .7], [11, 1.5, .7, .5], [4, 6, .8, .6]],
+  [E.TS]: [[3, 28, .8, .8], [2, 24, .5, .7], [0, 20, .4, .5], [15, 3, 1, .9], [12, .8, .6, .5], [11, .8, .7, .5]], [E.LS]: [[9, 34, .16, .22], [9.5, 8, .2, .16], [7, 36, .14, .2], [8, .4, .2, .2]], [E.WHB]: [[7, 56, .3, .4], [7, 10, .4, .3], [8, 2, .3, .3], [12, .3, .5, .4]]
 };
 UNDER[E.SR] = UNDER[E.RA];
-const BEACH = [[10, 60, .5, .5], [11, 7, .8, .6], [12, 4, .6, .5], [3, 6, .7, .6]], ROADSIDE = [[3, 30, .8, .9], [12, 6, .6, .6], [11, 9, .7, .6], [10, 12, .25, .25], [15, 6, 1, .8], [0, 8, .4, .3], [2, 8, .5, .5]], ALPINE = [[9, 34, .1, .12], [7, 26, .1, .14], [12, 2, .3, .2]];
+const BEACH = [[10, 66, .5, .5], [11, 1.2, .8, .6], [12, .5, .6, .5], [3, 8, .7, .6]], ROADSIDE = [[3, 36, .8, .9], [12, .7, .6, .6], [11, 1, .7, .6], [10, 12, .25, .25], [15, 6, 1, .8], [0, 8, .4, .3], [2, 8, .5, .5]], ALPINE = [[9, 28, .1, .12], [9.5, 8, .14, .12], [7, 28, .1, .14]];
 // Lay a fallen log to fit the slope, or not at all if any of it would cross a road, a trail, water or a sharp dip.
 const LG = {};
 function lay(x, z, s, yaw) {
@@ -140,13 +141,20 @@ function lay(x, z, s, yaw) {
   let t = 0, m = 0; H.forEach((h, i) => { const u = (i / n - 1) * e; t += u * h; m += u * u; }); t /= m; const y = H.reduce((a, b) => a + b) / H.length; if (Math.abs(t) > .6 || H.some((h, i) => { const g = y + t * (i / n - 1) * e - h; return g > .45 * s + .1 || g < -1.5 * s; })) return null;
   return [yaw + 10 * (Math.round(Math.atan(t) / .02) + 40), y - .04];
 }
+// how strong the patchiness has to be here before lilies grow (0: none). A 2013 survey of the island's wetlands found floating plants, pondweed included, on 3 to 11% of the water where it looked.
+const LILY = new Map();
+async function lily(x, z, lvl) {
+  const k = Math.floor(x / 12) + ',' + Math.floor(z / 12); if (LILY.has(k)) return LILY.get(k); if (LILY.size > 6000) LILY.clear(); await W.need(x - 130, z - 130, x + 130, z + 130);
+  const q = {}, wet = R => { let n = 0; for (let i = 0; i < 12; i++) { W.ground(x + Math.cos(i * .5236) * R, z + Math.sin(i * .5236) * R, false, q); if (q.sd < 0) n++; } return n; }, luck = Math.abs(Math.sin(Math.round(lvl * 2) * 12.9898) * 43758.5453) % 1, in1 = wet(55), in2 = wet(115);
+  const w = in2 <= 1 && in1 <= 4 ? (luck < .75 ? .42 : 0) : luck < .45 && in1 <= 4 ? .72 : 0; LILY.set(k, w); return w;
+}
 async function plants({ x, z, size, dens, far }) {
   await W.need(x - 48, z - 48, x + size + 48, z + size + 48); const out = [], g = {}, r = rng(x, z, far ? 9 : 3), n = size * size * (far ? .3 : dens * 1.7), SP = spotsIn(x, z, size, 24);
   for (let q = 0; q < n; q++) {
     const px = x + r() * size, pz = z + r() * size, a = r(), b = r(), c = r(), can = W.canopy(px, pz), v = W.veg(px, pz), patch = noise(px * .11, pz * .11), damp = noise(px * .05 + 30, pz * .05); W.ground(px, pz, true, g); if (g.rd < .5 || g.td < .25) continue; if (SP.some(s => (s.x - px) ** 2 + (s.z - pz) ** 2 < s.low * s.low)) continue; { const [u, w] = cabinAt(px, pz); if (Math.abs(u) < 5.6 && w > -3.6 && w < 7.6 || Math.abs(u) < 1.1 && w > 0 && w < 22) continue; } let k = -1, s;
     const bank = Math.min(g.sd, g.wd), sea = g.lvl < 1;
-    if (g.sd < -1 && !sea && g.sd > -34) {                                      // lilies in still, shallow bays of lakes
-      const dep = g.lvl - g.h; if (dep > .25 && dep < 2.4 && noise(px * .025, pz * .025 + 9) > (v === E.AHB ? .25 : .7) && a < .16 && !far) out.push(px - x, g.lvl, pz - z, .55 + b * .75, 14, c * 6.28, .85 + b * .25); continue; }
+    if (g.sd < -1 && !sea && g.sd > -34) {                                      // pond lilies: common in small bog ponds, sparse and only in coves on some lakes, none on the rest
+      const dep = g.lvl - g.h; if (far || a > .16 || dep < .25 || dep > 2.4) continue; const w = await lily(px, pz, g.lvl); if (w && noise(px * .045, pz * .045 + 9) > w) out.push(px - x, g.lvl, pz - z, .4 + b * .55, 14, c * 6.28, .85 + b * .25); continue; }
     if (bank < 1.5) { if (bank > .2 && !sea && g.sd < 1.5 && a < .5) { k = 7; s = .35 + b * .4; } else { if (bank < -1.6 || a > .1) continue; k = 16; s = .15 + b * b * .9; } }
     else {
       let L = UNDER[v] || OLDF, cut = 1;
@@ -157,13 +165,13 @@ async function plants({ x, z, size, dens, far }) {
       else if (v === E.MS && can > 6 || can > 9 && patch < .3 && v !== E.CE) L = FEW;      // deep shade, little but moss
       else if (v === E.BR) { if (a > .15) continue; L = ROADSIDE; }
       if (can > 5) { if (a < .0026) { k = 17; s = .2 + b * .4; } else if (a < .0055) { k = 16; s = .3 + b * .8; } else if (a < .045) { k = 19; s = .45 + b * .9; } } else if (v === E.MS && a < .012) { k = a < .008 ? 18 : 17; s = .3 + b * .25; }
-      if (k < 0) { let t = ((a * 7919) % 1) * 100 / cut; for (const [i, w, lo, ex] of L) { let u = w; if (i === 5) u *= damp > .55 ? 2.4 : .3; else if (i === 2 || i === 3 || i === 4) u *= .45 + patch * 1.2; else if (i === 9) u *= 1.5 - damp; if ((t -= u) < 0) { k = i; s = lo + b * b * ex; break; } } if (k < 0) continue; }
+      if (k < 0) { let t = ((a * 7919) % 1) * 100 / cut; for (const [i, w, lo, ex] of L) { let u = w; if (i === 5) u *= damp > .55 ? 2.4 : .3; else if (i === 2 || i === 3 || i === 4) u *= .45 + patch * 1.2; else if (i === 9) u *= 1.5 - damp; else if (i === 9.5) u *= patch > .52 ? 2 : .25; if ((t -= u) < 0) { k = i; s = lo + b * b * ex; break; } } if (k < 0) continue; }
     }
     if (k < 6 && k !== 5 || k === 13 || k === 15) { if (g.td < .4 + s * .34 || g.rd < .3 + s * .45) continue; }          // keep the way itself open
     if (far) { if (k === 4) k = 3; if (k !== 0 && k !== 2 && k !== 3 && k !== 13 && k !== 15) continue; s *= 1.45; }
     let yaw = c * 6.28, y = g.h - .04; if (k > 15) { if (k === 17) { const l = lay(px, pz, s, yaw); if (!l) continue; yaw = l[0]; y = l[1]; } else if (g.rd < s + 1.2 || g.td < s + .8) continue; }
     out.push(px - x, y, pz - z, s, k, yaw, .78 + c * .36);
-    if (k > 6 && k < 11) for (let i = 0; i < (v === E.DC && dens > .5 ? 4 : 2); i++) {                            // sedge, heath and grass grow in drifts, not single tufts
+    if (k > 6 && k < 11) for (let i = 0; i < (k === 9.5 ? 3 : k === 8 ? 1 : v === E.DC && dens > .5 ? 4 : 2); i++) {                            // sedge, heath and grass grow in drifts, not single tufts, and bog blueberry in carpets
       const u = px + (r() - .5) * 2.6, w = pz + (r() - .5) * 2.6; W.ground(u, w, true, g); if (g.rd > .5 && g.td > .3 && g.sd > .3 && g.wd > .3) out.push(u - x, g.h - .04, w - z, s * (.6 + .5 * r()), k, r() * 6.28, .75 + r() * .4); }
   }
   return { t: new Float32Array(out) };

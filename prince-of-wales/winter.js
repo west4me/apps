@@ -1,12 +1,12 @@
 // Winter and spring at the cabin: snow, lake ice, tracks, the trapline and spring foods. Added to the Camp class in camp.js.
 // Seasons and rules are the state's for Unit 2: marten and mink December 1 to February 15.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise, VEG } from './world.js?v=17';
-import { now, U } from './gfx.js?v=17';
-import { Heap } from './cabin.js?v=17';
-import { airAt, coldOf, inYear, skyNext, snowOf } from './season.js?v=17';
-import { Prints } from './snow.js?v=17';
-import { MARKS } from './aunt.js?v=17';
+import { CABIN, cabinAt, noise, VEG } from './world.js?v=18';
+import { now, U } from './gfx.js?v=18';
+import { Heap } from './cabin.js?v=18';
+import { airAt, coldOf, inYear, skyNext, snowOf } from './season.js?v=18';
+import { Prints } from './snow.js?v=18';
+import { MARKS } from './aunt.js?v=18';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a);
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], hash = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
 const OPEN = 108, CLOSE = 184, SAFE = 10, BIN = [-3.2, .9], TABLE = [1.55, .8], CELL = 90, DRY = 5;          // days after August 15; centimeters of ice; places at the cabin; days a fur takes to dry
@@ -21,7 +21,7 @@ const TRACKS = {
 };
 const FUR = { marten: ['marten', 'marten'], mink: ['mink', 'mink'], weasel: ['ermine', 'ermine'] };
 // spring foods and berries by season: [plant number, first day, last day, food]
-const CROPS = [[0, 262, 292, 'fiddlehead'], [3, 230, 272, 'shoot'], [3, 334, 365, 'salmonberry'], [3, 0, 16, 'salmonberry'], [2, 334, 365, 'blueberry'], [2, 0, 26, 'blueberry'], [13, 346, 365, 'huckleberry'], [13, 0, 46, 'huckleberry']];
+const CROPS = [[0, 262, 292, 'fiddlehead'], [3, 230, 272, 'shoot'], [3, 334, 365, 'salmonberry'], [3, 0, 16, 'salmonberry'], [2, 334, 365, 'blueberry'], [2, 0, 26, 'blueberry'], [9.5, 340, 365, 'blueberry'], [9.5, 0, 32, 'blueberry'], [13, 346, 365, 'huckleberry'], [13, 0, 46, 'huckleberry']];
 export const CROP = { fiddlehead: 'fiddleheads', shoot: 'salmonberry shoots', salmonberry: 'salmonberries', blueberry: 'blueberries', huckleberry: 'huckleberries', tips: 'spruce tips' };
 const NEWS = [[108, 'It’s December 1. Marten and mink season is open until February 15, and her boxes are by the side of the cabin.'], [140, 'Deer season closed with the old year.'], [184, 'Trapping closed for the year last night. Bring your boxes in.'], [212, 'The steelhead are starting to nose into the creeks.'], [233, 'Something big left tracks by the road. The bears are coming out of their dens.'], [262, 'Fiddleheads are up along the creeks.'], [318, 'The first sockeye are in the creeks below the lakes.'], [336, 'The berries are turning and the pinks are back.'], [351, 'Deer season opens today, and you have four new tickets.']];
 
@@ -67,7 +67,7 @@ export const WINTER = {
   news(a, b) { let t = ''; for (const [d, x] of NEWS) for (let y = Math.floor(a / 365); y <= Math.floor(b / 365); y++) if (y * 365 + d > a && y * 365 + d <= b) t = x; return t; },
   // ---------- food by season
   crop(k) { const d = inYear(this.s.cal); return CROPS.find(c => c[0] === k && d >= c[1] && d <= c[2])?.[3]; },
-  cropNote(k) { const d = inYear(this.s.cal), n = k === 2 ? 'Blueberries' : k === 3 ? 'Salmonberries' : 'Red huckleberries'; return d < 107 ? `The ${n[0].toLowerCase() + n.slice(1)} are done for the year.` : `${n} come back in ${k === 13 ? 'August' : 'mid-July'}.`; },
+  cropNote(k) { const d = inYear(this.s.cal), n = k === 2 || k === 9.5 ? 'Blueberries' : k === 3 ? 'Salmonberries' : 'Red huckleberries'; return d < 107 ? `The ${n[0].toLowerCase() + n.slice(1)} are done for the year.` : `${n} come back in ${k === 13 ? 'August' : 'mid-July'}.`; },
   // the nearest trunk in front of you
   trunk(min, kinds) { const p = this.c.p, x = p.x - Math.sin(p.yaw) * 1, z = p.z - Math.cos(p.yaw) * 1; let b = null, bd = 1.5; for (const n of this.land.trees.values()) { if (!n.t || n.far || x < n.x - 3 || x > n.x + 131 || z < n.z - 3 || z > n.z + 131) continue; const t = n.t; for (let i = 0; i < t.length; i += 7) { if (t[i + 3] < min || kinds && !kinds.includes(t[i + 4])) continue; const a = n.x + t[i], c = n.z + t[i + 2], d = Math.hypot(a - x, c - z); if (d < bd) { bd = d; b = { x: a, z: c, y: t[i + 1], h: t[i + 3], k: t[i + 4] }; } } } return b; },
   // ---------- the trapline
