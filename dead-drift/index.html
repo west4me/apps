@@ -14,9 +14,10 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=3">
 <link rel="preload" href="fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="preload" href="load-trout.webp?v=1" as="image" fetchpriority="high">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
-<body class="home">
+<body class="home boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -65,6 +66,11 @@
   <button type="button" id="hRod"></button>
   <div class="links"><button type="button" class="lnk" id="hGoals"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-patch"/></svg><span id="hGoalsT">Season goals</span></button><button type="button" class="lnk" id="hLog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>Logbook</button><button type="button" class="lnk" id="hHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-help"/></svg>How to play</button><button type="button" class="lnk snd" aria-pressed="true"></button><button type="button" class="lnk" id="hInstall" hidden>Add to Home Screen</button><a class="lnk" href="../">All apps</a></div>
 </main>
+<div id="load"><img class="lb" alt=""><div class="lp" aria-hidden="true"><i class="ls"><b></b></i><i class="lf"><b></b></i><i class="ll"></i><svg class="lr" viewBox="0 0 200 172"><path d="M194.2 86.0L193.8 97.6L191.4 109.1L187.1 120.2L180.9 130.7L172.8 140.2L163.0 148.5L151.8 155.3L139.5 160.4L126.5 163.7L113.3 165.3L100.0 165.3L87.0 163.8L74.4 161.0L62.3 157.0L50.8 151.8L40.0 145.5L30.1 138.1L21.3 129.5L13.9 119.8L8.2 109.2L4.6 97.8L3.2 86.0L4.1 74.1L7.3 62.6L12.6 51.7L19.8 41.7L28.5 32.8L38.6 25.0L49.6 18.6L61.5 13.5L73.9 9.6L86.8 7.2L100.0 6.3L113.2 6.9L126.2 9.1L138.8 13.0L150.5 18.4L161.3 25.2L170.7 33.3L178.6 42.5L185.1 52.6L189.8 63.3L192.9 74.5zM192.1 76.6L189.1 65.7L184.5 55.2L178.2 45.4L170.5 36.5L161.3 28.6L150.9 21.9L139.4 16.6L127.2 12.9L114.5 10.7L101.6 10.1L88.8 11.0L76.2 13.4L64.1 17.1L52.5 22.1L41.8 28.4L32.0 35.9L23.4 44.6L16.4 54.3L11.2 65.0L8.1 76.2L7.2 87.8L8.6 99.3L12.2 110.4L17.7 120.8L24.9 130.2L33.5 138.6L43.1 145.8L53.7 151.9L64.9 157.0L76.6 160.9L88.9 163.6L101.6 165.1L114.5 165.1L127.5 163.5L140.1 160.3L152.1 155.3L163.0 148.7L172.5 140.7L180.4 131.4L186.5 121.1L190.7 110.3L193.0 99.1L193.4 87.8z"/></svg><svg class="lr" viewBox="0 0 200 172"><path d="M194.2 86.0L193.8 97.6L191.4 109.1L187.1 120.2L180.9 130.7L172.8 140.2L163.0 148.5L151.8 155.3L139.5 160.4L126.5 163.7L113.3 165.3L100.0 165.3L87.0 163.8L74.4 161.0L62.3 157.0L50.8 151.8L40.0 145.5L30.1 138.1L21.3 129.5L13.9 119.8L8.2 109.2L4.6 97.8L3.2 86.0L4.1 74.1L7.3 62.6L12.6 51.7L19.8 41.7L28.5 32.8L38.6 25.0L49.6 18.6L61.5 13.5L73.9 9.6L86.8 7.2L100.0 6.3L113.2 6.9L126.2 9.1L138.8 13.0L150.5 18.4L161.3 25.2L170.7 33.3L178.6 42.5L185.1 52.6L189.8 63.3L192.9 74.5zM192.1 76.6L189.1 65.7L184.5 55.2L178.2 45.4L170.5 36.5L161.3 28.6L150.9 21.9L139.4 16.6L127.2 12.9L114.5 10.7L101.6 10.1L88.8 11.0L76.2 13.4L64.1 17.1L52.5 22.1L41.8 28.4L32.0 35.9L23.4 44.6L16.4 54.3L11.2 65.0L8.1 76.2L7.2 87.8L8.6 99.3L12.2 110.4L17.7 120.8L24.9 130.2L33.5 138.6L43.1 145.8L53.7 151.9L64.9 157.0L76.6 160.9L88.9 163.6L101.6 165.1L114.5 165.1L127.5 163.5L140.1 160.3L152.1 155.3L163.0 148.7L172.5 140.7L180.4 131.4L186.5 121.1L190.7 110.3L193.0 99.1L193.4 87.8z"/></svg><svg class="lr" viewBox="0 0 200 172"><path d="M194.2 86.0L193.8 97.6L191.4 109.1L187.1 120.2L180.9 130.7L172.8 140.2L163.0 148.5L151.8 155.3L139.5 160.4L126.5 163.7L113.3 165.3L100.0 165.3L87.0 163.8L74.4 161.0L62.3 157.0L50.8 151.8L40.0 145.5L30.1 138.1L21.3 129.5L13.9 119.8L8.2 109.2L4.6 97.8L3.2 86.0L4.1 74.1L7.3 62.6L12.6 51.7L19.8 41.7L28.5 32.8L38.6 25.0L49.6 18.6L61.5 13.5L73.9 9.6L86.8 7.2L100.0 6.3L113.2 6.9L126.2 9.1L138.8 13.0L150.5 18.4L161.3 25.2L170.7 33.3L178.6 42.5L185.1 52.6L189.8 63.3L192.9 74.5zM192.1 76.6L189.1 65.7L184.5 55.2L178.2 45.4L170.5 36.5L161.3 28.6L150.9 21.9L139.4 16.6L127.2 12.9L114.5 10.7L101.6 10.1L88.8 11.0L76.2 13.4L64.1 17.1L52.5 22.1L41.8 28.4L32.0 35.9L23.4 44.6L16.4 54.3L11.2 65.0L8.1 76.2L7.2 87.8L8.6 99.3L12.2 110.4L17.7 120.8L24.9 130.2L33.5 138.6L43.1 145.8L53.7 151.9L64.9 157.0L76.6 160.9L88.9 163.6L101.6 165.1L114.5 165.1L127.5 163.5L140.1 160.3L152.1 155.3L163.0 148.7L172.5 140.7L180.4 131.4L186.5 121.1L190.7 110.3L193.0 99.1L193.4 87.8z"/></svg>
+  <svg class="lm" viewBox="0 0 48 32"><g fill="none" stroke-linecap="round"><path d="M31 16c5-3 9-4 14-4M31 16c6-.6 10-.4 15 .6M31 16c5 2 8 4 13 6" stroke="#4d3f2c" stroke-width=".8"/><path d="M14 16h17" stroke="#6d5f3c" stroke-width="3.400"/><path d="M17 14.500v3M20.500 14.600v2.800M24 14.700v2.600M27 15v2" stroke="#3d3421" stroke-width=".8"/><path d="M13 16L7 8M13 16L5 13M13 16L5 19M13 16L7 24M14 16l3-9M14 16l3 9" stroke="#8a7650" stroke-width=".9"/></g><path d="M14 15.500C17 8 24 3 30 4c1 5-6 10-15 11.500z" fill="#e8ebe2" opacity=".92"/><path d="M14 16.500c3 7 9 11 14 10 1-4-5-8-13-10z" fill="#c3c9c0" opacity=".85"/><circle cx="12.500" cy="16" r="2.100" fill="#4a3d28"/></svg></div><p id="loadT" role="status">Getting the river ready</p></div>
+<script>(function(d){var m=new Date().getMonth(),i=d.querySelector('#load .lb');i.src='thumbs/northfork-'+(m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall')+'.webp?v=20';
+try{if(sessionStorage.ddback)d.getElementById('loadT').textContent='Getting your river back'}catch(e){}
+addEventListener('load',function(){setTimeout(function(){if(d.body.classList.contains('boot'))d.getElementById('loadT').textContent='That didn’t load. Refresh the page to try again.'},4000)})})(document)</script>
 </div>
 
 <div id="turn" role="status">
@@ -134,13 +140,13 @@
 <script src="angler.js?v=14"></script>
 <script src="rods.js?v=3"></script>
 <script src="fight.js?v=6"></script>
-<script src="landing.js?v=15"></script>
+<script src="landing.js?v=16"></script>
 <script src="poster.js?v=5"></script>
 <script src="leap.js?v=2"></script>
-<script src="snap.js?v=7"></script>
+<script src="snap.js?v=8"></script>
 <script src="view.js?v=7"></script>
 <script src="goals.js?v=4"></script>
 <script src="logbook.js?v=2"></script>
-<script src="game.js?v=113"></script>
+<script src="game.js?v=114"></script>
 </body>
 </html>
