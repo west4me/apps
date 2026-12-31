@@ -1,8 +1,8 @@
 // Making the cabin a home: the leaky roof, building, her journal and marks, and camping out. Added to the Camp class in camp.js.
-import { CABIN, cabinAt } from './world.js?v=17';
-import { U, now } from './gfx.js?v=17';
-import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=17';
-import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=17';
+import { CABIN, cabinAt } from './world.js?v=18';
+import { U, now } from './gfx.js?v=18';
+import { buildHome, buildStake, buildTarp, PROJECTS, HOLES, DOCK, TARP, roofY } from './build.js?v=18';
+import { SIGNS, MARKS, FIRST, sign } from './aunt.js?v=18';
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS], ladder = i => [HOLES[i][0], HOLES[i][1] < 0 ? -3.55 : 4.2];
 const PATCH = 4;                                                                  // boards for one hole

@@ -23,6 +23,9 @@ fir, sh, sm, isl, fe, ne = [load(n) for n in ('fir_tree_01', 'shrub_01', 'tree_s
 FIR = [cut(fir, *b, solo=0) for b in [(155, 198, 322, 392), (317, 224, 480, 418), (326, 20, 472, 188), (93, 20, 215, 158)]]
 BIG = [cut(sh, *b, solo=13) for b in [(216, 2, 344, 206), (368, 60, 444, 176), (99, 202, 240, 405), (353, 194, 467, 387)]]
 OVAL = [cut(sm, *b, turn=-90, solo=47) for b in [(2, 87, 104, 147), (2, 153, 106, 210), (118, 202, 208, 252), (128, 268, 210, 314), (110, 375, 218, 428)]]
+def oval(q):                                         # round off the corners where a neighbor leaf was cut away
+    w, h = q.size; y, x = np.mgrid[0:h, 0:w]; e = np.abs((x - w / 2) / (w / 2)) ** 2.1 + np.abs((y - h / 2) / (h / 2)) ** 2.1; a = np.asarray(q.getchannel('A')) * np.clip((1 - e) * 14, 0, 1); q = q.copy(); q.putalpha(Image.fromarray(a.astype('uint8'))); return q
+OVAL = [oval(q) for q in OVAL]
 LONG = [cut(isl, *b) for b in [(80, 6, 172, 200), (256, 20, 328, 184), (4, 8, 76, 202)]]
 FERN = [cut(fe, *b, solo=0) for b in [(40, 50, 120, 478), (153, 6, 230, 386), (356, 50, 424, 450)]]
 NET = cut(ne, 181, 306, 300, 424)
@@ -53,6 +56,16 @@ def conifer(wide, dens, lift):                       # a flat spray of needled t
         for i in range(dens):
             t = (i + R.random() * .5) / dens; e = 1 if i % 2 else -1; x, y = P[min(12, int(t * 12))]; h = wide * (math.sin(min(1, .25 + t * .9) * 2.6) * .75 + .25) * (.85 + .3 * R.random()) * (1 - .35 * t); c.put(R.choice(FIR), x, y * .93, min(h, .98 - y * .93 + .04) if t > .85 else h, e * (lift + 14 * R.random() - 30 * t), dim)
     c.put(FIR[0], .5, .76, .24, 0); return c
+def twiglet(imgs, n, size, ang, col, wide=.27, w=1):  # one narrow twig, kept to the middle half of its cell, for limbs built from many small pieces
+    c = Cell(); P = line(.015); c.stem(P, .010, .004, col)
+    for layer, dim in ((0, .62), (1, 1)):
+        for i in range(n):
+            t = (i + R.random() * .5) / n; e = 1 if i % 2 else -1; x, y = P[min(12, int(t * 12))]; h = size * (1.08 - .5 * t) * (.8 + .4 * R.random()); A = e * (ang + 14 * R.random() - 26 * t); h = min(h, (wide + .02 * R.random()) / max(.2, abs(math.sin(math.radians(A)))), (.985 - y) / max(.2, math.cos(math.radians(A)))); c.put(R.choice(imgs), x, y, h, A, dim * (.9 + .2 * R.random()), w)
+    c.put(imgs[0], P[-1][0], .97 - size * .55, size * .55, 0); return c
+def drawnlet(n):                                     # the same, from a spray drawn for trees.webp
+    x, y = n % 4 * 512, n // 4 * 512; q = Image.open(f'{HERE}/../tex/trees.webp').convert('RGBA').crop((x, y, x + 512, y + 512)); q = q.crop(q.getchannel('A').point(lambda v: 255 if v > 90 else 0).getbbox()); return twiglet([q], 9, .36, 50, (96, 78, 48))
+def berry(c, col, n=1):                              # a ball in the empty bottom left corner, for berries that are real shapes
+    d = ImageDraw.Draw(c.im); N = S * 2; d.rectangle([0, N * .86, N * .14, N], fill=col + (255,)); [d.ellipse([N * (.07 - r) - r * N * .2, N * (.93 - r) - r * N * .3, N * (.07 + r) - r * N * .2, N * (.93 + r) - r * N * .3], fill=tuple(min(255, int(v * m)) for v in col) + (255,)) for r, m in ((.05, 1.25), (.03, 1.6), (.014, 2.1))]; return c
 def sprig(leaves, n, size, ang, col, trio=False, b=.05, w=1):   # leaves one after another up a twig
     c = Cell(); P = line(b, 12, .8); c.stem(P, .013, .006, col)
     for layer, dim in ((0, .66), (1, 1)):
@@ -84,12 +97,16 @@ def club():                                          # devil's club: seven tooth
     return c
 def frond():
     c = Cell(); c.put(FERN[1], .25, .01, .97, 0, 1, 1.5); c.put(FERN[0], .75, .01, .97, 0, 1, 1.5); return c
+def trio():                                          # salmonberry: one leaf of three parts
+    c = Cell(); c.stem([(.5, 0), (.5, .36)], .010, .008, (126, 122, 60))
+    for a, h in ((-68, .46), (68, .46), (0, .62)): c.put(R.choice(BIG[:3]), .5, .35, h, a, .94 + .14 * R.random(), .95)
+    return c
 def cabbage():
     c = Cell(); c.put(LONG[0], .5, .0, .99, 0, 1.1, 1.0); return c
-C = [conifer(.40, 26, 62), conifer(.36, 30, 56), drawn(2), spray(BIG, 13, 5, .155, (110, 98, 80)),
-     sprig(BIG, 7, .21, 56, (128, 92, 58), True), spray(OVAL, 14, 6, .10, (120, 96, 58)), sprig(LONG, 10, .3, 58, (112, 104, 74), b=.02, w=.85), frond(),
-     lady(), club(), cabbage(), spray(OVAL, 16, 8, .075, (104, 120, 60)), drawn(7), drawn(3), drawn(4), drawn(5)]
-C[4].berries(5, (226, 88, 34), .010, 9); C[5].berries(9, (52, 62, 118), .013); C[6].berries(1, (196, 26, 18), .008, 40); C[11].berries(9, (206, 34, 24), .010)
+C = [twiglet(FIR, 15, .30, 58, (74, 54, 36)), twiglet(FIR, 19, .25, 46, (84, 62, 42)), drawnlet(2), spray(BIG, 13, 5, .155, (110, 98, 80)),
+     trio(), sprig(OVAL, 5, .34, 52, (128, 92, 60), b=.04, w=1.12), sprig(LONG, 4, .46, 56, (112, 104, 74), b=.02, w=.9), frond(),
+     lady(), club(), cabbage(), sprig(OVAL, 8, .25, 52, (104, 124, 62), b=.03), drawn(7), drawnlet(3), drawnlet(4), drawnlet(5)]
+berry(C[4], (170, 66, 28)); berry(C[5], (58, 70, 120)); berry(C[6], (120, 20, 14)); berry(C[11], (128, 24, 17))
 # average colors to match: the drawn cells they replace, so near and far trees agree
 GOAL = {0: (.075, .119, .028), 1: (.062, .101, .033), 3: (.090, .150, .030), 4: (.104, .16, .025), 5: (.115, .16, .03), 6: (.096, .155, .03), 7: (.055, .115, .02), 8: (.083, .15, .023), 9: (.093, .173, .03), 10: (.097, .19, .027), 11: (.115, .175, .045)}
 out = np.zeros((S * 4, S * 4, 4), 'uint8')

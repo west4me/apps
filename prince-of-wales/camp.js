@@ -1,15 +1,15 @@
 // Living at the cabin: warmth, food, rest, weather, skills, and the work of a day.
 import * as THREE from './three.module.min.js';
-import { CABIN, cabinAt, noise } from './world.js?v=17';
-import { U, now } from './gfx.js?v=17';
-import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=17';
-import { homeTools, SMOKE } from './build.js?v=17';
-import { freshHome, HOME } from './home.js?v=17';
-import { AUTUMN, freshFall } from './fall.js?v=17';
-import { CROP, freshWinter, WINTER } from './winter.js?v=17';
-import { freshPlaces, PLACES } from './places.js?v=17';
-import { freshTimber, TIMBER } from './timber.js?v=17';
-import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=17';
+import { CABIN, cabinAt, noise } from './world.js?v=18';
+import { U, now } from './gfx.js?v=18';
+import { arm, buildCabin, buildTools, FishMesh, SOLID, SPOTS, wrap } from './cabin.js?v=18';
+import { homeTools, SMOKE } from './build.js?v=18';
+import { freshHome, HOME } from './home.js?v=18';
+import { AUTUMN, freshFall } from './fall.js?v=18';
+import { CROP, freshWinter, WINTER } from './winter.js?v=18';
+import { freshPlaces, PLACES } from './places.js?v=18';
+import { freshTimber, TIMBER } from './timber.js?v=18';
+import { airAt, coldOf, inYear, pinksOf, skyNext } from './season.js?v=18';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), sm = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, R = Math.random, rr = (a, b) => a + R() * (b - a), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
 const Y = new THREE.Vector3(0, 1, 0), QX = new THREE.Vector3(1, 0, 0), CS = Math.cos(CABIN.yaw), SN = Math.sin(CABIN.yaw), out = (u, w) => [CABIN.x + u * CS + w * SN, CABIN.z - u * SN + w * CS];
 
@@ -23,7 +23,7 @@ const FOOD = { beans: ['Tin of beans', 'tins of beans', 32], blueberry: ['Handfu
 const NAMES = { cutthroat: 'cutthroat trout', dolly: 'Dolly Varden', pink: 'pink salmon', coho: 'coho salmon', sockeye: 'sockeye salmon', steelhead: 'steelhead', venison: 'venison' };
 // ---------- plants you can learn. Keys are the plant numbers used by worker.js.
 const PLANTS = {
-  0: ['Lady fern', 'Lacy fronds in a loose ring. It likes damp shade along creeks and seeps. In May the curled fiddleheads are good boiled. Bracken looks similar and isn’t safe.'], 1: ['Deer fern', 'Tough evergreen fronds low to the ground. Deer eat it in winter when little else is green.'], 2: ['Blueberry', 'A knee-high to chest-high bush under open forest. Good from mid-July to late August.', 'blueberry'], 3: ['Salmonberry', 'Leaves in threes on canes, berries orange to red. The season ends in late August. In early spring the new shoots can be peeled and eaten.', 'salmonberry'], 4: ['Devil’s club', 'Huge leaves on crooked stems covered with spines that break off in your skin. Go around it.'], 5: ['Skunk cabbage', 'The biggest leaves on the island, in wet ground. Raw, it is full of crystals that burn your mouth.'], 6: ['Bunchberry', 'A low mat with four to six leaves and a tight bunch of red berries.'], 8: ['Cottongrass', 'White tufts over bog. A good warning that the ground ahead is wet.'], 9: ['Labrador tea', 'Leathery leaves, rusty wool beneath. Poisonous bog laurel and bog rosemary look much like it, so leave it be.'], 10: ['Beach ryegrass', 'Coarse blue-green grass along the top of the beach.'], 11: ['Cow parsnip', 'Tall, with wide white flower heads. The juice can blister your skin, and deadly hemlock looks similar.'], 12: ['Fireweed', 'Tall pink spikes on roadsides and clearings. The flowers open from the bottom up.'], 13: ['Red huckleberry', 'Bright red berries on green, squared twigs, often growing out of old stumps. Ripe into fall.', 'huckleberry'], 14: ['Yellow pond lily', 'Floating leaves over still, shallow water. Fish hold in the shade beneath.'], 15: ['Red elderberry', 'A tall bush with cone-shaped bunches of small red berries. Raw, it makes you sick. Leave these for the birds.']
+  0: ['Lady fern', 'Lacy fronds in a loose ring. It likes damp shade along creeks and seeps. In May the curled fiddleheads are good boiled. Bracken looks similar and isn’t safe.'], 1: ['Deer fern', 'Tough evergreen fronds low to the ground. Deer eat it in winter when little else is green.'], 2: ['Blueberry', 'A knee-high to chest-high bush under open forest. Good from mid-July to late August.', 'blueberry'], 3: ['Salmonberry', 'Leaves in threes on canes, berries orange to red. The season ends in late August. In early spring the new shoots can be peeled and eaten.', 'salmonberry'], 4: ['Devil’s club', 'Huge leaves on crooked stems covered with spines that break off in your skin. Go around it.'], 5: ['Skunk cabbage', 'The biggest leaves on the island, in wet ground. Raw, it is full of crystals that burn your mouth.'], 6: ['Bunchberry', 'A low mat with four to six leaves and a tight bunch of red berries.'], 8: ['Cottongrass', 'White tufts over bog. A good warning that the ground ahead is wet.'], 9: ['Labrador tea', 'Leathery leaves, rusty wool beneath. Poisonous bog laurel and bog rosemary look much like it, so leave it be.'], 9.5: ['Bog blueberry', 'A low, twiggy bush of open bog and high ground, rarely past your knee. Small rounded leaves and blue berries with a pale bloom. The tall blueberries in the forest are a different kind.', 'blueberry'], 10: ['Beach ryegrass', 'Coarse blue-green grass along the top of the beach.'], 11: ['Cow parsnip', 'Tall, with wide white flower heads. The juice can blister your skin, and deadly hemlock looks similar.'], 12: ['Fireweed', 'Tall pink spikes on roadsides and clearings. The flowers open from the bottom up.'], 13: ['Red huckleberry', 'Bright red berries on green, squared twigs, often growing out of old stumps. Ripe into fall.', 'huckleberry'], 14: ['Yellow pond lily', 'Floating leaves on small bog ponds and a few quiet lake edges. Fish hold in the shade beneath.'], 15: ['Red elderberry', 'A tall bush with cone-shaped bunches of small red berries. Raw, it makes you sick. Leave these for the birds.']
 };
 const fresh = () => ({ v: 1, day: 1, hour: 9, warm: 74, food: 62, rest: 88, wet: 0, xp: {}, rounds: 5, carry: 0, splits: 5, kindling: 2, split: 0, fires: { stove: { fuel: 0, lit: 0, h: 0 }, ring: { fuel: 0, lit: 0, h: 0 }, tarp: { fuel: 0, lit: 0, h: 0 } }, pack: { beans: 4 }, fish: [], meals: [], kept: { trout: 0, dolly: 0, salmon: 0 }, best: {}, known: [], used: {}, cells: [], sky: 'drizzle', wetter: 1, far: 0, ...freshHome(), ...freshFall(), ...freshWinter(), ...freshPlaces(), ...freshTimber() }), FIRES = ['stove', 'ring', 'tarp'];
 
