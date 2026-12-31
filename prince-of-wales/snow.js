@@ -1,6 +1,6 @@
 // Snow you can see: flakes in the air and prints on the ground. How much snow there is gets decided in winter.js.
 import * as THREE from './three.module.min.js';
-import { U } from './gfx.js?v=19';
+import { U } from './gfx.js?v=20';
 
 // big slow flakes that drift with the wind, kept out from under roofs
 export function flakes(n, at) {

@@ -1,6 +1,6 @@
 // Builds scenery off the main thread: ground, water, roads, trails, streams, trees and undergrowth.
-import { spotsIn } from './spots.js?v=19';
-import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=19';
+import { spotsIn } from './spots.js?v=20';
+import { cabinAt, World, VEG as E, noise, hash, ss, T, X0, Z0, NX, NY } from './world.js?v=20';
 let W, ready;
 const NV = 64;
 function rng(a, b, c) { let s = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(c, 83492791)) >>> 0; return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -169,7 +169,7 @@ async function plants({ x, z, size, dens, far }) {
     }
     if (k < 6 && k !== 5 || k === 13 || k === 15) { if (g.td < .4 + s * .34 || g.rd < .3 + s * .45) continue; }          // keep the way itself open
     if (far) { if (k === 4) k = 3; if (k !== 0 && k !== 2 && k !== 3 && k !== 13 && k !== 15) continue; s *= 1.45; }
-    let yaw = c * 6.28, y = g.h - .04; if (k > 15) { if (k === 17) { const l = lay(px, pz, s, yaw); if (!l) continue; yaw = l[0]; y = l[1]; } else if (g.rd < s + 1.2 || g.td < s + .8) continue; }
+    let yaw = c * 6.28, y = g.h - .04; if (k > 15) { if (k === 17) { const l = lay(px, pz, s, yaw); if (!l) continue; yaw = l[0]; y = l[1]; } else if (g.rd < s + 1.2 || g.td < s + .8) continue; if (k !== 17) { let lo = g.h; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lo = Math.min(lo, W.ground(px + i * s * 1.3, pz + j * s * 1.3).h); if (g.h - lo > s * .45) continue; y -= (g.h - lo) * .6; } }  // nothing solid hangs out over a bank
     out.push(px - x, y, pz - z, s, k, yaw, .78 + c * .36);
     if (k > 6 && k < 11) for (let i = 0; i < (k === 9.5 ? 3 : k === 8 ? 1 : v === E.DC && dens > .5 ? 4 : 2); i++) {                            // sedge, heath and grass grow in drifts, not single tufts, and bog blueberry in carpets
       const u = px + (r() - .5) * 2.6, w = pz + (r() - .5) * 2.6; W.ground(u, w, true, g); if (g.rd > .5 && g.td > .3 && g.sd > .3 && g.wd > .3) out.push(u - x, g.h - .04, w - z, s * (.6 + .5 * r()), k, r() * 6.28, .75 + r() * .4); }

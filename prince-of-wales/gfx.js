@@ -5,7 +5,7 @@ export const U = {
   uFogC: { value: new THREE.Color() }, uFogS: { value: new THREE.Color() }, uZen: { value: new THREE.Color() }, uFogD: { value: 6e-5 }, uFogH: { value: 420 }, uEyeY: { value: 0 },
   uOrg: { value: new THREE.Vector2() }, uSat: { value: null }, uNoise: { value: null }, uWave: { value: null }, uCloud: { value: .5 }, uNearR: { value: 70 }, uFarR: { value: 800 }, uWet: { value: 0 }, uWind: { value: 1 },
   uRefl: { value: null }, uReflM: { value: new THREE.Matrix4() }, uReflY: { value: -999 }, uBoat: { value: new THREE.Vector4() }, uHull: { value: 0 }, uCab: { value: new THREE.Vector4(1e6, 1e6, 1, 0) }, uRoof: { value: new THREE.Vector3(3.2, -2.75, 3.4) }, uFlat: { value: new THREE.Vector3(0, 0, 0) },
-  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uSee: { value: new THREE.Vector4() }, uSaw: { value: 0 }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uIce: { value: 0 }, uPack: { value: 0 }, uShade: { value: 0 }, uMi: { value: new THREE.Vector4() }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
+  uFall: { value: 0 }, uSnow: { value: 1500 }, uTide: { value: 0 }, uBlow: { value: 0 }, uGust: { value: 1.2 }, uFresh: { value: 0 }, uSee: { value: new THREE.Vector4() }, uSaw: { value: 0 }, uBr: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uBd: { value: Array.from({ length: 8 }, () => new THREE.Vector2(0, 1)) }, uIce: { value: 0 }, uPack: { value: 0 }, uShade: { value: 0 }, uMi: { value: new THREE.Vector4() }   // new leaves, lake ice and snow at the cabin, each 0 to 1; fall colour 0 to 1, snow line and sea level in metres, wind
 };
 const C = THREE.ShaderChunk;
 // the last touch on every pixel: a little more contrast, cooler shadows, warmer lights, and greens pulled back from neon
@@ -28,9 +28,10 @@ export function patch(mat, fn, key) {
 // uSaw: how far around your eyes limbs and brush are cleared while you saw a standing tree, as anyone would do before cutting.
 // leaves between the camera and you thin out, so branches never hide you. uSee is the way from the camera to you, and how wide to clear (0 is off).
 export const seeThrough = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_pars_fragment>', '#include <fog_pars_fragment>\nuniform vec4 uSee;uniform float uSaw;').replace('#include <fog_fragment>', `if(uSaw>0.){if(smoothstep(uSaw*1.25,uSaw,length(vFogW))*1.04>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;}if(uSee.w>0.){float L=length(uSee.xyz),t=dot(vFogW,uSee.xyz)/L,r=length(vFogW-uSee.xyz*t/L),k=(1.-smoothstep(uSee.w*.6,uSee.w,r))*(1.-smoothstep(L-.12,L+.12,t));k=max(k,1.-smoothstep(.45,1.1,length(vFogW)));if(k*1.04>fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584)))))discard;}\n#include <fog_fragment>`); };
-// branches and brush give way: uBr holds where you are and where you just were, with how hard each spot still pushes. Old spots swing back past straight, then settle.
-export const BRUSH = `uniform vec4 uBr[8];
-vec3 shove(vec3 p,float R){vec3 q=p-uBr[0].xyz;if(dot(q.xz,q.xz)>64.)return vec3(0.);vec2 d=vec2(0.);for(int i=0;i<8;i++){float a=uBr[i].w;if(a==0.)continue;q=p-uBr[i].xyz;float l=length(q.xz);if(l<R)d+=q.xz/max(l,.04)*(R-l)*a*smoothstep(-.4,.05,q.y)*(1.-smoothstep(1.75,2.5,q.y));}float m=length(d);if(m>R*.85)d*=R*.85/m;return vec3(d.x,-.3*min(m,R),d.y);}
+// branches and brush give way: uBr holds where you are and where you just were, with how hard each spot still pushes, and uBd which way you were going there.
+// Everything near one spot goes the same way, along with you and off to its own side of your path, so a branch bends as one piece. Old spots swing back past straight, then settle.
+export const BRUSH = `uniform vec4 uBr[8];uniform vec2 uBd[8];
+vec3 shove(vec3 p,float R){vec3 q=p-uBr[0].xyz;if(dot(q.xz,q.xz)>64.)return vec3(0.);vec2 d=vec2(0.);float W=0.;for(int i=0;i<8;i++){q=p-uBr[i].xyz;float l=length(q.xz)/R;if(l>=1.)continue;float w=(1.-l*l)*(1.-l*l)*smoothstep(-.4,.05,q.y)*(1.-smoothstep(1.75,2.5,q.y));vec2 f=uBd[i];float s=dot(q.xz,vec2(-f.y,f.x));d+=(f*.7+vec2(-f.y,f.x)*s/(abs(s)+.3))*w*uBr[i].w;W+=w;}d*=R*.62/max(1.,W);return vec3(d.x,-.3*length(d),d.y);}
 `;
 const rep = (s, a, b) => { if (!s.includes(a)) throw new Error('shader hook missing: ' + a); return s.replace(a, b); };
 export const SKY = `uniform float uCloud,uTime;uniform sampler2D uNoise;uniform vec3 uSunCol;
@@ -93,7 +94,7 @@ const SURF = `precision highp sampler2DArray;uniform sampler2DArray uGC,uGN;unif
 vec3 mossAt(vec2 p,float k){return texture(uGC,vec3(p,0.)).rgb*mix(vec3(.32,.42,.2),vec3(.52,.64,.25),k);}
 `;
 const surfaceMat = (kind, key) => patch(new THREE.MeshLambertMaterial({ vertexColors: true }), s => {
-  const log = kind === 'log', moss = kind === 'moss', rock = moss || kind === 'rock'; s.vertexShader = rep(s.vertexShader, '#include <common>', `#include <common>\n${BRUSH}uniform float uTime,uWind;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;`);
+  const log = kind === 'log', moss = kind === 'moss', rock = moss || kind === 'rock'; s.vertexShader = rep(s.vertexShader, '#include <common>', `#include <common>\n${BRUSH}${rock || log ? '' : 'attribute vec4 aB;'}uniform float uTime,uWind;varying vec4 vB;varying vec3 vT,vW3,vN3,vAx;`);
   s.vertexShader = rep(s.vertexShader, '#include <project_vertex>', `float hS=length(instanceMatrix[1].xyz);${rock ? 'vB=vec4(0.);' : log ? 'float rp=max(1.,floor(6.283*hS/1.1+.5));vB=vec4(uv.x*rp,uv.y*hS/1.1,color.b,position.y*hS);' : 'float rp=max(1.,floor(6.283*color.g*hS/1.1+.5));vB=vec4(uv.x*rp,uv.y*hS/1.1,color.b,position.y*hS);'}
     vT=vec3(color.r);\n#ifdef USE_INSTANCING_COLOR\nvT*=instanceColor;\n#endif\n${!rock && !log ? 'WIND' : 'transformed.y-=clamp((instanceMatrix[3].y-uSnowV+50.)/600.,0.,.4)/max(.05,hS);'}\nvW3=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vN3=normalize(mat3(instanceMatrix)*objectNormal);vAx=normalize(instanceMatrix[${log ? 0 : 1}].xyz);\n#include <project_vertex>`);
   if (rock || log) s.vertexShader = s.vertexShader.replace('uniform float uTime,uWind;', 'uniform float uTime,uWind;uniform float uSnow;').replace('uSnowV', 'uSnow');

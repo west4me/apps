@@ -1,12 +1,12 @@
 // Lets the game open and play without signal once it has been opened with signal.
 // CODE and DATA are the ?v= numbers used across the game. When you bump one there, bump it here too.
-const CODE = '19', DATA = '2';
+const CODE = '20', DATA = '2';
 const SHELL = 'pow-code-' + CODE, LAND = 'pow-data-' + DATA;      // pwa.js uses the LAND name as well
 const code = ['main', 'world', 'worker', 'gfx', 'forest', 'cover', 'land', 'solid', 'spots', 'relics', 'places', 'timber', 'lumber', 'compass', 'rigs', 'player', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
   .concat('./', 'three.module.min.js', 'manifest.json', 'icon-180.png', 'icon-192.png');
 const data = ['data/meta.json.gz', 'data/over.bin', 'data/animals.bin', 'data/sat.webp', ...['trees', 'bark'].map(n => `tex/${n}.webp`)]
   .concat([15, 16, 17, 18, 19, 20].flatMap(i => [17, 18, 19, 20, 21, 22].map(j => `data/t/${i}_${j}.bin`)))
-  .map(n => n + '?v=' + DATA).concat('tex/plants.webp?v=3', 'tex/ground_c.webp?v=5', 'tex/ground_n.webp?v=5', 'tex/twigs.webp?v=2', ...['list.json', 'wind.mp3', 'rain.mp3', 'brook.mp3', 'lap.mp3', 'engine.mp3', 'gravel.mp3', 'saw.mp3', 'shots.mp3'].map(n => `snd/${n}?v=2`));   // the map around the cabin
+  .map(n => n + '?v=' + DATA).concat('tex/plants.webp?v=3', 'tex/ground_c.webp?v=5', 'tex/ground_n.webp?v=5', 'tex/twigs.webp?v=3', ...['list.json', 'wind.mp3', 'rain.mp3', 'brook.mp3', 'lap.mp3', 'engine.mp3', 'gravel.mp3', 'saw.mp3', 'shots.mp3'].map(n => `snd/${n}?v=2`));   // the map around the cabin
 
 async function fill() {
   const [a, b] = await Promise.all([caches.open(SHELL), caches.open(LAND)]), miss = [];

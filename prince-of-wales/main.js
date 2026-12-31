@@ -1,23 +1,23 @@
 // Prince of Wales Island: input, the player, cameras and the main loop.
 import * as THREE from './three.module.min.js';
-import { Compass } from './compass.js?v=19';
-import { World, gunzip, V as VER } from './world.js?v=19';
-import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=19';
-import { Forest } from './forest.js?v=19';
-import { Cover } from './cover.js?v=19';
-import { Land } from './land.js?v=19';
-import { Solid } from './solid.js?v=19';
-import { Truck, Canoe } from './rigs.js?v=19';
-import { Player } from './player.js?v=19';
-import { spotAt } from './spots.js?v=19';
-import { IslandMap } from './map.js?v=19';
-import { Wildlife } from './wildlife.js?v=19';
-import { Camp } from './camp.js?v=19';
-import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=19';
-import { CABIN, cabinAt } from './world.js?v=19';
-import { flakes, Prints } from './snow.js?v=19';
-import * as snd from './sound.js?v=19';
-import { app, keeper, copyGame, pasteGame } from './pwa.js?v=19';
+import { Compass } from './compass.js?v=20';
+import { World, gunzip, V as VER } from './world.js?v=20';
+import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=20';
+import { Forest } from './forest.js?v=20';
+import { Cover } from './cover.js?v=20';
+import { Land } from './land.js?v=20';
+import { Solid } from './solid.js?v=20';
+import { Truck, Canoe } from './rigs.js?v=20';
+import { Player } from './player.js?v=20';
+import { spotAt } from './spots.js?v=20';
+import { IslandMap } from './map.js?v=20';
+import { Wildlife } from './wildlife.js?v=20';
+import { Camp } from './camp.js?v=20';
+import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=20';
+import { CABIN, cabinAt } from './world.js?v=20';
+import { flakes, Prints } from './snow.js?v=20';
+import * as snd from './sound.js?v=20';
+import { app, keeper, copyGame, pasteGame } from './pwa.js?v=20';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ease = t => t * t * (3 - 2 * t), P = new URLSearchParams(location.search);
 const save = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('pow.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pow.' + k, JSON.stringify(v)); } catch { } } };
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -102,10 +102,10 @@ function walk(dt) {
   const old = me.bob; me.bob += over ? v * dt * Math.PI / Player.step(v) : v * dt * (run ? 1.05 : 1.45); if (me.ground && v > .4 && Math.floor(old / Math.PI) !== Math.floor(me.bob / Math.PI)) { const wet = h.depth > .05; if (over && !h.planks && !wet && !(h.ice && U.uPack.value < .3) && !camp.under && deep(me.x, me.z, h.y) > 1.2) { const e = Math.floor(me.bob / Math.PI) % 2 ? -1 : 1, f = me.face, a = Player.step(v) * .45; prints.add(me.x - Math.sin(f) * a + Math.cos(f) * .09 * e, h.y, me.z - Math.cos(f) * a - Math.sin(f) * .09 * e, f + Math.PI, 0, .19, .9); } const sd = h.planks || h.ice && U.uPack.value < .3 || wet ? 0 : deep(me.x, me.z, h.y); if (sd > 1.2) { snd.hit(0, .45, 0, '', 'snow'); } else snd.hit(300, (h.planks ? .3 : wet ? .35 : .4) * (run ? 1.25 : .85), 0, '', h.planks || h.on === 'log' ? 'thud' : wet ? 'splash' : h.rd < .5 || h.on === 'rock' ? 'gravel' : 'step'); if (wet) splash(me.x, h.water, me.z, 5, .6); } me.dip = (me.dip || 0) * Math.exp(-7 * dt);
 }
 // pushing through brush: leave a trail of spots that spring back, and rustle
-const trail = Array.from({ length: 7 }, () => ({ x: 0, y: 0, z: 0, t: 9 })); let trailN = 0, lastB = [1e9, 1e9];
+const trail = Array.from({ length: 7 }, () => ({ x: 0, y: 0, z: 0, t: 9, f: [0, 1] })), way = [0, 1]; let trailN = 0, lastB = [1e9, 1e9];
 function brush(dt) {
-  const u = U.uBr.value, on = mode === 'walk' && !move && !me.swim, v = Math.hypot(me.vx, me.vz); for (const q of trail) q.t += dt; if (on && Math.hypot(me.x - lastB[0], me.z - lastB[1]) > Math.max(.45, v * .16)) { const q = trail[trailN = (trailN + 1) % 7]; if (lastB[0] < 1e8 && Math.hypot(me.x - lastB[0], me.z - lastB[1]) < 3) Object.assign(q, { x: lastB[0], y: lastB[2], z: lastB[1], t: 0 }); lastB = [me.x, me.z, me.y]; const b = land.brush(me.x, me.z, me.y); me.thick = b; if (b && v > .5) { const g = Math.min(.16, .035 + b * .03 * v); snd.hit(0, g * 2.4, 0, '', 'rustle'); } }
-  me.brush = damp(me.brush || 0, on ? Math.min(1, me.thick || 0) : 0, 5, dt); me.push = damp(me.push || 0, on ? 1 : 0, 8, dt); u[0].set(me.x - org.x, me.y, me.z - org.z, me.push); trail.forEach((q, i) => { const a = q.t > 2.4 ? 0 : .8 * Math.exp(-2.1 * q.t) * Math.cos(6.4 * q.t); u[i + 1].set(q.x - org.x, q.y, q.z - org.z, a); });
+  const u = U.uBr.value, on = mode === 'walk' && !move && !me.swim, v = Math.hypot(me.vx, me.vz); for (const q of trail) q.t += dt; if (v > .3) { way[0] = damp(way[0], me.vx / v, 7, dt); way[1] = damp(way[1], me.vz / v, 7, dt); } if (on && Math.hypot(me.x - lastB[0], me.z - lastB[1]) > Math.max(.45, v * .16)) { const q = trail[trailN = (trailN + 1) % 7]; if (lastB[0] < 1e8 && Math.hypot(me.x - lastB[0], me.z - lastB[1]) < 3) Object.assign(q, { x: lastB[0], y: lastB[2], z: lastB[1], t: 0, f: [...way] }); lastB = [me.x, me.z, me.y]; const b = land.brush(me.x, me.z, me.y); me.thick = b; if (b && v > .5) { const g = Math.min(.16, .035 + b * .03 * v); snd.hit(0, g * 2.4, 0, '', 'rustle'); } }
+  me.brush = damp(me.brush || 0, on ? Math.min(1, me.thick || 0) : 0, 5, dt); me.push = damp(me.push || 0, on ? 1 : 0, 8, dt); u[0].set(me.x - org.x, me.y, me.z - org.z, me.push * (.55 + .45 * Math.min(1, v / 1.2))); U.uBd.value[0].set(...way); trail.forEach((q, i) => { const a = q.t > 2.6 ? 0 : Math.exp(-2.2 * q.t) * Math.cos(5.2 * q.t) * Math.min(1, 1.3 - q.t / 2); U.uBd.value[i + 1].set(...q.f); u[i + 1].set(q.x - org.x, q.y, q.z - org.z, a); });
 }
 // ---------- cameras
 // landing from a jump: boots thump, dust, spray or snow jumps out, and the ground keeps both prints
@@ -212,7 +212,7 @@ function loop(t) { requestAnimationFrame(loop); const raw = (t - last) / 1000; l
 const v0 = [0, 0, 0];
 async function boot() {
   const base = new URL('./', import.meta.url).href; meta = JSON.parse(new TextDecoder().decode(await gunzip(base + 'data/meta.json.gz' + VER))); W = new World(base); keeper($('bKeep'), base, meta.tiles);  W.have = new Set(meta.tiles); px = Math.min(devicePixelRatio || 1, Q.px); if (P.has('px')) px = +P.get('px');
-  const an = Math.min(8, R.capabilities.getMaxAnisotropy()), [leaf, plants, bark, twigs] = await Promise.all([tex('tex/trees.webp?v=2', true, an), tex('tex/plants.webp?v=3', true, an), tex('tex/bark.webp?v=2', true, an), tex('tex/twigs.webp?v=2', true, an), loadGround('?v=2', Math.min(an, 4))]); forest = new Forest(R, scene, { leaf, plants, bark, twigs }, Q); you = new Player(scene); truck = new Truck(scene); canoe = new Canoe(scene); land = new Land(scene, base, meta.tiles, Q, forest, W); await land.up; cover = new Cover(scene, W, Q); wild = new Wildlife(scene, W, land, forest, { splash, puff, call: snd.call, thump: d => d < 45 && snd.hit(110, .35 / (1 + d / 8), .12), whoosh: d => snd.hit(500, .25 / (1 + d / 8), .35) }); camp = new Camp(scene, W, land, bark, { splash, puff, hit: snd.hit, call: snd.call, chime: snd.chime, ring: (...a) => wild.ring(...a), wild: () => wild, truck: () => truck, gl: () => R, travel, shake: v => { shake = Math.max(shake, v); }, facing: () => over ? me.face : me.yaw, solid: () => [...(forest.solid || []), ...land.lying(me.x, me.z)] }); solid = new Solid({ W, forest, land, truck, canoe, camp }); wild.fresh = 1; wild.load(base).catch(e => console.error(e)); map = new IslandMap(meta, base, travel); map.marks = () => camp.marks(); chase = save.get('chase', true); help(); $('hour').value = hour; $('hourOut').textContent = clock(hour); $('sky').value = weather; $('season').value = cal; Object.assign(now, WEATHER[weather]); size();
+  const an = Math.min(8, R.capabilities.getMaxAnisotropy()), [leaf, plants, bark, twigs] = await Promise.all([tex('tex/trees.webp?v=2', true, an), tex('tex/plants.webp?v=3', true, an), tex('tex/bark.webp?v=2', true, an), tex('tex/twigs.webp?v=3', true, an), loadGround('?v=2', Math.min(an, 4))]); forest = new Forest(R, scene, { leaf, plants, bark, twigs }, Q); you = new Player(scene); truck = new Truck(scene); canoe = new Canoe(scene); land = new Land(scene, base, meta.tiles, Q, forest, W); await land.up; cover = new Cover(scene, W, Q); wild = new Wildlife(scene, W, land, forest, { splash, puff, call: snd.call, thump: d => d < 45 && snd.hit(110, .35 / (1 + d / 8), .12), whoosh: d => snd.hit(500, .25 / (1 + d / 8), .35) }); camp = new Camp(scene, W, land, bark, { splash, puff, hit: snd.hit, call: snd.call, chime: snd.chime, ring: (...a) => wild.ring(...a), wild: () => wild, truck: () => truck, gl: () => R, travel, shake: v => { shake = Math.max(shake, v); }, facing: () => over ? me.face : me.yaw, solid: () => [...(forest.solid || []), ...land.lying(me.x, me.z)] }); solid = new Solid({ W, forest, land, truck, canoe, camp }); wild.fresh = 1; wild.load(base).catch(e => console.error(e)); map = new IslandMap(meta, base, travel); map.marks = () => camp.marks(); chase = save.get('chase', true); help(); $('hour').value = hour; $('hourOut').textContent = clock(hour); $('sky').value = weather; $('season').value = cal; Object.assign(now, WEATHER[weather]); size();
   const at = P.get('at')?.split(',').map(Number), s = at || [4329, -17090]; await W.need(s[0] - 300, s[1] - 300, s[0] + 300, s[1] + 300); const r = at ? s : roadNear(...s); await putTruck(...r); me.x = truck.x + Math.cos(truck.yaw) * 3.6 - Math.sin(truck.yaw) * 4; me.z = truck.z - Math.sin(truck.yaw) * 3.6 - Math.cos(truck.yaw) * 4; me.y = W.stand(me.x, me.z).y; me.yaw = Math.atan2(me.x - truck.x, me.z - truck.z) + .35; await settle(me.x, me.z); v0[0] = truck.x; v0[1] = truck.y; v0[2] = truck.z; requestAnimationFrame(loop); $('fade').style.opacity = 0; $('status').textContent = 'Built from USGS, Alaska DOT and Forest Service maps of the real island.'; $('start').disabled = false; const old = save.get('at'), oc = save.get('camp'); if (old) $('resume').hidden = false; $('cabin').disabled = false; if (oc) $('cabin').textContent = `Back to the cabin, ${dateOf(oc.s.cal || 0).long}`; const au = save.get('auto', 0); if (au) { save.set('auto', 0); if (au === 2 && oc) $('cabin').click(); else if (old) $('resume').click(); }
 }
 // ---------- living at the cabin
