@@ -1,23 +1,23 @@
 // Prince of Wales Island: input, the player, cameras and the main loop.
 import * as THREE from './three.module.min.js';
-import { Compass } from './compass.js?v=18';
-import { World, gunzip, V as VER } from './world.js?v=18';
-import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=18';
-import { Forest } from './forest.js?v=18';
-import { Cover } from './cover.js?v=18';
-import { Land } from './land.js?v=18';
-import { Solid } from './solid.js?v=18';
-import { Truck, Canoe } from './rigs.js?v=18';
-import { Player } from './player.js?v=18';
-import { spotAt } from './spots.js?v=18';
-import { IslandMap } from './map.js?v=18';
-import { Wildlife } from './wildlife.js?v=18';
-import { Camp } from './camp.js?v=18';
-import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=18';
-import { CABIN, cabinAt } from './world.js?v=18';
-import { flakes, Prints } from './snow.js?v=18';
-import * as snd from './sound.js?v=18';
-import { app, keeper, copyGame, pasteGame } from './pwa.js?v=18';
+import { Compass } from './compass.js?v=19';
+import { World, gunzip, V as VER } from './world.js?v=19';
+import { U, sky, setLight, loadGround, tex, WEATHER, now, patch } from './gfx.js?v=19';
+import { Forest } from './forest.js?v=19';
+import { Cover } from './cover.js?v=19';
+import { Land } from './land.js?v=19';
+import { Solid } from './solid.js?v=19';
+import { Truck, Canoe } from './rigs.js?v=19';
+import { Player } from './player.js?v=19';
+import { spotAt } from './spots.js?v=19';
+import { IslandMap } from './map.js?v=19';
+import { Wildlife } from './wildlife.js?v=19';
+import { Camp } from './camp.js?v=19';
+import { airAt, dateOf, inYear, lowNext, feet, seaAt, season } from './season.js?v=19';
+import { CABIN, cabinAt } from './world.js?v=19';
+import { flakes, Prints } from './snow.js?v=19';
+import * as snd from './sound.js?v=19';
+import { app, keeper, copyGame, pasteGame } from './pwa.js?v=19';
 const $ = id => document.getElementById(id), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt)), ease = t => t * t * (3 - 2 * t), P = new URLSearchParams(location.search);
 const save = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('pow.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('pow.' + k, JSON.stringify(v)); } catch { } } };
 let touch = matchMedia('(pointer:coarse)').matches; document.body.classList.toggle('touch', touch);
@@ -147,6 +147,7 @@ function pose(m, dt) {
 const M4 = new THREE.Matrix4(), v2 = new THREE.Vector3(); let shake = 0;
 function camera(dt) {
   look.t += dt; if (look.t > 2.5 && mode === 'truck' && Math.abs(truck.v) > 2) { look.yaw = damp(look.yaw, 0, 2, dt); look.pitch = damp(look.pitch, chase ? -.1 : -.06, 2, dt); } let f = pose(move ? move.m : mode, dt); if (move) { move.t += dt / move.d; const t = clamp((move.t - .22) / .6, 0, 1), k = ease(t); v1.lerpVectors(move.from.p, v1, k); v1.y += Math.sin(k * Math.PI) * .12 - ease(clamp(move.t / .22, 0, 1)) * .08 * (1 - k); q1.copy(q2.copy(move.from.q).slerp(q1, k)); if (move.m === 'truck' || move.was === 'truck') { const o = ease(clamp(move.t / .25, 0, 1)) * (1 - ease(clamp((move.t - .72) / .2, 0, 1))); truck.door = o; if (move.t > .88 && !move.shut) { move.shut = 1; snd.hit(120, .7, .22); truck.rv += .35; } } if (move.t >= 1) { truck.door = 0; const was = move.was; mode = move.m; move = null; if (mode === 'canoe') { canoe.roll = .07; } if (mode === 'truck') { truck.on = true; tl = [null, null]; } else truck.on = false; document.body.classList.toggle('driving', mode === 'truck'); if (!save.get('seen.' + mode, 0) && !was) { save.set('seen.' + mode, 1); tip(TIPS[mode][touch ? 1 : 0], 7); } persist(); } }
+  { const j = camp?.job; U.uSaw.value = damp(U.uSaw.value, j?.k === 'stihl' && (j.mode === 'face' || j.mode === 'back') ? 3.6 : 0, 5, dt); if (U.uSaw.value < .05) U.uSaw.value = 0; }
   if (shake > .001) { v1.y += (Math.random() - .5) * shake * .1; v1.x += (Math.random() - .5) * shake * .1; shake *= Math.exp(-7 * dt); } cam.position.set(v1.x - org.x, v1.y, v1.z - org.z); cam.quaternion.copy(q1); if (Math.abs(cam.fov - f) > .05) { cam.fov = damp(cam.fov, f, camp.zoom || cam.fov < 40 ? 14 : 5, dt); cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); if (mode === 'walk' || move) self(dt); else { you.o.visible = false; me.bx = me.bz = undefined; } if (mode !== 'walk' && !move) B3.on = false; const seen = you.o.visible && mode === 'walk' && !move; U.uSee.value.set(me.x - org.x - cam.position.x, me.y + (me.swim ? 1.5 : 1.05) - cam.position.y, me.z - org.z - cam.position.z, seen ? .85 : 0); const fp = !chase && !move; truck.cab.visible = !(fp && mode === 'truck'); truck.inside.visible = fp && mode === 'truck';
 }
 const q2 = new THREE.Quaternion(), TIPS = { truck: ['W and S for gas and brake, A and D to steer. Space is the hand brake, L the headlights.', 'Steer with the left stick. Gas and brake are on the right.'], canoe: ['Hold W to paddle, A and D to turn, S to back up. Shift paddles harder.', 'Push the left stick to paddle and turn. Push it farther to paddle harder.'], walk: ['W A S D to walk, mouse to look, Shift to run.', 'Left thumb walks, right thumb looks. Push the stick farther to run.'] };

@@ -1,6 +1,6 @@
 // Lets the game open and play without signal once it has been opened with signal.
 // CODE and DATA are the ?v= numbers used across the game. When you bump one there, bump it here too.
-const CODE = '18', DATA = '2';
+const CODE = '19', DATA = '2';
 const SHELL = 'pow-code-' + CODE, LAND = 'pow-data-' + DATA;      // pwa.js uses the LAND name as well
 const code = ['main', 'world', 'worker', 'gfx', 'forest', 'cover', 'land', 'solid', 'spots', 'relics', 'places', 'timber', 'lumber', 'compass', 'rigs', 'player', 'map', 'wildlife', 'camp', 'cabin', 'home', 'build', 'aunt', 'season', 'fall', 'winter', 'snow', 'shore', 'people', 'sound', 'pwa'].map(n => n + '.js').concat('style.css').map(n => n + '?v=' + CODE)
   .concat('./', 'three.module.min.js', 'manifest.json', 'icon-180.png', 'icon-192.png');
