@@ -224,3 +224,16 @@ Today's water is seeded from the visitor's local date and uses the real season; 
 ## The Hours Between
 
 `hours-between/` is an original first-person narrative mystery set in New York in 1942, inspired by American urban realist painting. Chapter I is playable start to finish, with five environments, a cinematic opening, a notebook, branching dialogue, three chapter endings and automatic local saves. Uses the shared local Three.js r170 from `timewalk/`. No backend, keys, build step or external service. See `hours-between/README.md` and `hours-between/DEVELOPMENT.md` for test, maintenance and continuation instructions; `cd hours-between && npm test` runs story regressions.
+
+## Half and Half
+
+`half-and-half/` is a 3D slicing game (no server code, no build step; it loads three.js r170 from `timewalk/three.module.min.js`). Lay one line across a food, cut, and two scales weigh the halves. Inspired by the slicing game on the German show Schlag den Henssler.
+
+- `foods.js`: the five foods in `FOODS`. Each is a lumpy tube built from a seed (`build`), with a painted inside (`face`), so shape and weight change every game.
+- `cut.js`: splits the mesh along the cut and measures the real volume of both sides. Weight is volume times one density per food; salt and stems weigh nothing.
+- `main.js`: aiming, the cut, the scales and the game flow. `sound.js`: sounds made with Web Audio.
+- Score per food: 100, minus one point for every 0.1% away from 50%. Five foods, 500 at most.
+- Challenge links (`?c=<seed>-<score>`) give the next player the same five foods. Changing a shape in `foods.js` changes what old links show.
+- Best score and the sound setting live in the visitor's browser (localStorage, `halfandhalf.*`).
+- After a change, bump the `?v=` numbers in `index.html` and at the top of `main.js`.
+- The typeface is Archivo (SIL Open Font License, `archivo-LICENSE.txt`).
