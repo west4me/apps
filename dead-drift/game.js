@@ -13,6 +13,8 @@ function rbox(x,y,w,h,r){if(g.roundRect){g.roundRect(x,y,w,h,r);return}
 /* ---------- Saved data ---------- */
 var save={log:[],best:{},daily:{},tips:{},sound:true,days:0,noInstall:0,sideways:0,seen:{},glass:'',buzz:true,legends:{},fights:0,goals:null,rod:'',rods:{},left:false,backup:''};
 try{var raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.log)for(var k0 in save)if(raw[k0]!==undefined)save[k0]=raw[k0]}catch(e){}
+// Legends used to swear off a fly after one look. Now it takes three, so what the ones still swimming learned the old way is forgotten once
+if(!save.tips.looks){for(var k1 in save.legends)if(!save.legends[k1].day)delete save.legends[k1].burn;save.tips.looks=1}
 function store(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 var LOGMAX=3000; // catches kept, about half a megabyte
 // Marks one catch for good, so two logbooks can be put together without counting it twice (logbook.js)
@@ -556,15 +558,15 @@ function stepDrift(dt){
 }
 function refuse(q,txt,why){q.refusals++;float(q.x,q.y,txt,'bad');ring(q.x,q.y,16,.5);q.see=0;if(q.m&&!calm){q.m.fl=.85;q.m.side=q.y>line.p[S.N].v?1:-1;q.m.ph+=1.2}ui();
   if(q.legend){if(why==='again')return;
-    if(why==='fly')burn(q);else{q.wary=(q.wary||0)+1;if(q.wary>2){game.done[place.id]=1;q.state='gone'}}
-    q.wait=9;coach(q.wary>2?q.legend.name+' has gone down for the day.':why==='fly'?q.legend.name+' won’t look at that '+flyBy(fly).name+' again. Try the next best match.':why==='leader'?q.legend.name+' saw your leader before the fly. Wade upstream of it and drift the fly down.':why==='drag'?q.legend.name+' won’t stand for any drag. Try it from another spot, or mend sooner.':'So close. '+q.legend.name+' looked it right in the eye. Rest it, then try again.',6);return}
-  if(way.once&&why!=='again')q.burned=q.deep?nymph:fly;
-  if(why==='again')tipOnce('againT','Change flies. These trout won’t take one they’ve already turned down.',8);
+    var done=why==='fly'&&S.lookedAt(q,fly,S.LOOKS);if(done)burn(q);else{if(why==='fly'){myth().tries++;store()}q.wary=(q.wary||0)+1;if(q.wary>2){game.done[place.id]=1;q.state='gone'}}
+    q.wait=9;coach(q.wary>2?q.legend.name+' has gone down for the day.'+(done?' It won’t take that '+flyBy(fly).name+' next time.':''):why==='fly'?q.legend.name+' doesn’t want that '+flyBy(fly).name+'. Try a closer match.':why==='leader'?q.legend.name+' saw your leader before the fly. Wade upstream of it and drift the fly down.':why==='drag'?q.legend.name+' won’t stand for any drag. Try it from another spot, or mend sooner.':'So close. '+q.legend.name+' looked it right in the eye. Rest it, then try again.',6);return}
+  var tired=way.looks>0&&why!=='again'&&S.lookedAt(q,q.deep?nymph:fly,way.looks);
+  if(why==='again')tipOnce('againT','Change flies. It’s turned that one down '+S.LOOKS+' times.',8);
   if(why==='leader')tipOnce('leaderT','Wade upstream and drift the fly down to it.',8);
   if(why==='drag')tipOnce('dragT',(touchy?'Swipe ':'Drag ')+upWord()+' mid-cast to give it slack.',8);
   if(why==='fly'&&q.deep)tipOnce('nymphT','Check the Dropper side of your fly box to see what’s down there.',8);
   else if(why==='fly')tipOnce('fly','Tap your fly to see what they’re eating.',8);
-  if(q.refusals%3===0){q.state='down';q.down=30;coach('It quit feeding for now.',4)}}
+  if(q.refusals%3===0){q.state='down';q.down=30;coach(tired?'It’s tired of that fly. Rest it, then try another.':'It quit feeding for now.',4)}else if(tired)coach('It’s tired of that fly. Try another.',5)}
 /* What the fish does is in fight.js. This is how it looks, sounds and feels.
    For the first few trout the label says what to do about it. After that it only says what the fish is up to, and the answer is yours. */
 var LEARN=4,MOVES={dig:1,charge:1,circle:1,thrash:1};
@@ -624,7 +626,7 @@ function dirWord(d){return tall?d<0?'up':'down':d<0===!save.left?'left':'right'}
 function swipeWord(d){return(touchy?'Swipe ':'Drag ')+dirWord(d||awayDir())}
 function steer(d){var z=fight;if(!z||z.air)return;var r=B.steer(z,d);if(!r)return;snd.swish();ring(z.u,z.v,r==='dig'?18:28);buzz(r==='dig'?25:40);if(r==='dig')return;if(r==='cover'||learning())float(z.u,z.v,'Turned it!');if(r==='cover'){save.tips.cover=1;store()}}
 var lost='';
-function lose(a,b){var z=fight,f=z.f,k=weight(f);if(way.once&&!f.legend)f.burned=z.fly;lost=/hook/.test(a)?'slack':'snap';fx.dim(lost==='slack'?.14:.3,ang.u,ang.v);fx.kick(z.u,z.v,14+22*k,bed());if(lost==='snap')fx.soak(z.u,z.v,k*.5,river);bolt(f,z.u,z.v,'lost');f.state=f.guest||f.legend?'gone':'down';if(f.legend){burn(f,'lost');b=f.legend.name+' got away, and it’ll know that '+flyBy(fly).name+' next time.'}f.down=45;f.x=f.u;f.y=f.v;ring(z.u,z.v,30);snd.snap();buzz(160);jolt=4;fight=null;st='ready';letGo();ui();float(z.u,z.v,a,'bad');coach(b,6)}
+function lose(a,b){var z=fight,f=z.f,k=weight(f);if(way.looks&&!f.legend)S.lookedAt(f,z.fly,way.looks);lost=/hook/.test(a)?'slack':'snap';fx.dim(lost==='slack'?.14:.3,ang.u,ang.v);fx.kick(z.u,z.v,14+22*k,bed());if(lost==='snap')fx.soak(z.u,z.v,k*.5,river);bolt(f,z.u,z.v,'lost');f.state=f.guest||f.legend?'gone':'down';if(f.legend){burn(f,'lost');b=f.legend.name+' got away, and it’ll know that '+flyBy(fly).name+' next time.'}f.down=45;f.x=f.u;f.y=f.v;ring(z.u,z.v,30);snd.snap();buzz(160);jolt=4;fight=null;st='ready';letGo();ui();float(z.u,z.v,a,'bad');coach(b,6)}
 /* ---------- The landing ----------
    First he reaches out and the trout slides into the net (here, on the river), then it comes up out of the water in front of you (poster.js). Press, and you're back over the river to let it go. */
 var shore=window.Poster.make({calm:calm}),landing=null,leaving=null,quiet=0,SLIDE=1.4,SCOOP=.98;

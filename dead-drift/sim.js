@@ -23,17 +23,17 @@ function lerp(a,b,t){return a+(b-a)*t}
 /* What each kind of water asks of you. A river with no way set fishes like PLAIN: a few feet of lead and a reach upstream.
    head: how close to a trout a fly can land without scaring it, line: the same for the fly line, see: how far off it notices the fly,
    float: seconds before broken water drowns the fly (0 is never), stand: how far back you have to be when you cast,
-   once: a trout that turns a fly down, or breaks off on it, won't take that fly again, but it's easier to please with another.
+   looks: how many times a trout will turn down one fly, or break off on it, before it's done with that fly (0 is no limit). Then it's easier to please with another.
    leader: the fly has to reach the trout ahead of the leader, so it has to come from upstream of it. from: how far down the run the trout start.
    tip is said the first time you fish that kind of water. */
-var PLAIN={head:20,line:11,see:56,float:0,stand:0,leader:false,once:false,from:420},WATERS={
+var LOOKS=3,PLAIN={head:20,line:11,see:56,float:0,stand:0,leader:false,looks:0,from:420},WATERS={
   glass:{head:64,line:26,see:78,leader:true,from:640,tip:'Wade upstream of a trout. Here the fly has to get there before your leader.'},
   smooth:{head:56,line:20,tip:'Land the fly well upstream. On smooth water, a close landing scares them.'},
   shy:{head:52,line:18,stand:185,tip:'Stay well back. These trout bolt if you cast from close by.'},
   shycreek:{head:48,line:16,stand:120,tip:'Stay well back. These trout bolt if you cast from close by.'},
   pocket:{head:11,line:7,see:36,float:1.1,tip:'Make short casts. Land the fly just above the trout, before the rough water sinks it.'},
   steps:{head:11,line:7,see:44,float:1.4,tip:'Make short casts. Land the fly just above the trout, before the rough water sinks it.'},
-  deep:{once:true,tip:'Try a dropper here. Most of these trout feed near the bottom.'}};
+  deep:{looks:LOOKS,tip:'Try a dropper here. Most of these trout feed near the bottom.'}};
 function waterOf(o){var w=o&&WATERS[o.way],q={},k;for(k in PLAIN)q[k]=PLAIN[k];if(w)for(k in w)q[k]=w[k];return q}
 /* Would a trout see the leader before the fly? Measured where the leader joins the line: it has to trail upstream of the fly. */
 function leaderFirst(line){return line.p[N-9].u>line.p[N].u-8}
@@ -1488,18 +1488,22 @@ function match(bug,fly){var m=BUGS[bug].m[fly];return m===undefined?.2:m}
 function hatchAt(plan,t,rain){if(rain>.4&&!plan.mouse)return plan.wet;var p=plan.list;for(var i=0;i<p.length;i++)if(t<p[i][1])return p[i][0];return p[p.length-1][0]}
 function seasonOf(d){var m=d.getMonth();return m===11||m<2?'winter':m<5?'spring':m<8?'summer':'fall'}
 
+/* A trout has had another look at a fly and said no. Returns true once it's done with that fly. */
+function lookedAt(fish,fly,most){var L=fish.looks||(fish.looks={});L[fly]=(L[fly]||0)+1;if(L[fly]>=most)fish.burned=fly;return fish.burned===fly}
+// Tired of one fly, it settles for the next best. No bug's next best is under .4, so there's always another fly that works
+function eased(fish,need){return fish.burned?Math.min(need,.4):need}
 /* What a trout thinks of the fly. Returns null for a take, or the reason it refused. */
 function judge(fish,bug,fly,drag,bold){bold=bold||0;
   // a mouse is supposed to wake, so drag never hurts it, and any trout out after dark will look at one
   if(fly!=='mouse'&&drag>fish.tol+bold*4)return'drag';
   if(fish.burned===fly)return'again';
-  if(match(bug,fly)<fish.need-(fish.legend?0:bold*.1+(fish.burned?.25:0)))return'fly';
+  if(match(bug,fly)<eased(fish,fish.need-(fish.legend?0:bold*.1)))return'fly';
   return null}
 
 /* The same for a trout near the bottom and the nymph. It's less fussy, but not blind. */
-function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';if(fish.burned===nymph)return'again';var m=food.m[nymph]||.2;return m<fish.need-.15-(fish.burned?.25:0)?'fly':null}
+function judgeNymph(fish,food,nymph,drag,bold){if(drag>fish.tol+5+(bold||0)*4)return'drag';if(fish.burned===nymph)return'again';var m=food.m[nymph]||.2;return m<eased(fish,fish.need-.15)?'fly':null}
 
-var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,WATERS:WATERS,waterOf:waterOf,leaderFirst:leaderFirst,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,riverOn:riverOn,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
+var api={hump:hump,isleBend:isleBend,LAYS:LAYS,compose:compose,FLIP:FLIP,WIND:WIND,makeDeep:makeDeep,feet:feet,NYMPHS:NYMPHS,DROPS:DROPS,UNDER:UNDER,under:under,judgeNymph:judgeNymph,LOOKS:LOOKS,lookedAt:lookedAt,WATERS:WATERS,waterOf:waterOf,leaderFirst:leaderFirst,drawn:drawn,morphOf:morphOf,RIVERS:RIVERS,riverById:riverById,riverOn:riverOn,U:U,V:V,N:N,rng:rng,hash:hash,clamp:clamp,lerp:lerp,makeRiver:makeRiver,makeFish:makeFish,makeLine:makeLine,mend:mend,
   stepLine:stepLine,rodTip:rodTip,FLIES:FLIES,BUGS:BUGS,SEASONS:SEASONS,HATCH:HATCH,makePlan:makePlan,pool:pool,stretch:stretch,LEGENDS:LEGENDS,inSeason:inSeason,WHEN:WHEN,legendUp:legendUp,hatchLevel:hatchLevel,makeSky:makeSky,boldness:boldness,smooth:smooth,match:match,hatchAt:hatchAt,seasonOf:seasonOf,judge:judge};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Sim=api;
 })(this);
