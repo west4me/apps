@@ -9,7 +9,10 @@ function canvas(w,h){var c=document.createElement('canvas');c.width=Math.max(1,M
 // settles a little past where it's going, then comes back
 function back(t){t=clamp(t,0,1)-1;return 1+t*t*(2.3*t+1.3)}
 function out(t){t=1-clamp(t,0,1);return 1-Math.pow(t,2.2)}
-var LOOK=1.35,INK='#14242a',PAPER='#f4ecd6',SKIM=.70; // SKIM: from here down the picture is all river, and it moves
+var DIM='brightness(.82) saturate(.85)',LOOK=1.35,INK='#14242a',PAPER='#f4ecd6',SKIM=.70; // SKIM: from here down the picture is all river, and it moves
+
+// A picture from the worker, handed to the graphics card once. dim: how things look after dark, worked out here and not again for every slice of every frame
+function own(im,dim){var c=canvas(im.width,im.height),g=c.getContext('2d');if(dim)g.filter=dim;g.drawImage(im,0,0);g.filter='none';if(im.close)im.close();return c}
 
 function make(o){ // o.calm
   var L=null,calm=o.calm;
@@ -29,21 +32,24 @@ function make(o){ // o.calm
 
   // The view, once it's painted; if the worker couldn't, it's painted here. soft: the same out of focus, for a moment behind the fish
   function scene(){var v=L.e.view;if(L.img||!v)return;if(!v.img&&v.lost&&v.p){try{var c=root.View.paint(v.p);v.img=c}catch(x){}v.p=null}
-    if(v.img){L.img=v.img;var s=canvas(v.img.width/7,v.img.height/7),g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(v.img,0,0,s.width,s.height);L.soft=s;if(L.t<.06)L.seen=1}}
+    if(v.img){L.img=own(v.img);v.img=null;var s=canvas(L.img.width/7,L.img.height/7),g=s.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(L.img,0,0,s.width,s.height);L.soft=s;if(L.t<.06)L.seen=1}}
   function cover(g,im,W,H,z,dy){var k=Math.max(W/im.width,H/im.height)*z,w=im.width*k,h=im.height*k;g.drawImage(im,(W-w)/2,(H-h)/2+dy,w,h)}
 
-  function draw(g,W,H,dpr){var e=L.e,t=L.t,tall=H>W,i,n=L.f.len,nt=e.night,cx=W*.5,x,y,wt=nt?mix(e.water,[12,28,64],.72):mix(e.water,[24,72,84],.45),hi=nt?[150,180,226]:[238,248,244],idle=calm?0:t;scene();if(!L.trout)L.trout=e.art&&e.art.img||null;if(!L.trout&&(!e.art||e.art.lost||t>.05))L.trout=P.paint(1000,L.f.sp,L.f.seed,L.f.morph||'',n);
+  function draw(g,W,H,dpr){var e=L.e,t=L.t,tall=H>W,i,n=L.f.len,nt=e.night,cx=W*.5,x,y,wt=nt?mix(e.water,[12,28,64],.72):mix(e.water,[24,72,84],.45),hi=nt?[150,180,226]:[238,248,244],idle=calm?0:t;scene();if(!L.trout&&e.art&&e.art.img){L.trout=own(e.art.img,nt&&DIM);e.art.img=null;e.art.lost=true}if(!L.trout&&(!e.art||e.art.lost||t>.05))L.trout=own(P.paint(1000,L.f.sp,L.f.seed,L.f.morph||'',n),nt&&DIM);
     var w=(tall?Math.min(W*.86,H*.6):Math.min(W*.66,H*1.42))*lerp(.80,1,smooth(7,24,n)),fy=H*(tall?.50:.405),wy=H*(tall?.80:.80); // wy: where it comes out of the water
     g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     // you straighten up with it: the river drops away a little and settles
     var up=calm?1:back((t+.05)/.5),z=1.02+(1-up)*.05,dy=(1-up)*-H*.03,q=g.createLinearGradient(0,0,0,H);
     if(!L.img||L.seen<.3){q.addColorStop(0,ink(nt?[30,46,86]:[176,204,212]));q.addColorStop(.6,ink(nt?[18,34,60]:mix(wt,[120,150,130],.5)));q.addColorStop(.68,ink(wt));q.addColorStop(1,ink(mix(wt,[6,24,30],.5)));g.fillStyle=q;g.fillRect(0,0,W,H)}
-    if(L.img){g.globalAlpha=calm?1:clamp(L.seen/.25,0,1);cover(g,L.img,W,H,z,dy);
+    if(L.img){g.imageSmoothingQuality='medium';
+      // once the focus has settled, sharp and soft are the same mix from then on, so they're mixed once
+      var fo=(calm?.35:.75*smooth(.12,.5,t)-.42*smooth(1.0,2.2,t)),still=L.seen>.3&&(calm||t>2.2);if(still&&!L.set){L.set=canvas(L.img.width,L.img.height);var gs=L.set.getContext('2d');gs.imageSmoothingQuality='high';gs.drawImage(L.img,0,0);gs.globalAlpha=fo;gs.drawImage(L.soft,0,0,L.set.width,L.set.height)}
+      var bg=still?L.set:L.img;g.globalAlpha=calm?1:clamp(L.seen/.25,0,1);cover(g,bg,W,H,z,dy);
       if(!calm){ // the river keeps moving: strips of it slide, more the nearer they are
         var k=Math.max(W/L.img.width,H/L.img.height)*z,iw=L.img.width*k,ih=L.img.height*k,x0=(W-iw)/2,y0=(H-ih)/2+dy,m=34,sh=(H-H*SKIM)/m;
-        for(i=0;i<m;i++){y=H*SKIM+i*sh;var a=smooth(0,9,i),s=(Math.sin(i*.9-idle*2.1)*1.2+Math.sin(i*2.3+idle*1.5)*.8)*a*W/860*(.6+i/m);g.drawImage(L.img,0,(y-y0)/k,L.img.width,sh/k+1/k,x0+s,y,iw,sh+1)}}
+        for(i=0;i<m;i++){y=H*SKIM+i*sh;var a=smooth(0,9,i),s=(Math.sin(i*.9-idle*2.1)*1.2+Math.sin(i*2.3+idle*1.5)*.8)*a*W/860*(.6+i/m);g.drawImage(bg,0,(y-y0)/k,L.img.width,sh/k+1/k,x0+s,y,iw,sh+1)}}
       // focus pulls to the trout as it comes up, and eases back once you've seen it
-      var fo=(calm?.35:.75*smooth(.12,.5,t)-.42*smooth(1.0,2.2,t));if(fo>0){g.globalAlpha=fo;cover(g,L.soft,W,H,z,dy);g.globalAlpha=1}}
+      if(!still&&fo>0){g.globalAlpha=fo;cover(g,L.soft,W,H,z,dy);g.globalAlpha=1}g.imageSmoothingQuality='high'}
     g.globalAlpha=1;
     // light behind it, brightest as it breaks out
     var pop=calm?0:Math.exp(-Math.pow((t-.30)/.13,2));q=g.createRadialGradient(0,0,0,0,0,1);q.addColorStop(0,ink(nt?[120,156,220]:[255,250,226],.34+.4*pop));q.addColorStop(.55,ink(nt?[120,156,220]:[255,250,226],.16+.2*pop));q.addColorStop(1,'rgba(255,250,226,0)');g.save();g.translate(cx,fy);g.scale(w*.72,H*.42);g.fillStyle=q;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();
@@ -61,7 +67,7 @@ function make(o){ // o.calm
         for(i=0;i<14;i++)g.drawImage(L.glass,0,i/14*L.glass.height,L.glass.width,L.glass.height/14,X-w*1.3*.44+Math.sin(i*1.1+idle*2.6)*w*.008,H*.80+i*w*.7*.42/14,w*1.3,w*.7*.42/14+1);g.restore()}
       // the trout: gathers under the water, bursts out curled, sails up, and unrolls to hang there
       g.save();if(p<.5){g.beginPath();g.rect(-W,-H,W*3,H+ey+H*.02);g.clip()}
-      if(calm)g.globalAlpha=smooth(0,.25,t);g.translate(X,Y);g.rotate(ang);if(nt)g.filter='brightness(.82) saturate(.85)';P.bent(g,L.trout,len,bend,beat,amp);g.restore()}
+      if(calm)g.globalAlpha=smooth(0,.25,t);g.translate(X,Y);g.rotate(ang);P.bent(g,L.trout,len,bend,beat,amp);g.restore()}
     // water thrown up by it: beads that catch the light, streaked while they're quick
     if(!calm){L.drops.forEach(function(d,i){var s=t-d.t;if(s<0||s>1.05)return;var u=ex+d.x*w+Math.cos(d.a)*d.v*w*.72*s*1.7,v=ey-H*.02+Math.sin(d.a)*d.v*H*1.75*s+H*1.62*s*s;if(v>ey+H*.03)return;bead(u,v,Math.cos(d.a)*d.v*1.2*w,(Math.sin(d.a)*d.v*1.75+3.24*s)*H,d.r*w*(1-.3*s),1)});
       // and what runs off its belly afterward, each with a small ring where it lands
@@ -76,6 +82,6 @@ function make(o){ // o.calm
     q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(5,22,28,0)');q.addColorStop(1,'rgba(5,22,28,.55)');g.fillStyle=q;g.fillRect(0,H*.72,W,H*.28);
     // you lean in over the net, and that melts into this
     if(e.from){var fa9=1-smooth(-.12,.20,t);if(fa9<=0)e.from=null;else{var fz9=1+.55*Math.pow(clamp((t+.16)/.36,0,1),1.6),ax=e.from.at.x,ay=e.from.at.y;g.globalAlpha=fa9;g.drawImage(e.from,ax-ax*fz9,ay-ay*fz9,W*fz9,H*fz9);g.globalAlpha=1}}}
-  return{start:start,step:step,draw:draw,end:function(){L=null},get on(){return L}}}
+  return{start:start,step:step,draw:draw,end:function(){if(L)[L.img,L.soft,L.set,L.trout,L.glass].forEach(function(c){if(c)c.width=c.height=0});L=null},get on(){return L}}}
 root.Poster={make:make};
 })(this);
