@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Half and Half</title>
+<meta name="description" content="One cut, two halves, and a scale that doesn’t lie. Slice five foods as evenly as you can.">
+<meta name="theme-color" content="#83d2bd">
+<meta name="apple-mobile-web-app-title" content="Half and Half">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="../timewalk/three.module.min.js">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-screen="start">
+<canvas id="stage" tabindex="0" aria-label="Table with the food on it. Drag to lay your cut. With a keyboard, left and right slide the cut, up and down turn it, and Enter cuts."></canvas>
+
+<div id="ui">
+  <header>
+    <a href="../" id="home">← Apps</a>
+    <p id="count" class="play-only"><b id="round">1</b> of 5</p>
+    <p id="points" class="play-only"><b id="total">0</b> pts</p>
+    <button type="button" id="mute" aria-pressed="false">Sound on</button>
+  </header>
+
+  <section id="start" class="screen">
+    <h1><span class="sr">Half and Half</span>
+      <span class="cutword" aria-hidden="true"><span class="top">Half<br>&amp; half</span><span class="low">Half<br>&amp; half</span></span></h1>
+    <div class="foot">
+      <p id="pitch">One cut, two halves, and a scale that doesn’t lie. Five foods, up to 100 points each.</p>
+      <button type="button" class="main" id="play">Play</button>
+      <p id="best" class="small"></p>
+    </div>
+  </section>
+
+  <section id="aim" class="foot" aria-label="Your cut">
+    <h2 id="food"></h2>
+    <p id="hint"></p>
+    <button type="button" class="main" id="cut" disabled>Cut</button>
+  </section>
+
+  <section id="result" class="foot" aria-label="Result">
+    <h2 id="verdict"></h2>
+    <div class="split"><span id="lp"></span><i><u id="bar"></u></i><span id="rp"></span></div>
+    <p id="detail"></p>
+    <button type="button" class="main" id="next">Next</button>
+  </section>
+
+  <section id="end" class="screen">
+    <h2 class="sr">Final score</h2>
+    <p id="final"><b id="sum">0</b><span>out of 500</span></p>
+    <p id="compare"></p>
+    <ol id="list"></ol>
+    <div class="row">
+      <button type="button" class="main" id="again">Play again</button>
+      <button type="button" class="main plain" id="share">Challenge a friend</button>
+    </div>
+    <p id="shared" class="small" role="status"></p>
+  </section>
+</div>
+<p id="say" class="sr" role="status"></p>
+<noscript><p style="padding:80px 20px">Half and Half needs JavaScript to run.</p></noscript>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>
