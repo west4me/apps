@@ -11,7 +11,7 @@ function canvas(w,h){var c=document.createElement('canvas');c.width=w;c.height=h
 function ease(t){t=S.clamp(t,0,1);return t*t*(3-2*t)}
 
 function make(o){ // o.calm: hold still, o.lite(): how much to leave out, o.say(u,v): its wings, o.glow(u,v): the light when it arrives
-  var on=false,river=null,rim=null,shade=null,haze=null,key='',lit=1,p=1,strong=1,dew=[],bird=null,came=false,summer=false,T=0,who=null;
+  var IN=3.6,body={},on=false,river=null,rim=null,shade=null,haze=null,key='',lit=1,p=1,strong=1,dew=[],bird=null,came=false,summer=false,T=0,who=null;
   function reset(e){on=!!e.on;river=e.river;key='';dew=[];bird=null;came=false;who=e.ang;summer=e.season==='summer'||e.season==='spring';T=0;p=1;lit=1;if(!on)return;
     var r=S.rng(river.seed^0x3a71),N=root.Fish.noise(river.seed+61),i,j,s,at=e.ang.u-SL*e.ang.v;
     // how high the rim stands along the canyon. The lowest notch lets the first shaft down where you're standing
@@ -57,13 +57,12 @@ function make(o){ // o.calm: hold still, o.lite(): how much to leave out, o.say(
   function drawBird(g){var b=bird,k=1.18+b.z*.006,j,s,i;if(b.st==='wait')return;
     g.save();g.translate(b.u+b.z*.62,b.v+b.z*.72);g.rotate(b.h);g.scale(k,k);g.globalAlpha=.30/(1+b.z*.02);g.fillStyle='#0a1a24';g.beginPath();g.ellipse(-.5,0,5.6,2,0,0,7);g.fill();g.beginPath();g.ellipse(.6,0,2.2,7.6,0,0,7);g.globalAlpha*=.6;g.fill();g.restore();
     g.save();g.translate(b.u,b.v);g.rotate(b.h);g.scale(k,k);g.lineCap='round';
-    // tail, spread when it brakes
-    var w=.16+.5*b.fan;for(j=-2;j<=2;j++){g.save();g.translate(-3.2,0);g.rotate(j*w*.5);g.globalAlpha=1;g.fillStyle=j%2?'#23413a':'#33564a';g.beginPath();g.ellipse(-2.7,0,3,.75,0,0,7);g.fill();g.restore()}
-    // body, bronze-green and lit from the upper left
-    g.fillStyle='#26452f';g.beginPath();g.ellipse(-.4,0,4,1.95,0,0,7);g.fill();g.fillStyle='#4c8152';g.beginPath();g.ellipse(-.3,-.25,3.1,1.3,0,0,7);g.fill();g.fillStyle='rgba(206,236,150,.75)';g.beginPath();g.ellipse(-.2,-.55,1.9,.5,0,0,7);g.fill();
     // throat: dull rose until the sun catches it
     var f=ease(b.fl);g.fillStyle='rgb('+Math.round(168+87*f)+','+Math.round(24+40*f)+','+Math.round(74+46*f)+')';g.beginPath();g.ellipse(3.7,0,1.35,1.75,0,0,7);g.fill();
-    g.fillStyle='#2c6646';g.beginPath();g.arc(3.3,0,1.45,0,7);g.fill();g.fillStyle='#7cc07c';g.beginPath();g.arc(3.1,-.4,.7,0,7);g.fill();g.strokeStyle='#17211f';g.lineWidth=.42;g.beginPath();g.moveTo(4.6,0);g.lineTo(8.6,0);g.stroke();
+    g.restore();
+    // bronze-green body, the tail spread when it brakes
+    var B=root.Beast,m=g.getTransform(),pc=B.render(body,B.build.fly({g:B.FLY.hummingbird,in:4.6,id:'hummingbird'},{t:T,gl:1,spread:b.fan,roll:0,look:0},'summer'),b.h,Math.min(60,IN*k*Math.hypot(m.a,m.b)),0);g.globalAlpha=1;B.show(g,pc,b.u,b.v,IN*k,1);
+    g.save();g.translate(b.u,b.v);g.rotate(b.h);g.scale(k,k);
     // wings: nothing but a blur, with an edge in it now and then
     for(s=-1;s<2;s+=2){for(i=0;i<4;i++){var a=(o.calm?i*.28-.42:Math.sin(T*47+i*1.7)*.62);g.save();g.translate(1.1,s*1.2);g.rotate(s*(1.45+a));g.globalAlpha=i?.30:.6;g.fillStyle=i?'#eef0e4':'#59645c';g.beginPath();g.ellipse(4.9,0,5.2,1.35,0,0,7);g.fill();g.restore()}}
     if(f>.02){g.globalCompositeOperation='lighter';g.globalAlpha=.55*f;var q=g.createRadialGradient(4,0,0,4,0,6);q.addColorStop(0,'rgba(255,90,130,.9)');q.addColorStop(1,'rgba(255,60,110,0)');g.fillStyle=q;g.fillRect(-2,-6,12,12)}
