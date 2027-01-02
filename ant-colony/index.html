@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ant Colony</title>
+<meta name="description" content="A leafcutter ant colony in Gamboa, Panama, seen from the side, in real time and real weather.">
+<meta name="theme-color" content="#1d110b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="modulepreload" href="main.js?v=1">
+</head>
+<body>
+<canvas id="view" tabindex="0" role="img" aria-label="Side view of a living leafcutter ant nest. Drag or use the arrow keys to move, plus and minus to zoom."></canvas>
+
+<header>
+  <h1>Gamboa, Panama</h1>
+  <p id="time">&nbsp;</p>
+  <p id="wx">&nbsp;</p>
+  <p id="wxs" class="small"></p>
+  <p id="busy" class="small"></p>
+</header>
+
+<div class="zoom" role="group" aria-label="Zoom">
+  <button id="in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+  <button id="about" type="button" aria-label="About this colony"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v7M12 6.5v.5"/></svg></button>
+</div>
+
+<div class="dock">
+  <section id="news" role="status" hidden><p id="newsP"></p><button id="watch" type="button" class="go">Watch</button><button id="newsX" type="button" class="x" aria-label="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section>
+  <section id="card" hidden><div><h2><span id="cardT"></span> <span id="cardS"></span></h2><p id="cardP"></p></div><button id="cardX" type="button" class="x" aria-label="Stop following"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></section>
+  <nav aria-label="Views">
+    <button id="all" type="button">Nest</button><button id="top" type="button">Surface</button><button id="queen" type="button">Queen</button><button id="follow" type="button" aria-pressed="false">Follow an ant</button>
+  </nav>
+</div>
+
+<dialog id="info" aria-labelledby="infoH">
+  <button id="infoX" type="button" class="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="infoH">About this colony</h2>
+  <p>These are <i>Atta colombica</i>, a leafcutter ant that lives in the forest around Gamboa, beside the Panama Canal. They don’t eat the leaves. They feed them to a fungus grown underground, and the fungus feeds the colony.</p>
+  <h3>What’s real</h3>
+  <ul>
+    <li>The clock, sun and moon match Gamboa right now. The weather is a live model estimate for Gamboa, rechecked every 10 minutes.</li>
+    <li>Leaf cutting starts at dawn, peaks in the early afternoon and stops by night. After dark a few ants still bring in fruit.</li>
+    <li>Rain sends foragers home, and many drop their leaves.</li>
+    <li>This species piles its waste outside the nest, and its biggest workers lead the defense against army ants.</li>
+    <li>Ants follow a scent trail that grows as others return with food and fades when they don’t.</li>
+  </ul>
+  <h3>What’s simplified</h3>
+  <ul>
+    <li>A mature colony has one to two and a half million workers in a nest several metres across. This one shows about 390, with the chambers shrunk to fit.</li>
+    <li>The nest is an invented layout, and the events come more often than they would in the wild. It’s lit so you can see. Real chambers are pitch dark.</li>
+    <li>The forest and plants are photo scans of look-alikes, not photos of Gamboa.</li>
+  </ul>
+  <h3>Sources</h3>
+  <p><a href="https://digitalcommons.usu.edu/wild_facpub/56">Year-round foraging on Barro Colorado Island</a>, <a href="https://antwiki.org/wiki/Atta_colombica">AntWiki</a>, <a href="https://en.wikipedia.org/wiki/Atta_colombica">Wikipedia</a> and <a href="https://repository.si.edu/bitstream/handle/10088/3728/Powell_and_Clark.pdf">Powell and Clark on army ant raids</a>. Weather by <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Textures and plants from <a href="https://polyhaven.com/">Poly Haven</a> and <a href="https://ambientcg.com/">ambientCG</a> (CC0).</p>
+  <p><a href="../">More apps</a></p>
+</dialog>
+
+<div id="load"><p>Opening the nest…</p></div>
+<noscript><p class="nos">This page needs JavaScript to show the colony.</p></noscript>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>

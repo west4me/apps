@@ -71,6 +71,20 @@ and a `qing` look for each. The world map is baked into the page as an SVG path.
 
 `ridgeback/index.html` is a single-file side-scrolling motocross game drawn on a canvas (no server code, no dependencies besides Google Fonts). Riders switch between four lanes, take kickers, launch ramps, hills, tabletops and whoops, and must land with the bike matched to the slope or they crash. Turbo heats the engine; at 100% it shuts off for three seconds, and cooler pads reset it. Mud slows you and hay bales knock you off unless jumped. Three tracks, race (three AI rivals) or time trial, 1 to 3 laps. Best times, the saved custom track and the sound setting live in the visitor's browser (localStorage, `ridgeback.*` keys). Tracks are made of short sections (80 units). Ground pieces are whole elements 1 to 4 sections long (Kicker 2, Launch 3, Hill 4, Tabletop 4, Whoops 2) and start on the section you drop them on. Up ramp, Down ramp and Drop-off build raised decks: between an up ramp and a down ramp or drop-off, only the back two lanes are raised; the front two stay on the ground in front of the deck wall, and riders can't switch lanes between the two halves while they're at different heights. Mud, hay bales and coolers go in one lane of one section. The editor is visual: drag drawn pieces onto a live side view of the track, or pick and tap; arrow keys and Enter work on the track view too. Share codes start with `v2` (one token per section, `-` continues a piece, `F*6` is six flats); older tile codes still load and are converted. The page is full width. Mud is a puddle covering roughly the middle third of a tile. On phones held sideways the D-pad and Gas/Turbo sit on either side of the track view.
 
+## Ant Colony
+
+`ant-colony/` is a side view of a leafcutter nest (*Atta colombica*) in Gamboa, Panama, in real time and real weather. No build step; it uses three.js r170 from `timewalk/`.
+
+- `world.js`: the nest layout (chambers, tunnels, entrances), the carved-depth map the soil is drawn from, routes, and the fungus gardens. `DIGS` lists what gets dug next: one site takes about five real days, counted from the visitor's first visit (localStorage `antcolony.start`).
+- `colony.js`: the ants. `think()` gives each job its next steps; `step()` walks them. Foragers pick a food source by scent strength (`scent`), which returning ants raise and time lowers.
+- `events.js`: blossom, cave-in, sick garden, eggs, a death, parasitic flies, army ant raid. The first comes 35 to 60 seconds in, then one every 1 to 3 minutes.
+- `ants.js`: the body is sculpted from blended shapes at load; the shader plants each foot while the body moves. `scene.js`: soil, ground, gardens, sky, rain. `light.js`: shared shader code. `main.js`: camera, controls, light from the sun and moon, drawing.
+- `weather.js`: Gamboa's clock, sun and moon, and the weather from [Open-Meteo](https://open-meteo.com/) (free, no key, non-commercial), fetched every 10 minutes by the visitor's browser. If it can't be reached, the page says so and uses the last reading (under 3 hours old) or a typical day.
+- Previews: `?at=14:30` sets the time in Panama, `?wx=code,tempC,cloud,wind` the weather (`?wx=95,24,95,20` is a storm), `?event=raid` starts an event (`bloom`, `collapse`, `sick`, `egg`, `funeral`, `phorids`, `raid`), `?test` gives `window.T`.
+- Real: clock, sky, weather, daily foraging rhythm, rain shelter, outside refuse pile, soldiers meeting army ants. Simplified: about 390 ants instead of a million or more, an invented layout, and events far more often than in nature.
+- Textures (CC0): Poly Haven red_mud_stones, red_laterite_soil_stones, dirt_floor, forest_leaves_03, lush_dirt_path (the forest), anthurium_botany_01, calathea_orbifolia_01, fern_02, weed_plant_02, dry_branches_medium_01; ambientCG LeafSet022. They are look-alikes, not scans from Gamboa.
+- After a change, bump the `?v=` number on every import and link.
+
 ## Deploys
 
 On every push, GitHub calls `https://williamcunningham.me/apps/deploy.php` (a signed webhook).
