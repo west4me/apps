@@ -7,7 +7,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, canvas = $(
 const V = p => new THREE.Vector3(p[0] - 6, p[2], 6 - p[1]);       // plan feet to scene
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false }); }
-catch { const r = $('#readout'); r.hidden = false; r.textContent = 'This browser can’t show 3D. The framing plans still open from the button below.'; throw new Error('no webgl'); }
+catch { const r = $('#readout'); r.hidden = false; r.textContent = 'This browser can’t show 3D. The framing plans still open from the download button.'; throw new Error('no webgl'); }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.localClippingEnabled = true;
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#dfe5dc'); scene.fog = new THREE.Fog('#dfe5dc', 70, 150);
 const cam = new THREE.PerspectiveCamera(32, 1, .5, 300), ctl = new OrbitControls(cam, canvas);
