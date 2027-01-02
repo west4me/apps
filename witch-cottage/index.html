@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Witch's Cottage</title>
+<meta name="description" content="A 12 by 12 foot witch's cottage in 3D: the finished shape, every stick of framing, and a tape measure.">
+<meta name="theme-color" content="#dfe5dc">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+<link rel="modulepreload" href="main.js?v=1">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" tabindex="0" role="img" aria-label="3D model of the cottage. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <p id="readout" role="status" hidden></p>
+  <div id="views" role="group" aria-label="Look from">
+    <button type="button" data-v="corner">Corner</button><button type="button" data-v="S">South</button><button type="button" data-v="E">East</button><button type="button" data-v="N">North</button><button type="button" data-v="W">West</button><button type="button" data-v="top">Top</button>
+  </div>
+</main>
+<aside>
+  <header>
+    <h1>Witch’s Cottage</h1>
+    <p>12 by 12 feet, 21 feet to the top of the chimney. Measured from a cardboard model at ½ inch to the foot.</p>
+  </header>
+  <div class="seg" role="group" aria-label="Show">
+    <button type="button" data-mode="done" aria-pressed="true">Finished</button><button type="button" data-mode="both" aria-pressed="false">See-through</button><button type="button" data-mode="frame" aria-pressed="false">Framing</button>
+  </div>
+  <div class="tools">
+    <button type="button" id="dims" aria-pressed="true">Sizes</button>
+    <button type="button" id="tape" aria-pressed="false">Tape measure</button>
+    <button type="button" id="person" aria-pressed="false">Person for scale</button>
+  </div>
+  <div class="row"><label for="slice">Slice off the top at</label><output id="sliceOut" for="slice">full height</output></div>
+  <input id="slice" type="range" min="1" max="21.5" step="0.25" value="21.5">
+  <section id="parts"><h2>Framing parts</h2><div id="layers"></div></section>
+  <section><h2>Windows and doors</h2><div class="scroll"><table id="ops"><thead><tr><th scope="col">Opening</th><th scope="col">Size, w × h</th><th scope="col">Where it came from</th></tr></thead><tbody></tbody></table></div></section>
+  <section class="plans"><a class="go" href="framing-plans.pdf">Framing plans (PDF)</a>
+  <p>The plans are a starting point, not an engineered design. Check every size against the real windows and have the structure reviewed before building.</p>
+  <p><a href="../">More apps</a></p></section>
+</aside>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>

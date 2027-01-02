@@ -71,6 +71,14 @@ and a `qing` look for each. The world map is baked into the page as an SVG path.
 
 `ridgeback/index.html` is a single-file side-scrolling motocross game drawn on a canvas (no server code, no dependencies besides Google Fonts). Riders switch between four lanes, take kickers, launch ramps, hills, tabletops and whoops, and must land with the bike matched to the slope or they crash. Turbo heats the engine; at 100% it shuts off for three seconds, and cooler pads reset it. Mud slows you and hay bales knock you off unless jumped. Three tracks, race (three AI rivals) or time trial, 1 to 3 laps. Best times, the saved custom track and the sound setting live in the visitor's browser (localStorage, `ridgeback.*` keys). Tracks are made of short sections (80 units). Ground pieces are whole elements 1 to 4 sections long (Kicker 2, Launch 3, Hill 4, Tabletop 4, Whoops 2) and start on the section you drop them on. Up ramp, Down ramp and Drop-off build raised decks: between an up ramp and a down ramp or drop-off, only the back two lanes are raised; the front two stay on the ground in front of the deck wall, and riders can't switch lanes between the two halves while they're at different heights. Mud, hay bales and coolers go in one lane of one section. The editor is visual: drag drawn pieces onto a live side view of the track, or pick and tap; arrow keys and Enter work on the track view too. Share codes start with `v2` (one token per section, `-` continues a piece, `F*6` is six flats); older tile codes still load and are converted. The page is full width. Mud is a puddle covering roughly the middle third of a tile. On phones held sideways the D-pad and Gas/Turbo sit on either side of the track view.
 
+## Witch's Cottage
+
+`witch-cottage/` is a 3D model and framing plan set for a 12 x 12 foot cottage, measured from stills of a half-inch-scale cardboard model. No build step; it uses three.js r170 from `timewalk/`.
+
+- `cottage.js`: every size (`D`), every piece of lumber (`members`), the openings and the outside surfaces. Change a size here and both the 3D page and the plans follow.
+- `main.js`: the 3D page. `OrbitControls.js` is from three.js r170 with its import path changed.
+- `framing-plans.pdf` is printed from the same data. After changing `cottage.js`, run `node witch-cottage/plans-src/make-plans.mjs <folder>` (needs Playwright), where the folder holds `done.jpg` and `frame.jpg`, square screenshots of the Finished and Framing views for the first sheet. Bump the `?v=` numbers too.
+
 ## Ant Colony
 
 `ant-colony/` is a side view of a leafcutter nest (*Atta colombica*) in Gamboa, Panama, in real time and real weather. No build step; it uses three.js r170 from `timewalk/`.
