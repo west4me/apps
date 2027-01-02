@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Witch's Cottage</title>
+<meta name="description" content="A 12 by 12 foot witch's cottage in 3D: the finished shape, every stick of framing, and a tape measure.">
+<meta name="theme-color" content="#dfe5dc">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=2">
+<link rel="modulepreload" href="main.js?v=1">
+</head>
+<body>
+<main id="stage">
+  <canvas id="view" tabindex="0" role="img" aria-label="3D model of the cottage. Drag to turn it, pinch or scroll to zoom. Arrow keys turn it, plus and minus zoom."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <p id="readout" role="status" hidden></p>
+  <div id="views" role="group" aria-label="Look from">
+    <button type="button" data-v="corner">Corner</button><button type="button" data-v="S">South</button><button type="button" data-v="E">East</button><button type="button" data-v="N">North</button><button type="button" data-v="W">West</button><button type="button" data-v="top">Top</button>
+  </div>
+</main>
+<aside>
+  <header>
+    <h1>Witch’s Cottage</h1>
+    <p>12 by 12 feet, 21 feet to the top of the chimney. Measured from a cardboard model at ½ inch to the foot.</p>
+    <a class="go" href="framing-plans.pdf" download="witch-cottage-framing-plans.pdf">Download the framing plans</a>
+    <p class="small">PDF, 9 sheets, 2.3 MB. Prints on 11 × 17 paper. <a href="#notes">Read the notes</a> before building.</p>
+  </header>
+  <div class="seg" role="group" aria-label="Show">
+    <button type="button" data-mode="done" aria-pressed="true">Finished</button><button type="button" data-mode="both" aria-pressed="false">See-through</button><button type="button" data-mode="frame" aria-pressed="false">Framing</button>
+  </div>
+  <div class="tools">
+    <button type="button" id="dims" aria-pressed="true">Sizes</button>
+    <button type="button" id="tape" aria-pressed="false">Tape measure</button>
+    <button type="button" id="person" aria-pressed="false">Person for scale</button>
+  </div>
+  <div class="row"><label for="slice">Slice off the top at</label><output id="sliceOut" for="slice">full height</output></div>
+  <input id="slice" type="range" min="1" max="21.5" step="0.25" value="21.5">
+  <section id="parts"><h2>Framing parts</h2><div id="layers"></div></section>
+  <section><h2>Windows and doors</h2><div class="scroll"><table id="ops"><thead><tr><th scope="col">Opening</th><th scope="col">Size, w × h</th><th scope="col">Where it came from</th></tr></thead><tbody></tbody></table></div></section>
+  <section id="notes"><h2>Questions to answer</h2>
+    <ol>
+      <li><b>What are the exact sizes of the real windows?</b> The plans use the sizes penciled on the model, 6.5 × 4.5 and 4 × 5 feet, plus half an inch of gap all round.</li>
+      <li><b>Is the door really 3'-1" wide by 4'-3" tall?</b> That is what the oval scales to. The opening is framed to 6'-1", so the door can go taller.</li>
+      <li><b>Which way does the “main beam” run?</b> The plans run it east to west under the loft.</li>
+      <li><b>What sizes are the dormer window, the turret slits and the two ovals on the turret side?</b> The plans guess these from the pencil sketches.</li>
+    </ol>
+    <h2>Before you build</h2>
+    <ul>
+      <li><b>This is a layout, not an engineered design.</b> Have an engineer or building official check it first.</li>
+      <li><b>Two spots need the closest look:</b> the turret, which hangs out 2 feet with nothing under it, and the roof joint behind the onion dome.</li>
+      <li><b>Sizes are good to about 3 inches</b> unless they were in the texts or penciled on the model. They were measured from stills of the video, without its sound.</li>
+      <li><b>The onion dome is simpler than it looks.</b> All 42 sticks are the same length, 3'-0 5/16" between joint centers.</li>
+      <li><b>North, south, east and west are only names for the sides.</b> South is the big window side and north is the porch side.</li>
+    </ul>
+    <p><a href="../">More apps</a></p></section>
+</aside>
+<script type="module" src="main.js?v=1"></script>
+</body>
+</html>
